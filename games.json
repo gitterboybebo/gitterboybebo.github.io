@@ -1,5 +1,15 @@
 [
   {
+    "file": "color_switcher_one_tap_color_matching_reflex_game.html",
+    "title": "Color Switcher - One-Tap Color Matching Reflex Game",
+    "description": "Tap to bounce your ball through spinning multi-colored rings and match colors to climb endlessly in this free browser game."
+  },
+  {
+    "file": "flappy_sky_retro_arcade.html",
+    "title": "Flappy Sky — Retro Arcade",
+    "description": "A polished, single-file HTML5 Canvas Flappy Bird arcade game featuring multi-layer parallax backgrounds, Day/Night themes, procedural Web Audio sound effects, and Bronze to Platinum medal rewards."
+  },
+  {
     "file": "grav_flip.html",
     "title": "Grav-Flip",
     "description": "A fast-paced neon gravity-flipping arcade runner where you dodge spikes and blocks across the floor and ceiling."
