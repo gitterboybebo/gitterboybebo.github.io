@@ -26,10 +26,14 @@
           <span>Unblocked Games</span>
         </div>
         <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Baraa's Game stash #1</h1>
-        <p class="text-sm text-purple-200/70 mt-1">Pick a game below to play, or scan your local folder to load your HTML game files.</p>
+        <p class="text-sm text-purple-200/70 mt-1">Pick a game below to play. Automatically synced with <span class="font-mono text-purple-200">gitterboybebo.github.io</span>.</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
+        <button id="refreshBtn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-purple-900/60 hover:bg-purple-800/70 text-purple-100 text-sm font-medium transition border border-purple-700/60">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span>Refresh</span>
+        </button>
         <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 active:bg-purple-700 text-white text-sm font-medium cursor-pointer transition shadow-md shadow-purple-950/70">
           <i data-lucide="scan-search" class="w-4 h-4"></i>
           <span>Scan Folder</span>
@@ -37,7 +41,7 @@
         </label>
         <button id="resetBtn" type="button" class="hidden items-center gap-1.5 px-3 py-2 rounded-lg bg-purple-900/60 hover:bg-purple-800/70 text-purple-100 text-sm font-medium transition border border-purple-700/60">
           <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-          <span>Reset</span>
+          <span>Back to Repo</span>
         </button>
       </div>
     </header>
@@ -71,22 +75,22 @@
 
     <!-- Status Banner -->
     <div id="statusBanner" class="mt-4 flex items-center justify-between text-xs text-purple-300/70">
-      <span id="countLabel">0 games</span>
-      <span id="sourceLabel">No games configured</span>
+      <span id="countLabel">Loading games...</span>
+      <span id="sourceLabel">Syncing with gitterboybebo.github.io</span>
     </div>
 
     <!-- Games Container -->
     <main id="pagesContainer" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></main>
 
-    <!-- Empty State -->
+    <!-- Empty / Loading / Error State -->
     <div id="emptyState" class="hidden mt-12 text-center py-12 px-4 rounded-2xl border border-dashed border-purple-700/60 bg-purple-950/35">
-      <i data-lucide="gamepad-2" class="w-10 h-10 text-purple-400 mx-auto mb-3"></i>
-      <h2 id="emptyTitle" class="text-base font-semibold text-purple-100">No games loaded yet</h2>
-      <p id="emptyDesc" class="text-sm text-purple-200/70 mt-1">Click <strong>Scan Folder</strong> above to load your <code>.html</code> / <code>.htm</code> games, or add them to <code>CONFIGURED_PAGES</code> in <code>index.html</code>.</p>
+      <i id="emptyIcon" data-lucide="gamepad-2" class="w-10 h-10 text-purple-400 mx-auto mb-3"></i>
+      <h2 id="emptyTitle" class="text-base font-semibold text-purple-100">Loading games...</h2>
+      <p id="emptyDesc" class="text-sm text-purple-200/70 mt-1">Fetching HTML files from your GitHub repository.</p>
     </div>
   </div>
 
-  <!-- Toast notification for preview feedback -->
+  <!-- Toast notification -->
   <div id="toast" class="fixed bottom-5 right-5 max-w-sm px-4 py-3 rounded-xl bg-purple-900 border border-purple-700 text-purple-50 text-sm shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 flex items-start gap-2.5 z-50">
     <i data-lucide="info" class="w-4 h-4 text-purple-300 shrink-0 mt-0.5"></i>
     <span id="toastMsg"></span>
@@ -94,10 +98,13 @@
 
   <script>
     // =========================================================================
-    // 1. ADD YOUR GAMES HERE — Put index.html in the same folder as your
-    //    .html / .htm game files and list each one like:
-    //    { file: "mygame.html", title: "My Game", description: "Fun game!" }
+    // 1. REPOSITORY CONFIG & OPTIONAL MANUAL OVERRIDES
     // =========================================================================
+    const GITHUB_OWNER = "gitterboybebo";
+    const GITHUB_REPO = "gitterboybebo.github.io";
+
+    // Optional: add manual entries here if you want custom descriptions
+    // that override or supplement the repo's HTML files.
     const CONFIGURED_PAGES = [];
 
     // =========================================================================
@@ -105,7 +112,9 @@
     // =========================================================================
     const state = {
       pages: [...CONFIGURED_PAGES],
+      isLoading: true,
       isScanned: false,
+      errorMsg: "",
       search: "",
       view: "grid" // "grid" | "list"
     };
@@ -119,6 +128,7 @@
     const countLabel = document.getElementById("countLabel");
     const sourceLabel = document.getElementById("sourceLabel");
     const folderInput = document.getElementById("folderInput");
+    const refreshBtn = document.getElementById("refreshBtn");
     const resetBtn = document.getElementById("resetBtn");
     const gridViewBtn = document.getElementById("gridViewBtn");
     const listViewBtn = document.getElementById("listViewBtn");
@@ -145,6 +155,13 @@
         .replace(/'/g, "&#39;");
     }
 
+    function formatFilenameAsTitle(path) {
+      const name = path.split("/").pop().replace(/\.html?$/i, "");
+      return name
+        .replace(/[-_]+/g, " ")
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+    }
+
     function getFilteredPages() {
       const q = state.search.trim().toLowerCase();
       if (!q) return state.pages;
@@ -158,25 +175,43 @@
     }
 
     function openPage(page) {
-      if (window.location.protocol === "about:" || window.location.href.startsWith("data:") || window.location.href.startsWith("blob:")) {
-        if (page.blobUrl) {
-          window.open(page.blobUrl, "_blank", "noopener");
-          return;
-        }
-        showToast(`In your local folder, clicking this opens "${page.file}".`);
+      if (page.blobUrl) {
+        window.open(page.blobUrl, "_blank", "noopener");
+        return;
+      }
+      const isSandboxed =
+        window.location.protocol === "about:" ||
+        window.location.protocol === "file:" ||
+        window.location.href.startsWith("data:") ||
+        window.location.href.startsWith("blob:");
+
+      if (isSandboxed) {
+        const liveUrl = `https://${GITHUB_OWNER}.github.io/${encodeURI(page.file)}`;
+        window.open(liveUrl, "_blank", "noopener");
         return;
       }
       window.location.href = page.file;
     }
 
     function renderPages() {
+      if (state.isLoading) {
+        pagesContainer.innerHTML = "";
+        countLabel.textContent = "Loading games...";
+        sourceLabel.textContent = `Syncing with ${GITHUB_REPO}`;
+        emptyTitle.textContent = "Loading games...";
+        emptyDesc.textContent = `Fetching HTML files from ${GITHUB_OWNER}/${GITHUB_REPO}...`;
+        emptyState.classList.remove("hidden");
+        lucide.createIcons();
+        return;
+      }
+
       const filtered = getFilteredPages();
       countLabel.textContent = `${filtered.length} ${filtered.length === 1 ? "game" : "games"}`;
       sourceLabel.textContent = state.isScanned
-        ? "Loaded from scanned folder"
-        : state.pages.length > 0
-          ? "Showing configured games"
-          : "No games configured";
+        ? "Loaded from local folder"
+        : state.errorMsg
+          ? "Could not reach GitHub"
+          : `Synced from ${GITHUB_REPO}`;
 
       if (state.view === "grid") {
         pagesContainer.className = "mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4";
@@ -190,12 +225,15 @@
 
       if (filtered.length === 0) {
         pagesContainer.innerHTML = "";
-        if (state.pages.length > 0 && state.search.trim()) {
+        if (state.errorMsg && state.pages.length === 0) {
+          emptyTitle.textContent = "Couldn't load repo games";
+          emptyDesc.textContent = state.errorMsg;
+        } else if (state.pages.length > 0 && state.search.trim()) {
           emptyTitle.textContent = "No matching game files";
-          emptyDesc.innerHTML = 'Try clearing your search or click <strong>Scan Folder</strong> to load games from your computer.';
+          emptyDesc.innerHTML = 'Try clearing your search or click <strong>Refresh</strong> to re-sync.';
         } else {
-          emptyTitle.textContent = "No games loaded yet";
-          emptyDesc.innerHTML = 'Click <strong>Scan Folder</strong> above to load your <code>.html</code> / <code>.htm</code> games, or add them to <code>CONFIGURED_PAGES</code> in <code>index.html</code>.';
+          emptyTitle.textContent = "No HTML games found";
+          emptyDesc.innerHTML = `Add <code>.html</code> or <code>.htm</code> files to <code>${escapeHtml(GITHUB_REPO)}</code> and click <strong>Refresh</strong>.`;
         }
         emptyState.classList.remove("hidden");
         lucide.createIcons();
@@ -226,7 +264,7 @@
                   ${escapeHtml(page.title)}
                 </h2>
                 <p class="text-sm text-purple-200/70 mt-1 line-clamp-2">
-                  ${escapeHtml(page.description || "No description provided.")}
+                  ${escapeHtml(page.description || page.file)}
                 </p>
               </div>
 
@@ -250,7 +288,88 @@
     }
 
     // =========================================================================
-    // 3. EVENT LISTENERS
+    // 3. GITHUB REPO AUTO-LOADER
+    // =========================================================================
+    async function loadFromGitHub() {
+      state.isLoading = true;
+      state.isScanned = false;
+      state.errorMsg = "";
+      resetBtn.classList.add("hidden");
+      resetBtn.classList.remove("inline-flex");
+      renderPages();
+
+      try {
+        const treeUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/git/trees/HEAD?recursive=1`;
+        const res = await fetch(treeUrl, { headers: { Accept: "application/vnd.github.v3+json" } });
+
+        if (!res.ok) {
+          throw new Error(
+            res.status === 403
+              ? "GitHub API rate limit reached. Try again in a few minutes or use Scan Folder."
+              : `GitHub returned status ${res.status}. Make sure the repo is public.`
+          );
+        }
+
+        const data = await res.json();
+        const tree = Array.isArray(data.tree) ? data.tree : [];
+        const htmlItems = tree.filter((item) => {
+          if (item.type !== "blob" || !item.path) return false;
+          const lower = item.path.toLowerCase();
+          return (lower.endsWith(".html") || lower.endsWith(".htm")) && lower !== "index.html";
+        });
+
+        const manualByFile = new Map(CONFIGURED_PAGES.map((p) => [p.file.toLowerCase(), p]));
+
+        const loaded = await Promise.all(
+          htmlItems.map(async (item) => {
+            const override = manualByFile.get(item.path.toLowerCase());
+            if (override) return override;
+
+            let title = formatFilenameAsTitle(item.path);
+            let description = item.path;
+
+            try {
+              const rawUrl = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/HEAD/${encodeURI(item.path)}`;
+              const fileRes = await fetch(rawUrl);
+              if (fileRes.ok) {
+                const html = await fileRes.text();
+                const doc = new DOMParser().parseFromString(html, "text/html");
+                const titleEl = doc.querySelector("title");
+                const descEl = doc.querySelector('meta[name="description"]');
+                if (titleEl && titleEl.textContent.trim()) {
+                  title = titleEl.textContent.trim();
+                }
+                if (descEl && descEl.getAttribute("content") && descEl.getAttribute("content").trim()) {
+                  description = descEl.getAttribute("content").trim();
+                }
+              }
+            } catch (_) {
+              // Fall back to formatted filename and default description
+            }
+
+            return { file: item.path, title, description };
+          })
+        );
+
+        // Include any manual entries not already in the repo tree
+        const seen = new Set(loaded.map((p) => p.file.toLowerCase()));
+        CONFIGURED_PAGES.forEach((p) => {
+          if (!seen.has(p.file.toLowerCase())) loaded.push(p);
+        });
+
+        loaded.sort((a, b) => a.title.localeCompare(b.title));
+        state.pages = loaded;
+      } catch (err) {
+        state.errorMsg = err && err.message ? err.message : "Failed to load games from GitHub.";
+        state.pages = [...CONFIGURED_PAGES];
+      } finally {
+        state.isLoading = false;
+        renderPages();
+      }
+    }
+
+    // =========================================================================
+    // 4. EVENT LISTENERS
     // =========================================================================
     searchInput.addEventListener("input", (e) => {
       state.search = e.target.value;
@@ -275,16 +394,13 @@
       renderPages();
     });
 
+    refreshBtn.addEventListener("click", () => {
+      loadFromGitHub();
+    });
+
     resetBtn.addEventListener("click", () => {
-      state.pages = [...CONFIGURED_PAGES];
-      state.isScanned = false;
-      state.search = "";
-      searchInput.value = "";
-      clearSearchBtn.classList.add("hidden");
-      resetBtn.classList.add("hidden");
-      resetBtn.classList.remove("inline-flex");
       folderInput.value = "";
-      renderPages();
+      loadFromGitHub();
     });
 
     folderInput.addEventListener("change", async (e) => {
@@ -312,10 +428,10 @@
 
           return {
             file: relPath || f.name,
-            title: (titleEl && titleEl.textContent.trim()) || f.name,
+            title: (titleEl && titleEl.textContent.trim()) || formatFilenameAsTitle(f.name),
             description:
               (descEl && descEl.getAttribute("content") && descEl.getAttribute("content").trim()) ||
-              "No <meta name=\"description\"> tag found in this file.",
+              (relPath || f.name),
             blobUrl: URL.createObjectURL(f)
           };
         })
@@ -324,14 +440,16 @@
       parsed.sort((a, b) => a.title.localeCompare(b.title));
       state.pages = parsed;
       state.isScanned = true;
+      state.isLoading = false;
+      state.errorMsg = "";
       resetBtn.classList.remove("hidden");
       resetBtn.classList.add("inline-flex");
       renderPages();
       showToast(`Loaded ${parsed.length} HTML game(s) from your folder.`);
     });
 
-    // Initial render
-    renderPages();
+    // Initial load from gitterboybebo.github.io
+    loadFromGitHub();
   </script>
 </body>
 </html>
