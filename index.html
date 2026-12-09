@@ -26,7 +26,7 @@
           <span>Unblocked Games</span>
         </div>
         <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Baraa's Game stash #1</h1>
-        <p class="text-sm text-purple-200/70 mt-1">Pick a game below to play. Automatically synced with <span class="font-mono text-purple-200">gitterboybebo.github.io</span>.</p>
+        <p class="text-sm text-purple-200/70 mt-1">Pick a game below to play, or scan a local folder.</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
@@ -41,7 +41,7 @@
         </label>
         <button id="resetBtn" type="button" class="hidden items-center gap-1.5 px-3 py-2 rounded-lg bg-purple-900/60 hover:bg-purple-800/70 text-purple-100 text-sm font-medium transition border border-purple-700/60">
           <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-          <span>Back to Repo</span>
+          <span>Back to Site</span>
         </button>
       </div>
     </header>
@@ -76,7 +76,7 @@
     <!-- Status Banner -->
     <div id="statusBanner" class="mt-4 flex items-center justify-between text-xs text-purple-300/70">
       <span id="countLabel">Loading games...</span>
-      <span id="sourceLabel">Syncing with gitterboybebo.github.io</span>
+      <span id="sourceLabel">Loading games.json</span>
     </div>
 
     <!-- Games Container -->
@@ -86,7 +86,7 @@
     <div id="emptyState" class="hidden mt-12 text-center py-12 px-4 rounded-2xl border border-dashed border-purple-700/60 bg-purple-950/35">
       <i id="emptyIcon" data-lucide="gamepad-2" class="w-10 h-10 text-purple-400 mx-auto mb-3"></i>
       <h2 id="emptyTitle" class="text-base font-semibold text-purple-100">Loading games...</h2>
-      <p id="emptyDesc" class="text-sm text-purple-200/70 mt-1">Fetching HTML files from your GitHub repository.</p>
+      <p id="emptyDesc" class="text-sm text-purple-200/70 mt-1">Reading game list from <code>games.json</code>.</p>
     </div>
   </div>
 
@@ -98,13 +98,12 @@
 
   <script>
     // =========================================================================
-    // 1. REPOSITORY CONFIG & OPTIONAL MANUAL OVERRIDES
+    // 1. CONFIG & OPTIONAL MANUAL ENTRIES
     // =========================================================================
-    const GITHUB_OWNER = "gitterboybebo";
-    const GITHUB_REPO = "gitterboybebo.github.io";
+    const CACHE_KEY = "baraa_game_stash_cache_v2";
+    const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 
-    // Optional: add manual entries here if you want custom descriptions
-    // that override or supplement the repo's HTML files.
+    // Optional: add manual entries here if you want to include games not in games.json
     const CONFIGURED_PAGES = [];
 
     // =========================================================================
@@ -114,6 +113,7 @@
       pages: [...CONFIGURED_PAGES],
       isLoading: true,
       isScanned: false,
+      isCached: false,
       errorMsg: "",
       search: "",
       view: "grid" // "grid" | "list"
@@ -181,13 +181,11 @@
       }
       const isSandboxed =
         window.location.protocol === "about:" ||
-        window.location.protocol === "file:" ||
         window.location.href.startsWith("data:") ||
         window.location.href.startsWith("blob:");
 
       if (isSandboxed) {
-        const liveUrl = `https://${GITHUB_OWNER}.github.io/${encodeURI(page.file)}`;
-        window.open(liveUrl, "_blank", "noopener");
+        showToast(`On your site, clicking this opens "${page.file}".`);
         return;
       }
       window.location.href = page.file;
@@ -197,9 +195,9 @@
       if (state.isLoading) {
         pagesContainer.innerHTML = "";
         countLabel.textContent = "Loading games...";
-        sourceLabel.textContent = `Syncing with ${GITHUB_REPO}`;
+        sourceLabel.textContent = "Loading games.json";
         emptyTitle.textContent = "Loading games...";
-        emptyDesc.textContent = `Fetching HTML files from ${GITHUB_OWNER}/${GITHUB_REPO}...`;
+        emptyDesc.innerHTML = "Reading game list from <code>games.json</code>.";
         emptyState.classList.remove("hidden");
         lucide.createIcons();
         return;
@@ -210,8 +208,10 @@
       sourceLabel.textContent = state.isScanned
         ? "Loaded from local folder"
         : state.errorMsg
-          ? "Could not reach GitHub"
-          : `Synced from ${GITHUB_REPO}`;
+          ? "Could not load games.json"
+          : state.isCached
+            ? "Loaded from browser cache"
+            : "Loaded from games.json";
 
       if (state.view === "grid") {
         pagesContainer.className = "mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4";
@@ -226,14 +226,14 @@
       if (filtered.length === 0) {
         pagesContainer.innerHTML = "";
         if (state.errorMsg && state.pages.length === 0) {
-          emptyTitle.textContent = "Couldn't load repo games";
-          emptyDesc.textContent = state.errorMsg;
+          emptyTitle.textContent = "No games.json found yet";
+          emptyDesc.innerHTML = 'Add the GitHub Action workflow to generate <code>games.json</code>, or click <strong>Scan Folder</strong> to load local files.';
         } else if (state.pages.length > 0 && state.search.trim()) {
           emptyTitle.textContent = "No matching game files";
-          emptyDesc.innerHTML = 'Try clearing your search or click <strong>Refresh</strong> to re-sync.';
+          emptyDesc.innerHTML = 'Try clearing your search or click <strong>Refresh</strong>.';
         } else {
           emptyTitle.textContent = "No HTML games found";
-          emptyDesc.innerHTML = `Add <code>.html</code> or <code>.htm</code> files to <code>${escapeHtml(GITHUB_REPO)}</code> and click <strong>Refresh</strong>.`;
+          emptyDesc.innerHTML = 'Push <code>.html</code> or <code>.htm</code> files to your repo and wait ~1 minute for <code>games.json</code> to update.';
         }
         emptyState.classList.remove("hidden");
         lucide.createIcons();
@@ -288,80 +288,84 @@
     }
 
     // =========================================================================
-    // 3. GITHUB REPO AUTO-LOADER
+    // 3. GAMES.JSON LOADER WITH LOCALSTORAGE CACHE
     // =========================================================================
-    async function loadFromGitHub() {
-      state.isLoading = true;
+    function readCache() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.pages)) return null;
+        return parsed;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writeCache(pages) {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), pages }));
+      } catch (_) {
+        // Ignore storage quota or sandbox restrictions
+      }
+    }
+
+    async function loadGames(forceRefresh = false) {
       state.isScanned = false;
+      state.isCached = false;
       state.errorMsg = "";
       resetBtn.classList.add("hidden");
       resetBtn.classList.remove("inline-flex");
+
+      const cached = readCache();
+      if (!forceRefresh && cached && Date.now() - cached.timestamp < CACHE_TTL_MS && cached.pages.length > 0) {
+        state.pages = cached.pages;
+        state.isCached = true;
+        state.isLoading = false;
+        renderPages();
+        return;
+      }
+
+      state.isLoading = true;
       renderPages();
 
       try {
-        const treeUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/git/trees/HEAD?recursive=1`;
-        const res = await fetch(treeUrl, { headers: { Accept: "application/vnd.github.v3+json" } });
-
+        const url = forceRefresh ? `games.json?t=${Date.now()}` : "games.json";
+        const res = await fetch(url, { cache: forceRefresh ? "no-store" : "default" });
         if (!res.ok) {
-          throw new Error(
-            res.status === 403
-              ? "GitHub API rate limit reached. Try again in a few minutes or use Scan Folder."
-              : `GitHub returned status ${res.status}. Make sure the repo is public.`
-          );
+          throw new Error(`games.json returned status ${res.status}`);
         }
-
         const data = await res.json();
-        const tree = Array.isArray(data.tree) ? data.tree : [];
-        const htmlItems = tree.filter((item) => {
-          if (item.type !== "blob" || !item.path) return false;
-          const lower = item.path.toLowerCase();
-          return (lower.endsWith(".html") || lower.endsWith(".htm")) && lower !== "index.html";
-        });
+        const list = Array.isArray(data) ? data : [];
 
-        const manualByFile = new Map(CONFIGURED_PAGES.map((p) => [p.file.toLowerCase(), p]));
+        const normalized = list
+          .filter((item) => item && item.file)
+          .map((item) => ({
+            file: item.file,
+            title: (item.title && String(item.title).trim()) || formatFilenameAsTitle(item.file),
+            description: (item.description && String(item.description).trim()) || item.file
+          }));
 
-        const loaded = await Promise.all(
-          htmlItems.map(async (item) => {
-            const override = manualByFile.get(item.path.toLowerCase());
-            if (override) return override;
-
-            let title = formatFilenameAsTitle(item.path);
-            let description = item.path;
-
-            try {
-              const rawUrl = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/HEAD/${encodeURI(item.path)}`;
-              const fileRes = await fetch(rawUrl);
-              if (fileRes.ok) {
-                const html = await fileRes.text();
-                const doc = new DOMParser().parseFromString(html, "text/html");
-                const titleEl = doc.querySelector("title");
-                const descEl = doc.querySelector('meta[name="description"]');
-                if (titleEl && titleEl.textContent.trim()) {
-                  title = titleEl.textContent.trim();
-                }
-                if (descEl && descEl.getAttribute("content") && descEl.getAttribute("content").trim()) {
-                  description = descEl.getAttribute("content").trim();
-                }
-              }
-            } catch (_) {
-              // Fall back to formatted filename and default description
-            }
-
-            return { file: item.path, title, description };
-          })
-        );
-
-        // Include any manual entries not already in the repo tree
-        const seen = new Set(loaded.map((p) => p.file.toLowerCase()));
+        const seen = new Set(normalized.map((p) => p.file.toLowerCase()));
         CONFIGURED_PAGES.forEach((p) => {
-          if (!seen.has(p.file.toLowerCase())) loaded.push(p);
+          if (!seen.has(p.file.toLowerCase())) normalized.push(p);
         });
 
-        loaded.sort((a, b) => a.title.localeCompare(b.title));
-        state.pages = loaded;
+        normalized.sort((a, b) => a.title.localeCompare(b.title));
+        state.pages = normalized;
+        writeCache(normalized);
+        if (forceRefresh) {
+          showToast(`Loaded ${normalized.length} game(s) from games.json.`);
+        }
       } catch (err) {
-        state.errorMsg = err && err.message ? err.message : "Failed to load games from GitHub.";
-        state.pages = [...CONFIGURED_PAGES];
+        if (cached && cached.pages.length > 0) {
+          state.pages = cached.pages;
+          state.isCached = true;
+          showToast("Offline or updating; showing saved games.");
+        } else {
+          state.errorMsg = err && err.message ? err.message : "Could not load games.json";
+          state.pages = [...CONFIGURED_PAGES];
+        }
       } finally {
         state.isLoading = false;
         renderPages();
@@ -395,12 +399,12 @@
     });
 
     refreshBtn.addEventListener("click", () => {
-      loadFromGitHub();
+      loadGames(true);
     });
 
     resetBtn.addEventListener("click", () => {
       folderInput.value = "";
-      loadFromGitHub();
+      loadGames(false);
     });
 
     folderInput.addEventListener("change", async (e) => {
@@ -448,8 +452,8 @@
       showToast(`Loaded ${parsed.length} HTML game(s) from your folder.`);
     });
 
-    // Initial load from gitterboybebo.github.io
-    loadFromGitHub();
+    // Initial load
+    loadGames(false);
   </script>
 </body>
 </html>

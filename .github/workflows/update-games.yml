@@ -1,0 +1,101 @@
+name: Update Games List
+
+on:
+  push:
+    paths:
+      - "**.html"
+      - "**.htm"
+      - "!index.html"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-games-json:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate games.json
+        run: |
+          python3 - << 'PY'
+          import json
+          import os
+          import re
+          from html.parser import HTMLParser
+
+          class MetaParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.in_title = False
+                  self.title = ""
+                  self.description = ""
+
+              def handle_starttag(self, tag, attrs):
+                  t = tag.lower()
+                  if t == "title":
+                      self.in_title = True
+                  elif t == "meta":
+                      attr_dict = {k.lower(): (v or "") for k, v in attrs}
+                      if attr_dict.get("name", "").lower() == "description":
+                          if not self.description and attr_dict.get("content", "").strip():
+                              self.description = attr_dict["content"].strip()
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "title":
+                      self.in_title = False
+
+              def handle_data(self, data):
+                  if self.in_title:
+                      self.title += data
+
+          games = []
+          for root, dirs, files in os.walk("."):
+              dirs[:] = [d for d in dirs if not d.startswith(".")]
+              for fname in sorted(files):
+                  lower = fname.lower()
+                  if not (lower.endswith(".html") or lower.endswith(".htm")):
+                      continue
+                  rel = os.path.relpath(os.path.join(root, fname), ".").replace("\\", "/")
+                  if rel.lower() == "index.html":
+                      continue
+
+                  parser = MetaParser()
+                  try:
+                      with open(rel, "r", encoding="utf-8", errors="ignore") as f:
+                          parser.feed(f.read(65536))
+                  except Exception:
+                      pass
+
+                  title = re.sub(r"\s+", " ", parser.title).strip()
+                  if not title:
+                      stem = os.path.splitext(fname)[0]
+                      title = re.sub(r"[-_]+", " ", stem).title()
+
+                  desc = re.sub(r"\s+", " ", parser.description).strip() or rel
+                  games.append({
+                      "file": rel,
+                      "title": title,
+                      "description": desc,
+                  })
+
+          games.sort(key=lambda g: g["title"].lower())
+          with open("games.json", "w", encoding="utf-8") as f:
+              json.dump(games, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+          print(f"Wrote {len(games)} game(s) to games.json")
+          PY
+
+      - name: Commit and push games.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add games.json
+          if git diff --staged --quiet; then
+            echo "No changes to games.json"
+          else
+            git commit -m "Update games.json"
+            git push
+          fi
