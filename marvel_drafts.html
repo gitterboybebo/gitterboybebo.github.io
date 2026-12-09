@@ -75,6 +75,9 @@
           <button id="btn-mode-2p" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md transition-all">
             2P Local
           </button>
+          <button id="btn-mode-tournament" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md transition-all">
+            Tournament
+          </button>
         </div>
 
         <!-- Global Power List Button -->
@@ -114,6 +117,59 @@
         Character <span class="text-white">1</span> of <span class="text-white">10</span>
       </div>
     </div>
+
+    <!-- TOURNAMENT SETUP STAGE -->
+    <section id="tournament-setup" class="hidden comic-card rounded-2xl p-6 max-w-3xl w-full mx-auto flex-col gap-5 border-t-2 border-t-purple-500">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-purple-400">Local Bracket</span>
+          <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">Tournament Setup</h2>
+          <p class="text-xs text-slate-400 mt-1">Choose 3 to 8 local players. Every match is a full 10-character draft &amp; 5v5 clash.</p>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Number of Players</label>
+        <div id="t-count-buttons" class="flex flex-wrap gap-2">
+          <button type="button" data-count="3" class="t-count-btn px-4 py-2 rounded-xl text-xs font-extrabold border transition-colors">3 Players</button>
+          <button type="button" data-count="4" class="t-count-btn px-4 py-2 rounded-xl text-xs font-extrabold border transition-colors">4 Players</button>
+          <button type="button" data-count="5" class="t-count-btn px-4 py-2 rounded-xl text-xs font-extrabold border transition-colors">5 Players</button>
+          <button type="button" data-count="6" class="t-count-btn px-4 py-2 rounded-xl text-xs font-extrabold border transition-colors">6 Players</button>
+          <button type="button" data-count="7" class="t-count-btn px-4 py-2 rounded-xl text-xs font-extrabold border transition-colors">7 Players</button>
+          <button type="button" data-count="8" class="t-count-btn px-4 py-2 rounded-xl text-xs font-extrabold border transition-colors">8 Players</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Player Names</label>
+        <div id="t-player-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <div class="flex justify-end pt-2 border-t border-slate-800">
+        <button id="btn-start-tournament" type="button" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-extrabold shadow-lg shadow-purple-900/30 transition-colors">
+          Start Tournament Bracket
+        </button>
+      </div>
+    </section>
+
+    <!-- TOURNAMENT BRACKET STRIP (Visible during active tournament) -->
+    <section id="tournament-bracket-panel" class="hidden comic-card rounded-2xl p-4 flex-col gap-3 border-t-2 border-t-purple-500">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="git-branch" class="w-4 h-4 text-purple-400"></i>
+          <h3 class="text-sm font-extrabold text-white">Tournament Bracket</h3>
+          <span id="t-round-label" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30"></span>
+        </div>
+        <button id="btn-reset-tournament" type="button" class="text-xs font-semibold text-slate-400 hover:text-white underline">
+          Change Players / Restart
+        </button>
+      </div>
+      <div id="t-bracket-rounds" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      <div id="t-champion-banner" class="hidden rounded-xl p-4 bg-gradient-to-r from-purple-500/20 via-amber-500/20 to-purple-500/20 border border-amber-400/50 text-center">
+        <div class="text-[11px] font-bold uppercase tracking-widest text-amber-300">Tournament Champion</div>
+        <div id="t-champion-name" class="text-2xl font-black text-white mt-0.5"></div>
+      </div>
+    </section>
 
     <!-- DRAFTING STAGE -->
     <section id="draft-stage" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -334,6 +390,9 @@
         <div class="text-xs font-bold uppercase tracking-widest text-amber-300">Final Verdict</div>
         <h3 id="final-winner-title" class="text-2xl sm:text-3xl font-black text-white mt-1">Player 1 Wins 3 - 2!</h3>
         <p id="final-winner-sub" class="text-xs sm:text-sm text-slate-300 mt-1"></p>
+        <button id="btn-t-next-match" type="button" class="hidden mt-3 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-extrabold shadow-lg transition-colors">
+          Start Next Tournament Match
+        </button>
       </div>
 
       <!-- 5 Matchup Rows -->
@@ -448,17 +507,26 @@
     // 3. GAME STATE
     // =========================================================================
     const state = {
-      mode: 'ai', // 'ai' or '2p'
-      phase: 'drafting', // 'drafting' | 'showdown'
-      pool: [], // 10 shuffled characters for this game
-      roundIndex: 0, // 0..9
-      history: [], // { char, winner: 1|2, price: number }
+      mode: 'ai', // 'ai' | '2p' | 'tournament'
+      phase: 'drafting', // 'setup' | 'drafting' | 'showdown' | 'champion'
+      pool: [],
+      roundIndex: 0,
+      history: [],
       p1: { budget: 100, team: [], bid: 0, locked: false, passed: false },
       p2: { budget: 100, team: [], bid: 0, locked: false, passed: false },
       aiTargetBid: 0,
       aiMessage: '',
       matchups: [],
-      revealedCount: 0
+      revealedCount: 0,
+      tournament: {
+        playerCount: 4,
+        playerNames: ['Player 1', 'Player 2', 'Player 3', 'Player 4'],
+        rounds: [], // array of rounds, each round is array of { p1, p2, winner, score }
+        currentRoundIdx: 0,
+        currentMatchIdx: 0,
+        matchRecorded: false,
+        champion: null
+      }
     };
 
     // =========================================================================
@@ -511,7 +579,145 @@
       return copy;
     }
 
+    function getP1Label() {
+      if (state.mode === 'tournament') {
+        const m = getCurrentTournamentMatch();
+        return m ? m.p1 : 'Player 1';
+      }
+      return 'Player 1';
+    }
+
+    function getP2Label() {
+      if (state.mode === 'ai') return 'AI Rival';
+      if (state.mode === 'tournament') {
+        const m = getCurrentTournamentMatch();
+        return m ? m.p2 : 'Player 2';
+      }
+      return 'Player 2';
+    }
+
+    function getCurrentTournamentMatch() {
+      const t = state.tournament;
+      if (!t.rounds[t.currentRoundIdx]) return null;
+      return t.rounds[t.currentRoundIdx][t.currentMatchIdx] || null;
+    }
+
+    function buildTournamentBracket(names) {
+      const shuffled = shuffle(names);
+      const n = shuffled.length;
+      let size = 2;
+      while (size < n) size *= 2;
+      const byes = size - n;
+
+      // Pair players; first `byes` players get a Round 1 BYE
+      const round1 = [];
+      let idx = 0;
+      for (let i = 0; i < byes; i++) {
+        round1.push({ p1: shuffled[idx++], p2: 'BYE', winner: shuffled[idx - 1], score: 'BYE' });
+      }
+      while (idx < n) {
+        round1.push({ p1: shuffled[idx++], p2: shuffled[idx++], winner: null, score: '' });
+      }
+
+      const rounds = [round1];
+      let prevCount = round1.length;
+      while (prevCount > 1) {
+        const nextRound = [];
+        for (let i = 0; i < prevCount; i += 2) {
+          nextRound.push({ p1: 'TBD', p2: 'TBD', winner: null, score: '' });
+        }
+        rounds.push(nextRound);
+        prevCount = nextRound.length;
+      }
+
+      // Propagate Round 1 BYE winners into Round 2
+      if (rounds.length > 1) {
+        round1.forEach((m, i) => {
+          if (m.winner) {
+            const nextM = rounds[1][Math.floor(i / 2)];
+            if (i % 2 === 0) nextM.p1 = m.winner;
+            else nextM.p2 = m.winner;
+          }
+        });
+      }
+
+      state.tournament.rounds = rounds;
+      state.tournament.currentRoundIdx = 0;
+      state.tournament.currentMatchIdx = 0;
+      state.tournament.champion = null;
+      advanceToNextPlayableMatch(false);
+    }
+
+    function advanceToNextPlayableMatch(startDraft = true) {
+      const t = state.tournament;
+      for (let r = t.currentRoundIdx; r < t.rounds.length; r++) {
+        const startM = r === t.currentRoundIdx ? t.currentMatchIdx : 0;
+        for (let m = startM; m < t.rounds[r].length; m++) {
+          const match = t.rounds[r][m];
+          if (!match.winner && match.p1 !== 'TBD' && match.p2 !== 'TBD') {
+            t.currentRoundIdx = r;
+            t.currentMatchIdx = m;
+            t.matchRecorded = false;
+            if (startDraft) {
+              startMatchDraft();
+            }
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function recordTournamentMatchResult(winnerNum, p1Score, p2Score) {
+      const t = state.tournament;
+      if (t.matchRecorded) return;
+      const match = getCurrentTournamentMatch();
+      if (!match) return;
+      t.matchRecorded = true;
+      match.winner = winnerNum === 1 ? match.p1 : match.p2;
+      match.score = `${p1Score}-${p2Score}`;
+
+      const nextR = t.currentRoundIdx + 1;
+      if (nextR < t.rounds.length) {
+        const nextMatch = t.rounds[nextR][Math.floor(t.currentMatchIdx / 2)];
+        if (t.currentMatchIdx % 2 === 0) nextMatch.p1 = match.winner;
+        else nextMatch.p2 = match.winner;
+      } else {
+        t.champion = match.winner;
+      }
+    }
+
+    function startTournament() {
+      const inputs = document.querySelectorAll('.t-name-input');
+      const names = Array.from(inputs).map((inp, i) => inp.value.trim() || `Player ${i + 1}`);
+      state.tournament.playerNames = names;
+      buildTournamentBracket(names);
+      startMatchDraft();
+    }
+
+    function startMatchDraft() {
+      state.phase = 'drafting';
+      state.pool = shuffle(GLOBAL_POWER_LIST).slice(0, 10);
+      state.roundIndex = 0;
+      state.history = [];
+      state.p1 = { budget: 100, team: [], bid: 0, locked: false, passed: false };
+      state.p2 = { budget: 100, team: [], bid: 0, locked: false, passed: false };
+      state.matchups = [];
+      state.revealedCount = 0;
+      prepareRound();
+      setStatus(`${getP1Label()} vs ${getP2Label()} — Place your bids!`);
+      render();
+    }
+
     function startNewGame() {
+      if (state.mode === 'tournament') {
+        state.phase = 'setup';
+        state.tournament.rounds = [];
+        state.tournament.champion = null;
+        setStatus('Set up your local tournament players and start the bracket.');
+        render();
+        return;
+      }
       state.phase = 'drafting';
       state.pool = shuffle(GLOBAL_POWER_LIST).slice(0, 10);
       state.roundIndex = 0;
@@ -726,13 +932,13 @@
         const other = otherNum === 1 ? state.p1 : state.p2;
         other.team.push(char);
         state.history.push({ char, winner: otherNum, price: 0 });
-        setStatus(`${otherNum === 1 ? 'Player 1' : (state.mode === 'ai' ? 'AI Rival' : 'Player 2')} drafted ${char.name} for 0 CR!`);
+        setStatus(`${otherNum === 1 ? getP1Label() : getP2Label()} drafted ${char.name} for 0 CR!`);
       } else {
         const paid = Math.min(winner.budget, price);
         winner.budget -= paid;
         winner.team.push(char);
         state.history.push({ char, winner: winnerNum, price: paid });
-        const label = winnerNum === 1 ? 'Player 1' : (state.mode === 'ai' ? 'AI Rival' : 'Player 2');
+        const label = winnerNum === 1 ? getP1Label() : getP2Label();
         setStatus(`${label} won ${char.name} for ${paid} CR!`);
       }
 
@@ -784,6 +990,9 @@
     function triggerVictoryCheck() {
       const p1Score = state.matchups.filter(m => m.winner === 1).length;
       const p2Score = state.matchups.filter(m => m.winner === 2).length;
+      if (state.mode === 'tournament') {
+        recordTournamentMatchResult(p1Score > p2Score ? 1 : 2, p1Score, p2Score);
+      }
       if (p1Score !== p2Score) {
         SoundFX.victory();
         if (typeof confetti === 'function') {
@@ -799,41 +1008,145 @@
     // =========================================================================
     // 7. RENDERING
     // =========================================================================
+    function renderTournamentSetup() {
+      document.querySelectorAll('.t-count-btn').forEach(btn => {
+        const count = Number(btn.dataset.count);
+        const active = count === state.tournament.playerCount;
+        btn.className = active
+          ? 't-count-btn px-4 py-2 rounded-xl text-xs font-extrabold border bg-purple-600 border-purple-400 text-white shadow'
+          : 't-count-btn px-4 py-2 rounded-xl text-xs font-extrabold border bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500';
+      });
+
+      const container = document.getElementById('t-player-inputs');
+      const existingValues = Array.from(container.querySelectorAll('.t-name-input')).map(el => el.value);
+      container.innerHTML = '';
+      for (let i = 0; i < state.tournament.playerCount; i++) {
+        const val = existingValues[i] ?? state.tournament.playerNames[i] ?? `Player ${i + 1}`;
+        container.innerHTML += `
+          <div class="flex items-center gap-2 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2">
+            <span class="text-xs font-black text-purple-400 w-6">P${i + 1}</span>
+            <input type="text" value="${val.replace(/"/g, '&quot;')}" maxlength="18" placeholder="Player ${i + 1}" class="t-name-input flex-1 bg-transparent text-sm font-semibold text-white focus:outline-none" />
+          </div>
+        `;
+      }
+    }
+
+    function renderTournamentBracket() {
+      const t = state.tournament;
+      const roundsEl = document.getElementById('t-bracket-rounds');
+      const roundNames = (idx, total) => {
+        if (idx === total - 1) return 'Final';
+        if (idx === total - 2) return 'Semifinals';
+        return `Round ${idx + 1}`;
+      };
+
+      const colsClass = t.rounds.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3';
+      roundsEl.className = `grid grid-cols-1 ${colsClass} gap-3`;
+      roundsEl.innerHTML = t.rounds.map((round, rIdx) => {
+        const matchesHtml = round.map((m, mIdx) => {
+          const isCurrent = !t.champion && rIdx === t.currentRoundIdx && mIdx === t.currentMatchIdx;
+          const borderCls = isCurrent
+            ? 'border-purple-400 bg-purple-950/30'
+            : (m.winner ? 'border-emerald-500/40 bg-slate-900/80' : 'border-slate-800 bg-slate-900/50');
+          return `
+            <div class="rounded-xl p-2.5 border ${borderCls} text-xs flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span class="${m.winner === m.p1 ? 'text-emerald-300 font-extrabold' : 'text-slate-200 font-semibold'}">${m.p1}</span>
+                ${m.score && m.winner === m.p1 ? `<span class="text-[10px] font-bold text-emerald-400">${m.score}</span>` : ''}
+              </div>
+              <div class="flex items-center justify-between border-t border-slate-800/80 pt-1">
+                <span class="${m.winner === m.p2 ? 'text-emerald-300 font-extrabold' : (m.p2 === 'BYE' ? 'text-slate-500 italic' : 'text-slate-200 font-semibold')}">${m.p2}</span>
+                ${m.score && m.winner === m.p2 ? `<span class="text-[10px] font-bold text-emerald-400">${m.score}</span>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+        return `
+          <div class="flex flex-col gap-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${roundNames(rIdx, t.rounds.length)}</div>
+            ${matchesHtml}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('t-round-label').textContent = t.champion
+        ? 'Complete'
+        : `${roundNames(t.currentRoundIdx, t.rounds.length)} • Match ${t.currentMatchIdx + 1}`;
+
+      const champBanner = document.getElementById('t-champion-banner');
+      if (t.champion) {
+        champBanner.classList.remove('hidden');
+        document.getElementById('t-champion-name').textContent = `${t.champion} Wins the Tournament!`;
+      } else {
+        champBanner.classList.add('hidden');
+      }
+    }
+
     function render() {
       const aiBtn = document.getElementById('btn-mode-ai');
       const p2Btn = document.getElementById('btn-mode-2p');
-      if (state.mode === 'ai') {
-        aiBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-md bg-[#E62429] text-white shadow';
-        p2Btn.className = 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white';
-      } else {
-        p2Btn.className = 'px-3 py-1.5 text-xs font-semibold rounded-md bg-[#E62429] text-white shadow';
-        aiBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white';
-      }
+      const tBtn = document.getElementById('btn-mode-tournament');
+      const activeCls = 'px-3 py-1.5 text-xs font-semibold rounded-md bg-[#E62429] text-white shadow';
+      const inactiveCls = 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white';
+      aiBtn.className = state.mode === 'ai' ? activeCls : inactiveCls;
+      p2Btn.className = state.mode === '2p' ? activeCls : inactiveCls;
+      tBtn.className = state.mode === 'tournament' ? activeCls : inactiveCls;
 
-      const p2Label = state.mode === 'ai' ? 'AI Rival' : 'Player 2';
+      const p1Label = getP1Label();
+      const p2Label = getP2Label();
+      document.getElementById('p1-name').textContent = p1Label;
       document.getElementById('p2-name').textContent = p2Label;
-      document.getElementById('p2-bid-title').textContent = state.mode === 'ai' ? 'AI Bid' : 'Player 2 Bid';
+      document.getElementById('p2-bid-title').textContent = state.mode === 'ai' ? 'AI Bid' : `${p2Label} Bid`;
+      document.getElementById('sb-p1-name').textContent = p1Label;
       document.getElementById('sb-p2-name').textContent = p2Label;
 
+      const setupEl = document.getElementById('tournament-setup');
+      const bracketEl = document.getElementById('tournament-bracket-panel');
+      const draftEl = document.getElementById('draft-stage');
+      const showdownEl = document.getElementById('showdown-stage');
       const phaseBadge = document.getElementById('phase-badge');
       const roundCounter = document.getElementById('round-counter');
 
-      if (state.phase === 'drafting') {
-        document.getElementById('draft-stage').classList.remove('hidden');
-        document.getElementById('showdown-stage').classList.add('hidden');
-        document.getElementById('showdown-stage').classList.remove('flex');
-        phaseBadge.textContent = 'Bidding Phase';
-        phaseBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-red-500/20 text-red-400 border border-red-500/30';
-        roundCounter.innerHTML = `Character <span class="text-white">${Math.min(10, state.roundIndex + 1)}</span> of <span class="text-white">10</span>`;
-        renderDraftStage();
+      if (state.mode === 'tournament' && state.phase === 'setup') {
+        setupEl.classList.remove('hidden');
+        setupEl.classList.add('flex');
+        bracketEl.classList.add('hidden');
+        draftEl.classList.add('hidden');
+        showdownEl.classList.add('hidden');
+        showdownEl.classList.remove('flex');
+        phaseBadge.textContent = 'Tournament Setup';
+        phaseBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-purple-500/20 text-purple-300 border border-purple-500/30';
+        roundCounter.textContent = `${state.tournament.playerCount} Players`;
+        renderTournamentSetup();
       } else {
-        document.getElementById('draft-stage').classList.add('hidden');
-        document.getElementById('showdown-stage').classList.remove('hidden');
-        document.getElementById('showdown-stage').classList.add('flex');
-        phaseBadge.textContent = 'Battle Showdown';
-        phaseBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30';
-        roundCounter.innerHTML = `5v5 Ranked Clash`;
-        renderShowdownStage();
+        setupEl.classList.add('hidden');
+        setupEl.classList.remove('flex');
+        if (state.mode === 'tournament') {
+          bracketEl.classList.remove('hidden');
+          bracketEl.classList.add('flex');
+          renderTournamentBracket();
+        } else {
+          bracketEl.classList.add('hidden');
+          bracketEl.classList.remove('flex');
+        }
+
+        if (state.phase === 'drafting') {
+          draftEl.classList.remove('hidden');
+          showdownEl.classList.add('hidden');
+          showdownEl.classList.remove('flex');
+          phaseBadge.textContent = 'Bidding Phase';
+          phaseBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-red-500/20 text-red-400 border border-red-500/30';
+          roundCounter.innerHTML = `Character <span class="text-white">${Math.min(10, state.roundIndex + 1)}</span> of <span class="text-white">10</span>`;
+          renderDraftStage();
+        } else {
+          draftEl.classList.add('hidden');
+          showdownEl.classList.remove('hidden');
+          showdownEl.classList.add('flex');
+          phaseBadge.textContent = 'Battle Showdown';
+          phaseBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30';
+          roundCounter.innerHTML = `5v5 Ranked Clash`;
+          renderShowdownStage();
+        }
       }
 
       if (window.lucide) lucide.createIcons();
@@ -1016,17 +1329,25 @@
       document.getElementById('btn-reveal-next').classList.toggle('opacity-40', allRevealed);
 
       const finalCard = document.getElementById('final-winner-card');
+      const nextMatchBtn = document.getElementById('btn-t-next-match');
       if (allRevealed) {
         finalCard.classList.remove('hidden');
-        const p2Label = state.mode === 'ai' ? 'AI Rival' : 'Player 2';
+        const p1Label = getP1Label();
+        const p2Label = getP2Label();
         const winnerTitle = p1Score > p2Score
-          ? `Player 1 Wins ${p1Score} - ${p2Score}!`
+          ? `${p1Label} Wins ${p1Score} - ${p2Score}!`
           : `${p2Label} Wins ${p2Score} - ${p1Score}!`;
         document.getElementById('final-winner-title').textContent = winnerTitle;
         document.getElementById('final-winner-sub').textContent =
-          `Remaining Budgets: Player 1 (${state.p1.budget} CR) vs ${p2Label} (${state.p2.budget} CR).`;
+          `Remaining Budgets: ${p1Label} (${state.p1.budget} CR) vs ${p2Label} (${state.p2.budget} CR).`;
+        if (state.mode === 'tournament' && !state.tournament.champion) {
+          nextMatchBtn.classList.remove('hidden');
+        } else {
+          nextMatchBtn.classList.add('hidden');
+        }
       } else {
         finalCard.classList.add('hidden');
+        nextMatchBtn.classList.add('hidden');
       }
     }
 
@@ -1070,6 +1391,26 @@
         state.mode = '2p';
         startNewGame();
       }
+    });
+
+    document.getElementById('btn-mode-tournament').addEventListener('click', () => {
+      if (state.mode !== 'tournament') {
+        state.mode = 'tournament';
+        startNewGame();
+      }
+    });
+
+    document.querySelectorAll('.t-count-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tournament.playerCount = Number(btn.dataset.count);
+        renderTournamentSetup();
+      });
+    });
+
+    document.getElementById('btn-start-tournament').addEventListener('click', startTournament);
+    document.getElementById('btn-reset-tournament').addEventListener('click', startNewGame);
+    document.getElementById('btn-t-next-match').addEventListener('click', () => {
+      advanceToNextPlayableMatch(true);
     });
 
     document.getElementById('btn-new-game').addEventListener('click', startNewGame);
