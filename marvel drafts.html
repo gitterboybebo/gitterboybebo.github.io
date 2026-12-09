@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<title>My Page Title</title>
+<meta name="description" content="Short description shown on the card." />
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marvel Drafts — Bid &amp; Battle Arena</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #090c12;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    .comic-card {
+      background: linear-gradient(145deg, rgba(24, 31, 46, 0.95), rgba(13, 17, 26, 0.98));
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.65);
+    }
+    .hero-glow {
+      box-shadow: 0 0 40px -10px var(--hero-color, #e62429);
+    }
+    .pulse-ring {
+      animation: pulseRing 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { opacity: 0.9; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.03); }
+    }
+    .duel-reveal {
+      animation: duelPop 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes duelPop {
+      0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f141e; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0b0f17]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-[#E62429] flex items-center justify-center font-black text-white text-lg tracking-tighter shadow-lg shadow-red-600/30">
+          M
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none">
+            MARVEL <span class="text-[#E62429]">DRAFTS</span>
+          </h1>
+          <p class="text-[11px] text-slate-400 font-medium mt-0.5">10-Hero Auction &bull; Top-5 Power Clash</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Mode Selector -->
+        <div class="inline-flex rounded-lg bg-slate-900 p-1 border border-slate-800" role="group" aria-label="Game Mode">
+          <button id="btn-mode-ai" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md transition-all">
+            1P vs AI
+          </button>
+          <button id="btn-mode-2p" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-md transition-all">
+            2P Local
+          </button>
+        </div>
+
+        <!-- Global Power List Button -->
+        <button id="btn-open-rankings" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-semibold border border-slate-700/80 transition-colors">
+          <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+          <span>Global Power List</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="btn-sound" type="button" title="Toggle Sound" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700/80 transition-colors">
+          <i id="icon-sound" data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+
+        <!-- New Game -->
+        <button id="btn-new-game" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#E62429] hover:bg-red-600 text-white text-xs font-bold shadow-md shadow-red-900/30 transition-colors">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>New Draft</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 flex flex-col gap-5">
+
+    <!-- Status Banner / Toast -->
+    <div id="status-banner" class="rounded-xl px-4 py-2.5 bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2">
+        <span id="phase-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-red-500/20 text-red-400 border border-red-500/30">
+          Bidding Phase
+        </span>
+        <span id="status-message" class="text-slate-200 font-medium">
+          Place your bid! Both bids are visible live during the auction.
+        </span>
+      </div>
+      <div id="round-counter" class="text-xs font-bold text-slate-400">
+        Character <span class="text-white">1</span> of <span class="text-white">10</span>
+      </div>
+    </div>
+
+    <!-- DRAFTING STAGE -->
+    <section id="draft-stage" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left: Player 1 Team & Controls -->
+      <div class="lg:col-span-3 order-2 lg:order-1 comic-card rounded-2xl p-4 flex flex-col gap-3 border-t-2 border-t-sky-400">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Team 1</span>
+            <h2 class="text-base font-extrabold text-white" id="p1-name">Player 1</h2>
+          </div>
+          <div class="text-right">
+            <span class="text-[11px] text-slate-400 block">Budget</span>
+            <span id="p1-budget" class="text-lg font-black text-emerald-400">100</span>
+            <span class="text-[11px] text-slate-400">CR</span>
+          </div>
+        </div>
+
+        <!-- P1 Roster Slots (5) -->
+        <div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+            <span>Roster</span>
+            <span id="p1-slots-label" class="font-semibold text-slate-300">0 / 5</span>
+          </div>
+          <div id="p1-roster" class="flex flex-col gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Center: Active Character Spotlight & Live Bidding Arena -->
+      <div class="lg:col-span-6 order-1 lg:order-2 flex flex-col gap-4">
+        <!-- Spotlight Card -->
+        <div id="spotlight-card" class="comic-card rounded-2xl p-5 relative overflow-hidden hero-glow transition-all duration-300">
+          <div class="absolute top-0 right-0 w-44 h-44 opacity-10 pointer-events-none -mr-8 -mt-8" id="spotlight-bg-crest"></div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-5 relative z-10">
+            <!-- Character Crest / Portrait -->
+            <div id="spotlight-avatar" class="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl flex items-center justify-center shrink-0 border-2 shadow-xl relative">
+            </div>
+
+            <!-- Character Info -->
+            <div class="flex-1 text-center sm:text-left">
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1.5">
+                <span id="char-tier-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  Cosmic Tier
+                </span>
+                <span id="char-affiliation" class="text-xs font-medium text-slate-400">
+                  Avengers
+                </span>
+              </div>
+              <h2 id="char-name" class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                Thor
+              </h2>
+              <p id="char-alias" class="text-xs font-semibold text-slate-400 mt-0.5">
+                God of Thunder
+              </p>
+              <p id="char-blurb" class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+                Wields Mjolnir and commands storm and lightning across the Nine Realms.
+              </p>
+            </div>
+          </div>
+
+          <!-- Live Revealed Bids Bar -->
+          <div class="mt-5 pt-4 border-t border-slate-800/90 grid grid-cols-2 gap-3">
+            <!-- P1 Current Bid -->
+            <div id="p1-bid-box" class="rounded-xl p-3 bg-sky-950/30 border border-sky-500/30 text-center transition-all">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Player 1 Bid</div>
+              <div class="mt-1 flex items-baseline justify-center gap-1">
+                <span id="p1-current-bid" class="text-2xl font-black text-white">0</span>
+                <span class="text-xs text-slate-400 font-semibold">CR</span>
+              </div>
+              <div id="p1-bid-status" class="text-[11px] font-semibold text-slate-400 mt-0.5">Active</div>
+            </div>
+
+            <!-- P2 / AI Current Bid -->
+            <div id="p2-bid-box" class="rounded-xl p-3 bg-rose-950/30 border border-rose-500/30 text-center transition-all">
+              <div id="p2-bid-title" class="text-[11px] font-bold uppercase tracking-wider text-rose-400">AI Bid</div>
+              <div class="mt-1 flex items-baseline justify-center gap-1">
+                <span id="p2-current-bid" class="text-2xl font-black text-white">0</span>
+                <span class="text-xs text-slate-400 font-semibold">CR</span>
+              </div>
+              <div id="p2-bid-status" class="text-[11px] font-semibold text-slate-400 mt-0.5">Thinking...</div>
+            </div>
+          </div>
+
+          <!-- Bidding Controls -->
+          <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3" id="bidding-controls-wrap">
+            <!-- P1 Controls -->
+            <div id="p1-controls" class="rounded-xl p-3 bg-slate-900/80 border border-slate-800 flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-sky-400">Player 1 Controls</span>
+                <button id="p1-reset-bid" type="button" class="text-[11px] text-slate-400 hover:text-white underline">Reset</button>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button data-p="1" data-inc="1" type="button" class="bid-inc-btn py-1.5 rounded-lg bg-slate-800 hover:bg-sky-600/40 border border-slate-700 text-xs font-bold text-white transition-colors">+1</button>
+                <button data-p="1" data-inc="5" type="button" class="bid-inc-btn py-1.5 rounded-lg bg-slate-800 hover:bg-sky-600/40 border border-slate-700 text-xs font-bold text-white transition-colors">+5</button>
+                <button data-p="1" data-inc="10" type="button" class="bid-inc-btn py-1.5 rounded-lg bg-slate-800 hover:bg-sky-600/40 border border-slate-700 text-xs font-bold text-white transition-colors">+10</button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 mt-0.5">
+                <button id="p1-lock-btn" type="button" class="py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold transition-colors">
+                  Lock Bid
+                </button>
+                <button id="p1-pass-btn" type="button" class="py-2 rounded-lg bg-slate-800 hover:bg-rose-900/60 border border-slate-700 text-slate-300 hover:text-rose-200 text-xs font-bold transition-colors">
+                  Pass
+                </button>
+              </div>
+            </div>
+
+            <!-- P2 Controls (shown in 2P mode) / AI Panel (shown in 1P mode) -->
+            <div id="p2-controls" class="rounded-xl p-3 bg-slate-900/80 border border-slate-800 flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-rose-400">Player 2 Controls</span>
+                <button id="p2-reset-bid" type="button" class="text-[11px] text-slate-400 hover:text-white underline">Reset</button>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button data-p="2" data-inc="1" type="button" class="bid-inc-btn py-1.5 rounded-lg bg-slate-800 hover:bg-rose-600/40 border border-slate-700 text-xs font-bold text-white transition-colors">+1</button>
+                <button data-p="2" data-inc="5" type="button" class="bid-inc-btn py-1.5 rounded-lg bg-slate-800 hover:bg-rose-600/40 border border-slate-700 text-xs font-bold text-white transition-colors">+5</button>
+                <button data-p="2" data-inc="10" type="button" class="bid-inc-btn py-1.5 rounded-lg bg-slate-800 hover:bg-rose-600/40 border border-slate-700 text-xs font-bold text-white transition-colors">+10</button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 mt-0.5">
+                <button id="p2-lock-btn" type="button" class="py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold transition-colors">
+                  Lock Bid
+                </button>
+                <button id="p2-pass-btn" type="button" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-bold transition-colors">
+                  Pass
+                </button>
+              </div>
+            </div>
+
+            <div id="ai-info-panel" class="hidden rounded-xl p-3 bg-slate-900/80 border border-slate-800 flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-rose-400 flex items-center gap-1.5">
+                  <i data-lucide="cpu" class="w-3.5 h-3.5"></i> AI Strategist
+                </span>
+                <span id="ai-style-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300">Live Counter-Bid</span>
+              </div>
+              <p id="ai-commentary" class="text-xs text-slate-300 leading-relaxed">
+                Evaluating character strength and remaining budget...
+              </p>
+              <div class="text-[11px] text-slate-400">
+                Raise your bid or lock in to challenge the AI.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upcoming / Draft Log Strip -->
+        <div class="comic-card rounded-xl p-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Draft Progress (10 Characters)</span>
+            <span id="pool-remaining-label" class="text-[11px] text-slate-400"></span>
+          </div>
+          <div id="draft-strip" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Right: Player 2 / AI Team -->
+      <div class="lg:col-span-3 order-3 comic-card rounded-2xl p-4 flex flex-col gap-3 border-t-2 border-t-rose-500">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-rose-400">Team 2</span>
+            <h2 class="text-base font-extrabold text-white" id="p2-name">AI Rival</h2>
+          </div>
+          <div class="text-right">
+            <span class="text-[11px] text-slate-400 block">Budget</span>
+            <span id="p2-budget" class="text-lg font-black text-emerald-400">100</span>
+            <span class="text-[11px] text-slate-400">CR</span>
+          </div>
+        </div>
+
+        <!-- P2 Roster Slots (5) -->
+        <div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+            <span>Roster</span>
+            <span id="p2-slots-label" class="font-semibold text-slate-300">0 / 5</span>
+          </div>
+          <div id="p2-roster" class="flex flex-col gap-1.5"></div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- SHOWDOWN / BATTLE STAGE (Hidden until 10 characters drafted) -->
+    <section id="showdown-stage" class="hidden flex-col gap-5">
+      <!-- Scoreboard Header -->
+      <div class="comic-card rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 border-t-2 border-t-amber-400">
+        <div class="text-center sm:text-left">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Post-Draft Showdown</span>
+          <h2 class="text-xl sm:text-2xl font-black text-white mt-0.5">Ranked Head-to-Head Clash</h2>
+          <p class="text-xs text-slate-400 mt-1">
+            Each team is sorted from Strongest (#1) to Weakest (#5) using the Global Power List.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-5 bg-slate-900/90 px-5 py-3 rounded-xl border border-slate-800">
+          <div class="text-center">
+            <div id="sb-p1-name" class="text-[11px] font-bold uppercase text-sky-400">Player 1</div>
+            <div id="sb-p1-score" class="text-3xl font-black text-white">0</div>
+          </div>
+          <div class="text-sm font-black text-slate-500">VS</div>
+          <div class="text-center">
+            <div id="sb-p2-name" class="text-[11px] font-bold uppercase text-rose-400">AI Rival</div>
+            <div id="sb-p2-score" class="text-3xl font-black text-white">0</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button id="btn-reveal-next" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-lg shadow-amber-500/20 transition-colors">
+            Reveal Next Duel
+          </button>
+          <button id="btn-reveal-all" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold border border-slate-700 transition-colors">
+            Reveal All
+          </button>
+        </div>
+      </div>
+
+      <!-- Final Winner Callout -->
+      <div id="final-winner-card" class="hidden rounded-2xl p-5 bg-gradient-to-r from-amber-500/20 via-red-500/15 to-sky-500/20 border border-amber-400/40 text-center">
+        <div class="text-xs font-bold uppercase tracking-widest text-amber-300">Final Verdict</div>
+        <h3 id="final-winner-title" class="text-2xl sm:text-3xl font-black text-white mt-1">Player 1 Wins 3 - 2!</h3>
+        <p id="final-winner-sub" class="text-xs sm:text-sm text-slate-300 mt-1"></p>
+      </div>
+
+      <!-- 5 Matchup Rows -->
+      <div id="matchups-container" class="flex flex-col gap-3"></div>
+    </section>
+
+  </main>
+
+  <!-- Global Power List Modal -->
+  <div id="rankings-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="comic-card rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden border border-slate-700">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-black text-white flex items-center gap-2">
+            <i data-lucide="trophy" class="w-5 h-5 text-amber-400"></i>
+            Global Power List (Strongest &rarr; Weakest)
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">
+            All 28 Marvel characters ranked #1 to #28. Highlighted heroes are in this game's 10-character draft.
+          </p>
+        </div>
+        <button id="btn-close-rankings" type="button" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="rankings-list" class="p-4 overflow-y-auto flex flex-col gap-2"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. GLOBAL MARVEL POWER LIST (Strictly ordered Strongest #1 -> Weakest #28)
+    // =========================================================================
+    const GLOBAL_POWER_LIST = [
+      { id: 'scarlet-witch', name: 'Scarlet Witch', alias: 'Wanda Maximoff', affiliation: 'Avengers / Mystic', tier: 'Omega', color: '#e11d48', symbol: 'hex', blurb: 'Reality-warping Chaos Magic capable of rewriting the multiverse.' },
+      { id: 'phoenix', name: 'Jean Grey (Phoenix)', alias: 'Avatar of the Phoenix Force', affiliation: 'X-Men', tier: 'Cosmic', color: '#f97316', symbol: 'flame', blurb: 'Limitless telepathy, telekinesis, and cosmic resurrection fire.' },
+      { id: 'silver-surfer', name: 'Silver Surfer', alias: 'Norrin Radd', affiliation: 'Cosmic', tier: 'Cosmic', color: '#94a3b8', symbol: 'surf', blurb: 'Wields the Power Cosmic, faster-than-light travel, and matter manipulation.' },
+      { id: 'thor', name: 'Thor Odinson', alias: 'God of Thunder', affiliation: 'Avengers', tier: 'Godlike', color: '#38bdf8', symbol: 'hammer', blurb: 'Asgardian storm god wielding Mjolnir and Stormbreaker.' },
+      { id: 'captain-marvel', name: 'Captain Marvel', alias: 'Carol Danvers', affiliation: 'Avengers / Starforce', tier: 'Cosmic', color: '#eab308', symbol: 'star', blurb: 'Binary cosmic energy absorption, photon blasts, and orbital flight.' },
+      { id: 'doctor-strange', name: 'Doctor Strange', alias: 'Sorcerer Supreme', affiliation: 'Masters of the Mystic Arts', tier: 'Mystic', color: '#8b5cf6', symbol: 'eye', blurb: 'Master of dimensional magic, time manipulation, and arcane shields.' },
+      { id: 'sentry', name: 'Sentry', alias: 'Robert Reynolds', affiliation: 'Avengers', tier: 'Powerhouse', color: '#facc15', symbol: 'sun', blurb: 'Possesses the power of a million exploding suns.' },
+      { id: 'hulk', name: 'The Hulk', alias: 'Bruce Banner', affiliation: 'Avengers', tier: 'Powerhouse', color: '#22c55e', symbol: 'fist', blurb: 'Unmatched physical strength that scales infinitely with rage.' },
+      { id: 'magneto', name: 'Magneto', alias: 'Erik Lehnsherr', affiliation: 'Brotherhood / X-Men', tier: 'Omega', color: '#a855f7', symbol: 'magnet', blurb: 'Commands electromagnetic fields at planetary scale.' },
+      { id: 'thanos', name: 'Thanos', alias: 'The Mad Titan', affiliation: 'Black Order', tier: 'Titan', color: '#7e22ce', symbol: 'gauntlet', blurb: 'Genius tactician with Eternal durability and cosmic might.' },
+      { id: 'vision', name: 'Vision', alias: 'Synthezoid', affiliation: 'Avengers', tier: 'High', color: '#10b981', symbol: 'gem', blurb: 'Vibranium body, density phasing, and solar-beam projection.' },
+      { id: 'iron-man', name: 'Iron Man', alias: 'Tony Stark', affiliation: 'Avengers', tier: 'Tech', color: '#dc2626', symbol: 'arc', blurb: 'Bleeding-edge nanotech armor with genius-level tactical AI.' },
+      { id: 'storm', name: 'Storm', alias: 'Ororo Munroe', affiliation: 'X-Men', tier: 'Omega', color: '#60a5fa', symbol: 'bolt', blurb: 'Atmokinetic mutant goddess controlling hurricanes and lightning.' },
+      { id: 'doctor-doom', name: 'Doctor Doom', alias: 'Victor von Doom', affiliation: 'Latveria', tier: 'Mastermind', color: '#16a34a', symbol: 'mask', blurb: 'Combines Tony-level armor, Strange-level sorcery, and supreme intellect.' },
+      { id: 'ghost-rider', name: 'Ghost Rider', alias: 'Johnny Blaze', affiliation: 'Midnight Suns', tier: 'Mystic', color: '#fb923c', symbol: 'skull', blurb: 'Hellfire chains and the soul-burning Penance Stare.' },
+      { id: 'spider-man', name: 'Spider-Man', alias: 'Peter Parker', affiliation: 'Avengers / Web-Warriors', tier: 'Hero', color: '#ef4444', symbol: 'web', blurb: 'Precognitive Spider-Sense, super agility, and web-shooting genius.' },
+      { id: 'venom', name: 'Venom', alias: 'Eddie Brock', affiliation: 'Symbiote', tier: 'Anti-Hero', color: '#475569', symbol: 'fang', blurb: 'Klyntar symbiote granting shapeshifting, tendrils, and brute power.' },
+      { id: 'black-panther', name: 'Black Panther', alias: 'T\'Challa', affiliation: 'Wakanda / Avengers', tier: 'Hero', color: '#6366f1', symbol: 'claw', blurb: 'Heart-Shaped Herb enhancements and kinetic-absorbing Vibranium suit.' },
+      { id: 'wolverine', name: 'Wolverine', alias: 'Logan', affiliation: 'X-Men', tier: 'Brawler', color: '#f59e0b', symbol: 'claws', blurb: 'Adamantium skeleton, razor claws, and relentless healing factor.' },
+      { id: 'captain-america', name: 'Captain America', alias: 'Steve Rogers', affiliation: 'Avengers', tier: 'Tactician', color: '#2563eb', symbol: 'shield', blurb: 'Super-soldier peak physiology and unbreakable Vibranium shield.' },
+      { id: 'deadpool', name: 'Deadpool', alias: 'Wade Wilson', affiliation: 'X-Force', tier: 'Merc', color: '#b91c1c', symbol: 'swords', blurb: 'Unpredictable combatant with near-immortal regeneration.' },
+      { id: 'loki', name: 'Loki', alias: 'God of Mischief', affiliation: 'Asgard', tier: 'Mystic', color: '#15803d', symbol: 'horns', blurb: 'Master illusionist, shapeshifter, and frost-giant sorcerer.' },
+      { id: 'ant-man', name: 'Ant-Man', alias: 'Scott Lang', affiliation: 'Avengers', tier: 'Tech', color: '#f43f5e', symbol: 'shrink', blurb: 'Pym Particle size manipulation from sub-atomic to Giant-Man.' },
+      { id: 'star-lord', name: 'Star-Lord', alias: 'Peter Quill', affiliation: 'Guardians of the Galaxy', tier: 'Tactician', color: '#d97706', symbol: 'visor', blurb: 'Elemental blasters, jet-boots, and cosmic outlaw cunning.' },
+      { id: 'daredevil', name: 'Daredevil', alias: 'Matt Murdock', affiliation: 'Defenders', tier: 'Street', color: '#991b1b', symbol: 'radar', blurb: 'Radar-sense acrobat and fearless martial arts master.' },
+      { id: 'winter-soldier', name: 'Winter Soldier', alias: 'Bucky Barnes', affiliation: 'Thunderbolts', tier: 'Street', color: '#64748b', symbol: 'bionic', blurb: 'Cybernetic arm, elite marksmanship, and black-ops training.' },
+      { id: 'black-widow', name: 'Black Widow', alias: 'Natasha Romanoff', affiliation: 'Avengers / S.H.I.E.L.D.', tier: 'Spy', color: '#e11d48', symbol: 'hourglass', blurb: 'World-class espionage, Widow\'s Bite gauntlets, and martial arts.' },
+      { id: 'hawkeye', name: 'Hawkeye', alias: 'Clint Barton', affiliation: 'Avengers', tier: 'Marksman', color: '#7c3aed', symbol: 'arrow', blurb: 'Unerring trick-arrow precision and battlefield awareness.' }
+    ].map((c, idx) => ({ ...c, globalRank: idx + 1 }));
+
+    // =========================================================================
+    // 2. SOUND ENGINE (Web Audio API, no external files)
+    // =========================================================================
+    const SoundFX = {
+      muted: false,
+      ctx: null,
+      ensureCtx() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      play(freq, duration = 0.08, type = 'sine', vol = 0.08) {
+        if (this.muted) return;
+        this.ensureCtx();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+        gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + duration);
+      },
+      bid() { this.play(520, 0.06, 'triangle', 0.07); },
+      winChar() {
+        this.play(523.25, 0.1, 'triangle', 0.08);
+        setTimeout(() => this.play(659.25, 0.14, 'triangle', 0.08), 70);
+      },
+      clash() {
+        this.play(220, 0.12, 'sawtooth', 0.06);
+        setTimeout(() => this.play(440, 0.15, 'triangle', 0.08), 80);
+      },
+      victory() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => this.play(f, 0.22, 'triangle', 0.09), i * 110);
+        });
+      }
+    };
+
+    // =========================================================================
+    // 3. GAME STATE
+    // =========================================================================
+    const state = {
+      mode: 'ai', // 'ai' or '2p'
+      phase: 'drafting', // 'drafting' | 'showdown'
+      pool: [], // 10 shuffled characters for this game
+      roundIndex: 0, // 0..9
+      history: [], // { char, winner: 1|2, price: number }
+      p1: { budget: 100, team: [], bid: 0, locked: false, passed: false },
+      p2: { budget: 100, team: [], bid: 0, locked: false, passed: false },
+      aiTargetBid: 0,
+      aiMessage: '',
+      matchups: [],
+      revealedCount: 0
+    };
+
+    // =========================================================================
+    // 4. SVG EMBLEM GENERATOR
+    // =========================================================================
+    function getHeroSVG(char, sizeClass = 'w-16 h-16') {
+      const icons = {
+        hex: '<polygon points="12,2 21,7 21,17 12,22 3,17 3,7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="currentColor"/>',
+        flame: '<path d="M12 2c1 4-2 6-2 10a4 4 0 0 0 8 0c0-3-2-5-2-8 3 2 5 6 5 10a9 9 0 1 1-18 0c0-5 4-9 9-12z" fill="currentColor"/>',
+        surf: '<ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-25 12 12)" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/>',
+        hammer: '<rect x="5" y="4" width="14" height="7" rx="1.5" fill="currentColor"/><line x1="12" y1="11" x2="12" y2="21" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+        star: '<polygon points="12,2 15,9 22,9 16.5,14 18.5,21 12,17 5.5,21 7.5,14 2,9 9,9" fill="currentColor"/>',
+        eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
+        sun: '<circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+        fist: '<rect x="5" y="6" width="14" height="12" rx="3" fill="currentColor"/><line x1="9" y1="6" x2="9" y2="11" stroke="#090c12" stroke-width="1.5"/><line x1="13" y1="6" x2="13" y2="11" stroke="#090c12" stroke-width="1.5"/>',
+        magnet: '<path d="M6 4v8a6 6 0 0 0 12 0V4h-3v8a3 3 0 0 1-6 0V4H6z" fill="currentColor"/>',
+        gauntlet: '<path d="M7 11V5a1.5 1.5 0 0 1 3 0v4m0-4V4a1.5 1.5 0 0 1 3 0v5m0-4a1.5 1.5 0 0 1 3 0v6l1.5 1.5a2 2 0 0 1 .5 1.5v3a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5v-6z" fill="none" stroke="currentColor" stroke-width="2"/>',
+        gem: '<polygon points="12,3 20,12 12,21 4,12" fill="currentColor"/>',
+        arc: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><polygon points="12,7 16,15 8,15" fill="currentColor"/>',
+        bolt: '<polygon points="13,2 4,14 11,14 10,22 20,10 13,10" fill="currentColor"/>',
+        mask: '<path d="M5 7c0-2 3-4 7-4s7 2 7 4v6c0 5-3 8-7 8s-7-3-7-8V7z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.5" cy="11" r="1.5" fill="currentColor"/><circle cx="14.5" cy="11" r="1.5" fill="currentColor"/>',
+        skull: '<circle cx="12" cy="10" r="6" fill="currentColor"/><rect x="9" y="15" width="6" height="4" rx="1" fill="currentColor"/><circle cx="10" cy="10" r="1.3" fill="#090c12"/><circle cx="14" cy="10" r="1.3" fill="#090c12"/>',
+        web: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7" stroke="currentColor" stroke-width="1.5"/>',
+        fang: '<path d="M4 8c4 4 12 4 16 0-1 7-4 11-8 11S5 15 4 8z" fill="currentColor"/>',
+        claw: '<path d="M6 4l2 16M12 3l0 18M18 4l-2 16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>',
+        claws: '<path d="M5 5l5 14M10 4l4 15M15 5l4 14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>',
+        shield: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="currentColor"/>',
+        swords: '<path d="M5 19L19 5M19 19L5 5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>',
+        horns: '<path d="M5 4c0 6 3 9 7 9s7-3 7-9c0 8-3 14-7 16-4-2-7-8-7-16z" fill="currentColor"/>',
+        shrink: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="3" fill="currentColor"/>',
+        visor: '<rect x="4" y="8" width="16" height="7" rx="3" fill="currentColor"/><line x1="7" y1="11.5" x2="17" y2="11.5" stroke="#090c12" stroke-width="2"/>',
+        radar: '<circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M7 7a7 7 0 0 1 10 0M4 4a11 11 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+        bionic: '<circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><polygon points="12,7 13.5,10.5 17,10.5 14,12.8 15,16.5 12,14.2 9,16.5 10,12.8 7,10.5 10.5,10.5" fill="currentColor"/>',
+        hourglass: '<polygon points="7,4 17,4 12,12" fill="currentColor"/><polygon points="7,20 17,20 12,12" fill="currentColor"/>',
+        arrow: '<line x1="4" y1="20" x2="19" y2="5" stroke="currentColor" stroke-width="2.5"/><polyline points="11,5 19,5 19,13" fill="none" stroke="currentColor" stroke-width="2.5"/>'
+      };
+      const path = icons[char.symbol] || icons.star;
+      return `<svg viewBox="0 0 24 24" class="${sizeClass}" style="color: ${char.color}">${path}</svg>`;
+    }
+
+    // =========================================================================
+    // 5. CORE DRAFT & AI LOGIC
+    // =========================================================================
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startNewGame() {
+      state.phase = 'drafting';
+      state.pool = shuffle(GLOBAL_POWER_LIST).slice(0, 10);
+      state.roundIndex = 0;
+      state.history = [];
+      state.p1 = { budget: 100, team: [], bid: 0, locked: false, passed: false };
+      state.p2 = { budget: 100, team: [], bid: 0, locked: false, passed: false };
+      state.matchups = [];
+      state.revealedCount = 0;
+
+      prepareRound();
+      render();
+    }
+
+    function computeAITargetBid(char) {
+      const slotsLeft = 5 - state.p2.team.length;
+      if (slotsLeft <= 0) return 0;
+
+      const strength = (GLOBAL_POWER_LIST.length + 1 - char.globalRank) / GLOBAL_POWER_LIST.length;
+      const avgBudgetPerSlot = state.p2.budget / slotsLeft;
+      const multiplier = 0.45 + strength * 1.15;
+      const jitter = 0.85 + Math.random() * 0.3;
+      let target = Math.round(avgBudgetPerSlot * multiplier * jitter);
+      target = Math.max(0, Math.min(state.p2.budget, target));
+      return target;
+    }
+
+    function prepareRound() {
+      if (state.roundIndex >= 10) {
+        enterShowdown();
+        return;
+      }
+      const char = state.pool[state.roundIndex];
+      state.p1.bid = 0;
+      state.p1.locked = false;
+      state.p1.passed = state.p1.team.length >= 5;
+
+      state.p2.bid = 0;
+      state.p2.locked = false;
+      state.p2.passed = state.p2.team.length >= 5;
+
+      if (state.mode === 'ai') {
+        if (state.p2.passed) {
+          state.aiTargetBid = 0;
+          state.aiMessage = 'Team 2 is full (5/5). AI automatically passes.';
+        } else {
+          state.aiTargetBid = computeAITargetBid(char);
+          const opener = state.aiTargetBid >= 8 ? Math.min(state.aiTargetBid, Math.max(2, Math.floor(state.aiTargetBid * 0.35))) : (state.aiTargetBid > 0 ? 1 : 0);
+          state.p2.bid = opener;
+          state.aiMessage = opener > 0
+            ? `AI opens the bidding at ${opener} CR.`
+            : `AI is holding at 0 CR to see your move.`;
+        }
+      }
+
+      if (state.p1.passed && !state.p2.passed && state.mode === 'ai') {
+        resolveRound(2, 0);
+      }
+    }
+
+    function updateAIBidResponse() {
+      if (state.mode !== 'ai' || state.phase !== 'drafting') return;
+      if (state.p2.team.length >= 5) {
+        state.p2.passed = true;
+        state.p2.bid = 0;
+        return;
+      }
+
+      const p1Bid = state.p1.bid;
+      if (state.p1.passed) {
+        state.p2.locked = true;
+        state.aiMessage = `You passed — AI claims ${state.pool[state.roundIndex].name} for ${state.p2.bid} CR.`;
+        return;
+      }
+
+      if (p1Bid < state.aiTargetBid && p1Bid + 1 <= state.p2.budget) {
+        const jump = p1Bid + 5 <= state.aiTargetBid ? Math.min(state.aiTargetBid, p1Bid + 3) : p1Bid + 1;
+        state.p2.bid = Math.min(state.p2.budget, jump);
+        state.p2.passed = false;
+        state.p2.locked = false;
+        state.aiMessage = `AI raises to ${state.p2.bid} CR!`;
+      } else if (p1Bid === state.p2.bid && state.p2.bid < state.aiTargetBid && state.p2.bid + 1 <= state.p2.budget) {
+        state.p2.bid += 1;
+        state.p2.passed = false;
+        state.aiMessage = `AI edges ahead to ${state.p2.bid} CR.`;
+      } else if (p1Bid > state.p2.bid) {
+        state.p2.passed = true;
+        state.aiMessage = `Too rich! AI passes at ${state.p2.bid} CR.`;
+      } else {
+        state.aiMessage = `AI holds at ${state.p2.bid} CR.`;
+      }
+    }
+
+    function adjustBid(playerNum, delta) {
+      if (state.phase !== 'drafting') return;
+      const p = playerNum === 1 ? state.p1 : state.p2;
+      if (p.passed || p.team.length >= 5) return;
+
+      const next = Math.max(0, Math.min(p.budget, p.bid + delta));
+      p.bid = next;
+      p.locked = false;
+      SoundFX.bid();
+
+      if (state.mode === 'ai' && playerNum === 1) {
+        updateAIBidResponse();
+      }
+      render();
+    }
+
+    function resetBid(playerNum) {
+      if (state.phase !== 'drafting') return;
+      const p = playerNum === 1 ? state.p1 : state.p2;
+      if (p.passed || p.team.length >= 5) return;
+      p.bid = 0;
+      p.locked = false;
+      SoundFX.bid();
+      if (state.mode === 'ai' && playerNum === 1) {
+        updateAIBidResponse();
+      }
+      render();
+    }
+
+    function lockBid(playerNum) {
+      if (state.phase !== 'drafting') return;
+      const p = playerNum === 1 ? state.p1 : state.p2;
+      if (p.passed || p.team.length >= 5) return;
+
+      p.locked = true;
+      SoundFX.bid();
+
+      if (state.mode === 'ai' && playerNum === 1) {
+        updateAIBidResponse();
+        if (state.p2.passed || state.p1.bid > state.p2.bid) {
+          resolveRound(1, state.p1.bid);
+          return;
+        } else if (state.p2.bid > state.p1.bid) {
+          state.p1.locked = false;
+          setStatus(`AI outbid you with ${state.p2.bid} CR! Raise your bid or Pass.`);
+          render();
+          return;
+        } else {
+          if (state.p2.bid < state.aiTargetBid && state.p2.bid + 1 <= state.p2.budget) {
+            state.p2.bid += 1;
+            state.p1.locked = false;
+            setStatus(`AI broke the tie with ${state.p2.bid} CR! Raise or Pass.`);
+            render();
+            return;
+          } else {
+            resolveRound(1, state.p1.bid);
+            return;
+          }
+        }
+      }
+
+      check2PResolution();
+    }
+
+    function passBid(playerNum) {
+      if (state.phase !== 'drafting') return;
+      const p = playerNum === 1 ? state.p1 : state.p2;
+      if (p.team.length >= 5) return;
+      p.passed = true;
+      p.locked = false;
+      SoundFX.bid();
+
+      if (state.mode === 'ai' && playerNum === 1) {
+        resolveRound(2, state.p2.bid);
+        return;
+      }
+
+      check2PResolution();
+    }
+
+    function check2PResolution() {
+      const p1 = state.p1;
+      const p2 = state.p2;
+
+      if (p1.passed && p2.passed) {
+        const winner = p1.team.length <= p2.team.length ? 1 : 2;
+        resolveRound(winner, 0);
+        return;
+      }
+      if (p1.passed && !p2.passed) {
+        resolveRound(2, p2.bid);
+        return;
+      }
+      if (p2.passed && !p1.passed) {
+        resolveRound(1, p1.bid);
+        return;
+      }
+      if (p1.locked && p2.locked) {
+        if (p1.bid > p2.bid) {
+          resolveRound(1, p1.bid);
+          return;
+        } else if (p2.bid > p1.bid) {
+          resolveRound(2, p2.bid);
+          return;
+        } else {
+          p1.locked = false;
+          p2.locked = false;
+          setStatus(`Tie at ${p1.bid} CR! Raise your bid or Pass to break the tie.`);
+        }
+      }
+      render();
+    }
+
+    function resolveRound(winnerNum, price) {
+      const char = state.pool[state.roundIndex];
+      const winner = winnerNum === 1 ? state.p1 : state.p2;
+
+      if (winner.team.length >= 5) {
+        const otherNum = winnerNum === 1 ? 2 : 1;
+        const other = otherNum === 1 ? state.p1 : state.p2;
+        other.team.push(char);
+        state.history.push({ char, winner: otherNum, price: 0 });
+        setStatus(`${otherNum === 1 ? 'Player 1' : (state.mode === 'ai' ? 'AI Rival' : 'Player 2')} drafted ${char.name} for 0 CR!`);
+      } else {
+        const paid = Math.min(winner.budget, price);
+        winner.budget -= paid;
+        winner.team.push(char);
+        state.history.push({ char, winner: winnerNum, price: paid });
+        const label = winnerNum === 1 ? 'Player 1' : (state.mode === 'ai' ? 'AI Rival' : 'Player 2');
+        setStatus(`${label} won ${char.name} for ${paid} CR!`);
+      }
+
+      SoundFX.winChar();
+      state.roundIndex += 1;
+      prepareRound();
+      render();
+    }
+
+    // =========================================================================
+    // 6. SHOWDOWN / RANKING LOGIC
+    // =========================================================================
+    function enterShowdown() {
+      state.phase = 'showdown';
+      const t1 = [...state.p1.team].sort((a, b) => a.globalRank - b.globalRank);
+      const t2 = [...state.p2.team].sort((a, b) => a.globalRank - b.globalRank);
+
+      state.matchups = [];
+      const count = Math.min(t1.length, t2.length);
+      for (let i = 0; i < count; i++) {
+        const c1 = t1[i];
+        const c2 = t2[i];
+        const winner = c1.globalRank < c2.globalRank ? 1 : 2;
+        state.matchups.push({ slot: i + 1, c1, c2, winner });
+      }
+      state.revealedCount = 0;
+      setStatus('Draft complete! Reveal the 5 ranked head-to-head matchups.');
+      render();
+    }
+
+    function revealNextDuel() {
+      if (state.revealedCount < state.matchups.length) {
+        state.revealedCount += 1;
+        SoundFX.clash();
+        if (state.revealedCount === state.matchups.length) {
+          triggerVictoryCheck();
+        }
+        render();
+      }
+    }
+
+    function revealAllDuels() {
+      state.revealedCount = state.matchups.length;
+      SoundFX.clash();
+      triggerVictoryCheck();
+      render();
+    }
+
+    function triggerVictoryCheck() {
+      const p1Score = state.matchups.filter(m => m.winner === 1).length;
+      const p2Score = state.matchups.filter(m => m.winner === 2).length;
+      if (p1Score !== p2Score) {
+        SoundFX.victory();
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+        }
+      }
+    }
+
+    function setStatus(msg) {
+      document.getElementById('status-message').textContent = msg;
+    }
+
+    // =========================================================================
+    // 7. RENDERING
+    // =========================================================================
+    function render() {
+      const aiBtn = document.getElementById('btn-mode-ai');
+      const p2Btn = document.getElementById('btn-mode-2p');
+      if (state.mode === 'ai') {
+        aiBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-md bg-[#E62429] text-white shadow';
+        p2Btn.className = 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white';
+      } else {
+        p2Btn.className = 'px-3 py-1.5 text-xs font-semibold rounded-md bg-[#E62429] text-white shadow';
+        aiBtn.className = 'px-3 py-1.5 text-xs font-semibold rounded-md text-slate-400 hover:text-white';
+      }
+
+      const p2Label = state.mode === 'ai' ? 'AI Rival' : 'Player 2';
+      document.getElementById('p2-name').textContent = p2Label;
+      document.getElementById('p2-bid-title').textContent = state.mode === 'ai' ? 'AI Bid' : 'Player 2 Bid';
+      document.getElementById('sb-p2-name').textContent = p2Label;
+
+      const phaseBadge = document.getElementById('phase-badge');
+      const roundCounter = document.getElementById('round-counter');
+
+      if (state.phase === 'drafting') {
+        document.getElementById('draft-stage').classList.remove('hidden');
+        document.getElementById('showdown-stage').classList.add('hidden');
+        document.getElementById('showdown-stage').classList.remove('flex');
+        phaseBadge.textContent = 'Bidding Phase';
+        phaseBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-red-500/20 text-red-400 border border-red-500/30';
+        roundCounter.innerHTML = `Character <span class="text-white">${Math.min(10, state.roundIndex + 1)}</span> of <span class="text-white">10</span>`;
+        renderDraftStage();
+      } else {
+        document.getElementById('draft-stage').classList.add('hidden');
+        document.getElementById('showdown-stage').classList.remove('hidden');
+        document.getElementById('showdown-stage').classList.add('flex');
+        phaseBadge.textContent = 'Battle Showdown';
+        phaseBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30';
+        roundCounter.innerHTML = `5v5 Ranked Clash`;
+        renderShowdownStage();
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderRoster(containerId, team) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = '';
+      for (let i = 0; i < 5; i++) {
+        const char = team[i];
+        if (char) {
+          el.innerHTML += `
+            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-900/90 border border-slate-800">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background: ${char.color}22; border: 1px solid ${char.color}55">
+                ${getHeroSVG(char, 'w-5 h-5')}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-white truncate">${char.name}</div>
+                <div class="text-[10px] text-slate-400 truncate">${char.tier} &bull; ${char.affiliation}</div>
+              </div>
+            </div>
+          `;
+        } else {
+          el.innerHTML += `
+            <div class="h-12 rounded-xl border border-dashed border-slate-800/90 bg-slate-950/40 flex items-center justify-center text-[11px] text-slate-600 font-medium">
+              Empty Slot ${i + 1}
+            </div>
+          `;
+        }
+      }
+    }
+
+    function renderDraftStage() {
+      const char = state.pool[state.roundIndex];
+      if (!char) return;
+
+      document.getElementById('p1-budget').textContent = state.p1.budget;
+      document.getElementById('p2-budget').textContent = state.p2.budget;
+      document.getElementById('p1-slots-label').textContent = `${state.p1.team.length} / 5`;
+      document.getElementById('p2-slots-label').textContent = `${state.p2.team.length} / 5`;
+      renderRoster('p1-roster', state.p1.team);
+      renderRoster('p2-roster', state.p2.team);
+
+      const card = document.getElementById('spotlight-card');
+      card.style.setProperty('--hero-color', char.color);
+      document.getElementById('spotlight-bg-crest').innerHTML = getHeroSVG(char, 'w-44 h-44');
+
+      const avatar = document.getElementById('spotlight-avatar');
+      avatar.style.background = `radial-gradient(circle at 30% 30%, ${char.color}33, #0b0f17)`;
+      avatar.style.borderColor = `${char.color}88`;
+      avatar.innerHTML = getHeroSVG(char, 'w-16 h-16');
+
+      document.getElementById('char-tier-badge').textContent = `${char.tier} Tier`;
+      document.getElementById('char-affiliation').textContent = char.affiliation;
+      document.getElementById('char-name').textContent = char.name;
+      document.getElementById('char-alias').textContent = char.alias;
+      document.getElementById('char-blurb').textContent = char.blurb;
+
+      document.getElementById('p1-current-bid').textContent = state.p1.bid;
+      document.getElementById('p2-current-bid').textContent = state.p2.bid;
+
+      const p1Status = document.getElementById('p1-bid-status');
+      p1Status.textContent = state.p1.passed ? 'PASSED' : (state.p1.locked ? 'LOCKED IN' : 'Bidding');
+      p1Status.className = `text-[11px] font-bold mt-0.5 ${state.p1.passed ? 'text-rose-400' : (state.p1.locked ? 'text-emerald-400' : 'text-sky-300')}`;
+
+      const p2Status = document.getElementById('p2-bid-status');
+      p2Status.textContent = state.p2.passed ? 'PASSED' : (state.p2.locked ? 'LOCKED IN' : (state.mode === 'ai' ? 'Live Counter' : 'Bidding'));
+      p2Status.className = `text-[11px] font-bold mt-0.5 ${state.p2.passed ? 'text-amber-400' : (state.p2.locked ? 'text-emerald-400' : 'text-rose-300')}`;
+
+      if (state.mode === 'ai') {
+        document.getElementById('p2-controls').classList.add('hidden');
+        document.getElementById('ai-info-panel').classList.remove('hidden');
+        document.getElementById('ai-commentary').textContent = state.aiMessage;
+      } else {
+        document.getElementById('p2-controls').classList.remove('hidden');
+        document.getElementById('ai-info-panel').classList.add('hidden');
+      }
+
+      const p1Full = state.p1.team.length >= 5 || state.p1.passed;
+      const p2Full = state.p2.team.length >= 5 || state.p2.passed;
+      document.querySelectorAll('#p1-controls button').forEach(b => { b.disabled = p1Full; b.classList.toggle('opacity-40', p1Full); });
+      document.querySelectorAll('#p2-controls button').forEach(b => { b.disabled = p2Full; b.classList.toggle('opacity-40', p2Full); });
+
+      const strip = document.getElementById('draft-strip');
+      strip.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const h = state.history[i];
+        if (h) {
+          const borderCol = h.winner === 1 ? 'border-sky-500/60 bg-sky-950/40' : 'border-rose-500/60 bg-rose-950/40';
+          strip.innerHTML += `
+            <div class="rounded-lg p-1.5 border ${borderCol} flex flex-col items-center text-center" title="${h.char.name} -> Team ${h.winner} (${h.price} CR)">
+              ${getHeroSVG(h.char, 'w-4 h-4')}
+              <span class="text-[9px] font-bold text-slate-300 mt-0.5">${h.price}CR</span>
+            </div>
+          `;
+        } else if (i === state.roundIndex) {
+          strip.innerHTML += `
+            <div class="rounded-lg p-1.5 border border-amber-400 bg-amber-500/10 flex flex-col items-center justify-center pulse-ring">
+              <span class="text-[10px] font-black text-amber-300">#${i + 1}</span>
+              <span class="text-[9px] text-amber-200">NOW</span>
+            </div>
+          `;
+        } else {
+          strip.innerHTML += `
+            <div class="rounded-lg p-1.5 border border-slate-800 bg-slate-900/60 flex items-center justify-center text-[10px] font-bold text-slate-600">
+              #${i + 1}
+            </div>
+          `;
+        }
+      }
+      document.getElementById('pool-remaining-label').textContent = `${10 - state.roundIndex} left`;
+    }
+
+    function renderShowdownStage() {
+      const container = document.getElementById('matchups-container');
+      container.innerHTML = '';
+
+      let p1Score = 0;
+      let p2Score = 0;
+
+      state.matchups.forEach((m, idx) => {
+        const revealed = idx < state.revealedCount;
+        if (revealed) {
+          if (m.winner === 1) p1Score++;
+          else p2Score++;
+        }
+
+        const p1Win = revealed && m.winner === 1;
+        const p2Win = revealed && m.winner === 2;
+        const slotNames = ['1st Strongest', '2nd Strongest', '3rd Strongest', '4th Strongest', '5th (Weakest)'];
+
+        container.innerHTML += `
+          <div class="comic-card rounded-2xl p-4 grid grid-cols-1 md:grid-cols-11 gap-3 items-center ${revealed ? 'duel-reveal' : 'opacity-80'}">
+            <!-- Team 1 Fighter -->
+            <div class="md:col-span-5 flex items-center justify-between gap-3 p-3 rounded-xl border ${p1Win ? 'bg-sky-500/15 border-sky-400' : 'bg-slate-900/70 border-slate-800'}">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: ${m.c1.color}22; border: 1px solid ${m.c1.color}66">
+                  ${getHeroSVG(m.c1, 'w-7 h-7')}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm font-extrabold text-white truncate">${m.c1.name}</div>
+                  <div class="text-[11px] text-slate-400">
+                    ${revealed ? `<span class="text-amber-300 font-bold">Global Rank #${m.c1.globalRank}</span>` : 'Rank Hidden Until Reveal'}
+                  </div>
+                </div>
+              </div>
+              ${p1Win ? '<span class="px-2.5 py-1 rounded-full bg-sky-500 text-slate-950 text-[10px] font-black uppercase shrink-0">WIN</span>' : ''}
+            </div>
+
+            <!-- Center Matchup Label -->
+            <div class="md:col-span-1 flex flex-col items-center justify-center text-center py-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400">${slotNames[idx]}</span>
+              <span class="text-xs font-black text-slate-500 mt-0.5">VS</span>
+            </div>
+
+            <!-- Team 2 Fighter -->
+            <div class="md:col-span-5 flex items-center justify-between gap-3 p-3 rounded-xl border ${p2Win ? 'bg-rose-500/15 border-rose-400' : 'bg-slate-900/70 border-slate-800'}">
+              ${p2Win ? '<span class="px-2.5 py-1 rounded-full bg-rose-500 text-white text-[10px] font-black uppercase shrink-0">WIN</span>' : '<span></span>'}
+              <div class="flex items-center gap-3 min-w-0 flex-row-reverse text-right">
+                <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: ${m.c2.color}22; border: 1px solid ${m.c2.color}66">
+                  ${getHeroSVG(m.c2, 'w-7 h-7')}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm font-extrabold text-white truncate">${m.c2.name}</div>
+                  <div class="text-[11px] text-slate-400">
+                    ${revealed ? `<span class="text-amber-300 font-bold">Global Rank #${m.c2.globalRank}</span>` : 'Rank Hidden Until Reveal'}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      document.getElementById('sb-p1-score').textContent = p1Score;
+      document.getElementById('sb-p2-score').textContent = p2Score;
+
+      const allRevealed = state.revealedCount >= state.matchups.length;
+      document.getElementById('btn-reveal-next').disabled = allRevealed;
+      document.getElementById('btn-reveal-next').classList.toggle('opacity-40', allRevealed);
+
+      const finalCard = document.getElementById('final-winner-card');
+      if (allRevealed) {
+        finalCard.classList.remove('hidden');
+        const p2Label = state.mode === 'ai' ? 'AI Rival' : 'Player 2';
+        const winnerTitle = p1Score > p2Score
+          ? `Player 1 Wins ${p1Score} - ${p2Score}!`
+          : `${p2Label} Wins ${p2Score} - ${p1Score}!`;
+        document.getElementById('final-winner-title').textContent = winnerTitle;
+        document.getElementById('final-winner-sub').textContent =
+          `Remaining Budgets: Player 1 (${state.p1.budget} CR) vs ${p2Label} (${state.p2.budget} CR).`;
+      } else {
+        finalCard.classList.add('hidden');
+      }
+    }
+
+    function renderGlobalRankingsModal() {
+      const list = document.getElementById('rankings-list');
+      const poolIds = new Set(state.pool.map(c => c.id));
+      list.innerHTML = GLOBAL_POWER_LIST.map(c => {
+        const inDraft = poolIds.has(c.id);
+        return `
+          <div class="flex items-center gap-3 p-2.5 rounded-xl border ${inDraft ? 'bg-amber-500/10 border-amber-500/40' : 'bg-slate-900/70 border-slate-800'}">
+            <div class="w-8 text-center font-black text-sm ${c.globalRank <= 3 ? 'text-amber-400' : 'text-slate-400'}">
+              #${c.globalRank}
+            </div>
+            <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background: ${c.color}22; border: 1px solid ${c.color}55">
+              ${getHeroSVG(c, 'w-5 h-5')}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-bold text-white truncate">${c.name}</span>
+                ${inDraft ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9px] font-bold uppercase">In Draft</span>' : ''}
+              </div>
+              <div class="text-[11px] text-slate-400 truncate">${c.tier} &bull; ${c.blurb}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. EVENT LISTENERS
+    // =========================================================================
+    document.getElementById('btn-mode-ai').addEventListener('click', () => {
+      if (state.mode !== 'ai') {
+        state.mode = 'ai';
+        startNewGame();
+      }
+    });
+
+    document.getElementById('btn-mode-2p').addEventListener('click', () => {
+      if (state.mode !== '2p') {
+        state.mode = '2p';
+        startNewGame();
+      }
+    });
+
+    document.getElementById('btn-new-game').addEventListener('click', startNewGame);
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      SoundFX.muted = !SoundFX.muted;
+      const icon = document.getElementById('icon-sound');
+      icon.setAttribute('data-lucide', SoundFX.muted ? 'volume-x' : 'volume-2');
+      if (window.lucide) lucide.createIcons();
+    });
+
+    document.getElementById('btn-open-rankings').addEventListener('click', () => {
+      renderGlobalRankingsModal();
+      document.getElementById('rankings-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-close-rankings').addEventListener('click', () => {
+      document.getElementById('rankings-modal').classList.add('hidden');
+    });
+
+    document.getElementById('rankings-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'rankings-modal') {
+        document.getElementById('rankings-modal').classList.add('hidden');
+      }
+    });
+
+    document.querySelectorAll('.bid-inc-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = Number(btn.dataset.p);
+        const inc = Number(btn.dataset.inc);
+        adjustBid(p, inc);
+      });
+    });
+
+    document.getElementById('p1-reset-bid').addEventListener('click', () => resetBid(1));
+    document.getElementById('p2-reset-bid').addEventListener('click', () => resetBid(2));
+    document.getElementById('p1-lock-btn').addEventListener('click', () => lockBid(1));
+    document.getElementById('p2-lock-btn').addEventListener('click', () => lockBid(2));
+    document.getElementById('p1-pass-btn').addEventListener('click', () => passBid(1));
+    document.getElementById('p2-pass-btn').addEventListener('click', () => passBid(2));
+
+    document.getElementById('btn-reveal-next').addEventListener('click', revealNextDuel);
+    document.getElementById('btn-reveal-all').addEventListener('click', revealAllDuels);
+
+    window.addEventListener('load', startNewGame);
+  </script>
+</body>
+</html>
