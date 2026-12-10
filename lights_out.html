@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lights Out</title><meta name="description" content="Tap glowing tiles to toggle adjacent lights and turn off the entire 5x5 grid in as few moves as possible." /><meta name="emoji" content="💡" /><meta name="category" content="Puzzle" />
+  <style>
+    :root {
+      --bg-deep: #090d16;
+      --bg-panel: #111827;
+      --bg-elevated: #1e293b;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+      --amber-bright: #fde047;
+      --amber-core: #f59e0b;
+      --amber-deep: #d97706;
+      --amber-glow: rgba(251, 191, 36, 0.55);
+      --tile-off: #172033;
+      --tile-off-hover: #1e2940;
+      --tile-off-border: #2a364f;
+      --accent-blue: #38bdf8;
+      --success: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: radial-gradient(circle at 50% 0%, #162036 0%, var(--bg-deep) 68%);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-group h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-group p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .icon-btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-elevated);
+      border-color: rgba(148, 163, 184, 0.32);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .difficulty-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .diff-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .diff-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .diff-btn.active {
+      background: var(--bg-elevated);
+      color: var(--amber-bright);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .stat-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    .stat-value.highlight {
+      color: var(--amber-bright);
+    }
+
+    .board-wrapper {
+      position: relative;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: clamp(10px, 2.8vw, 16px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: clamp(6px, 2vw, 11px);
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      touch-action: none;
+    }
+
+    .tile {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: clamp(8px, 2.2vw, 13px);
+      border: 1px solid var(--tile-off-border);
+      background: linear-gradient(145deg, #1b253b 0%, var(--tile-off) 100%);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      touch-action: none;
+      transition:
+        background 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.22s ease,
+        transform 0.09s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      outline: none;
+    }
+
+    .tile::after {
+      content: "";
+      width: 26%;
+      height: 26%;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.12);
+      transition: background 0.18s ease, box-shadow 0.22s ease, transform 0.18s ease;
+    }
+
+    .tile:hover:not(.lit) {
+      background: linear-gradient(145deg, #22304b 0%, var(--tile-off-hover) 100%);
+      border-color: #3b4b6b;
+    }
+
+    .tile:active {
+      transform: scale(0.93);
+    }
+
+    .tile:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    .tile.lit {
+      border-color: #fef08a;
+      background: radial-gradient(circle at 35% 30%, #fef08a 0%, var(--amber-bright) 38%, var(--amber-core) 85%, var(--amber-deep) 100%);
+      box-shadow:
+        0 0 18px var(--amber-glow),
+        0 0 34px rgba(245, 158, 11, 0.28),
+        inset 0 2px 6px rgba(255, 255, 255, 0.6);
+    }
+
+    .tile.lit::after {
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 0 10px #ffffff;
+      transform: scale(1.18);
+    }
+
+    .win-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.86);
+      backdrop-filter: blur(6px);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .win-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .win-badge {
+      font-size: 2.4rem;
+      margin-bottom: 8px;
+    }
+
+    .win-overlay h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--success);
+      margin-bottom: 6px;
+    }
+
+    .win-overlay p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    .win-overlay strong {
+      color: var(--text-primary);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 12px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-elevated);
+      border-color: rgba(148, 163, 184, 0.34);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--amber-core), var(--amber-deep));
+      border-color: rgba(253, 224, 71, 0.4);
+      color: #090d16;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #fbbf24, var(--amber-core));
+      border-color: rgba(253, 224, 71, 0.7);
+    }
+
+    .footer-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="title-group">
+        <h1><span>💡</span> Lights Out</h1>
+        <p id="lightsRemainingText">Turn off all 25 lights</p>
+      </div>
+      <button id="soundToggleBtn" class="icon-btn" type="button" aria-label="Toggle sound" title="Toggle sound">
+        🔊
+      </button>
+    </header>
+
+    <div class="difficulty-bar" role="group" aria-label="Difficulty">
+      <button class="diff-btn active" type="button" data-diff="easy">Easy</button>
+      <button class="diff-btn" type="button" data-diff="medium">Medium</button>
+      <button class="diff-btn" type="button" data-diff="hard">Hard</button>
+    </div>
+
+    <section class="stats-bar" aria-label="Game statistics">
+      <div class="stat-card">
+        <div class="stat-label">Moves</div>
+        <div id="moveCount" class="stat-value">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Best (<span id="bestDiffLabel">Easy</span>)</div>
+        <div id="bestMoves" class="stat-value highlight">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Solved</div>
+        <div id="solvedCount" class="stat-value">0</div>
+      </div>
+    </section>
+
+    <section class="board-wrapper">
+      <div id="grid" class="grid" role="grid" aria-label="5 by 5 Lights Out grid"></div>
+      <div id="winOverlay" class="win-overlay" aria-live="polite">
+        <div class="win-badge">✨</div>
+        <h2>Lights Out!</h2>
+        <p id="winMessage">You cleared the board in 0 moves.</p>
+        <button id="playAgainBtn" class="btn btn-primary" type="button">Next Puzzle</button>
+      </div>
+    </section>
+
+    <div class="controls">
+      <button id="resetBtn" class="btn" type="button">Reset Board</button>
+      <button id="newPuzzleBtn" class="btn btn-primary" type="button">New Puzzle</button>
+    </div>
+
+    <p class="footer-hint">Tap any tile to toggle it and its 4 orthogonal neighbors.</p>
+  </main>
+
+  <script>
+    (() => {
+      const SIZE = 5;
+      const STORAGE_KEY = "lights_out_stats_v1";
+      const DIFFICULTY_RANGES = {
+        easy: [5, 7],
+        medium: [8, 11],
+        hard: [12, 15]
+      };
+
+      let board = [];
+      let initialBoard = [];
+      let moves = 0;
+      let difficulty = "easy";
+      let isSolved = false;
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      let stats = {
+        solved: 0,
+        best: { easy: null, medium: null, hard: null }
+      };
+
+      const gridEl = document.getElementById("grid");
+      const moveCountEl = document.getElementById("moveCount");
+      const bestMovesEl = document.getElementById("bestMoves");
+      const bestDiffLabelEl = document.getElementById("bestDiffLabel");
+      const solvedCountEl = document.getElementById("solvedCount");
+      const lightsRemainingTextEl = document.getElementById("lightsRemainingText");
+      const winOverlayEl = document.getElementById("winOverlay");
+      const winMessageEl = document.getElementById("winMessage");
+      const soundToggleBtn = document.getElementById("soundToggleBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const newPuzzleBtn = document.getElementById("newPuzzleBtn");
+      const playAgainBtn = document.getElementById("playAgainBtn");
+      const diffBtns = Array.from(document.querySelectorAll(".diff-btn"));
+
+      function loadStats() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed.solved === "number") stats.solved = parsed.solved;
+            if (parsed.best && typeof parsed.best === "object") {
+              for (const key of ["easy", "medium", "hard"]) {
+                if (typeof parsed.best[key] === "number") {
+                  stats.best[key] = parsed.best[key];
+                }
+              }
+            }
+            if (typeof parsed.soundEnabled === "boolean") {
+              soundEnabled = parsed.soundEnabled;
+            }
+          }
+        } catch (err) {
+          // Ignore storage errors in restricted environments
+        }
+      }
+
+      function saveStats() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            solved: stats.solved,
+            best: stats.best,
+            soundEnabled
+          }));
+        } catch (err) {
+          // Ignore storage errors in restricted environments
+        }
+      }
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return null;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playBlip(isLit) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = "sine";
+        const baseFreq = isLit ? 520 : 340;
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(isLit ? 660 : 240, now + 0.075);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.08, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.095);
+      }
+
+      function playWinChime() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const start = ctx.currentTime + idx * 0.075;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.09, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.3);
+        });
+      }
+
+      function createEmptyBoard() {
+        return Array.from({ length: SIZE }, () => Array(SIZE).fill(false));
+      }
+
+      function cloneBoard(src) {
+        return src.map((row) => row.slice());
+      }
+
+      function toggleAt(targetBoard, r, c) {
+        const dirs = [
+          [0, 0],
+          [-1, 0],
+          [1, 0],
+          [0, -1],
+          [0, 1]
+        ];
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
+            targetBoard[nr][nc] = !targetBoard[nr][nc];
+          }
+        }
+      }
+
+      function countLit(targetBoard) {
+        let count = 0;
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            if (targetBoard[r][c]) count++;
+          }
+        }
+        return count;
+      }
+
+      function generatePuzzle() {
+        const [minClicks, maxClicks] = DIFFICULTY_RANGES[difficulty];
+        const numClicks = Math.floor(Math.random() * (maxClicks - minClicks + 1)) + minClicks;
+
+        const coords = [];
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            coords.push([r, c]);
+          }
+        }
+
+        let generated = createEmptyBoard();
+        do {
+          generated = createEmptyBoard();
+          for (let i = coords.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [coords[i], coords[j]] = [coords[j], coords[i]];
+          }
+          for (let k = 0; k < numClicks; k++) {
+            const [r, c] = coords[k];
+            toggleAt(generated, r, c);
+          }
+        } while (countLit(generated) === 0);
+
+        initialBoard = cloneBoard(generated);
+        board = cloneBoard(generated);
+        moves = 0;
+        isSolved = false;
+        winOverlayEl.classList.remove("visible");
+        render();
+      }
+
+      function resetBoard() {
+        board = cloneBoard(initialBoard);
+        moves = 0;
+        isSolved = false;
+        winOverlayEl.classList.remove("visible");
+        render();
+      }
+
+      function buildGridDOM() {
+        gridEl.innerHTML = "";
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            const tile = document.createElement("button");
+            tile.type = "button";
+            tile.className = "tile";
+            tile.dataset.row = String(r);
+            tile.dataset.col = String(c);
+            tile.setAttribute("role", "gridcell");
+            tile.setAttribute("aria-label", `Row ${r + 1} Column ${c + 1}`);
+
+            tile.addEventListener("pointerdown", (e) => {
+              e.preventDefault();
+              handleTilePress(r, c);
+            });
+
+            tile.addEventListener("keydown", (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                handleTilePress(r, c);
+              }
+            });
+
+            gridEl.appendChild(tile);
+          }
+        }
+      }
+
+      function handleTilePress(r, c) {
+        if (isSolved) return;
+
+        toggleAt(board, r, c);
+        moves += 1;
+        playBlip(board[r][c]);
+
+        const litRemaining = countLit(board);
+        if (litRemaining === 0) {
+          isSolved = true;
+          stats.solved += 1;
+          const prevBest = stats.best[difficulty];
+          const isNewBest = prevBest === null || moves < prevBest;
+          if (isNewBest) {
+            stats.best[difficulty] = moves;
+          }
+          saveStats();
+          playWinChime();
+
+          const moveWord = moves === 1 ? "move" : "moves";
+          winMessageEl.innerHTML = isNewBest
+            ? `Solved in <strong>${moves} ${moveWord}</strong> — new ${capitalize(difficulty)} best!`
+            : `Solved in <strong>${moves} ${moveWord}</strong>. Personal best: <strong>${stats.best[difficulty]}</strong>.`;
+          winOverlayEl.classList.add("visible");
+        }
+
+        render();
+      }
+
+      function capitalize(str) {
+        return str.charAt(0).toUpperCase() + str.slice(1);
+      }
+
+      function render() {
+        const tiles = gridEl.children;
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            const idx = r * SIZE + c;
+            const tile = tiles[idx];
+            const lit = board[r][c];
+            tile.classList.toggle("lit", lit);
+            tile.setAttribute("aria-pressed", lit ? "true" : "false");
+          }
+        }
+
+        const litCount = countLit(board);
+        lightsRemainingTextEl.textContent =
+          litCount === 0
+            ? "All lights out!"
+            : `${litCount} ${litCount === 1 ? "light" : "lights"} remaining`;
+
+        moveCountEl.textContent = String(moves);
+        bestDiffLabelEl.textContent = capitalize(difficulty);
+        const currentBest = stats.best[difficulty];
+        bestMovesEl.textContent = currentBest !== null ? String(currentBest) : "—";
+        solvedCountEl.textContent = String(stats.solved);
+
+        soundToggleBtn.textContent = soundEnabled ? "🔊" : "🔇";
+        soundToggleBtn.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+      }
+
+      diffBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextDiff = btn.dataset.diff;
+          if (nextDiff === difficulty) return;
+          difficulty = nextDiff;
+          diffBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          generatePuzzle();
+        });
+      });
+
+      soundToggleBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        if (soundEnabled) {
+          ensureAudio();
+          playBlip(true);
+        }
+        saveStats();
+        render();
+      });
+
+      resetBtn.addEventListener("click", resetBoard);
+      newPuzzleBtn.addEventListener("click", generatePuzzle);
+      playAgainBtn.addEventListener("click", generatePuzzle);
+
+      loadStats();
+      buildGridDOM();
+      generatePuzzle();
+    })();
+  </script>
+</body>
+</html>

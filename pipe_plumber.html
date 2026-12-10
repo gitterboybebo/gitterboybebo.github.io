@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pipe Plumber</title><meta name="description" content="Tap to rotate pipes and connect the water valve to the drain before the timer runs out." /><meta name="emoji" content="🔧" /><meta name="category" content="Puzzle" />
+  <style>
+    :root {
+      --bg-dark: #090e1a;
+      --bg-panel: #11192c;
+      --bg-tile: #192338;
+      --bg-tile-hover: #212e49;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --pipe-outer: #475569;
+      --pipe-inner: #273449;
+      --pipe-flange: #64748b;
+      --water-core: #7dd3fc;
+      --water-mid: #0ea5e9;
+      --water-glow: rgba(56, 189, 248, 0.75);
+      --accent-amber: #f59e0b;
+      --accent-green: #10b981;
+      --accent-red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 640px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 14px 14px;
+      gap: 8px;
+    }
+
+    /* Header HUD */
+    .hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 8px 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: #f8fafc;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stats-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 3px 9px;
+      min-width: 52px;
+    }
+
+    .stat-label {
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 0.92rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+    }
+
+    .stat-value.highlight {
+      color: var(--water-core);
+    }
+
+    .icon-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--text-main);
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .icon-btn:hover {
+      background: rgba(51, 65, 85, 0.9);
+    }
+
+    /* Timer Bar */
+    .timer-section {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 2px;
+    }
+
+    .timer-track {
+      flex: 1;
+      height: 12px;
+      background: #131c31;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
+      border-radius: 999px;
+      transition: width 0.1s linear, background 0.3s ease;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+    }
+
+    .timer-fill.warning {
+      background: linear-gradient(90deg, #d97706, #fbbf24);
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+    }
+
+    .timer-fill.danger {
+      background: linear-gradient(90deg, #dc2626, #f87171);
+      box-shadow: 0 0 12px rgba(248, 113, 113, 0.7);
+    }
+
+    .timer-text {
+      font-size: 0.85rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      min-width: 40px;
+      text-align: right;
+      color: var(--text-main);
+    }
+
+    .timer-text.danger {
+      color: #f87171;
+    }
+
+    /* Playfield Area */
+    .board-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 4px 0;
+    }
+
+    .board-frame {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .edge-column {
+      position: relative;
+      width: 34px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      pointer-events: none;
+    }
+
+    .valve-marker, .drain-marker {
+      position: absolute;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translateY(-50%);
+      transition: top 0.25s ease;
+    }
+
+    .valve-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f87171, #b91c1c);
+      border: 2px solid #fca5a5;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .valve-badge::after {
+      content: "";
+      position: absolute;
+      right: -8px;
+      width: 8px;
+      height: 10px;
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+      border-top: 2px solid #64748b;
+      border-bottom: 2px solid #64748b;
+      box-shadow: 0 0 8px var(--water-glow);
+    }
+
+    .drain-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 2px solid #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.25s ease;
+    }
+
+    .drain-badge::before {
+      content: "";
+      position: absolute;
+      left: -8px;
+      width: 8px;
+      height: 10px;
+      background: #334155;
+      border-top: 2px solid #64748b;
+      border-bottom: 2px solid #64748b;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .drain-badge.connected {
+      background: radial-gradient(circle at center, #34d399, #059669);
+      border-color: #6ee7b7;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.85);
+    }
+
+    .drain-badge.connected::before {
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      box-shadow: 0 0 10px var(--water-glow);
+    }
+
+    .grid-board {
+      display: grid;
+      gap: 4px;
+      padding: 6px;
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 14px;
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.55),
+        inset 0 0 20px rgba(0, 0, 0, 0.5);
+      touch-action: none;
+    }
+
+    .tile {
+      position: relative;
+      background: var(--bg-tile);
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      cursor: pointer;
+      touch-action: none;
+      overflow: hidden;
+      transition: background-color 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tile:hover {
+      background: var(--bg-tile-hover);
+    }
+
+    .tile.wet {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: #14243d;
+      box-shadow: inset 0 0 12px rgba(14, 165, 233, 0.18);
+    }
+
+    .tile-rotator {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    .pipe-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .pipe-casing {
+      fill: none;
+      stroke: var(--pipe-outer);
+      stroke-width: 30;
+      stroke-linecap: butt;
+      stroke-linejoin: round;
+    }
+
+    .pipe-channel {
+      fill: none;
+      stroke: var(--pipe-inner);
+      stroke-width: 18;
+      stroke-linecap: butt;
+      stroke-linejoin: round;
+      transition: stroke 0.15s ease;
+    }
+
+    .pipe-water {
+      fill: none;
+      stroke: var(--water-core);
+      stroke-width: 14;
+      stroke-linecap: butt;
+      stroke-linejoin: round;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+      filter: drop-shadow(0 0 5px var(--water-glow));
+    }
+
+    .tile.wet .pipe-water {
+      opacity: 1;
+    }
+
+    .tile.surge .pipe-water {
+      stroke: #bae6fd;
+      filter: drop-shadow(0 0 10px #38bdf8);
+    }
+
+    .pipe-cap {
+      fill: var(--pipe-flange);
+    }
+
+    .pipe-joint {
+      fill: #334155;
+      stroke: var(--pipe-outer);
+      stroke-width: 3;
+    }
+
+    .tile.wet .pipe-joint {
+      fill: #0284c7;
+      stroke: #7dd3fc;
+    }
+
+    /* Bottom Action Bar */
+    .footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 8px 12px;
+    }
+
+    .status-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      flex: 1;
+      line-height: 1.25;
+    }
+
+    .status-hint.ready {
+      color: #6ee7b7;
+    }
+
+    .fast-flow-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      touch-action: manipulation;
+      background: #1e293b;
+      color: #64748b;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .fast-flow-btn.ready {
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      color: #ffffff;
+      border-color: rgba(167, 243, 208, 0.6);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.55);
+      animation: pulseGlow 1.2s infinite ease-in-out;
+    }
+
+    .fast-flow-btn.ready:active {
+      transform: scale(0.96);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 14px rgba(16, 185, 129, 0.5); }
+      50% { box-shadow: 0 0 24px rgba(56, 189, 248, 0.85); }
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 9, 18, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: #11192c;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 18px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-emoji {
+      font-size: 2.5rem;
+      margin-bottom: 6px;
+      line-height: 1;
+    }
+
+    .modal-title {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .modal-desc {
+      margin: 0 0 16px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .modal-stat {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px;
+    }
+
+    .modal-stat-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .modal-stat-val {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-top: 2px;
+    }
+
+    .new-record-badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      color: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    @media (max-width: 440px) {
+      .app-shell {
+        padding: 8px 10px 10px;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .stat-pill {
+        min-width: 46px;
+        padding: 3px 7px;
+      }
+      .edge-column {
+        width: 26px;
+      }
+      .valve-badge, .drain-badge {
+        width: 24px;
+        height: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud-header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🔧</span>
+        <div>
+          <h1 class="brand-title">Pipe Plumber</h1>
+          <div class="brand-sub" id="gridLabel">5×5 Grid</div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-pill">
+          <span class="stat-label">Level</span>
+          <span class="stat-value" id="levelVal">1</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Score</span>
+          <span class="stat-value highlight" id="scoreVal">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Best</span>
+          <span class="stat-value" id="bestVal">0</span>
+        </div>
+      </div>
+
+      <div class="icon-actions">
+        <button class="icon-btn" id="muteBtn" type="button" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+        <button class="icon-btn" id="restartBtn" type="button" title="New Game" aria-label="New Game">↻</button>
+      </div>
+    </header>
+
+    <section class="timer-section" aria-label="Countdown Timer">
+      <div class="timer-track">
+        <div class="timer-fill" id="timerFill"></div>
+      </div>
+      <div class="timer-text" id="timerText">60s</div>
+    </section>
+
+    <main class="board-stage" id="boardStage">
+      <div class="board-frame" id="boardFrame">
+        <div class="edge-column" id="leftEdge">
+          <div class="valve-marker" id="valveMarker">
+            <div class="valve-badge" title="Water Valve (Start)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round">
+                <circle cx="12" cy="12" r="7" />
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-board" id="gridBoard" role="grid" aria-label="Pipe Puzzle Grid"></div>
+
+        <div class="edge-column" id="rightEdge">
+          <div class="drain-marker" id="drainMarker">
+            <div class="drain-badge" id="drainBadge" title="Exit Drain (Goal)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer-bar">
+      <div class="status-hint" id="statusHint">Tap pipes to rotate clockwise and connect the valve to the drain.</div>
+      <button class="fast-flow-btn" id="fastFlowBtn" type="button" disabled>⚡ Fast Flow</button>
+    </footer>
+  </div>
+
+  <!-- Level Complete / Game Over Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-emoji" id="modalEmoji">🎉</div>
+      <h2 class="modal-title" id="modalTitle">Level Complete!</h2>
+      <p class="modal-desc" id="modalDesc">Water reached the drain.</p>
+      <div class="new-record-badge" id="newRecordBadge" style="display: none;">🏆 New High Score!</div>
+      <div class="modal-stats">
+        <div class="modal-stat">
+          <div class="modal-stat-label" id="stat1Label">Level Score</div>
+          <div class="modal-stat-val" id="stat1Val">+0</div>
+        </div>
+        <div class="modal-stat">
+          <div class="modal-stat-label" id="stat2Label">Total Score</div>
+          <div class="modal-stat-val" id="stat2Val">0</div>
+        </div>
+      </div>
+      <button class="primary-btn" id="modalActionBtn" type="button">Next Level</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "pipe_plumber_high_score_v1";
+
+      // Port indices: 0 = North, 1 = East, 2 = South, 3 = West
+      const DR = [-1, 0, 1, 0];
+      const DC = [0, 1, 0, -1];
+
+      // Base ports for each pipe type at rotation 0
+      const BASE_PORTS = {
+        straight: [0, 2],    // N - S
+        elbow: [0, 1],       // N - E
+        tee: [0, 1, 2]       // N - E - S
+      };
+
+      const state = {
+        level: 1,
+        score: 0,
+        highScore: 0,
+        size: 5,
+        startRow: 0,
+        endRow: 0,
+        grid: [],
+        connected: false,
+        playing: false,
+        surging: false,
+        muted: false,
+        timeLimit: 55,
+        timeLeft: 55,
+        lastTick: 0,
+        rafId: null,
+        audioCtx: null,
+        modalMode: "next" // "next" | "restart"
+      };
+
+      // DOM elements
+      const els = {
+        gridLabel: document.getElementById("gridLabel"),
+        levelVal: document.getElementById("levelVal"),
+        scoreVal: document.getElementById("scoreVal"),
+        bestVal: document.getElementById("bestVal"),
+        muteBtn: document.getElementById("muteBtn"),
+        restartBtn: document.getElementById("restartBtn"),
+        timerFill: document.getElementById("timerFill"),
+        timerText: document.getElementById("timerText"),
+        boardStage: document.getElementById("boardStage"),
+        boardFrame: document.getElementById("boardFrame"),
+        leftEdge: document.getElementById("leftEdge"),
+        rightEdge: document.getElementById("rightEdge"),
+        valveMarker: document.getElementById("valveMarker"),
+        drainMarker: document.getElementById("drainMarker"),
+        drainBadge: document.getElementById("drainBadge"),
+        gridBoard: document.getElementById("gridBoard"),
+        statusHint: document.getElementById("statusHint"),
+        fastFlowBtn: document.getElementById("fastFlowBtn"),
+        modalBackdrop: document.getElementById("modalBackdrop"),
+        modalEmoji: document.getElementById("modalEmoji"),
+        modalTitle: document.getElementById("modalTitle"),
+        modalDesc: document.getElementById("modalDesc"),
+        newRecordBadge: document.getElementById("newRecordBadge"),
+        stat1Label: document.getElementById("stat1Label"),
+        stat1Val: document.getElementById("stat1Val"),
+        stat2Label: document.getElementById("stat2Label"),
+        stat2Val: document.getElementById("stat2Val"),
+        modalActionBtn: document.getElementById("modalActionBtn")
+      };
+
+      function loadHighScore() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          const parsed = saved ? parseInt(saved, 10) : 0;
+          return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+        } catch (e) {
+          return 0;
+        }
+      }
+
+      function saveHighScore(val) {
+        try {
+          localStorage.setItem(STORAGE_KEY, String(val));
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
+
+      // Web Audio API synthesized sounds (zero external assets)
+      function ensureAudio() {
+        if (!state.audioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            state.audioCtx = new AudioCtx();
+          }
+        }
+        if (state.audioCtx && state.audioCtx.state === "suspended") {
+          state.audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playWrenchClick() {
+        if (state.muted) return;
+        ensureAudio();
+        const ctx = state.audioCtx;
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+
+        // Crisp metallic click transient
+        const osc1 = ctx.createOscillator();
+        const gain1 = ctx.createGain();
+        osc1.type = "triangle";
+        osc1.frequency.setValueAtTime(540, now);
+        osc1.frequency.exponentialRampToValueAtTime(160, now + 0.045);
+        gain1.gain.setValueAtTime(0.18, now);
+        gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc1.connect(gain1);
+        gain1.connect(ctx.destination);
+        osc1.start(now);
+        osc1.stop(now + 0.055);
+
+        // Subtle high metallic ring
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(1480, now + 0.005);
+        osc2.frequency.exponentialRampToValueAtTime(920, now + 0.06);
+        gain2.gain.setValueAtTime(0.07, now + 0.005);
+        gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start(now + 0.005);
+        osc2.stop(now + 0.07);
+      }
+
+      function playConnectedChime() {
+        if (state.muted) return;
+        ensureAudio();
+        const ctx = state.audioCtx;
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          const t = now + idx * 0.055;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.11, t + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.24);
+        });
+      }
+
+      function playLevelWinSound() {
+        if (state.muted) return;
+        ensureAudio();
+        const ctx = state.audioCtx;
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          const t = now + idx * 0.07;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.12, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.3);
+        });
+      }
+
+      function playGameOverSound() {
+        if (state.muted) return;
+        ensureAudio();
+        const ctx = state.audioCtx;
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const notes = [330, 277.18, 220];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          const t = now + idx * 0.12;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.07, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.25);
+        });
+      }
+
+      function getGridSizeForLevel(level) {
+        if (level <= 2) return 5;
+        if (level <= 4) return 6;
+        return 7;
+      }
+
+      function getTimeLimitForLevel(level, size) {
+        const base = size === 5 ? 50 : size === 6 ? 62 : 75;
+        const reduction = Math.min(20, (level - 1) * 2);
+        return Math.max(30, base - reduction);
+      }
+
+      function getPorts(type, rot) {
+        const base = BASE_PORTS[type];
+        const r = ((rot % 4) + 4) % 4;
+        return base.map((p) => (p + r) % 4);
+      }
+
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      // Carve a guaranteed simple path from (startRow, 0) to (endRow, size - 1)
+      function generateSolvableGrid(size) {
+        const startRow = Math.floor(Math.random() * size);
+        const endRow = Math.floor(Math.random() * size);
+
+        // Randomized DFS to find a natural winding path
+        const visited = Array.from({ length: size }, () => Array(size).fill(false));
+        const path = [];
+
+        function dfs(r, c) {
+          visited[r][c] = true;
+          path.push([r, c]);
+
+          if (r === endRow && c === size - 1 && path.length >= size + 1) {
+            return true;
+          }
+
+          const dirs = shuffle([0, 1, 2, 3]);
+          dirs.sort((a, b) => {
+            const nrA = r + DR[a], ncA = c + DC[a];
+            const nrB = r + DR[b], ncB = c + DC[b];
+            const distA = Math.abs(nrA - endRow) + Math.abs(ncA - (size - 1));
+            const distB = Math.abs(nrB - endRow) + Math.abs(ncB - (size - 1));
+            return (distA - distB) + (Math.random() * 2.5 - 1.25);
+          });
+
+          for (const d of dirs) {
+            const nr = r + DR[d];
+            const nc = c + DC[d];
+            if (nr >= 0 && nr < size && nc >= 0 && nc < size && !visited[nr][nc]) {
+              if (dfs(nr, nc)) return true;
+            }
+          }
+
+          path.pop();
+          visited[r][c] = false;
+          return false;
+        }
+
+        const ok = dfs(startRow, 0);
+        if (!ok) {
+          path.length = 0;
+          let r = startRow;
+          for (let c = 0; c < size; c++) {
+            path.push([r, c]);
+          }
+          while (r !== endRow) {
+            r += r < endRow ? 1 : -1;
+            path.push([r, size - 1]);
+          }
+        }
+
+        // Map path cells to required ports
+        const pathMap = new Map();
+        for (let i = 0; i < path.length; i++) {
+          const [r, c] = path[i];
+          let inPort;
+          let outPort;
+
+          if (i === 0) {
+            inPort = 3; // West (from Valve)
+          } else {
+            const [pr, pc] = path[i - 1];
+            for (let d = 0; d < 4; d++) {
+              if (r + DR[d] === pr && c + DC[d] === pc) {
+                inPort = d;
+                break;
+              }
+            }
+          }
+
+          if (i === path.length - 1) {
+            outPort = 1; // East (to Drain)
+          } else {
+            const [nr, nc] = path[i + 1];
+            for (let d = 0; d < 4; d++) {
+              if (r + DR[d] === nr && c + DC[d] === nc) {
+                outPort = d;
+                break;
+              }
+            }
+          }
+
+          pathMap.set(`${r},${c}`, [inPort, outPort]);
+        }
+
+        const grid = Array.from({ length: size }, (_, r) =>
+          Array.from({ length: size }, (_, c) => {
+            const key = `${r},${c}`;
+            let type;
+            let solvedRot = 0;
+
+            if (pathMap.has(key)) {
+              const [p1, p2] = pathMap.get(key);
+              const isOpposite = (p1 + 2) % 4 === p2;
+
+              if (isOpposite) {
+                type = Math.random() < 0.28 ? "tee" : "straight";
+              } else {
+                type = Math.random() < 0.3 ? "tee" : "elbow";
+              }
+
+              const validRots = [];
+              for (let rot = 0; rot < 4; rot++) {
+                const ports = getPorts(type, rot);
+                if (ports.includes(p1) && ports.includes(p2)) {
+                  validRots.push(rot);
+                }
+              }
+              solvedRot = validRots[Math.floor(Math.random() * validRots.length)] || 0;
+            } else {
+              const roll = Math.random();
+              type = roll < 0.32 ? "straight" : roll < 0.78 ? "elbow" : "tee";
+            }
+
+            const rot = Math.floor(Math.random() * 4);
+            return {
+              r,
+              c,
+              type,
+              rot,
+              visualDeg: rot * 90,
+              wet: false,
+              onPath: pathMap.has(key),
+              solvedRot
+            };
+          })
+        );
+
+        state.size = size;
+        state.startRow = startRow;
+        state.endRow = endRow;
+        state.grid = grid;
+
+        let attempts = 0;
+        while (traceWater(false) && attempts < 10) {
+          const [pr, pc] = path[Math.floor(Math.random() * path.length)];
+          const tile = grid[pr][pc];
+          tile.rot = (tile.rot + 1) % 4;
+          tile.visualDeg = tile.rot * 90;
+          attempts++;
+        }
+
+        traceWater(true);
+      }
+
+      // BFS from (startRow, 0) entering from West (port 3)
+      function traceWater(applyToState = true) {
+        const size = state.size;
+        const grid = state.grid;
+        const wetSet = new Set();
+        const queue = [];
+
+        const startTile = grid[state.startRow][0];
+        if (getPorts(startTile.type, startTile.rot).includes(3)) {
+          wetSet.add(`${state.startRow},0`);
+          queue.push([state.startRow, 0]);
+        }
+
+        let head = 0;
+        while (head < queue.length) {
+          const [r, c] = queue[head++];
+          const tile = grid[r][c];
+          const ports = getPorts(tile.type, tile.rot);
+
+          for (const p of ports) {
+            const nr = r + DR[p];
+            const nc = c + DC[p];
+            if (nr < 0 || nr >= size || nc < 0 || nc >= size) continue;
+            const nKey = `${nr},${nc}`;
+            if (wetSet.has(nKey)) continue;
+
+            const neighbor = grid[nr][nc];
+            const oppPort = (p + 2) % 4;
+            if (getPorts(neighbor.type, neighbor.rot).includes(oppPort)) {
+              wetSet.add(nKey);
+              queue.push([nr, nc]);
+            }
+          }
+        }
+
+        const endTile = grid[state.endRow][size - 1];
+        const isConnected =
+          wetSet.has(`${state.endRow},${size - 1}`) &&
+          getPorts(endTile.type, endTile.rot).includes(1);
+
+        if (applyToState) {
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+              grid[r][c].wet = wetSet.has(`${r},${c}`);
+            }
+          }
+        }
+
+        return isConnected;
+      }
+
+      function createPipeSVG(type) {
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("viewBox", "0 0 100 100");
+        svg.setAttribute("class", "pipe-svg");
+
+        let paths = [];
+        let caps = [];
+
+        if (type === "straight") {
+          paths = ["M 50 0 L 50 100"];
+          caps = [
+            { x: 31, y: 0, w: 38, h: 6 },
+            { x: 31, y: 94, w: 38, h: 6 }
+          ];
+        } else if (type === "elbow") {
+          paths = ["M 50 0 Q 50 50 100 50"];
+          caps = [
+            { x: 31, y: 0, w: 38, h: 6 },
+            { x: 94, y: 31, w: 6, h: 38 }
+          ];
+        } else {
+          // tee: N, E, S
+          paths = ["M 50 0 L 50 100", "M 50 50 L 100 50"];
+          caps = [
+            { x: 31, y: 0, w: 38, h: 6 },
+            { x: 94, y: 31, w: 6, h: 38 },
+            { x: 31, y: 94, w: 38, h: 6 }
+          ];
+        }
+
+        paths.forEach((d) => {
+          const p = document.createElementNS(ns, "path");
+          p.setAttribute("d", d);
+          p.setAttribute("class", "pipe-casing");
+          svg.appendChild(p);
+        });
+
+        paths.forEach((d) => {
+          const p = document.createElementNS(ns, "path");
+          p.setAttribute("d", d);
+          p.setAttribute("class", "pipe-channel");
+          svg.appendChild(p);
+        });
+
+        paths.forEach((d) => {
+          const p = document.createElementNS(ns, "path");
+          p.setAttribute("d", d);
+          p.setAttribute("class", "pipe-water");
+          svg.appendChild(p);
+        });
+
+        if (type === "tee") {
+          const joint = document.createElementNS(ns, "circle");
+          joint.setAttribute("cx", "50");
+          joint.setAttribute("cy", "50");
+          joint.setAttribute("r", "11");
+          joint.setAttribute("class", "pipe-joint");
+          svg.appendChild(joint);
+        }
+
+        caps.forEach((c) => {
+          const rect = document.createElementNS(ns, "rect");
+          rect.setAttribute("x", c.x);
+          rect.setAttribute("y", c.y);
+          rect.setAttribute("width", c.w);
+          rect.setAttribute("height", c.h);
+          rect.setAttribute("rx", "2");
+          rect.setAttribute("class", "pipe-cap");
+          svg.appendChild(rect);
+        });
+
+        return svg;
+      }
+
+      function renderBoard() {
+        const size = state.size;
+        els.gridBoard.innerHTML = "";
+        els.gridBoard.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+        els.gridBoard.style.gridTemplateRows = `repeat(${size}, 1fr)`;
+
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const tileData = state.grid[r][c];
+            const tileEl = document.createElement("div");
+            tileEl.className = "tile" + (tileData.wet ? " wet" : "");
+            tileEl.dataset.r = r;
+            tileEl.dataset.c = c;
+            tileEl.setAttribute("role", "gridcell");
+            tileEl.setAttribute("aria-label", `Pipe row ${r + 1} column ${c + 1}`);
+
+            const rotator = document.createElement("div");
+            rotator.className = "tile-rotator";
+            rotator.style.transform = `rotate(${tileData.visualDeg}deg)`;
+            rotator.appendChild(createPipeSVG(tileData.type));
+
+            tileEl.appendChild(rotator);
+            tileData.el = tileEl;
+            tileData.rotatorEl = rotator;
+
+            els.gridBoard.appendChild(tileEl);
+          }
+        }
+
+        sizeBoard();
+        updateMarkers();
+        updateWaterVisuals(false);
+      }
+
+      function sizeBoard() {
+        const stageRect = els.boardStage.getBoundingClientRect();
+        const edgeWidth = window.innerWidth <= 440 ? 52 : 68;
+        const availW = Math.max(180, stageRect.width - edgeWidth - 8);
+        const availH = Math.max(180, stageRect.height - 8);
+        const boardPx = Math.floor(Math.min(availW, availH, 520));
+
+        els.gridBoard.style.width = `${boardPx}px`;
+        els.gridBoard.style.height = `${boardPx}px`;
+        els.leftEdge.style.height = `${boardPx}px`;
+        els.rightEdge.style.height = `${boardPx}px`;
+      }
+
+      function updateMarkers() {
+        const size = state.size;
+        const startPct = ((state.startRow + 0.5) / size) * 100;
+        const endPct = ((state.endRow + 0.5) / size) * 100;
+        els.valveMarker.style.top = `${startPct}%`;
+        els.drainMarker.style.top = `${endPct}%`;
+      }
+
+      function updateWaterVisuals(triggerChime = true) {
+        const wasConnected = state.connected;
+        const nowConnected = traceWater(true);
+        state.connected = nowConnected;
+
+        const size = state.size;
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            const tile = state.grid[r][c];
+            if (tile.el) {
+              tile.el.classList.toggle("wet", tile.wet);
+            }
+          }
+        }
+
+        els.drainBadge.classList.toggle("connected", nowConnected);
+        els.fastFlowBtn.disabled = !nowConnected;
+        els.fastFlowBtn.classList.toggle("ready", nowConnected);
+
+        if (nowConnected) {
+          const bonus = computeTimeBonus();
+          els.fastFlowBtn.textContent = `⚡ Fast Flow (+${bonus})`;
+          els.statusHint.textContent = "Pipeline connected! Tap Fast Flow to finish early for bonus points.";
+          els.statusHint.classList.add("ready");
+          if (!wasConnected && triggerChime) {
+            playConnectedChime();
+          }
+        } else {
+          els.fastFlowBtn.textContent = "⚡ Fast Flow";
+          els.statusHint.textContent = "Tap pipes to rotate clockwise and connect the valve to the drain.";
+          els.statusHint.classList.remove("ready");
+        }
+      }
+
+      function computeTimeBonus() {
+        return Math.max(0, Math.round(state.timeLeft * 15));
+      }
+
+      function updateHUD() {
+        els.levelVal.textContent = String(state.level);
+        els.scoreVal.textContent = String(state.score);
+        els.bestVal.textContent = String(state.highScore);
+        els.gridLabel.textContent = `${state.size}×${state.size} Grid`;
+      }
+
+      function updateTimerUI() {
+        const ratio = Math.max(0, Math.min(1, state.timeLeft / state.timeLimit));
+        els.timerFill.style.width = `${ratio * 100}%`;
+        const secs = Math.ceil(state.timeLeft);
+        els.timerText.textContent = `${secs}s`;
+
+        els.timerFill.classList.remove("warning", "danger");
+        els.timerText.classList.remove("danger");
+
+        if (ratio <= 0.25) {
+          els.timerFill.classList.add("danger");
+          els.timerText.classList.add("danger");
+        } else if (ratio <= 0.5) {
+          els.timerFill.classList.add("warning");
+        }
+
+        if (state.connected && state.playing) {
+          els.fastFlowBtn.textContent = `⚡ Fast Flow (+${computeTimeBonus()})`;
+        }
+      }
+
+      function stopTimerLoop() {
+        if (state.rafId !== null) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+      }
+
+      function startTimerLoop() {
+        stopTimerLoop();
+        state.lastTick = performance.now();
+
+        function tick(now) {
+          if (!state.playing || state.surging) return;
+          const dt = (now - state.lastTick) / 1000;
+          state.lastTick = now;
+
+          state.timeLeft = Math.max(0, state.timeLeft - dt);
+          updateTimerUI();
+
+          if (state.timeLeft <= 0) {
+            state.playing = false;
+            stopTimerLoop();
+            if (state.connected) {
+              completeLevel(0);
+            } else {
+              handleGameOver();
+            }
+            return;
+          }
+
+          state.rafId = requestAnimationFrame(tick);
+        }
+
+        state.rafId = requestAnimationFrame(tick);
+      }
+
+      function startLevel(level) {
+        stopTimerLoop();
+        els.modalBackdrop.classList.remove("open");
+
+        state.level = level;
+        state.size = getGridSizeForLevel(level);
+        state.timeLimit = getTimeLimitForLevel(level, state.size);
+        state.timeLeft = state.timeLimit;
+        state.connected = false;
+        state.surging = false;
+        state.playing = true;
+
+        generateSolvableGrid(state.size);
+        updateHUD();
+        renderBoard();
+        updateTimerUI();
+        startTimerLoop();
+      }
+
+      function completeLevel(timeBonus) {
+        state.playing = false;
+        state.surging = true;
+        stopTimerLoop();
+        playLevelWinSound();
+
+        for (let r = 0; r < state.size; r++) {
+          for (let c = 0; c < state.size; c++) {
+            const tile = state.grid[r][c];
+            if (tile.wet && tile.el) {
+              tile.el.classList.add("surge");
+            }
+          }
+        }
+
+        const basePoints = 100 + state.level * 50;
+        const levelTotal = basePoints + timeBonus;
+        state.score += levelTotal;
+
+        let isNewRecord = false;
+        if (state.score > state.highScore) {
+          state.highScore = state.score;
+          saveHighScore(state.highScore);
+          isNewRecord = true;
+        }
+
+        updateHUD();
+
+        setTimeout(() => {
+          state.surging = false;
+          showModal({
+            mode: "next",
+            emoji: "💧",
+            title: `Level ${state.level} Cleared!`,
+            desc: timeBonus > 0
+              ? `Fast Flow bonus awarded (+${timeBonus} pts). Ready for the next pipeline?`
+              : "Water reached the drain just in time!",
+            newRecord: isNewRecord,
+            stat1Label: "Level Points",
+            stat1Val: `+${levelTotal}`,
+            stat2Label: "Total Score",
+            stat2Val: String(state.score),
+            btnText: `Start Level ${state.level + 1}`
+          });
+        }, 420);
+      }
+
+      function handleGameOver() {
+        playGameOverSound();
+        let isNewRecord = false;
+        if (state.score > state.highScore) {
+          state.highScore = state.score;
+          saveHighScore(state.highScore);
+          isNewRecord = true;
+        }
+        updateHUD();
+
+        showModal({
+          mode: "restart",
+          emoji: "⏱️",
+          title: "Time's Up!",
+          desc: `The water couldn't reach the drain on Level ${state.level}.`,
+          newRecord: isNewRecord,
+          stat1Label: "Reached Level",
+          stat1Val: String(state.level),
+          stat2Label: "Final Score",
+          stat2Val: String(state.score),
+          btnText: "Play Again"
+        });
+      }
+
+      function showModal(opts) {
+        state.modalMode = opts.mode;
+        els.modalEmoji.textContent = opts.emoji;
+        els.modalTitle.textContent = opts.title;
+        els.modalDesc.textContent = opts.desc;
+        els.newRecordBadge.style.display = opts.newRecord ? "inline-block" : "none";
+        els.stat1Label.textContent = opts.stat1Label;
+        els.stat1Val.textContent = opts.stat1Val;
+        els.stat2Label.textContent = opts.stat2Label;
+        els.stat2Val.textContent = opts.stat2Val;
+        els.modalActionBtn.textContent = opts.btnText;
+        els.modalBackdrop.classList.add("open");
+      }
+
+      els.gridBoard.addEventListener("pointerdown", (e) => {
+        if (!state.playing || state.surging) return;
+        const tileEl = e.target.closest(".tile");
+        if (!tileEl) return;
+
+        e.preventDefault();
+        const r = Number(tileEl.dataset.r);
+        const c = Number(tileEl.dataset.c);
+        const tile = state.grid[r]?.[c];
+        if (!tile) return;
+
+        tile.rot = (tile.rot + 1) % 4;
+        tile.visualDeg += 90;
+        tile.rotatorEl.style.transform = `rotate(${tile.visualDeg}deg)`;
+
+        playWrenchClick();
+        updateWaterVisuals(true);
+      });
+
+      els.fastFlowBtn.addEventListener("click", () => {
+        if (!state.playing || !state.connected || state.surging) return;
+        const bonus = computeTimeBonus();
+        completeLevel(bonus);
+      });
+
+      els.muteBtn.addEventListener("click", () => {
+        state.muted = !state.muted;
+        els.muteBtn.textContent = state.muted ? "🔇" : "🔊";
+        if (!state.muted) {
+          ensureAudio();
+        }
+      });
+
+      els.restartBtn.addEventListener("click", () => {
+        state.score = 0;
+        startLevel(1);
+      });
+
+      els.modalActionBtn.addEventListener("click", () => {
+        if (state.modalMode === "next") {
+          startLevel(state.level + 1);
+        } else {
+          state.score = 0;
+          startLevel(1);
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        sizeBoard();
+      });
+
+      window.onload = () => {
+        state.highScore = loadHighScore();
+        updateHUD();
+        startLevel(1);
+      };
+    })();
+  </script>
+</body>
+</html>

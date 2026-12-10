@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mastermind</title><meta name="description" content="Crack the secret 4-color code in 8 guesses using deduction clues in this touch-friendly logic puzzle." /><meta name="emoji" content="🔐" /><meta name="category" content="Puzzle" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #151f32;
+      --surface-2: #1e293b;
+      --border: #2e3c54;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --exact: #22c55e;
+      --misplaced: #facc15;
+      --danger: #f43f5e;
+      --peg-empty: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at top, #172542 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      padding: 8px 10px 10px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    /* Header & Start Bar */
+    .top-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      color: #fde047;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .icon-btn:hover {
+      background: #273549;
+    }
+
+    .start-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      flex-wrap: wrap;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--peg-empty);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .toggle-slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: var(--accent);
+    }
+
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(18px);
+      background: var(--accent);
+    }
+
+    .new-game-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .new-game-btn:hover {
+      background: #273549;
+    }
+
+    .new-game-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Secret Code Panel */
+    .secret-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .secret-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .secret-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .secret-status {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .secret-status.win {
+      color: #4ade80;
+    }
+
+    .secret-status.loss {
+      color: #fb7185;
+    }
+
+    .secret-pegs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .secret-slot {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--peg-empty);
+      border: 2px dashed #3b4c68;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--muted);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border 0.2s ease;
+    }
+
+    .secret-slot.revealed {
+      border-style: solid;
+      border-color: rgba(255, 255, 255, 0.35);
+      color: transparent;
+      transform: scale(1.06);
+    }
+
+    /* Board */
+    .board {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .guess-row {
+      display: grid;
+      grid-template-columns: 20px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px solid transparent;
+      transition: background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .guess-row.active {
+      background: rgba(56, 189, 248, 0.09);
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.15) inset;
+    }
+
+    .guess-row.upcoming {
+      opacity: 0.52;
+    }
+
+    .row-num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .guess-row.active .row-num {
+      color: var(--accent);
+    }
+
+    .slots {
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      gap: 8px;
+    }
+
+    .peg-slot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--peg-empty);
+      border: 2px solid #2a374e;
+      box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6);
+      padding: 0;
+      cursor: default;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .guess-row.active .peg-slot {
+      border-color: #475d80;
+    }
+
+    .guess-row.active .peg-slot.filled {
+      cursor: pointer;
+    }
+
+    .guess-row.active .peg-slot.filled:hover {
+      transform: scale(1.06);
+    }
+
+    .guess-row.active .peg-slot.filled:active {
+      transform: scale(0.92);
+    }
+
+    .peg-slot.filled {
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.75); }
+      70% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .peg-pop {
+      animation: popIn 0.18s ease-out;
+    }
+
+    /* Clue Pegs Row of 4 Lights */
+    .clues {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 5px 7px;
+      background: rgba(11, 17, 32, 0.6);
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .clue-peg {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 1px solid #334155;
+      box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.6);
+    }
+
+    .clue-peg.exact {
+      background: radial-gradient(circle at 32% 30%, #86efac, #22c55e 55%, #15803d);
+      border-color: #4ade80;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.55);
+    }
+
+    .clue-peg.misplaced {
+      background: radial-gradient(circle at 32% 30%, #fef08a, #eab308 55%, #a16207);
+      border-color: #fde047;
+      box-shadow: 0 0 8px rgba(234, 179, 8, 0.45);
+    }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      padding: 2px 0;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .legend-dot.exact {
+      background: var(--exact);
+      box-shadow: 0 0 6px rgba(34, 197, 94, 0.6);
+    }
+
+    .legend-dot.misplaced {
+      background: var(--misplaced);
+      box-shadow: 0 0 6px rgba(250, 204, 21, 0.5);
+    }
+
+    /* Bottom Touch Dock */
+    .dock {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      justify-items: center;
+    }
+
+    .color-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, opacity 0.15s ease;
+      padding: 0;
+    }
+
+    .color-btn:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.05);
+    }
+
+    .color-btn:active:not(:disabled) {
+      transform: scale(0.9);
+    }
+
+    .color-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .dock-actions {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 10px;
+    }
+
+    .btn-clear {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn-clear:hover:not(:disabled) {
+      background: #273549;
+    }
+
+    .btn-clear:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-clear:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-check {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      border: none;
+      color: #ffffff;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.35);
+      transition: transform 0.12s ease, filter 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-check:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .btn-check:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-check:disabled {
+      background: #273549;
+      color: #64748b;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* Color Themes for Pegs */
+    .c-red {
+      background: radial-gradient(circle at 32% 28%, #fca5a5, #ef4444 52%, #b91c1c);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4), inset 0 -3px 5px rgba(0, 0, 0, 0.35);
+    }
+    .c-blue {
+      background: radial-gradient(circle at 32% 28%, #93c5fd, #3b82f6 52%, #1d4ed8);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4), inset 0 -3px 5px rgba(0, 0, 0, 0.35);
+    }
+    .c-green {
+      background: radial-gradient(circle at 32% 28%, #86efac, #22c55e 52%, #15803d);
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4), inset 0 -3px 5px rgba(0, 0, 0, 0.35);
+    }
+    .c-yellow {
+      background: radial-gradient(circle at 32% 28%, #fef08a, #facc15 52%, #ca8a04);
+      box-shadow: 0 4px 12px rgba(250, 204, 21, 0.4), inset 0 -3px 5px rgba(0, 0, 0, 0.35);
+    }
+    .c-purple {
+      background: radial-gradient(circle at 32% 28%, #d8b4fe, #a855f7 52%, #7e22ce);
+      box-shadow: 0 4px 12px rgba(168, 85, 247, 0.4), inset 0 -3px 5px rgba(0, 0, 0, 0.35);
+    }
+    .c-orange {
+      background: radial-gradient(circle at 32% 28%, #fdba74, #f97316 52%, #c2410c);
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4), inset 0 -3px 5px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Help Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 390px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      font-size: 0.88rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-body p {
+      margin: 0;
+    }
+
+    .modal-close {
+      background: var(--accent);
+      color: #0b1120;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 380px) {
+      .peg-slot {
+        width: 34px;
+        height: 34px;
+      }
+      .color-btn {
+        width: 42px;
+        height: 42px;
+      }
+      .secret-slot {
+        width: 32px;
+        height: 32px;
+      }
+      .clues {
+        gap: 4px;
+        padding: 4px 6px;
+      }
+      .clue-peg {
+        width: 10px;
+        height: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="top-bar">
+      <div class="header-row">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">🔐</span>
+          <h1>Mastermind</h1>
+        </div>
+        <div class="header-actions">
+          <div class="streak-pill" title="Current Win Streak">
+            <span>🔥</span>
+            <span>Streak: <strong id="streakValue">0</strong></span>
+          </div>
+          <button id="soundToggleBtn" class="icon-btn" type="button" aria-label="Toggle sound" title="Toggle Sound">🔊</button>
+          <button id="helpBtn" class="icon-btn" type="button" aria-label="How to play" title="How to Play">?</button>
+        </div>
+      </div>
+
+      <div class="start-controls">
+        <label class="toggle-label" for="duplicatesToggle">
+          <span class="toggle-switch">
+            <input type="checkbox" id="duplicatesToggle" />
+            <span class="toggle-slider"></span>
+          </span>
+          <span>Allow Duplicate Colors</span>
+        </label>
+        <button id="newGameBtn" class="new-game-btn" type="button">New Game</button>
+      </div>
+    </header>
+
+    <section class="secret-panel" aria-label="Secret Code">
+      <div class="secret-meta">
+        <span class="secret-title">Secret Code</span>
+        <span id="statusText" class="secret-status">Attempt 1 of 8</span>
+      </div>
+      <div id="secretPegs" class="secret-pegs">
+        <div class="secret-slot">?</div>
+        <div class="secret-slot">?</div>
+        <div class="secret-slot">?</div>
+        <div class="secret-slot">?</div>
+      </div>
+    </section>
+
+    <section id="board" class="board" aria-label="Guess Board"></section>
+
+    <div class="legend" aria-label="Clue Legend">
+      <span class="legend-item"><span class="legend-dot exact"></span> Right color &amp; spot</span>
+      <span class="legend-item"><span class="legend-dot misplaced"></span> Right color, wrong spot</span>
+    </div>
+
+    <section class="dock" aria-label="Color Controls">
+      <div id="palette" class="palette"></div>
+      <div class="dock-actions">
+        <button id="clearBtn" class="btn-clear" type="button">Clear</button>
+        <button id="checkBtn" class="btn-check" type="button" disabled>Check Guess</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="helpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="helpTitle">How to Play Mastermind</h2>
+      </div>
+      <div class="modal-body">
+        <p>Crack the hidden 4-color secret code within <strong>8 attempts</strong>.</p>
+        <p><strong>Controls:</strong> Tap any of the 6 color buttons at the bottom to fill the active row. Tap a filled slot in the active row to clear it, then tap <strong>Check Guess</strong>.</p>
+        <p><strong>Clue Pegs:</strong><br>• <strong>Green peg:</strong> Right color in the exact right position.<br>• <strong>Yellow peg:</strong> Right color in the wrong position.</p>
+        <p>Toggle <strong>Allow Duplicate Colors</strong> on the top bar anytime to start a round with repeated colors allowed.</p>
+      </div>
+      <button id="closeHelpBtn" class="modal-close" type="button">Got It</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const COLORS = [
+        { id: "red", label: "Red", cls: "c-red" },
+        { id: "blue", label: "Blue", cls: "c-blue" },
+        { id: "green", label: "Green", cls: "c-green" },
+        { id: "yellow", label: "Yellow", cls: "c-yellow" },
+        { id: "purple", label: "Purple", cls: "c-purple" },
+        { id: "orange", label: "Orange", cls: "c-orange" }
+      ];
+
+      const MAX_ATTEMPTS = 8;
+      const CODE_LENGTH = 4;
+      const STREAK_KEY = "mastermind_win_streak_v1";
+
+      let secretCode = [];
+      let rows = [];
+      let activeRow = 0;
+      let gameOver = false;
+      let allowDuplicates = false;
+      let winStreak = 0;
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      // DOM elements
+      const boardEl = document.getElementById("board");
+      const paletteEl = document.getElementById("palette");
+      const secretPegsEl = document.getElementById("secretPegs");
+      const statusTextEl = document.getElementById("statusText");
+      const streakValueEl = document.getElementById("streakValue");
+      const duplicatesToggle = document.getElementById("duplicatesToggle");
+      const newGameBtn = document.getElementById("newGameBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const checkBtn = document.getElementById("checkBtn");
+      const soundToggleBtn = document.getElementById("soundToggleBtn");
+      const helpBtn = document.getElementById("helpBtn");
+      const helpModal = document.getElementById("helpModal");
+      const closeHelpBtn = document.getElementById("closeHelpBtn");
+
+      function loadStreak() {
+        try {
+          const saved = localStorage.getItem(STREAK_KEY);
+          const parsed = parseInt(saved, 10);
+          winStreak = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+        } catch (e) {
+          winStreak = 0;
+        }
+        streakValueEl.textContent = String(winStreak);
+      }
+
+      function saveStreak(value) {
+        winStreak = value;
+        streakValueEl.textContent = String(winStreak);
+        try {
+          localStorage.setItem(STREAK_KEY, String(winStreak));
+        } catch (e) {
+          // Ignore storage errors in restricted environments
+        }
+      }
+
+      function playTone(freq, duration, type = "sine", delay = 0, gainVal = 0.08) {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+          const start = audioCtx.currentTime + delay;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(gainVal, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + duration);
+        } catch (e) {
+          // Ignore audio errors
+        }
+      }
+
+      function playWinSound() {
+        playTone(523.25, 0.14, "triangle", 0, 0.1);
+        playTone(659.25, 0.14, "triangle", 0.1, 0.1);
+        playTone(783.99, 0.18, "triangle", 0.2, 0.1);
+        playTone(1046.5, 0.32, "triangle", 0.32, 0.12);
+      }
+
+      function playLossSound() {
+        playTone(329.63, 0.18, "sawtooth", 0, 0.06);
+        playTone(261.63, 0.28, "sawtooth", 0.16, 0.06);
+      }
+
+      function generateSecretCode() {
+        const pool = COLORS.map((c) => c.id);
+        const code = [];
+        if (allowDuplicates) {
+          for (let i = 0; i < CODE_LENGTH; i++) {
+            code.push(pool[Math.floor(Math.random() * pool.length)]);
+          }
+        } else {
+          const copy = pool.slice();
+          for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+          }
+          for (let i = 0; i < CODE_LENGTH; i++) {
+            code.push(copy[i]);
+          }
+        }
+        return code;
+      }
+
+      function getColorClass(colorId) {
+        const found = COLORS.find((c) => c.id === colorId);
+        return found ? found.cls : "";
+      }
+
+      function evaluateGuess(guess, secret) {
+        let exact = 0;
+        let misplaced = 0;
+        const secretUsed = Array(CODE_LENGTH).fill(false);
+        const guessUsed = Array(CODE_LENGTH).fill(false);
+
+        for (let i = 0; i < CODE_LENGTH; i++) {
+          if (guess[i] === secret[i]) {
+            exact++;
+            secretUsed[i] = true;
+            guessUsed[i] = true;
+          }
+        }
+
+        for (let i = 0; i < CODE_LENGTH; i++) {
+          if (guessUsed[i]) continue;
+          for (let j = 0; j < CODE_LENGTH; j++) {
+            if (!secretUsed[j] && guess[i] === secret[j]) {
+              misplaced++;
+              secretUsed[j] = true;
+              break;
+            }
+          }
+        }
+
+        return { exact, misplaced };
+      }
+
+      function initGame() {
+        allowDuplicates = duplicatesToggle.checked;
+        secretCode = generateSecretCode();
+        rows = Array.from({ length: MAX_ATTEMPTS }, () => ({
+          guess: Array(CODE_LENGTH).fill(null),
+          clues: null
+        }));
+        activeRow = 0;
+        gameOver = false;
+        renderSecret(false);
+        renderBoard();
+        updateControls();
+      }
+
+      function renderSecret(reveal) {
+        const slots = secretPegsEl.children;
+        for (let i = 0; i < CODE_LENGTH; i++) {
+          const slot = slots[i];
+          slot.className = "secret-slot";
+          if (reveal) {
+            slot.classList.add("revealed", getColorClass(secretCode[i]));
+            slot.textContent = "";
+          } else {
+            slot.textContent = "?";
+          }
+        }
+      }
+
+      function renderBoard() {
+        boardEl.innerHTML = "";
+        for (let r = 0; r < MAX_ATTEMPTS; r++) {
+          const rowData = rows[r];
+          const rowEl = document.createElement("div");
+          rowEl.className = "guess-row";
+          if (!gameOver && r === activeRow) {
+            rowEl.classList.add("active");
+          } else if (!gameOver && r > activeRow) {
+            rowEl.classList.add("upcoming");
+          }
+
+          const numEl = document.createElement("div");
+          numEl.className = "row-num";
+          numEl.textContent = String(r + 1);
+          rowEl.appendChild(numEl);
+
+          const slotsEl = document.createElement("div");
+          slotsEl.className = "slots";
+
+          for (let c = 0; c < CODE_LENGTH; c++) {
+            const colorId = rowData.guess[c];
+            const slotBtn = document.createElement("button");
+            slotBtn.type = "button";
+            slotBtn.className = "peg-slot";
+            slotBtn.setAttribute("aria-label", `Row ${r + 1} Slot ${c + 1}${colorId ? `: ${colorId}` : " empty"}`);
+
+            if (colorId) {
+              slotBtn.classList.add("filled", getColorClass(colorId));
+            }
+
+            if (!gameOver && r === activeRow) {
+              slotBtn.addEventListener("click", () => handleSlotTap(c));
+            } else {
+              slotBtn.disabled = true;
+            }
+
+            slotsEl.appendChild(slotBtn);
+          }
+
+          rowEl.appendChild(slotsEl);
+
+          const cluesEl = document.createElement("div");
+          cluesEl.className = "clues";
+          const exactCount = rowData.clues ? rowData.clues.exact : 0;
+          const misplacedCount = rowData.clues ? rowData.clues.misplaced : 0;
+
+          for (let k = 0; k < CODE_LENGTH; k++) {
+            const cluePeg = document.createElement("span");
+            cluePeg.className = "clue-peg";
+            if (k < exactCount) {
+              cluePeg.classList.add("exact");
+            } else if (k < exactCount + misplacedCount) {
+              cluePeg.classList.add("misplaced");
+            }
+            cluesEl.appendChild(cluePeg);
+          }
+
+          rowEl.appendChild(cluesEl);
+          boardEl.appendChild(rowEl);
+        }
+      }
+
+      function renderPalette() {
+        paletteEl.innerHTML = "";
+        COLORS.forEach((color) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `color-btn ${color.cls}`;
+          btn.setAttribute("aria-label", `Select ${color.label}`);
+          btn.title = color.label;
+          btn.addEventListener("click", () => handleColorTap(color.id));
+          paletteEl.appendChild(btn);
+        });
+      }
+
+      function updateControls() {
+        const currentGuess = rows[activeRow] ? rows[activeRow].guess : [];
+        const filledCount = currentGuess.filter(Boolean).length;
+
+        if (!gameOver) {
+          statusTextEl.className = "secret-status";
+          statusTextEl.textContent = `Attempt ${activeRow + 1} of ${MAX_ATTEMPTS}`;
+        }
+
+        checkBtn.disabled = gameOver || filledCount < CODE_LENGTH;
+        clearBtn.disabled = gameOver || filledCount === 0;
+
+        const colorButtons = paletteEl.querySelectorAll(".color-btn");
+        colorButtons.forEach((btn) => {
+          btn.disabled = gameOver;
+        });
+      }
+
+      function handleColorTap(colorId) {
+        if (gameOver) return;
+        const currentGuess = rows[activeRow].guess;
+        const emptyIdx = currentGuess.indexOf(null);
+        if (emptyIdx === -1) return;
+
+        currentGuess[emptyIdx] = colorId;
+        playTone(420 + emptyIdx * 55, 0.07, "sine", 0, 0.08);
+        renderBoard();
+        const activeRowEl = boardEl.children[activeRow];
+        if (activeRowEl) {
+          const slotEl = activeRowEl.querySelectorAll(".peg-slot")[emptyIdx];
+          if (slotEl) slotEl.classList.add("peg-pop");
+        }
+        updateControls();
+      }
+
+      function handleSlotTap(slotIndex) {
+        if (gameOver) return;
+        const currentGuess = rows[activeRow].guess;
+        if (!currentGuess[slotIndex]) return;
+
+        currentGuess[slotIndex] = null;
+        playTone(280, 0.06, "sine", 0, 0.06);
+        renderBoard();
+        updateControls();
+      }
+
+      function handleClearRow() {
+        if (gameOver) return;
+        rows[activeRow].guess = Array(CODE_LENGTH).fill(null);
+        playTone(240, 0.07, "sine", 0, 0.06);
+        renderBoard();
+        updateControls();
+      }
+
+      function handleCheckGuess() {
+        if (gameOver) return;
+        const currentGuess = rows[activeRow].guess;
+        if (currentGuess.includes(null)) return;
+
+        const result = evaluateGuess(currentGuess, secretCode);
+        rows[activeRow].clues = result;
+
+        if (result.exact === CODE_LENGTH) {
+          gameOver = true;
+          const attemptsUsed = activeRow + 1;
+          saveStreak(winStreak + 1);
+          statusTextEl.className = "secret-status win";
+          statusTextEl.textContent = `Cracked in ${attemptsUsed} ${attemptsUsed === 1 ? "guess" : "guesses"}!`;
+          renderSecret(true);
+          playWinSound();
+        } else if (activeRow + 1 >= MAX_ATTEMPTS) {
+          gameOver = true;
+          saveStreak(0);
+          statusTextEl.className = "secret-status loss";
+          statusTextEl.textContent = "Out of guesses! Code revealed.";
+          renderSecret(true);
+          playLossSound();
+        } else {
+          activeRow++;
+          playTone(540, 0.08, "triangle", 0, 0.07);
+        }
+
+        renderBoard();
+        updateControls();
+      }
+
+      // Event Listeners
+      duplicatesToggle.addEventListener("change", () => {
+        initGame();
+      });
+
+      newGameBtn.addEventListener("click", () => {
+        playTone(480, 0.06, "sine", 0, 0.05);
+        initGame();
+      });
+
+      clearBtn.addEventListener("click", handleClearRow);
+      checkBtn.addEventListener("click", handleCheckGuess);
+
+      soundToggleBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundToggleBtn.textContent = soundEnabled ? "🔊" : "🔇";
+        soundToggleBtn.title = soundEnabled ? "Mute Sound" : "Unmute Sound";
+      });
+
+      helpBtn.addEventListener("click", () => {
+        helpModal.classList.add("open");
+      });
+
+      closeHelpBtn.addEventListener("click", () => {
+        helpModal.classList.remove("open");
+      });
+
+      helpModal.addEventListener("click", (e) => {
+        if (e.target === helpModal) {
+          helpModal.classList.remove("open");
+        }
+      });
+
+      // Keyboard support for desktop play
+      document.addEventListener("keydown", (e) => {
+        if (helpModal.classList.contains("open")) {
+          if (e.key === "Escape") helpModal.classList.remove("open");
+          return;
+        }
+        if (gameOver) return;
+        const num = parseInt(e.key, 10);
+        if (num >= 1 && num <= 6) {
+          handleColorTap(COLORS[num - 1].id);
+        } else if (e.key === "Backspace") {
+          const currentGuess = rows[activeRow].guess;
+          for (let i = CODE_LENGTH - 1; i >= 0; i--) {
+            if (currentGuess[i] !== null) {
+              handleSlotTap(i);
+              break;
+            }
+          }
+        } else if (e.key === "Enter") {
+          if (!checkBtn.disabled) handleCheckGuess();
+        }
+      });
+
+      window.onload = function () {
+        loadStreak();
+        renderPalette();
+        initGame();
+      };
+    })();
+  </script>
+</body>
+</html>

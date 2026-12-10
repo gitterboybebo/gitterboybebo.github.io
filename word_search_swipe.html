@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Word Search Swipe</title><meta name="description" content="Swipe across letters horizontally, vertically, and diagonally to find hidden themed words." /><meta name="emoji" content="🔤" /><meta name="category" content="Puzzle" />
+  <style>
+    :root {
+      --bg-deep: #0b1120;
+      --bg-card: #131c31;
+      --bg-cell: #1a2540;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --success: #4ade80;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top center, #172554 0%, var(--bg-deep) 60%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 12px 28px;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: #1e293b;
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Stats Bar */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+      color: var(--text-main);
+    }
+
+    .stat-value.highlight {
+      color: var(--accent);
+    }
+
+    /* Category Selector */
+    .category-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .category-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-btn {
+      flex: 1 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .cat-btn:hover {
+      color: var(--text-main);
+      border-color: rgba(148, 163, 184, 0.35);
+    }
+
+    .cat-btn.active {
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 3px 12px rgba(56, 189, 248, 0.28);
+    }
+
+    /* Live Swipe Word Preview */
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 36px;
+      padding: 4px 12px;
+      background: rgba(19, 28, 49, 0.75);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+    }
+
+    .preview-word {
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      min-height: 1.2em;
+    }
+
+    .preview-word.placeholder {
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: normal;
+      color: var(--text-muted);
+    }
+
+    .progress-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* 10x10 Grid Board */
+    .board-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .grid-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .letter-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(10, 1fr);
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(0.95rem, 3.8vw, 1.3rem);
+      font-weight: 700;
+      color: var(--text-main);
+      border-radius: 8px;
+      transition: transform 0.1s ease, color 0.1s ease;
+      pointer-events: none;
+      position: relative;
+    }
+
+    .cell.active-cell {
+      transform: scale(1.12);
+      color: #ffffff;
+      text-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+    }
+
+    .cell.hint-pulse {
+      animation: hintGlow 1.1s ease-in-out 2;
+    }
+
+    @keyframes hintGlow {
+      0%, 100% {
+        background: transparent;
+        transform: scale(1);
+      }
+      50% {
+        background: rgba(250, 204, 21, 0.45);
+        transform: scale(1.15);
+        color: #fef08a;
+      }
+    }
+
+    .highlight-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Word Bank Below Grid */
+    .word-bank-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .word-bank-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .word-bank-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .word-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      list-style: none;
+    }
+
+    @media (min-width: 440px) {
+      .word-list {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .word-chip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-cell);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 7px 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+      transition: all 0.2s ease;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .word-chip .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: none;
+    }
+
+    .word-chip.found {
+      text-decoration: line-through;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.6);
+      border-color: transparent;
+      opacity: 0.75;
+    }
+
+    .word-chip.found .dot {
+      display: inline-block;
+    }
+
+    /* Modal Overlay */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: #131c31;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 18px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+      animation: popUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes popUp {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-emoji {
+      font-size: 2.6rem;
+      margin-bottom: 8px;
+    }
+
+    .modal-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .modal-sub {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .modal-stat-box {
+      background: var(--bg-cell);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .modal-stat-box .lbl {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .modal-stat-box .val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--accent);
+    }
+
+    .new-best-badge {
+      display: inline-block;
+      background: rgba(74, 222, 128, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .primary-btn {
+      flex: 1;
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      opacity: 0.95;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .secondary-btn {
+      flex: 1;
+      background: var(--bg-cell);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover {
+      background: #233254;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🔤</div>
+        <div>
+          <h1>Word Search Swipe</h1>
+          <p class="brand-sub">Swipe horizontally, vertically &amp; diagonally</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="hintBtn" class="icon-btn" type="button" title="Highlight first letter of a hidden word">💡 Hint</button>
+        <button id="soundBtn" class="icon-btn" type="button" title="Toggle sound effects" aria-label="Toggle sound">🔊</button>
+        <button id="newGameBtn" class="icon-btn" type="button" title="Generate new puzzle">↻ New</button>
+      </div>
+    </header>
+
+    <section class="stats-bar" aria-label="Game statistics">
+      <div class="stat-card">
+        <span class="stat-label">Time</span>
+        <span id="timerValue" class="stat-value">00:00</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Best (<span id="bestCatLabel">Space</span>)</span>
+        <span id="bestTimeValue" class="stat-value highlight">--:--</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Completed</span>
+        <span id="completedValue" class="stat-value">0</span>
+      </div>
+    </section>
+
+    <nav class="category-row" id="categoryRow" aria-label="Word categories"></nav>
+
+    <div class="preview-bar">
+      <span id="previewWord" class="preview-word placeholder">Drag across letters to select a word</span>
+      <span id="progressPill" class="progress-pill">0 / 8</span>
+    </div>
+
+    <section class="board-wrap" aria-label="10 by 10 word search grid">
+      <div class="grid-inner" id="gridInner">
+        <svg class="highlight-svg" id="highlightSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+          <g id="foundLayer"></g>
+          <g id="activeLayer"></g>
+        </svg>
+        <div class="letter-grid" id="letterGrid" role="grid"></div>
+      </div>
+    </section>
+
+    <section class="word-bank-card" aria-label="Words to find">
+      <div class="word-bank-header">
+        <span class="word-bank-title">Words to Find</span>
+      </div>
+      <ul class="word-list" id="wordList"></ul>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="winModal" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="modal-card">
+      <div class="modal-emoji">🎉</div>
+      <h2 class="modal-title" id="winTitle">Puzzle Complete!</h2>
+      <p class="modal-sub" id="winSubtitle">You found all 8 words in Space.</p>
+      <div id="newBestBadge" class="new-best-badge" style="display: none;">🏆 New Best Time!</div>
+      <div class="modal-stats">
+        <div class="modal-stat-box">
+          <div class="lbl">Your Time</div>
+          <div class="val" id="modalTime">00:00</div>
+        </div>
+        <div class="modal-stat-box">
+          <div class="lbl">Total Solved</div>
+          <div class="val" id="modalSolved">1</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="playAgainBtn" class="primary-btn" type="button">Play Again</button>
+        <button id="nextCatBtn" class="secondary-btn" type="button">Next Category</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const GRID_SIZE = 10;
+      const WORDS_PER_PUZZLE = 8;
+      const STORAGE_KEY = "word_search_swipe_stats_v1";
+
+      // 25+ words per category (3 to 9 letters, uppercase A-Z)
+      const WORD_BANKS = {
+        Space: [
+          "GALAXY", "NEBULA", "PLANET", "COMET", "METEOR", "ORBIT", "ROCKET",
+          "PULSAR", "QUASAR", "SATURN", "JUPITER", "MERCURY", "VENUS", "MARS",
+          "URANUS", "NEPTUNE", "ECLIPSE", "COSMOS", "STARLIGHT", "ASTEROID",
+          "GRAVITY", "SOLAR", "LUNAR", "CRATER", "SHUTTLE", "CAPSULE", "HORIZON",
+          "ZENITH", "PHOTON", "AURORA"
+        ],
+        Animals: [
+          "PANTHER", "GIRAFFE", "DOLPHIN", "PENGUIN", "CHEETAH", "ELEPHANT",
+          "KANGAROO", "OCTOPUS", "HAMSTER", "FLAMINGO", "LEOPARD", "MEERKAT",
+          "GAZELLE", "PELICAN", "WALRUS", "RACCOON", "BADGER", "FALCON",
+          "IGUANA", "JAGUAR", "KOALA", "LEMUR", "NARWHAL", "OTTER",
+          "PANDA", "TURTLE", "ZEBRA", "ALPACA", "BEAVER", "FERRET"
+        ],
+        Gaming: [
+          "CONSOLE", "JOYSTICK", "ARCADE", "PIXEL", "SPRITE", "QUEST", "BOSS",
+          "AVATAR", "RESPAWN", "COMBO", "LEVEL", "LOOT", "DUNGEON", "GUILD",
+          "SPEEDRUN", "HITBOX", "POWERUP", "WARRIOR", "WIZARD", "ROGUE",
+          "STEALTH", "SANDBOX", "COOP", "TROPHY", "SAVEPOINT", "CHECKPOINT",
+          "TURRET", "SHIELD", "POTION", "PORTAL"
+        ],
+        Food: [
+          "PIZZA", "BURGER", "TACOS", "SUSHI", "PASTA", "NOODLES", "WAFFLE",
+          "PANCAKE", "PRETZEL", "DONUT", "MUFFIN", "BROWNIE", "COOKIE",
+          "CHEESE", "AVOCADO", "MANGO", "BANANA", "CHERRY", "PEACH",
+          "SALAD", "SANDWICH", "BURRITO", "NACHOS", "LASAGNA", "RAVIOLI",
+          "BAGEL", "CROISSANT", "CUPCAKE", "POPCORN", "STEAK"
+        ],
+        Superheroes: [
+          "CAPTAIN", "BATMAN", "SPIDER", "SUPERMAN", "WONDER", "FLASH",
+          "AQUAMAN", "CYBORG", "HAWKEYE", "FALCON", "VISION", "SCARLET",
+          "ANTMAN", "DEADPOOL", "WOLVERINE", "CYCLOPS", "STORM", "ROGUE",
+          "GAMBIT", "DAREDEVIL", "PUNISHER", "SHAZAM", "ROBIN", "STARFIRE",
+          "BEAST", "GROOT", "ROCKET", "GAMORA", "VALKYRIE", "THOR"
+        ]
+      };
+
+      const CATEGORIES = Object.keys(WORD_BANKS);
+
+      // Distinct pastel/neon colors for found words
+      const PILL_COLORS = [
+        "#38bdf8", // Neon Sky
+        "#f472b6", // Pastel Pink
+        "#4ade80", // Neon Mint
+        "#fbbf24", // Warm Amber
+        "#a78bfa", // Pastel Violet
+        "#fb7185", // Coral Rose
+        "#2dd4bf", // Electric Teal
+        "#f97316"  // Vivid Tangerine
+      ];
+
+      // 8 directions: E, W, S, N, SE, NW, SW, NE
+      const DIRECTIONS = [
+        [0, 1],
+        [0, -1],
+        [1, 0],
+        [-1, 0],
+        [1, 1],
+        [-1, -1],
+        [1, -1],
+        [-1, 1]
+      ];
+
+      // State
+      let currentCategory = CATEGORIES[0];
+      let grid = [];
+      let placedWords = []; // { word, cells: [{r,c}], color, found }
+      let isDragging = false;
+      let startCell = null;
+      let currentSelection = []; // [{r,c}]
+      let timerSeconds = 0;
+      let timerInterval = null;
+      let hasStartedSwiping = false;
+      let soundEnabled = true;
+      let audioCtx = null;
+
+      let stats = {
+        completed: 0,
+        bestTimes: {} // category -> seconds
+      };
+
+      // DOM refs
+      const categoryRow = document.getElementById("categoryRow");
+      const letterGrid = document.getElementById("letterGrid");
+      const gridInner = document.getElementById("gridInner");
+      const foundLayer = document.getElementById("foundLayer");
+      const activeLayer = document.getElementById("activeLayer");
+      const wordListEl = document.getElementById("wordList");
+      const previewWordEl = document.getElementById("previewWord");
+      const progressPillEl = document.getElementById("progressPill");
+      const timerValueEl = document.getElementById("timerValue");
+      const bestTimeValueEl = document.getElementById("bestTimeValue");
+      const bestCatLabelEl = document.getElementById("bestCatLabel");
+      const completedValueEl = document.getElementById("completedValue");
+      const hintBtn = document.getElementById("hintBtn");
+      const soundBtn = document.getElementById("soundBtn");
+      const newGameBtn = document.getElementById("newGameBtn");
+      const winModal = document.getElementById("winModal");
+      const winSubtitle = document.getElementById("winSubtitle");
+      const newBestBadge = document.getElementById("newBestBadge");
+      const modalTime = document.getElementById("modalTime");
+      const modalSolved = document.getElementById("modalSolved");
+      const playAgainBtn = document.getElementById("playAgainBtn");
+      const nextCatBtn = document.getElementById("nextCatBtn");
+
+      // Storage helpers (sandbox-safe)
+      function loadStats() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed.completed === "number") stats.completed = parsed.completed;
+            if (parsed.bestTimes && typeof parsed.bestTimes === "object") {
+              stats.bestTimes = parsed.bestTimes;
+            }
+          }
+        } catch (_) {}
+      }
+
+      function saveStats() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+        } catch (_) {}
+      }
+
+      // Audio synthesis
+      function playTone(freq, duration, type = "sine", gainVal = 0.08) {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + duration);
+        } catch (_) {}
+      }
+
+      function playFoundSound() {
+        playTone(523.25, 0.12, "triangle", 0.09);
+        setTimeout(() => playTone(659.25, 0.16, "triangle", 0.09), 70);
+      }
+
+      function playWinSound() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => playTone(f, 0.22, "triangle", 0.1), i * 90);
+        });
+      }
+
+      // Formatting
+      function formatTime(secs) {
+        const m = Math.floor(secs / 60);
+        const s = secs % 60;
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      function updateStatsUI() {
+        completedValueEl.textContent = String(stats.completed);
+        bestCatLabelEl.textContent = currentCategory;
+        const best = stats.bestTimes[currentCategory];
+        bestTimeValueEl.textContent = typeof best === "number" ? formatTime(best) : "--:--";
+      }
+
+      // Timer
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function startTimer() {
+        if (timerInterval) return;
+        timerInterval = setInterval(() => {
+          timerSeconds++;
+          timerValueEl.textContent = formatTime(timerSeconds);
+        }, 1000);
+      }
+
+      function resetTimer() {
+        stopTimer();
+        timerSeconds = 0;
+        hasStartedSwiping = false;
+        timerValueEl.textContent = "00:00";
+      }
+
+      // Puzzle generation
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function canPlaceWord(board, word, r, c, dr, dc) {
+        const len = word.length;
+        const endR = r + dr * (len - 1);
+        const endC = c + dc * (len - 1);
+        if (endR < 0 || endR >= GRID_SIZE || endC < 0 || endC >= GRID_SIZE) return false;
+        for (let i = 0; i < len; i++) {
+          const nr = r + dr * i;
+          const nc = c + dc * i;
+          const existing = board[nr][nc];
+          if (existing !== "" && existing !== word[i]) return false;
+        }
+        return true;
+      }
+
+      function generatePuzzle(category) {
+        const bank = shuffle(WORD_BANKS[category]);
+        let board = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(""));
+        let placed = [];
+
+        // Pick candidates and sort longest first for cleaner packing
+        const candidates = bank.slice(0, 16).sort((a, b) => b.length - a.length);
+
+        for (const word of candidates) {
+          if (placed.length >= WORDS_PER_PUZZLE) break;
+          let success = false;
+          const dirs = shuffle(DIRECTIONS);
+
+          for (let attempt = 0; attempt < 120 && !success; attempt++) {
+            const [dr, dc] = dirs[attempt % dirs.length];
+            const r = Math.floor(Math.random() * GRID_SIZE);
+            const c = Math.floor(Math.random() * GRID_SIZE);
+
+            if (canPlaceWord(board, word, r, c, dr, dc)) {
+              const cells = [];
+              for (let i = 0; i < word.length; i++) {
+                const nr = r + dr * i;
+                const nc = c + dc * i;
+                board[nr][nc] = word[i];
+                cells.push({ r: nr, c: nc });
+              }
+              placed.push({
+                word,
+                cells,
+                color: PILL_COLORS[placed.length % PILL_COLORS.length],
+                found: false
+              });
+              success = true;
+            }
+          }
+        }
+
+        // Fill remaining cells with random letters
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (board[r][c] === "") {
+              board[r][c] = alphabet[Math.floor(Math.random() * alphabet.length)];
+            }
+          }
+        }
+
+        // Sort word list alphabetically for display
+        placed.sort((a, b) => a.word.localeCompare(b.word));
+        return { board, placed };
+      }
+
+      // Rendering
+      function renderCategories() {
+        categoryRow.innerHTML = "";
+        for (const cat of CATEGORIES) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cat-btn" + (cat === currentCategory ? " active" : "");
+          btn.textContent = cat;
+          btn.addEventListener("click", () => {
+            if (cat === currentCategory) return;
+            currentCategory = cat;
+            renderCategories();
+            startNewGame();
+          });
+          categoryRow.appendChild(btn);
+        }
+      }
+
+      function renderGrid() {
+        letterGrid.innerHTML = "";
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const cell = document.createElement("div");
+            cell.className = "cell";
+            cell.dataset.r = String(r);
+            cell.dataset.c = String(c);
+            cell.textContent = grid[r][c];
+            letterGrid.appendChild(cell);
+          }
+        }
+      }
+
+      function renderWordList() {
+        wordListEl.innerHTML = "";
+        let foundCount = 0;
+        for (const item of placedWords) {
+          if (item.found) foundCount++;
+          const li = document.createElement("li");
+          li.className = "word-chip" + (item.found ? " found" : "");
+          const dot = document.createElement("span");
+          dot.className = "dot";
+          dot.style.backgroundColor = item.color;
+          const txt = document.createElement("span");
+          txt.textContent = item.word;
+          li.appendChild(dot);
+          li.appendChild(txt);
+          wordListEl.appendChild(li);
+        }
+        progressPillEl.textContent = `${foundCount} / ${placedWords.length}`;
+      }
+
+      function createPillLine(cells, color, opacity = 0.42) {
+        const first = cells[0];
+        const last = cells[cells.length - 1];
+        const x1 = first.c * 100 + 50;
+        const y1 = first.r * 100 + 50;
+        const x2 = last.c * 100 + 50;
+        const y2 = last.r * 100 + 50;
+
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", String(x1));
+        line.setAttribute("y1", String(y1));
+        line.setAttribute("x2", String(x2));
+        line.setAttribute("y2", String(y2));
+        line.setAttribute("stroke", color);
+        line.setAttribute("stroke-width", "76");
+        line.setAttribute("stroke-linecap", "round");
+        line.setAttribute("stroke-opacity", String(opacity));
+        return line;
+      }
+
+      function renderFoundPills() {
+        foundLayer.innerHTML = "";
+        for (const item of placedWords) {
+          if (item.found) {
+            foundLayer.appendChild(createPillLine(item.cells, item.color, 0.44));
+          }
+        }
+      }
+
+      function renderActiveSelection() {
+        activeLayer.innerHTML = "";
+        const cellEls = letterGrid.children;
+        for (let i = 0; i < cellEls.length; i++) {
+          cellEls[i].classList.remove("active-cell");
+        }
+
+        if (currentSelection.length === 0) {
+          previewWordEl.textContent = "Drag across letters to select a word";
+          previewWordEl.className = "preview-word placeholder";
+          return;
+        }
+
+        activeLayer.appendChild(createPillLine(currentSelection, "#38bdf8", 0.48));
+        let wordStr = "";
+        for (const { r, c } of currentSelection) {
+          wordStr += grid[r][c];
+          const idx = r * GRID_SIZE + c;
+          if (cellEls[idx]) cellEls[idx].classList.add("active-cell");
+        }
+        previewWordEl.textContent = wordStr;
+        previewWordEl.className = "preview-word";
+      }
+
+      // Pointer & 8-directional snapping
+      function getCellFromPoint(clientX, clientY) {
+        const rect = gridInner.getBoundingClientRect();
+        const relX = clientX - rect.left;
+        const relY = clientY - rect.top;
+        if (relX < 0 || relY < 0 || relX > rect.width || relY > rect.height) return null;
+        const c = Math.min(GRID_SIZE - 1, Math.max(0, Math.floor((relX / rect.width) * GRID_SIZE)));
+        const r = Math.min(GRID_SIZE - 1, Math.max(0, Math.floor((relY / rect.height) * GRID_SIZE)));
+        return { r, c };
+      }
+
+      function computeSnappedLine(start, clientX, clientY) {
+        const rect = gridInner.getBoundingClientRect();
+        const cellW = rect.width / GRID_SIZE;
+
+        const startCenterX = rect.left + (start.c + 0.5) * cellW;
+        const startCenterY = rect.top + (start.r + 0.5) * cellW;
+
+        const dx = clientX - startCenterX;
+        const dy = clientY - startCenterY;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < cellW * 0.35) {
+          return [start];
+        }
+
+        // Snap angle to nearest 45 degrees (8 directions)
+        const angle = Math.atan2(dy, dx);
+        const octant = Math.round(angle / (Math.PI / 4));
+        const snappedAngle = octant * (Math.PI / 4);
+
+        const dc = Math.round(Math.cos(snappedAngle));
+        const dr = Math.round(Math.sin(snappedAngle));
+
+        // Project pointer vector onto snapped direction
+        const unitX = Math.cos(snappedAngle);
+        const unitY = Math.sin(snappedAngle);
+        const proj = dx * unitX + dy * unitY;
+        const stepPx = (dr !== 0 && dc !== 0) ? cellW * Math.SQRT2 : cellW;
+        let steps = Math.max(0, Math.round(proj / stepPx));
+
+        // Clamp steps within grid boundaries
+        const line = [start];
+        for (let i = 1; i <= steps; i++) {
+          const nr = start.r + dr * i;
+          const nc = start.c + dc * i;
+          if (nr < 0 || nr >= GRID_SIZE || nc < 0 || nc >= GRID_SIZE) break;
+          line.push({ r: nr, c: nc });
+        }
+        return line;
+      }
+
+      function checkSelectionMatch() {
+        if (currentSelection.length < 2) return;
+        const forward = currentSelection.map(({ r, c }) => grid[r][c]).join("");
+        const backward = forward.split("").reverse().join("");
+
+        const match = placedWords.find(
+          (item) => !item.found && (item.word === forward || item.word === backward)
+        );
+
+        if (match) {
+          match.found = true;
+          playFoundSound();
+          renderFoundPills();
+          renderWordList();
+
+          if (placedWords.every((w) => w.found)) {
+            handlePuzzleComplete();
+          }
+        }
+      }
+
+      function handlePuzzleComplete() {
+        stopTimer();
+        playWinSound();
+        stats.completed += 1;
+
+        const prevBest = stats.bestTimes[currentCategory];
+        const isNewBest = typeof prevBest !== "number" || timerSeconds < prevBest;
+        if (isNewBest) {
+          stats.bestTimes[currentCategory] = timerSeconds;
+        }
+        saveStats();
+        updateStatsUI();
+
+        winSubtitle.textContent = `You found all ${placedWords.length} words in ${currentCategory}.`;
+        modalTime.textContent = formatTime(timerSeconds);
+        modalSolved.textContent = String(stats.completed);
+        newBestBadge.style.display = isNewBest ? "inline-block" : "none";
+        winModal.classList.add("open");
+      }
+
+      // Pointer Events
+      gridInner.addEventListener("pointerdown", (e) => {
+        if (winModal.classList.contains("open")) return;
+        const cell = getCellFromPoint(e.clientX, e.clientY);
+        if (!cell) return;
+
+        if (!hasStartedSwiping) {
+          hasStartedSwiping = true;
+          startTimer();
+        }
+
+        isDragging = true;
+        startCell = cell;
+        currentSelection = [cell];
+        gridInner.setPointerCapture(e.pointerId);
+        renderActiveSelection();
+      });
+
+      gridInner.addEventListener("pointermove", (e) => {
+        if (!isDragging || !startCell) return;
+        currentSelection = computeSnappedLine(startCell, e.clientX, e.clientY);
+        renderActiveSelection();
+      });
+
+      function endDrag(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        if (e.pointerId !== undefined && gridInner.hasPointerCapture(e.pointerId)) {
+          gridInner.releasePointerCapture(e.pointerId);
+        }
+        checkSelectionMatch();
+        startCell = null;
+        currentSelection = [];
+        renderActiveSelection();
+      }
+
+      gridInner.addEventListener("pointerup", endDrag);
+      gridInner.addEventListener("pointercancel", endDrag);
+
+      // Controls
+      hintBtn.addEventListener("click", () => {
+        const unfound = placedWords.filter((w) => !w.found);
+        if (unfound.length === 0) return;
+        const target = unfound[Math.floor(Math.random() * unfound.length)];
+        const firstCell = target.cells[0];
+        const idx = firstCell.r * GRID_SIZE + firstCell.c;
+        const el = letterGrid.children[idx];
+        if (el) {
+          el.classList.remove("hint-pulse");
+          void el.offsetWidth;
+          el.classList.add("hint-pulse");
+          playTone(440, 0.12, "sine", 0.06);
+        }
+      });
+
+      soundBtn.addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
+      });
+
+      newGameBtn.addEventListener("click", startNewGame);
+
+      playAgainBtn.addEventListener("click", () => {
+        winModal.classList.remove("open");
+        startNewGame();
+      });
+
+      nextCatBtn.addEventListener("click", () => {
+        winModal.classList.remove("open");
+        const nextIdx = (CATEGORIES.indexOf(currentCategory) + 1) % CATEGORIES.length;
+        currentCategory = CATEGORIES[nextIdx];
+        renderCategories();
+        startNewGame();
+      });
+
+      function startNewGame() {
+        winModal.classList.remove("open");
+        resetTimer();
+        const puzzle = generatePuzzle(currentCategory);
+        grid = puzzle.board;
+        placedWords = puzzle.placed;
+        startCell = null;
+        currentSelection = [];
+        isDragging = false;
+        renderGrid();
+        renderFoundPills();
+        renderActiveSelection();
+        renderWordList();
+        updateStatsUI();
+      }
+
+      // Init
+      loadStats();
+      renderCategories();
+      startNewGame();
+    })();
+  </script>
+</body>
+</html>
