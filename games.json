@@ -1,5 +1,12 @@
 [
   {
+    "file": "blockudoku.html",
+    "title": "Blockudoku",
+    "description": "Drag and place polyomino block shapes onto a 9x9 grid to clear rows, columns, and 3x3 squares.",
+    "emoji": "🟦",
+    "category": "puzzle"
+  },
+  {
     "file": "color_switcher_one_tap_color_matching_reflex_game.html",
     "title": "Color Switcher - One-Tap Color Matching Reflex Game",
     "description": "Tap to bounce your ball through spinning multi-colored rings and match colors to climb endlessly in this free browser game.",
@@ -21,6 +28,13 @@
     "category": "arcade"
   },
   {
+    "file": "lights_out.html",
+    "title": "Lights Out",
+    "description": "Tap glowing tiles to toggle adjacent lights and turn off the entire 5x5 grid in as few moves as possible.",
+    "emoji": "💡",
+    "category": "puzzle"
+  },
+  {
     "file": "marvel_drafts.html",
     "title": "Marvel Drafts",
     "description": "A 2-player Marvel auction draft and ranked 5v5 showdown game with local tournament brackets.",
@@ -28,10 +42,31 @@
     "category": "arcade"
   },
   {
+    "file": "mastermind.html",
+    "title": "Mastermind",
+    "description": "Crack the secret 4-color code in 8 guesses using deduction clues in this touch-friendly logic puzzle.",
+    "emoji": "🔐",
+    "category": "puzzle"
+  },
+  {
     "file": "mcu_multiverse_clash.html",
     "title": "MCU Multiverse Clash",
     "description": "Strategic 200-card MCU battle game with directional 6-type effectiveness, 1vAI and 1v1 local modes, and a full character codex.",
     "emoji": "🛡️",
     "category": "arcade"
+  },
+  {
+    "file": "pipe_plumber.html",
+    "title": "Pipe Plumber",
+    "description": "Tap to rotate pipes and connect the water valve to the drain before the timer runs out.",
+    "emoji": "🔧",
+    "category": "puzzle"
+  },
+  {
+    "file": "word_search_swipe.html",
+    "title": "Word Search Swipe",
+    "description": "Swipe across letters horizontally, vertically, and diagonally to find hidden themed words.",
+    "emoji": "🔤",
+    "category": "puzzle"
   }
 ]
