@@ -1264,11 +1264,11 @@
         <div class="panel-title">
           <span>&#128202;</span> 6&times;6 Type Chart
         </div>
-        <span style="font-size:0.72rem; color:var(--text-secondary);">Asymmetric / Directional</span>
+        <span style="font-size:0.72rem; color:var(--text-secondary);">True 2&times; Net Balance</span>
       </div>
 
       <p style="font-size:0.76rem; color:var(--text-secondary); margin-bottom:10px;">
-        <strong>Rows = Attacker</strong> attacking <strong>Columns = Defender</strong>. Each direction is evaluated separately—A into B does <em>not</em> mirror B into A. Click any cell to inspect.
+        <strong>Rows = Attacker</strong> &rarr; <strong>Columns = Defender</strong>. When an attacker gains <strong>2.0&times;</strong> (or inflicts <strong>0.5&times;</strong>), the reverse side stays <strong>1.0&times; Neutral</strong>—giving a true 2&times; net advantage instead of a 4&times; swing.
       </p>
 
       <div class="matrix-wrapper">
@@ -1371,8 +1371,8 @@
       </div>
       <div style="padding:20px; overflow-y:auto; display:flex; flex-direction:column; gap:14px; font-size:0.88rem; color:#cbd5e1;">
         <div>
-          <h3 style="color:#fff; font-size:0.98rem; margin-bottom:4px;">1. Asymmetric Directional Evaluation</h3>
-          <p>Unlike symmetric rock-paper-scissors systems, <strong>Attacker &rarr; Defender</strong> is evaluated independently for both sides:</p>
+          <h3 style="color:#fff; font-size:0.98rem; margin-bottom:4px;">1. Asymmetric Directional Evaluation (No Double-Dipping)</h3>
+          <p><strong>Attacker &rarr; Defender</strong> is evaluated independently for both sides without double-dipping buffs and debuffs (when one side gets <strong>2.0&times;</strong>, the other stays <strong>1.0&times; Neutral</strong> for a true 2&times; net swing):</p>
           <ul style="margin-left:18px; margin-top:6px; display:flex; flex-direction:column; gap:4px;">
             <li><strong>Player 1 Effective Tier</strong> = P1 Base Tier &times; Matchup(P1 Type &rarr; P2 Type)</li>
             <li><strong>Player 2 / AI Effective Tier</strong> = P2 Base Tier &times; Matchup(P2 Type &rarr; P1 Type)</li>
@@ -1453,69 +1453,74 @@
       const TYPE_KEYS = ["Street", "Tech", "Enhanced", "Mystic", "Quantum", "Cosmic"];
 
       // Asymmetric directional effectiveness matrix: MATRIX[attacker][defender]
+      // Eliminates 2.0x + 0.5x double-dipping: whenever A->B is 2.0x or 0.5x, B->A is strictly 1.0x Neutral.
       const MATCHUP_MATRIX = {
         Street: {
           Street: 1,
           Tech: 2,
           Enhanced: 0.5,
           Mystic: 1,
-          Quantum: 0,
-          Cosmic: 0.5
+          Quantum: 1,
+          Cosmic: 0
         },
         Tech: {
           Street: 1,
           Tech: 1,
           Enhanced: 2,
           Mystic: 0.5,
-          Quantum: 2,
-          Cosmic: 0
+          Quantum: 0,
+          Cosmic: 1
         },
         Enhanced: {
-          Street: 2,
-          Tech: 0.5,
+          Street: 1,
+          Tech: 1,
           Enhanced: 1,
-          Mystic: 2,
-          Quantum: 1,
-          Cosmic: 0.5
-        },
-        Mystic: {
-          Street: 2,
-          Tech: 2,
-          Enhanced: 0.5,
-          Mystic: 1,
+          Mystic: 0,
           Quantum: 0.5,
           Cosmic: 2
         },
+        Mystic: {
+          Street: 2,
+          Tech: 1,
+          Enhanced: 1,
+          Mystic: 1,
+          Quantum: 2,
+          Cosmic: 1
+        },
         Quantum: {
           Street: 2,
-          Tech: 0.5,
-          Enhanced: 2,
-          Mystic: 2,
+          Tech: 1,
+          Enhanced: 1,
+          Mystic: 1,
           Quantum: 1,
-          Cosmic: 0.5
+          Cosmic: 2
         },
         Cosmic: {
-          Street: 2,
+          Street: 1,
           Tech: 2,
           Enhanced: 1,
-          Mystic: 0,
-          Quantum: 2,
+          Mystic: 2,
+          Quantum: 1,
           Cosmic: 1
         }
       };
 
       const MATCHUP_NOTES = {
-        "Street->Tech": "Tactical sabotage, EMP arrows & infiltration exploit mechanical weak points.",
-        "Tech->Street": "Superior sensors lock on cleanly without overkill—neutral tier comparison.",
-        "Street->Quantum": "Intangible phasing and quantum shifts render conventional street gear completely ineffective.",
-        "Tech->Cosmic": "Cosmic beings absorb or ignore conventional armaments and kinetic ordinance.",
-        "Cosmic->Mystic": "Eldritch seals and the Mirror Dimension banish raw cosmic force into harmless astral space.",
-        "Mystic->Cosmic": "Arcane sorcery manipulates astral laws that bind even Celestial and Cosmic entities.",
-        "Enhanced->Mystic": "Relentless superhuman blitzes disrupt somatic gestures before spells complete.",
-        "Mystic->Enhanced": "Physical toughness offers little resistance against astral traps and hexes.",
-        "Tech->Enhanced": "Specialized sonic dampeners, nanite restraints & thermal scanners neutralize mutations.",
-        "Tech->Quantum": "Quantum stabilizers and containment fields anchor unstable subatomic entities.",
-        "Quantum->Mystic": "Subatomic probability flux unravels structured eldritch geometry."
+        "Street->Tech": "Guerrilla sabotage, EMP arrows & infiltration exploit mechanical weak points (2.0× vs 1.0× Neutral).",
+        "Street->Enhanced": "Conventional street weapons deal reduced impact against superhuman durability (0.5× vs 1.0× Neutral).",
+        "Street->Cosmic": "Street-level gear is completely outscaled and hard-countered by Cosmic entities (0× Auto-Loss).",
+        "Tech->Enhanced": "Targeted sonic dampeners, nanite restraints & scanners neutralize bio-enhancements (2.0× vs 1.0× Neutral).",
+        "Tech->Mystic": "Predictive algorithms struggle to model arcane eldritch rules (0.5× vs 1.0× Neutral).",
+        "Tech->Quantum": "Conventional electronics and sensors short out inside subatomic Quantum anomalies (0× Auto-Loss).",
+        "Enhanced->Mystic": "Brute physical enhancement is hard-countered by astral trapping and Mirror Dimension seals (0× Auto-Loss).",
+        "Enhanced->Quantum": "Kinetic strikes lose impact against subatomic phasing (0.5× vs 1.0× Neutral).",
+        "Enhanced->Cosmic": "Relentless close-quarters blitzes pressure cosmic casters before channeling completes (2.0× vs 1.0× Neutral).",
+        "Mystic->Street": "Arcane sorcery overwhelms unwarded street fighters (2.0× vs 1.0× Neutral).",
+        "Mystic->Quantum": "Eldritch geometric bindings anchor unstable quantum probability flux (2.0× vs 1.0× Neutral).",
+        "Quantum->Street": "Subatomic phasing bypasses conventional cover and street defenses (2.0× vs 1.0× Neutral).",
+        "Quantum->Cosmic": "Temporal and quantum distortion destabilizes cosmic energy constructs (2.0× vs 1.0× Neutral).",
+        "Cosmic->Tech": "Primordial cosmic output overloads armor plating and energy shields (2.0× vs 1.0× Neutral).",
+        "Cosmic->Mystic": "Celestial-scale power shatters mortal eldritch wards (2.0× vs 1.0× Neutral)."
       };
 
       /* ======================================================================

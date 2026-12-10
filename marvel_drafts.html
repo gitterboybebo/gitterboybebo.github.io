@@ -413,7 +413,7 @@
             Global Power List (Strongest &rarr; Weakest)
           </h3>
           <p class="text-xs text-slate-400 mt-0.5">
-            All 28 Marvel characters ranked #1 to #28. Highlighted heroes are in this game's 10-character draft.
+            All 56 MCU characters ranked #1 to #56. Highlighted heroes are in this game's 10-character draft.
           </p>
         </div>
         <button id="btn-close-rankings" type="button" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">
@@ -429,34 +429,62 @@
     // 1. GLOBAL MARVEL POWER LIST (Strictly ordered Strongest #1 -> Weakest #28)
     // =========================================================================
     const GLOBAL_POWER_LIST = [
-      { id: 'scarlet-witch', name: 'Scarlet Witch', alias: 'Wanda Maximoff', affiliation: 'Avengers / Mystic', tier: 'Multiversal Tier', color: '#e11d48', symbol: 'hex', blurb: 'Reality-warping Chaos Magic capable of rewriting the multiverse.' },
-      { id: 'phoenix', name: 'Jean Grey (Phoenix)', alias: 'Avatar of the Phoenix Force', affiliation: 'X-Men', tier: 'Multiversal Tier', color: '#f97316', symbol: 'flame', blurb: 'Limitless telepathy, telekinesis, and cosmic resurrection fire.' },
-      { id: 'silver-surfer', name: 'Silver Surfer', alias: 'Norrin Radd', affiliation: 'Cosmic', tier: 'Universal Tier', color: '#94a3b8', symbol: 'surf', blurb: 'Wields the Power Cosmic, faster-than-light travel, and matter manipulation.' },
-      { id: 'thor', name: 'Thor Odinson', alias: 'God of Thunder', affiliation: 'Avengers', tier: 'Universal Tier', color: '#38bdf8', symbol: 'hammer', blurb: 'Asgardian storm god wielding Mjolnir and Stormbreaker.' },
-      { id: 'captain-marvel', name: 'Captain Marvel', alias: 'Carol Danvers', affiliation: 'Avengers / Starforce', tier: 'Galactic Tier', color: '#eab308', symbol: 'star', blurb: 'Binary cosmic energy absorption, photon blasts, and orbital flight.' },
-      { id: 'doctor-strange', name: 'Doctor Strange', alias: 'Sorcerer Supreme', affiliation: 'Masters of the Mystic Arts', tier: 'Galactic Tier', color: '#8b5cf6', symbol: 'eye', blurb: 'Master of dimensional magic, time manipulation, and arcane shields.' },
-      { id: 'sentry', name: 'Sentry', alias: 'Robert Reynolds', affiliation: 'Avengers', tier: 'Planetary Tier', color: '#facc15', symbol: 'sun', blurb: 'Possesses the power of a million exploding suns.' },
-      { id: 'hulk', name: 'The Hulk', alias: 'Bruce Banner', affiliation: 'Avengers', tier: 'Planetary Tier', color: '#22c55e', symbol: 'fist', blurb: 'Unmatched physical strength that scales infinitely with rage.' },
-      { id: 'magneto', name: 'Magneto', alias: 'Erik Lehnsherr', affiliation: 'Brotherhood / X-Men', tier: 'Planetary Tier', color: '#a855f7', symbol: 'magnet', blurb: 'Commands electromagnetic fields at planetary scale.' },
-      { id: 'thanos', name: 'Thanos', alias: 'The Mad Titan', affiliation: 'Black Order', tier: 'Planetary Tier', color: '#7e22ce', symbol: 'gauntlet', blurb: 'Genius tactician with Eternal durability and cosmic might.' },
-      { id: 'vision', name: 'Vision', alias: 'Synthezoid', affiliation: 'Avengers', tier: 'Continental Tier', color: '#10b981', symbol: 'gem', blurb: 'Vibranium body, density phasing, and solar-beam projection.' },
-      { id: 'iron-man', name: 'Iron Man', alias: 'Tony Stark', affiliation: 'Avengers', tier: 'Continental Tier', color: '#dc2626', symbol: 'arc', blurb: 'Bleeding-edge nanotech armor with genius-level tactical AI.' },
-      { id: 'storm', name: 'Storm', alias: 'Ororo Munroe', affiliation: 'X-Men', tier: 'Continental Tier', color: '#60a5fa', symbol: 'bolt', blurb: 'Atmokinetic mutant goddess controlling hurricanes and lightning.' },
-      { id: 'doctor-doom', name: 'Doctor Doom', alias: 'Victor von Doom', affiliation: 'Latveria', tier: 'High Country Tier', color: '#16a34a', symbol: 'mask', blurb: 'Combines Tony-level armor, Strange-level sorcery, and supreme intellect.' },
-      { id: 'ghost-rider', name: 'Ghost Rider', alias: 'Johnny Blaze', affiliation: 'Midnight Suns', tier: 'High Country Tier', color: '#fb923c', symbol: 'skull', blurb: 'Hellfire chains and the soul-burning Penance Stare.' },
-      { id: 'spider-man', name: 'Spider-Man', alias: 'Peter Parker', affiliation: 'Avengers / Web-Warriors', tier: 'Low Country Tier', color: '#ef4444', symbol: 'web', blurb: 'Precognitive Spider-Sense, super agility, and web-shooting genius.' },
-      { id: 'venom', name: 'Venom', alias: 'Eddie Brock', affiliation: 'Symbiote', tier: 'Low Country Tier', color: '#475569', symbol: 'fang', blurb: 'Klyntar symbiote granting shapeshifting, tendrils, and brute power.' },
-      { id: 'black-panther', name: 'Black Panther', alias: 'T\'Challa', affiliation: 'Wakanda / Avengers', tier: 'City Tier', color: '#6366f1', symbol: 'claw', blurb: 'Heart-Shaped Herb enhancements and kinetic-absorbing Vibranium suit.' },
-      { id: 'wolverine', name: 'Wolverine', alias: 'Logan', affiliation: 'X-Men', tier: 'City Tier', color: '#f59e0b', symbol: 'claws', blurb: 'Adamantium skeleton, razor claws, and relentless healing factor.' },
-      { id: 'captain-america', name: 'Captain America', alias: 'Steve Rogers', affiliation: 'Avengers', tier: 'Block Tier', color: '#2563eb', symbol: 'shield', blurb: 'Super-soldier peak physiology and unbreakable Vibranium shield.' },
-      { id: 'deadpool', name: 'Deadpool', alias: 'Wade Wilson', affiliation: 'X-Force', tier: 'Block Tier', color: '#b91c1c', symbol: 'swords', blurb: 'Unpredictable combatant with near-immortal regeneration.' },
-      { id: 'loki', name: 'Loki', alias: 'God of Mischief', affiliation: 'Asgard', tier: 'Block Tier', color: '#15803d', symbol: 'horns', blurb: 'Master illusionist, shapeshifter, and frost-giant sorcerer.' },
-      { id: 'ant-man', name: 'Ant-Man', alias: 'Scott Lang', affiliation: 'Avengers', tier: 'Building Tier', color: '#f43f5e', symbol: 'shrink', blurb: 'Pym Particle size manipulation from sub-atomic to Giant-Man.' },
-      { id: 'star-lord', name: 'Star-Lord', alias: 'Peter Quill', affiliation: 'Guardians of the Galaxy', tier: 'Building Tier', color: '#d97706', symbol: 'visor', blurb: 'Elemental blasters, jet-boots, and cosmic outlaw cunning.' },
-      { id: 'daredevil', name: 'Daredevil', alias: 'Matt Murdock', affiliation: 'Defenders', tier: 'Street Tier', color: '#991b1b', symbol: 'radar', blurb: 'Radar-sense acrobat and fearless martial arts master.' },
-      { id: 'winter-soldier', name: 'Winter Soldier', alias: 'Bucky Barnes', affiliation: 'Thunderbolts', tier: 'Street Tier', color: '#64748b', symbol: 'bionic', blurb: 'Cybernetic arm, elite marksmanship, and black-ops training.' },
-      { id: 'black-widow', name: 'Black Widow', alias: 'Natasha Romanoff', affiliation: 'Avengers / S.H.I.E.L.D.', tier: 'Street Tier', color: '#e11d48', symbol: 'hourglass', blurb: 'World-class espionage, Widow\'s Bite gauntlets, and martial arts.' },
-      { id: 'hawkeye', name: 'Hawkeye', alias: 'Clint Barton', affiliation: 'Avengers', tier: 'Street Tier', color: '#7c3aed', symbol: 'arrow', blurb: 'Unerring trick-arrow precision and battlefield awareness.' }
+      { id: 'loki-stories', name: 'Loki (God of Stories)', alias: 'Loki Laufeyson', affiliation: 'TVA / Multiverse', tier: 'Multiversal Tier', color: '#15803d', symbol: 'horns', blurb: 'Holds the branches of the multiverse together at the End of Time.' },
+      { id: 'scarlet-witch', name: 'Scarlet Witch', alias: 'Wanda Maximoff', affiliation: 'Avengers / Mystic', tier: 'Multiversal Tier', color: '#e11d48', symbol: 'hex', blurb: 'Reality-warping Chaos Magic capable of rewriting entire universes.' },
+      { id: 'doctor-doom', name: 'Doctor Doom', alias: 'Victor von Doom', affiliation: 'Latveria / Doomsday', tier: 'Multiversal Tier', color: '#16a34a', symbol: 'mask', blurb: 'Supreme armored sorcerer orchestrating the multiversal incursion.' },
+      { id: 'franklin-richards', name: 'Franklin Richards', alias: 'Son of Reed & Sue', affiliation: 'Fantastic Four', tier: 'Multiversal Tier', color: '#38bdf8', symbol: 'star', blurb: 'Reality-shaping cosmic prodigy sought across universes.' },
+      { id: 'galactus', name: 'Galactus', alias: 'Devourer of Worlds', affiliation: 'Cosmic Entity', tier: 'Universal Tier', color: '#a855f7', symbol: 'horns', blurb: 'Primordial cosmic giant who consumes entire planets to survive.' },
+      { id: 'phoenix', name: 'Jean Grey (Phoenix)', alias: 'Avatar of the Phoenix Force', affiliation: 'X-Men', tier: 'Universal Tier', color: '#f97316', symbol: 'flame', blurb: 'Limitless telepathy, telekinesis, and cosmic resurrection fire.' },
+      { id: 'silver-surfer', name: 'Silver Surfer (Shalla-Bal)', alias: 'Herald of Galactus', affiliation: 'Cosmic', tier: 'Universal Tier', color: '#94a3b8', symbol: 'surf', blurb: 'Wields the Power Cosmic with faster-than-light flight across Earth-828.' },
+      { id: 'thor', name: 'Thor Odinson', alias: 'God of Thunder', affiliation: 'Avengers', tier: 'Galactic Tier', color: '#38bdf8', symbol: 'hammer', blurb: 'Asgardian storm god wielding Stormbreaker against multiversal threats.' },
+      { id: 'captain-marvel', name: 'Captain Marvel', alias: 'Carol Danvers', affiliation: 'Avengers / Cosmic', tier: 'Galactic Tier', color: '#eab308', symbol: 'star', blurb: 'Binary cosmic energy absorption, photon blasts, and star-reigniting power.' },
+      { id: 'sentry', name: 'Sentry', alias: 'Bob Reynolds', affiliation: 'New Avengers', tier: 'Galactic Tier', color: '#facc15', symbol: 'sun', blurb: 'Golden powerhouse possessing the energy of a million exploding suns.' },
+      { id: 'doctor-strange', name: 'Doctor Strange', alias: 'Stephen Strange', affiliation: 'Masters of the Mystic Arts', tier: 'Galactic Tier', color: '#8b5cf6', symbol: 'eye', blurb: 'Master of dimensional magic, incursions, and the Dark Dimension.' },
+      { id: 'adam-warlock', name: 'Adam Warlock', alias: 'Cosmic Sovereign', affiliation: 'Guardians of the Galaxy', tier: 'Galactic Tier', color: '#f59e0b', symbol: 'gem', blurb: 'Bio-engineered cosmic warrior with quantum flight and energy blasts.' },
+      { id: 'wiccan', name: 'Wiccan', alias: 'Billy Maximoff', affiliation: 'Mystic / Young Avengers', tier: 'Planetary Tier', color: '#6366f1', symbol: 'hex', blurb: 'Inheritor of Chaos Magic who survived the Witches\' Road.' },
+      { id: 'hulk', name: 'The Hulk', alias: 'Bruce Banner', affiliation: 'Avengers', tier: 'Planetary Tier', color: '#22c55e', symbol: 'fist', blurb: 'Gamma-powered titan combining Banner\'s intellect with immense strength.' },
+      { id: 'red-hulk', name: 'Red Hulk', alias: 'Thaddeus Ross', affiliation: 'Gamma Threat', tier: 'Planetary Tier', color: '#dc2626', symbol: 'fist', blurb: 'Superheated gamma juggernaut unleashed in Brave New World.' },
+      { id: 'magneto', name: 'Magneto', alias: 'Erik Lehnsherr', affiliation: 'X-Men / Brotherhood', tier: 'Planetary Tier', color: '#a855f7', symbol: 'magnet', blurb: 'Omega-level mutant commanding electromagnetic fields at planetary scale.' },
+      { id: 'thanos', name: 'Thanos', alias: 'The Mad Titan', affiliation: 'Black Order', tier: 'Planetary Tier', color: '#7e22ce', symbol: 'gauntlet', blurb: 'Ruthless Eternal warlord with unmatched tactical brilliance.' },
+      { id: 'vision', name: 'White Vision', alias: 'Synthezoid', affiliation: 'VisionQuest', tier: 'Continental Tier', color: '#cbd5e1', symbol: 'gem', blurb: 'Restored Vibranium synthezoid with density phasing and solar beams.' },
+      { id: 'shang-chi', name: 'Shang-Chi', alias: 'Xu Shang-Chi', affiliation: 'Avengers / Ten Rings', tier: 'Continental Tier', color: '#f59e0b', symbol: 'arc', blurb: 'Grandmaster martial artist wielding the cosmic Ten Rings.' },
+      { id: 'invisible-woman', name: 'Invisible Woman', alias: 'Sue Storm', affiliation: 'Fantastic Four', tier: 'Continental Tier', color: '#60a5fa', symbol: 'shield', blurb: 'Projects virtually impenetrable force fields and invisibility.' },
+      { id: 'human-torch', name: 'Human Torch', alias: 'Johnny Storm', affiliation: 'Fantastic Four', tier: 'Continental Tier', color: '#fb923c', symbol: 'flame', blurb: 'Engulfs himself in plasma and unleashes supernova-level heat.' },
+      { id: 'storm', name: 'Storm', alias: 'Ororo Munroe', affiliation: 'X-Men', tier: 'Continental Tier', color: '#38bdf8', symbol: 'bolt', blurb: 'Atmokinetic mutant goddess controlling hurricanes and lightning.' },
+      { id: 'namor', name: 'Namor', alias: 'K\'uk\'ulkan', affiliation: 'Talokan', tier: 'High Country Tier', color: '#0ea5e9', symbol: 'horns', blurb: 'Winged mutant king of Talokan with Vibranium spear and ocean might.' },
+      { id: 'agatha-harkness', name: 'Agatha Harkness', alias: 'Spirit Witch', affiliation: 'Witches\' Road', tier: 'High Country Tier', color: '#9333ea', symbol: 'hex', blurb: 'Centuries-old sorceress who absorbs magic from rival witches.' },
+      { id: 'iron-man', name: 'Iron Man', alias: 'Tony Stark', affiliation: 'Avengers (Legacy)', tier: 'High Country Tier', color: '#dc2626', symbol: 'arc', blurb: 'Mark 85 nanotech armor with bleeding-edge energy weapons.' },
+      { id: 'she-hulk', name: 'She-Hulk', alias: 'Jennifer Walters', affiliation: 'Gamma / Defenders', tier: 'High Country Tier', color: '#16a34a', symbol: 'fist', blurb: 'Agile gamma powerhouse who breaks both walls and the fourth wall.' },
+      { id: 'professor-x', name: 'Professor X', alias: 'Charles Xavier', affiliation: 'X-Men', tier: 'Low Country Tier', color: '#3b82f6', symbol: 'radar', blurb: 'World-class mutant telepath capable of mind-linking entire armies.' },
+      { id: 'mister-fantastic', name: 'Mister Fantastic', alias: 'Reed Richards', affiliation: 'Fantastic Four', tier: 'Low Country Tier', color: '#2563eb', symbol: 'shrink', blurb: 'Multiverse\'s sharpest scientific mind with elastic super-physiology.' },
+      { id: 'the-thing', name: 'The Thing', alias: 'Ben Grimm', affiliation: 'Fantastic Four', tier: 'Low Country Tier', color: '#d97706', symbol: 'fist', blurb: 'Rock-armored powerhouse of Earth-828\'s First Family.' },
+      { id: 'spider-man', name: 'Spider-Man', alias: 'Peter Parker', affiliation: 'Brand New Day', tier: 'Low Country Tier', color: '#ef4444', symbol: 'web', blurb: 'Precognitive Spider-Sense, superhuman agility, and street-smart genius.' },
+      { id: 'ironheart', name: 'Ironheart', alias: 'Riri Williams', affiliation: 'Young Avengers / Tech', tier: 'Low Country Tier', color: '#ec4899', symbol: 'arc', blurb: 'MIT prodigy piloting custom Vibranium-enhanced power armor.' },
+      { id: 'black-panther', name: 'Black Panther (Shuri)', alias: 'Shuri', affiliation: 'Wakanda', tier: 'City Tier', color: '#6366f1', symbol: 'claw', blurb: 'Wakanda\'s genius protector enhanced by the synthetic Heart-Shaped Herb.' },
+      { id: 'moon-knight', name: 'Moon Knight', alias: 'Marc Spector', affiliation: 'Midnight Suns', tier: 'City Tier', color: '#e2e8f0', symbol: 'visor', blurb: 'Mystic Avatar of Khonshu with supernatural armor and crescent darts.' },
+      { id: 'ms-marvel', name: 'Ms. Marvel', alias: 'Kamala Khan', affiliation: 'The Marvels / Young Avengers', tier: 'City Tier', color: '#a855f7', symbol: 'bolt', blurb: 'Quantum-band mutant projecting hard-light constructs.' },
+      { id: 'cyclops', name: 'Cyclops', alias: 'Scott Summers', affiliation: 'X-Men', tier: 'City Tier', color: '#ef4444', symbol: 'visor', blurb: 'X-Men field leader firing concussive ruby-quartz optic beams.' },
+      { id: 'groot', name: 'Groot', alias: 'Flora Colossus', affiliation: 'Guardians of the Galaxy', tier: 'City Tier', color: '#65a30d', symbol: 'claw', blurb: 'Towering King Groot form with regenerating armored limbs.' },
+      { id: 'ant-man', name: 'Ant-Man', alias: 'Scott Lang', affiliation: 'Avengers', tier: 'Block Tier', color: '#f43f5e', symbol: 'shrink', blurb: 'Pym Particle size shifting from sub-atomic infiltrator to Giant-Man.' },
+      { id: 'the-wasp', name: 'The Wasp', alias: 'Hope van Dyne', affiliation: 'Avengers', tier: 'Block Tier', color: '#eab308', symbol: 'bolt', blurb: 'Winged Pym-tech fighter with bio-electric Wasp stings.' },
+      { id: 'war-machine', name: 'War Machine', alias: 'James Rhodes', affiliation: 'Avengers', tier: 'Block Tier', color: '#64748b', symbol: 'arc', blurb: 'Heavy-artillery Stark armor built for sustained firepower.' },
+      { id: 'wolverine', name: 'Wolverine', alias: 'Logan', affiliation: 'X-Men', tier: 'Block Tier', color: '#f59e0b', symbol: 'claws', blurb: 'Adamantium skeleton, razor claws, and relentless healing factor.' },
+      { id: 'deadpool', name: 'Deadpool', alias: 'Wade Wilson', affiliation: 'X-Force', tier: 'Block Tier', color: '#b91c1c', symbol: 'swords', blurb: 'Unpredictable swordsman with near-immortal regeneration.' },
+      { id: 'captain-america-sam', name: 'Captain America (Sam)', alias: 'Sam Wilson', affiliation: 'Avengers', tier: 'Block Tier', color: '#2563eb', symbol: 'shield', blurb: 'Wakandan Vibranium flight wings paired with the iconic shield.' },
+      { id: 'steve-rogers', name: 'Steve Rogers', alias: 'First Avenger', affiliation: 'Avengers', tier: 'Block Tier', color: '#3b82f6', symbol: 'shield', blurb: 'Super-soldier tactician returning for Avengers: Doomsday.' },
+      { id: 'ghost', name: 'Ghost', alias: 'Ava Starr', affiliation: 'New Avengers', tier: 'Building Tier', color: '#cbd5e1', symbol: 'shrink', blurb: 'Quantum-phasing operative who passes invisibly through solid matter.' },
+      { id: 'gambit', name: 'Gambit', alias: 'Remy LeBeau', affiliation: 'X-Men', tier: 'Building Tier', color: '#c084fc', symbol: 'gem', blurb: 'Charges playing cards and his bo staff with explosive kinetic energy.' },
+      { id: 'nightcrawler', name: 'Nightcrawler', alias: 'Kurt Wagner', affiliation: 'X-Men', tier: 'Building Tier', color: '#4f46e5', symbol: 'bolt', blurb: 'Acrobatic mutant swashbuckler with instant bamf teleportation.' },
+      { id: 'beast', name: 'Beast', alias: 'Hank McCoy', affiliation: 'X-Men', tier: 'Building Tier', color: '#1d4ed8', symbol: 'claw', blurb: 'Genius-level geneticist with ferocious mutant strength and agility.' },
+      { id: 'star-lord', name: 'Star-Lord', alias: 'Peter Quill', affiliation: 'Guardians of the Galaxy', tier: 'Building Tier', color: '#d97706', symbol: 'visor', blurb: 'Elemental quad-blasters, jet-boots, and cosmic outlaw cunning.' },
+      { id: 'rocket-raccoon', name: 'Rocket Raccoon', alias: 'Captain Rocket', affiliation: 'Guardians of the Galaxy', tier: 'Building Tier', color: '#b45309', symbol: 'bionic', blurb: 'Weapons engineering genius leading the new Guardians.' },
+      { id: 'winter-soldier', name: 'Winter Soldier', alias: 'Bucky Barnes', affiliation: 'New Avengers', tier: 'Street Tier', color: '#64748b', symbol: 'bionic', blurb: 'Wakandan Vibranium arm, super-soldier stamina, and New Avengers grit.' },
+      { id: 'us-agent', name: 'U.S. Agent', alias: 'John Walker', affiliation: 'New Avengers', tier: 'Street Tier', color: '#475569', symbol: 'shield', blurb: 'Super-soldier brawler fighting alongside the New Avengers.' },
+      { id: 'red-guardian', name: 'Red Guardian', alias: 'Alexei Shostakov', affiliation: 'New Avengers', tier: 'Street Tier', color: '#dc2626', symbol: 'star', blurb: 'Boisterous Soviet super-soldier with brute strength and shield.' },
+      { id: 'black-widow-yelena', name: 'Black Widow (Yelena)', alias: 'Yelena Belova', affiliation: 'New Avengers', tier: 'Street Tier', color: '#e11d48', symbol: 'hourglass', blurb: 'Red Room master assassin leading covert ops for the New Avengers.' },
+      { id: 'falcon-torres', name: 'Falcon (Joaquin)', alias: 'Joaquin Torres', affiliation: 'Avengers', tier: 'Street Tier', color: '#10b981', symbol: 'arrow', blurb: 'High-speed EXO-7 wingman to Sam Wilson\'s Captain America.' },
+      { id: 'daredevil', name: 'Daredevil', alias: 'Matt Murdock', affiliation: 'Born Again / Defenders', tier: 'Street Tier', color: '#991b1b', symbol: 'radar', blurb: 'Radar-sense acrobat and fearless martial arts master of Hell\'s Kitchen.' },
+      { id: 'kate-bishop', name: 'Hawkeye (Kate Bishop)', alias: 'Kate Bishop', affiliation: 'Young Avengers', tier: 'Street Tier', color: '#7c3aed', symbol: 'arrow', blurb: 'Trick-arrow sharpshooter trained by Clint Barton.' }
     ].map((c, idx) => ({ ...c, globalRank: idx + 1 }));
 
     // =========================================================================
@@ -1151,6 +1179,16 @@
         }
       }
 
+      const rankingsBtn = document.getElementById('btn-open-rankings');
+      const isBidding = state.phase === 'drafting';
+      rankingsBtn.disabled = isBidding;
+      rankingsBtn.classList.toggle('opacity-40', isBidding);
+      rankingsBtn.classList.toggle('cursor-not-allowed', isBidding);
+      rankingsBtn.title = isBidding ? 'Disabled during Bidding Phase' : 'View Global Power List';
+      if (isBidding) {
+        document.getElementById('rankings-modal').classList.add('hidden');
+      }
+
       if (window.lucide) lucide.createIcons();
     }
 
@@ -1425,6 +1463,7 @@
     });
 
     document.getElementById('btn-open-rankings').addEventListener('click', () => {
+      if (state.phase === 'drafting') return;
       renderGlobalRankingsModal();
       document.getElementById('rankings-modal').classList.remove('hidden');
     });
