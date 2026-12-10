@@ -1,0 +1,2842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCU Multiverse Clash</title>
+  <meta name="description" content="Strategic 200-card MCU battle game with directional 6-type effectiveness, 1vAI and 1v1 local modes, and a full character codex." />
+  <meta name="emoji" content="🛡️" />
+  <meta name="category" content="Arcade" />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET (Zero External Dependencies)
+       ========================================================================== */
+    :root {
+      --bg-void: #070913;
+      --bg-panel: #0e1324;
+      --bg-card: #141c33;
+      --bg-card-hover: #1b2644;
+      --bg-elevated: #1f2b4d;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.35);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent-gold: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-blue: #3b82f6;
+      --accent-emerald: #10b981;
+
+      /* 6 MCU Type Palette */
+      --type-street: #f97316;     /* Tactical / Street */
+      --type-tech: #06b6d4;       /* Tech / Armor */
+      --type-enhanced: #22c55e;   /* Enhanced / Mutant */
+      --type-mystic: #a855f7;     /* Mystic / Eldritch */
+      --type-quantum: #ec4899;    /* Elemental / Quantum */
+      --type-cosmic: #eab308;     /* Cosmic / Celestial */
+
+      /* Effectiveness Outcome Colors */
+      --eff-super: #10b981;
+      --eff-neutral: #94a3b8;
+      --eff-resist: #f59e0b;
+      --eff-immune: #ef4444;
+
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.65), 0 4px 10px -6px rgba(0, 0, 0, 0.5);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(234, 179, 8, 0.08) 0%, transparent 50%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* ==========================================================================
+       HEADER & NAVIGATION BAR
+       ========================================================================== */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: rgba(14, 19, 36, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-emblem {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: -0.04em;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .brand-title h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: linear-gradient(90deg, #fff, #cbd5e1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-title p {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--border-strong);
+      background: #283761;
+    }
+
+    .nav-btn.primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: #fbbf24;
+      color: #090d16;
+      font-weight: 700;
+    }
+
+    .nav-btn.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    /* ==========================================================================
+       MAIN LAYOUT SHELL
+       ========================================================================== */
+    .app-container {
+      max-width: 1520px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr 410px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1180px) {
+      .app-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .status-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--bg-void);
+      border: 1px solid var(--border-strong);
+      color: #e2e8f0;
+    }
+
+    .status-chip.easy {
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #34d399;
+    }
+
+    .status-chip.hard {
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #f87171;
+    }
+
+    /* ==========================================================================
+       SCOREBOARD
+       ========================================================================== */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.65), rgba(15, 23, 42, 0.85));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .score-side {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .score-side.ai {
+      justify-content: flex-end;
+      text-align: right;
+    }
+
+    .score-badge {
+      font-family: var(--font-mono);
+      font-size: 1.75rem;
+      font-weight: 800;
+      min-width: 54px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--bg-void);
+      border: 1px solid var(--border-strong);
+    }
+
+    .score-side.player .score-badge {
+      color: #38bdf8;
+      box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.2);
+    }
+
+    .score-side.ai .score-badge {
+      color: #f87171;
+      box-shadow: inset 0 0 12px rgba(248, 113, 113, 0.2);
+    }
+
+    .round-center {
+      text-align: center;
+    }
+
+    .round-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fbbf24;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* ==========================================================================
+       CLASH ARENA & RESOLUTION BREAKDOWN
+       ========================================================================== */
+    .arena-stage {
+      background: radial-gradient(circle at center, rgba(30, 41, 59, 0.55) 0%, rgba(7, 9, 19, 0.85) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .arena-slots {
+      display: grid;
+      grid-template-columns: 1fr minmax(215px, 265px) 1fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 780px) {
+      .arena-slots {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .fighter-slot {
+      background: rgba(14, 19, 36, 0.85);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 215px;
+      position: relative;
+    }
+
+    .fighter-slot.active-card {
+      border-style: solid;
+      border-color: rgba(148, 163, 184, 0.4);
+    }
+
+    .fighter-slot.winner-glow {
+      border-color: var(--eff-super);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.25);
+    }
+
+    .fighter-slot.loser-dim {
+      opacity: 0.72;
+    }
+
+    .slot-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .vs-engine {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .vs-badge {
+      font-weight: 900;
+      font-size: 1.1rem;
+      letter-spacing: 0.1em;
+      color: var(--accent-gold);
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .clash-math-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+
+    .math-row {
+      background: var(--bg-void);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    .math-row-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 2px;
+      gap: 6px;
+    }
+
+    .math-formula {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+    }
+
+    .winner-banner {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-align: center;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+    }
+
+    .winner-banner.win {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
+    .winner-banner.lose {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    .winner-banner.tie {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+
+    /* ==========================================================================
+       MCU CHARACTER CARD COMPONENT & 10-CARD HAND GRID
+       ========================================================================== */
+    .mcu-card {
+      background: linear-gradient(160deg, var(--bg-card) 0%, #0d1326 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      user-select: none;
+    }
+
+    .mcu-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--card-type-color, #64748b);
+    }
+
+    /* 10-card responsive grid: 5 columns x 2 rows on desktop, gracefully scaling down */
+    .hand-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 1360px) {
+      .hand-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 900px) {
+      .hand-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hand-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .hand-grid .mcu-card {
+      cursor: pointer;
+      min-height: 174px;
+    }
+
+    .hand-grid .mcu-card:hover:not(.disabled) {
+      transform: translateY(-5px);
+      background: linear-gradient(160deg, var(--bg-card-hover) 0%, #111933 100%);
+      border-color: var(--card-type-color, #94a3b8);
+      box-shadow: 0 12px 24px -6px rgba(0, 0, 0, 0.75);
+    }
+
+    .hand-grid .mcu-card.selected {
+      transform: translateY(-6px);
+      border-color: #fff;
+      box-shadow: 0 0 0 2px var(--card-type-color), 0 14px 28px rgba(0, 0, 0, 0.8);
+    }
+
+    .hand-grid .mcu-card.disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .tier-pill {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .tier-bracket-tag {
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .card-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #f8fafc;
+      line-height: 1.22;
+    }
+
+    .card-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    .type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid currentColor;
+      width: fit-content;
+    }
+
+    .card-preview-hint {
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+      font-size: 0.67rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       1v1 LOCAL PRIVACY PASS-DEVICE CURTAIN
+       ========================================================================== */
+    .pass-curtain {
+      background: linear-gradient(145deg, #0f172a, #090d1a);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: var(--radius-md);
+      padding: 34px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: inset 0 0 40px rgba(56, 189, 248, 0.08);
+    }
+
+    .pass-curtain h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .pass-curtain p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      max-width: 460px;
+    }
+
+    /* ==========================================================================
+       INTERACTIVE 6x6 DIRECTIONAL TYPE CHART
+       ========================================================================== */
+    .matrix-wrapper {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-void);
+    }
+
+    .type-matrix {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.74rem;
+      text-align: center;
+    }
+
+    .type-matrix th,
+    .type-matrix td {
+      padding: 7px 5px;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .type-matrix th {
+      background: #0f1629;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+
+    .type-matrix th.corner-cell {
+      font-size: 0.65rem;
+      color: var(--text-secondary);
+      text-align: left;
+      padding: 6px 8px;
+      line-height: 1.2;
+    }
+
+    .type-matrix th.row-head {
+      text-align: left;
+      padding-left: 8px;
+      white-space: nowrap;
+    }
+
+    .matrix-cell {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .matrix-cell.eff-super {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+    }
+
+    .matrix-cell.eff-neutral {
+      background: rgba(148, 163, 184, 0.05);
+      color: #94a3b8;
+    }
+
+    .matrix-cell.eff-resist {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+    }
+
+    .matrix-cell.eff-immune {
+      background: rgba(239, 68, 68, 0.22);
+      color: #f87171;
+    }
+
+    .matrix-cell.highlight-row {
+      outline: 2px solid rgba(56, 189, 248, 0.65);
+      outline-offset: -2px;
+    }
+
+    .matrix-cell.highlight-col {
+      outline: 2px solid rgba(248, 113, 113, 0.65);
+      outline-offset: -2px;
+    }
+
+    .matrix-cell.highlight-exact {
+      outline: 2px solid #ffffff;
+      outline-offset: -2px;
+      box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.35);
+      z-index: 2;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+      font-size: 0.74rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-void);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .legend-swatch {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .inspector-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .inspector-box strong {
+      color: #f8fafc;
+    }
+
+    /* ==========================================================================
+       BATTLE LOG
+       ========================================================================== */
+    .battle-log {
+      margin-top: 14px;
+      max-height: 165px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 4px;
+    }
+
+    .log-entry {
+      font-size: 0.76rem;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-void);
+      border-left: 3px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .log-entry.win { border-left-color: var(--eff-super); }
+    .log-entry.lose { border-left-color: var(--eff-immune); }
+    .log-entry.tie { border-left-color: var(--eff-resist); }
+
+    /* ==========================================================================
+       PRE-GAME SETUP MENU OVERLAY
+       ========================================================================== */
+    .setup-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 17, 0.92);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 120;
+      overflow-y: auto;
+    }
+
+    .setup-backdrop.open {
+      display: flex;
+    }
+
+    .setup-card {
+      background: linear-gradient(165deg, #11182d 0%, #090e1d 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      max-width: 680px;
+      width: 100%;
+      padding: 26px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .setup-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .setup-header .brand-emblem {
+      width: 52px;
+      height: 52px;
+      font-size: 20px;
+      border-radius: 14px;
+    }
+
+    .setup-header h2 {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+    }
+
+    .setup-header p {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      max-width: 500px;
+    }
+
+    .setup-section-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .option-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .choice-tile {
+      background: var(--bg-void);
+      border: 2px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .choice-tile:hover {
+      border-color: var(--border-strong);
+      background: #0f172a;
+    }
+
+    .choice-tile.selected {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.18);
+    }
+
+    .choice-tile.selected.hard-opt {
+      border-color: #f87171;
+      background: rgba(239, 68, 68, 0.1);
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.18);
+    }
+
+    .choice-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .choice-desc {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.38;
+    }
+
+    /* ==========================================================================
+       FULL-PAGE SCROLLABLE 200-CARD CODEX OVERLAY (ZERO CARD SQUASHING)
+       ========================================================================== */
+    .codex-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-void);
+      z-index: 110;
+      display: none;
+      overflow-y: auto;
+      padding: 0 0 48px 0;
+    }
+
+    .codex-overlay.open {
+      display: block;
+    }
+
+    .codex-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .codex-sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: rgba(14, 19, 36, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .codex-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .codex-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .codex-input, .codex-select {
+      background: var(--bg-void);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      color: #f8fafc;
+    }
+
+    .codex-input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    /* Natural full-height grid that expands vertically down the entire page */
+    .codex-full-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .codex-full-grid .mcu-card {
+      min-height: 185px;
+      height: auto;
+      padding: 14px;
+    }
+
+    /* Rules Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 15, 0.85);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 115;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-window {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* End-of-Match Banner inside Arena */
+    .match-over-card {
+      text-align: center;
+      padding: 18px;
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+      border: 1px solid var(--accent-gold);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+
+    .match-over-card h2 {
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       PRE-GAME START & MODE SETUP SCREEN
+       ======================================================================== -->
+  <div class="setup-backdrop open" id="setupModal" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div class="setup-card">
+      <div class="setup-header">
+        <div class="brand-emblem">MCU</div>
+        <h2 id="setupTitle">MCU Multiverse Clash</h2>
+        <p>Draft 10 canon Marvel heroes &amp; villains across 10 tactical rounds using an asymmetric 6-type directional effectiveness matrix.</p>
+      </div>
+
+      <div>
+        <div class="setup-section-label">1. Select Battle Format</div>
+        <div class="option-grid" id="setupModeGrid">
+          <button type="button" class="choice-tile selected" data-mode="1vAI">
+            <div class="choice-title">
+              <span>&#129302; 1vAI (vs. Ultron)</span>
+              <span>&#10003;</span>
+            </div>
+            <div class="choice-desc">
+              Challenge the Multiverse AI across 10 rounds. First to 6 wins—or highest score after 10 rounds—claims victory.
+            </div>
+          </button>
+
+          <button type="button" class="choice-tile" data-mode="1v1">
+            <div class="choice-title">
+              <span>&#128101; 1v1 Local (Pass &amp; Play)</span>
+              <span></span>
+            </div>
+            <div class="choice-desc">
+              Two players battle on one screen with a privacy curtain between turns so neither player sees the other's 10-card hand.
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="setup-section-label">2. Select Difficulty / Intel Level</div>
+        <div class="option-grid" id="setupDiffGrid">
+          <button type="button" class="choice-tile selected" data-diff="easy">
+            <div class="choice-title">
+              <span style="color:#34d399;">&#128065; Easy &mdash; Scouted Type</span>
+              <span>&#10003;</span>
+            </div>
+            <div class="choice-desc">
+              Opponent's active card <strong>Type badge</strong> is revealed before you lock in, with live 6&times;6 matchup previews.
+            </div>
+          </button>
+
+          <button type="button" class="choice-tile hard-opt" data-diff="hard">
+            <div class="choice-title">
+              <span style="color:#f87171;">&#128274; Hard &mdash; Blind Clash</span>
+              <span></span>
+            </div>
+            <div class="choice-desc">
+              Opponent's card is completely face-down until both champions clash. Rely on deduction, hand tracking, and pure strategy.
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; align-items:center; padding-top:4px;">
+        <button type="button" class="nav-btn" id="btnSetupCodex">&#128218; Browse 200-Card Codex</button>
+        <button type="button" class="nav-btn primary" id="btnStartBattle" style="padding:11px 22px; font-size:0.95rem;">
+          &#9889; Launch 10-Round Battle
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       TOP NAVIGATION HEADER
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-emblem">MCU</div>
+      <div class="brand-title">
+        <h1>MCU Multiverse Clash</h1>
+        <p>200 Canon Characters &bull; 10-Round Directional 6-Type Strategy</p>
+      </div>
+    </div>
+
+    <nav class="nav-actions" aria-label="Game Controls">
+      <button type="button" class="nav-btn" id="btnOpenCodex">
+        <span>&#128218;</span> 200-Card Codex
+      </button>
+      <button type="button" class="nav-btn" id="btnRules">
+        <span>&#9878;</span> Matchup Rules
+      </button>
+      <button type="button" class="nav-btn primary" id="btnOpenSetup">
+        <span>&#9881;</span> New Match / Mode Setup
+      </button>
+    </nav>
+  </header>
+
+  <!-- ========================================================================
+       MAIN GAME WORKSPACE
+       ======================================================================== -->
+  <main class="app-container">
+    <!-- LEFT COLUMN: BATTLE ARENA & PLAYER HAND -->
+    <section class="panel" aria-label="Battle Arena">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span>&#9876;</span> Multiverse Clash Arena
+        </div>
+        <div class="mode-pills">
+          <span class="status-chip" id="activeFormatChip">1vAI (vs. Ultron)</span>
+          <span class="status-chip easy" id="activeDiffChip">Easy &bull; Scouted Type</span>
+        </div>
+      </div>
+
+      <!-- SCOREBOARD -->
+      <div class="scoreboard">
+        <div class="score-side player">
+          <div class="score-badge" id="p1Score">0</div>
+          <div>
+            <div style="font-weight:800; font-size:0.95rem;" id="p1Label">PLAYER 1 (AVENGERS)</div>
+            <div style="font-size:0.75rem; color:var(--text-secondary);" id="p1DeckInfo">10 Cards Left</div>
+          </div>
+        </div>
+
+        <div class="round-center">
+          <div class="round-pill" id="roundIndicator">ROUND 1 OF 10</div>
+          <div style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;">10-Round Clash</div>
+        </div>
+
+        <div class="score-side ai">
+          <div>
+            <div style="font-weight:800; font-size:0.95rem;" id="p2Label">ULTRON AI</div>
+            <div style="font-size:0.75rem; color:var(--text-secondary);" id="p2DeckInfo">10 Cards Left</div>
+          </div>
+          <div class="score-badge" id="p2Score">0</div>
+        </div>
+      </div>
+
+      <!-- MATCH OVER BANNER (Hidden until match ends) -->
+      <div id="matchOverContainer"></div>
+
+      <!-- ACTIVE CLASH STAGE -->
+      <div class="arena-stage">
+        <div class="arena-slots">
+          <!-- LEFT SLOT: PLAYER 1 -->
+          <div class="fighter-slot" id="p1Slot">
+            <div class="slot-label">
+              <span id="p1SlotTitle">Player 1 Champion</span>
+              <span id="p1SlotStatus">Awaiting</span>
+            </div>
+            <div id="p1SlotContent" style="flex:1; display:flex; flex-direction:column; justify-content:center;"></div>
+          </div>
+
+          <!-- CENTER RESOLUTION ENGINE -->
+          <div class="vs-engine">
+            <div class="vs-badge">VS</div>
+            <div class="clash-math-box" id="clashMathBox">
+              <div class="math-row">
+                <div class="math-row-header">
+                  <span style="color:#38bdf8;" id="p1MathLabel">P1 &rarr; P2</span>
+                  <span id="p1OutcomeTag" style="color:var(--text-muted);">Pending</span>
+                </div>
+                <div class="math-formula" id="p1Formula">Select a card to evaluate</div>
+              </div>
+              <div class="math-row">
+                <div class="math-row-header">
+                  <span style="color:#f87171;" id="p2MathLabel">P2 &rarr; P1</span>
+                  <span id="p2OutcomeTag" style="color:var(--text-muted);">Pending</span>
+                </div>
+                <div class="math-formula" id="p2Formula">Evaluated independently</div>
+              </div>
+            </div>
+            <button type="button" class="nav-btn primary" id="btnNextRound" style="width:100%; justify-content:center; display:none;">
+              Next Round &rarr;
+            </button>
+          </div>
+
+          <!-- RIGHT SLOT: PLAYER 2 / AI -->
+          <div class="fighter-slot" id="p2Slot">
+            <div class="slot-label">
+              <span id="p2SlotTitle">Opponent Champion</span>
+              <span id="p2SlotStatus">Ready</span>
+            </div>
+            <div id="p2SlotContent" style="flex:1; display:flex; flex-direction:column; justify-content:center;"></div>
+          </div>
+        </div>
+
+        <div class="winner-banner" id="roundWinnerBanner">
+          Choose a character card from your 10-card tactical hand to initiate the clash.
+        </div>
+      </div>
+
+      <!-- ACTIVE HAND SECTION (Supports 1vAI or 1v1 Pass & Play Curtain) -->
+      <div class="panel-header" style="margin-top:8px;">
+        <div class="panel-title" id="handSectionTitle">
+          <span>&#127183;</span> Your 10-Card Tactical Hand
+        </div>
+        <span style="font-size:0.76rem; color:var(--text-secondary);" id="handHintText">
+          Click a card to clash &bull; Hover to highlight 6&times;6 chart
+        </span>
+      </div>
+
+      <div id="handAreaContainer"></div>
+
+      <!-- ROUND HISTORY LOG -->
+      <div class="battle-log" id="battleLog" aria-label="Battle History Log"></div>
+    </section>
+
+    <!-- RIGHT COLUMN: INTERACTIVE 6x6 TYPE CHART -->
+    <aside class="panel" aria-label="Directional Type Effectiveness Chart">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span>&#128202;</span> 6&times;6 Type Chart
+        </div>
+        <span style="font-size:0.72rem; color:var(--text-secondary);">Asymmetric / Directional</span>
+      </div>
+
+      <p style="font-size:0.76rem; color:var(--text-secondary); margin-bottom:10px;">
+        <strong>Rows = Attacker</strong> attacking <strong>Columns = Defender</strong>. Each direction is evaluated separately—A into B does <em>not</em> mirror B into A. Click any cell to inspect.
+      </p>
+
+      <div class="matrix-wrapper">
+        <table class="type-matrix" id="typeMatrixTable" aria-label="6 by 6 Type Effectiveness Matrix"></table>
+      </div>
+
+      <!-- LEGEND -->
+      <div class="legend-grid">
+        <div class="legend-item">
+          <span class="legend-swatch" style="background:rgba(16,185,129,0.22); color:#34d399;">2.0&times;</span>
+          <div>
+            <div style="font-weight:700; color:#e2e8f0;">Super Effective</div>
+            <div style="font-size:0.68rem; color:var(--text-secondary);">Double base tier</div>
+          </div>
+        </div>
+        <div class="legend-item">
+          <span class="legend-swatch" style="background:rgba(148,163,184,0.12); color:#cbd5e1;">1.0&times;</span>
+          <div>
+            <div style="font-weight:700; color:#e2e8f0;">Neutral</div>
+            <div style="font-size:0.68rem; color:var(--text-secondary);">Raw tier unchanged</div>
+          </div>
+        </div>
+        <div class="legend-item">
+          <span class="legend-swatch" style="background:rgba(245,158,11,0.2); color:#fbbf24;">0.5&times;</span>
+          <div>
+            <div style="font-weight:700; color:#e2e8f0;">Resisted</div>
+            <div style="font-size:0.68rem; color:var(--text-secondary);">Halves power (&lfloor;T/2&rfloor;)</div>
+          </div>
+        </div>
+        <div class="legend-item">
+          <span class="legend-swatch" style="background:rgba(239,68,68,0.24); color:#f87171;">0&times;</span>
+          <div>
+            <div style="font-weight:700; color:#e2e8f0;">Immune / Countered</div>
+            <div style="font-size:0.68rem; color:var(--text-secondary);">0 power (Auto-Lose)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE CELL INSPECTOR -->
+      <div class="inspector-box" id="matrixInspector">
+        <strong>Matchup Inspector:</strong> Hover a card in your hand or tap any cell in the 6&times;6 grid above to inspect both directional multipliers and lore logic.
+      </div>
+    </aside>
+  </main>
+
+  <!-- ========================================================================
+       FULL-PAGE SCROLLABLE 200-CHARACTER MCU CODEX OVERLAY (UNSQUASHED)
+       ======================================================================== -->
+  <div class="codex-overlay" id="codexModal" role="dialog" aria-modal="true" aria-labelledby="codexModalTitle">
+    <div class="codex-container">
+      <div class="codex-sticky-bar">
+        <div class="codex-head-row">
+          <div>
+            <h2 id="codexModalTitle" style="font-size:1.25rem; font-weight:800;">MCU Multiverse Codex (<span id="codexCount">200</span> Characters)</h2>
+            <p style="font-size:0.8rem; color:var(--text-secondary);">Full-size scrollable catalog scaled consistently from Tier 1 (Street/Civilian) to Tier 100 (Multiversal Entity)</p>
+          </div>
+          <button type="button" class="nav-btn primary" id="btnCloseCodex">&#10005; Back to Game</button>
+        </div>
+
+        <div class="codex-filters">
+          <input type="search" id="codexSearch" class="codex-input" placeholder="Search character name, team, movie, or artifact..." aria-label="Search characters" />
+          <select id="codexTypeFilter" class="codex-select" aria-label="Filter by Type">
+            <option value="ALL">All 6 Types</option>
+            <option value="Street">Street / Tactical</option>
+            <option value="Tech">Tech / Armor</option>
+            <option value="Enhanced">Enhanced / Mutant</option>
+            <option value="Mystic">Mystic / Eldritch</option>
+            <option value="Quantum">Elemental / Quantum</option>
+            <option value="Cosmic">Cosmic / Celestial</option>
+          </select>
+          <select id="codexTierFilter" class="codex-select" aria-label="Filter by Tier Bracket">
+            <option value="ALL">All Power Tiers (1–100)</option>
+            <option value="1-20">Tier 1–20: Street &amp; Agents</option>
+            <option value="21-45">Tier 21–45: Super-Soldiers &amp; Heroes</option>
+            <option value="46-70">Tier 46–70: Heavy Hitters &amp; Sorcerers</option>
+            <option value="71-88">Tier 71–88: Omega &amp; Planetary</option>
+            <option value="89-100">Tier 89–100: God-Tier &amp; Multiversal</option>
+          </select>
+          <select id="codexSort" class="codex-select" aria-label="Sort characters">
+            <option value="tier-desc">Tier: High to Low</option>
+            <option value="tier-asc">Tier: Low to High</option>
+            <option value="name-asc">Name: A to Z</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Long natural-height grid so cards never squash -->
+      <div class="codex-full-grid" id="codexGrid"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL: RULES & MECHANICS EXPLAINER
+       ======================================================================== -->
+  <div class="modal-backdrop" id="rulesModal" role="dialog" aria-modal="true" aria-labelledby="rulesModalTitle">
+    <div class="modal-window">
+      <div class="modal-head">
+        <h2 id="rulesModalTitle" style="font-size:1.15rem; font-weight:800;">Directional Clash Rules &amp; Modes</h2>
+        <button type="button" class="nav-btn" id="btnCloseRules">&#10005; Close</button>
+      </div>
+      <div style="padding:20px; overflow-y:auto; display:flex; flex-direction:column; gap:14px; font-size:0.88rem; color:#cbd5e1;">
+        <div>
+          <h3 style="color:#fff; font-size:0.98rem; margin-bottom:4px;">1. Asymmetric Directional Evaluation</h3>
+          <p>Unlike symmetric rock-paper-scissors systems, <strong>Attacker &rarr; Defender</strong> is evaluated independently for both sides:</p>
+          <ul style="margin-left:18px; margin-top:6px; display:flex; flex-direction:column; gap:4px;">
+            <li><strong>Player 1 Effective Tier</strong> = P1 Base Tier &times; Matchup(P1 Type &rarr; P2 Type)</li>
+            <li><strong>Player 2 / AI Effective Tier</strong> = P2 Base Tier &times; Matchup(P2 Type &rarr; P1 Type)</li>
+          </ul>
+        </div>
+        <div>
+          <h3 style="color:#fff; font-size:0.98rem; margin-bottom:4px;">2. The Four Effectiveness Outcomes</h3>
+          <ul style="margin-left:18px; display:flex; flex-direction:column; gap:5px;">
+            <li><strong style="color:#34d399;">Super Effective (2.0&times;):</strong> Doubles Base Tier (e.g., Tier 35 becomes 70).</li>
+            <li><strong style="color:#cbd5e1;">Neutral (1.0&times;):</strong> No modifier; uses raw Base Tier.</li>
+            <li><strong style="color:#fbbf24;">Resisted (0.5&times;):</strong> Halves Base Tier rounded down (<code>Math.floor(tier / 2)</code>).</li>
+            <li><strong style="color:#f87171;">Immune / Hard-Countered (0&times;):</strong> Reduces Effective Tier to <strong>0</strong>. Even a Tier 100 entity loses if hard-countered (unless both sides are immune for 0 vs 0!).</li>
+          </ul>
+        </div>
+        <div>
+          <h3 style="color:#fff; font-size:0.98rem; margin-bottom:4px;">3. 10-Round Format, Modes &amp; Ties</h3>
+          <p>Both sides draft a balanced <strong>10-card deck</strong> across all MCU power brackets and clash over <strong>10 rounds</strong>. When both champions finish with the exact same Effective Tier, the round ends in a clean <strong>Multiverse Stalemate (0 points awarded)</strong>. If all 10 rounds conclude with tied match scores, a 3-card <strong>Sudden Death Overtime</strong> triggers automatically.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       EMBEDDED GAME ENGINE & 200-CHARACTER MCU DATABASE
+       ======================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         1. THE 6 MCU TYPES & ASYMMETRIC DIRECTIONAL EFFECTIVENESS MATRIX
+         ====================================================================== */
+      const TYPES = {
+        Street: {
+          id: "Street",
+          label: "Street / Tactical",
+          short: "STREET",
+          color: "#f97316",
+          icon: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>`
+        },
+        Tech: {
+          id: "Tech",
+          label: "Tech / Armor",
+          short: "TECH",
+          color: "#06b6d4",
+          icon: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><circle cx="12" cy="12" r="3"/></svg>`
+        },
+        Enhanced: {
+          id: "Enhanced",
+          label: "Enhanced / Mutant",
+          short: "ENHANCED",
+          color: "#22c55e",
+          icon: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>`
+        },
+        Mystic: {
+          id: "Mystic",
+          label: "Mystic / Eldritch",
+          short: "MYSTIC",
+          color: "#a855f7",
+          icon: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>`
+        },
+        Quantum: {
+          id: "Quantum",
+          label: "Elemental / Quantum",
+          short: "QUANTUM",
+          color: "#ec4899",
+          icon: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-45 12 12)"/></svg>`
+        },
+        Cosmic: {
+          id: "Cosmic",
+          label: "Cosmic / Celestial",
+          short: "COSMIC",
+          color: "#eab308",
+          icon: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9 12 2"/></svg>`
+        }
+      };
+
+      const TYPE_KEYS = ["Street", "Tech", "Enhanced", "Mystic", "Quantum", "Cosmic"];
+
+      // Asymmetric directional effectiveness matrix: MATRIX[attacker][defender]
+      const MATCHUP_MATRIX = {
+        Street: {
+          Street: 1,
+          Tech: 2,
+          Enhanced: 0.5,
+          Mystic: 1,
+          Quantum: 0,
+          Cosmic: 0.5
+        },
+        Tech: {
+          Street: 1,
+          Tech: 1,
+          Enhanced: 2,
+          Mystic: 0.5,
+          Quantum: 2,
+          Cosmic: 0
+        },
+        Enhanced: {
+          Street: 2,
+          Tech: 0.5,
+          Enhanced: 1,
+          Mystic: 2,
+          Quantum: 1,
+          Cosmic: 0.5
+        },
+        Mystic: {
+          Street: 2,
+          Tech: 2,
+          Enhanced: 0.5,
+          Mystic: 1,
+          Quantum: 0.5,
+          Cosmic: 2
+        },
+        Quantum: {
+          Street: 2,
+          Tech: 0.5,
+          Enhanced: 2,
+          Mystic: 2,
+          Quantum: 1,
+          Cosmic: 0.5
+        },
+        Cosmic: {
+          Street: 2,
+          Tech: 2,
+          Enhanced: 1,
+          Mystic: 0,
+          Quantum: 2,
+          Cosmic: 1
+        }
+      };
+
+      const MATCHUP_NOTES = {
+        "Street->Tech": "Tactical sabotage, EMP arrows & infiltration exploit mechanical weak points.",
+        "Tech->Street": "Superior sensors lock on cleanly without overkill—neutral tier comparison.",
+        "Street->Quantum": "Intangible phasing and quantum shifts render conventional street gear completely ineffective.",
+        "Tech->Cosmic": "Cosmic beings absorb or ignore conventional armaments and kinetic ordinance.",
+        "Cosmic->Mystic": "Eldritch seals and the Mirror Dimension banish raw cosmic force into harmless astral space.",
+        "Mystic->Cosmic": "Arcane sorcery manipulates astral laws that bind even Celestial and Cosmic entities.",
+        "Enhanced->Mystic": "Relentless superhuman blitzes disrupt somatic gestures before spells complete.",
+        "Mystic->Enhanced": "Physical toughness offers little resistance against astral traps and hexes.",
+        "Tech->Enhanced": "Specialized sonic dampeners, nanite restraints & thermal scanners neutralize mutations.",
+        "Tech->Quantum": "Quantum stabilizers and containment fields anchor unstable subatomic entities.",
+        "Quantum->Mystic": "Subatomic probability flux unravels structured eldritch geometry."
+      };
+
+      /* ======================================================================
+         2. 200 MCU-ACCURATE CHARACTER ROSTER (Tiers 1 to 100)
+         ====================================================================== */
+      const RAW_MCU_ROSTER = [
+        // --- TIER 1-20: STREET LEVEL, CIVILIANS, AGENTS & TACTICAL OPERATIVES (42) ---
+        ["Darcy Lewis", 3, "Street", "Astrophysicist & Taser Specialist"],
+        ["Ned Leeds", 4, "Street", "Guy in the Chair & Sling-Ring Novice"],
+        ["Luis", 5, "Street", "X-Con Security & Master Storyteller"],
+        ["Happy Hogan", 7, "Street", "Stark Industries Head of Security"],
+        ["Jimmy Woo", 8, "Street", "FBI Agent & Close-Up Magic Expert"],
+        ["Everett K. Ross", 9, "Street", "CIA Operative & Wakanda Ally"],
+        ["Peggy Carter", 11, "Street", "SSR Founder & Tactical Commander"],
+        ["Phil Coulson", 12, "Street", "S.H.I.E.L.D. Director & Destroyer Gunner"],
+        ["Nick Fury", 13, "Street", "Former S.H.I.E.L.D. Director & Spymaster"],
+        ["Maria Hill", 13, "Street", "Deputy Director of S.H.I.E.L.D."],
+        ["Sharon Carter", 14, "Street", "Madripoor Power Broker & Ex-Agent 13"],
+        ["M'Baku", 15, "Street", "Jabari Tribe Leader & Vibranium Staff"],
+        ["Okoye", 16, "Street", "General of the Dora Milaje"],
+        ["Ayo", 15, "Street", "Dora Milaje Second-in-Command"],
+        ["Nakia", 15, "Street", "War Dog Spy & Ring Blades"],
+        ["Kate Bishop", 16, "Street", "Young Avenger & Trick-Arrow Archer"],
+        ["Maya Lopez (Echo)", 17, "Street", "Photographic Reflexes & Choctaw Ancestral Power"],
+        ["Kazi Kazimierczak", 14, "Street", "Tracksuit Mafia Enforcer"],
+        ["Swordsman (Jack Duquesne)", 15, "Street", "Master Fencer & Blade Duelist"],
+        ["Yelena Belova", 18, "Street", "Red Room Assassin & Widows Bite"],
+        ["Melina Vostokoff", 17, "Street", "Veteran Black Widow & Tactician"],
+        ["Melinda May", 18, "Street", "The Cavalry & S.H.I.E.L.D. Martial Artist"],
+        ["Grant Ward", 17, "Street", "Hydra Infiltrator & Marksman"],
+        ["Bobbi Morse (Mockingbird)", 18, "Street", "S.H.I.E.L.D. Battle-Stave Specialist"],
+        ["Lance Hunter", 14, "Street", "SAS Mercenary & Sniper"],
+        ["Colleen Wing", 17, "Street", "Katana Master & Daughter of the Dragon"],
+        ["Misty Knight", 16, "Tech", "NYPD Detective with Stark Cybernetic Arm"],
+        ["Claire Temple", 6, "Street", "Night Nurse & Defender Medic"],
+        ["Foggy Nelson", 4, "Street", "Nelson & Murdock Legal Defender"],
+        ["Karen Page", 5, "Street", "Investigative Journalist"],
+        ["Turk Barrett", 6, "Street", "Hell's Kitchen Black Market Dealer"],
+        ["Batroc the Leaper", 16, "Street", "Savate Kickboxing Mercenary"],
+        ["Helmut Zemo", 17, "Street", "Sokovian Mastermind & Baron"],
+        ["Sonya Falsworth", 14, "Street", "MI6 Ruthless Intelligence Chief"],
+        ["Billy Russo (Jigsaw)", 16, "Street", "Anvil Tactical Mercenary"],
+        ["Frank Castle (The Punisher)", 19, "Street", "One-Man Tactical War Machine"],
+        ["Matt Murdock (Daredevil)", 20, "Street", "The Man Without Fear & Radar Sense"],
+        ["Wilson Fisk (Kingpin)", 20, "Street", "Crime Lord of New York"],
+        ["Clint Barton (Hawkeye)", 20, "Street", "Avenger Marksman & Ronin"],
+        ["Natasha Romanoff (Black Widow)", 20, "Street", "Master Spy & Founding Avenger"],
+        ["Bucky Barnes (Unarmed Civilian)", 15, "Street", "Wakandan White Wolf"],
+        ["Howard Stark", 10, "Tech", "Stark Industries Founder & SSR Inventor"],
+
+        // --- TIER 21-45: SUPER-SOLDIERS, TECH SUITS & ENHANCED HEROES (48) ---
+        ["Brock Rumlow (Crossbones)", 22, "Tech", "HYDRA STRIKE Commander & Gauntlets"],
+        ["Taskmaster (Antonia Dreykov)", 24, "Street", "Photographic Reflex Mimicry"],
+        ["Alexei Shostakov (Red Guardian)", 26, "Enhanced", "Soviet Super-Soldier"],
+        ["Isaiah Bradley", 27, "Enhanced", "Forgotten Korean War Super-Soldier"],
+        ["John Walker (U.S. Agent)", 28, "Enhanced", "Super-Soldier Serum & Vibranium Shield"],
+        ["Karli Morgenthau", 24, "Enhanced", "Flag Smasher Super-Soldier"],
+        ["Joaquin Torres (Falcon)", 25, "Tech", "EXO-7 Falcon Flight Suit"],
+        ["Shuri (Genius Engineer)", 23, "Tech", "Wakandan Chief Scientist & Sonic Gauntlets"],
+        ["Riri Williams (Ironheart Mk I)", 29, "Tech", "MIT Prodigy & Prototype Armor"],
+        ["Justin Hammer", 12, "Tech", "Hammer Industries Weapons Contractor"],
+        ["Arnim Zola", 19, "Tech", "HYDRA Consciousness Algorithm"],
+        ["Quentin Beck (Mysterio)", 32, "Tech", "Stark Combat Drones & Illusion Tech"],
+        ["Adrian Toomes (Vulture)", 30, "Tech", "Chitauri Salvage Wing-Suit"],
+        ["Herman Schultz (Shocker)", 21, "Tech", "Vibro-Smash Gauntlet Mercenary"],
+        ["Mac Gargan (Scorpion)", 22, "Street", "Enforcer & Ten Rings Buyer"],
+        ["Aaron Davis (Prowler)", 21, "Tech", "High-Tech Thief & Climber Gear"],
+        ["Taserface", 18, "Tech", "Ravager Mutineer Captain"],
+        ["Kraglin Obfonteri", 24, "Tech", "Ravager Captain & Yaka Arrow"],
+        ["Yondu Udonta", 34, "Tech", "Centaurian Fin & Yaka Arrow"],
+        ["Nebula", 36, "Tech", "Cybernetic Luphomoid Assassin"],
+        ["Gamora", 37, "Enhanced", "Deadliest Woman in the Galaxy"],
+        ["Drax the Destroyer", 38, "Enhanced", "Kylosian Warrior & Dual Blades"],
+        ["Rocket Raccoon", 35, "Tech", "Cybernetic Tactician & Heavy Ordinance"],
+        ["Mantis", 33, "Enhanced", "Empathic Manipulation & Sleep Touch"],
+        ["Groot (Adult)", 40, "Enhanced", "Flora Colossus & Regeneration"],
+        ["Cosmo the Spacedog", 31, "Enhanced", "Knowhere Telekinetic Security Chief"],
+        ["Jessica Jones", 29, "Enhanced", "Alias Investigations & Super-Strength"],
+        ["Luke Cage", 33, "Enhanced", "Bulletproof Skin & Hero of Harlem"],
+        ["Danny Rand (Iron Fist)", 32, "Mystic", "Immortal Weapon of K'un-Lun"],
+        ["Elektra Natchios (Black Sky)", 28, "Mystic", "Resurrected Hand Assassin"],
+        ["Bushmaster (John McIver)", 27, "Enhanced", "Nightshade-Enhanced Fighter"],
+        ["Diamondback (Willis Stryker)", 25, "Tech", "Hammer Judas Bullet Exo-Suit"],
+        ["Kilgrave", 29, "Enhanced", "Viral Mind-Control Pheromones"],
+        ["Bullseye (Benjamin Poindexter)", 24, "Street", "Lethal Projectile Precision"],
+        ["Steve Rogers (Captain America)", 39, "Enhanced", "First Avenger & Vibranium Shield"],
+        ["Bucky Barnes (Winter Soldier)", 37, "Enhanced", "Vibranium Arm & Super-Soldier"],
+        ["Sam Wilson (Captain America)", 41, "Tech", "Wakandan Vibranium Wings & Shield"],
+        ["Peter Parker (Spider-Man)", 44, "Enhanced", "Spider-Sense, Web-Shooters & Strength"],
+        ["Peter Parker (Iron Spider)", 52, "Tech", "Nanotech Stark Armor & Spider-Sense"],
+        ["T'Challa (Black Panther)", 43, "Enhanced", "Heart-Shaped Herb & Vibranium Habit"],
+        ["Shuri (Black Panther)", 42, "Enhanced", "Wakandan Protector & Vibranium Claws"],
+        ["Erik Killmonger (Golden Jaguar)", 43, "Enhanced", "Black Ops Tactician & Vibranium Suit"],
+        ["Shang-Chi", 45, "Enhanced", "Master of Kung Fu & Ta Lo Airbending"],
+        ["Xialing", 26, "Street", "Leader of the Ten Rings & Rope Dart"],
+        ["Razor Fist", 25, "Tech", "Machete Cybernetic Blade Arm"],
+        ["Death Dealer", 27, "Street", "Ten Rings Silent Assassin"],
+        ["Ava Starr (Ghost)", 42, "Quantum", "Quantum Phasing & Intangibility"],
+        ["Hank Pym (Classic Ant-Man)", 34, "Quantum", "Pym Particle Genius & Ant Commander"],
+
+        // --- TIER 46-70: HEAVY HITTERS, ARMORS, SORCERERS & ASGARDIANS (48) ---
+        ["Scott Lang (Ant-Man / Giant-Man)", 48, "Quantum", "Pym Particle Size Shifting"],
+        ["Hope van Dyne (The Wasp)", 47, "Quantum", "Bio-Electric Blasters & Flight"],
+        ["Janet van Dyne", 49, "Quantum", "Quantum Realm Survivor & Healing Energy"],
+        ["Darren Cross (Yellowjacket)", 46, "Tech", "Weaponized Pym Particle Suit"],
+        ["MODOK (Darren Cross)", 48, "Tech", "Mechanized Organism Designed Only for Killing"],
+        ["Cassie Lang (Stature)", 40, "Quantum", "Pym Particle Quantum Suit"],
+        ["Bill Foster (Goliath)", 36, "Quantum", "Project G.O.L.I.A.T.H. Physicist"],
+        ["Tony Stark (Iron Man Mk III)", 50, "Tech", "Classic Gold-Titanium Alloy Armor"],
+        ["Tony Stark (Iron Man Mk LXXXV)", 68, "Tech", "Bleeding Edge Nanotech & Infinity Gauntlet"],
+        ["James Rhodes (War Machine)", 56, "Tech", "Heavy Ballistic Arsenal Armor"],
+        ["Pepper Potts (Rescue)", 55, "Tech", "Mark XLIX Nanotech Rescue Armor"],
+        ["Obadiah Stane (Iron Monger)", 47, "Tech", "Arc-Powered Heavy Exo-Suit"],
+        ["Ivan Vanko (Whiplash Mk II)", 49, "Tech", "Dual Arc-Whip Armored Suit"],
+        ["Aldrich Killian", 51, "Enhanced", "Extremis Thermal Regeneration"],
+        ["Bruce Banner (Hulkbuster Mk II)", 64, "Tech", "Veronica Heavy Containment Armor"],
+        ["Ultron (Vibranium Prime)", 69, "Tech", "Sentient AI & Sokovia Extinction Engine"],
+        ["Vision", 70, "Quantum", "Vibranium Synthezoid & Mind Stone Beam"],
+        ["White Vision", 68, "Tech", "S.W.O.R.D. Reassembled Synthezoid"],
+        ["Pietro Maximoff (Quicksilver)", 54, "Enhanced", "Supersonic Velocity & Kinetic Strikes"],
+        ["Kamala Khan (Ms. Marvel)", 52, "Quantum", "Noor Hard-Light Constructs & Clandestine"],
+        ["Monica Rambeau (Photon)", 66, "Quantum", "Electromagnetic Spectrum Intangibility"],
+        ["Marc Spector / Steven Grant (Moon Knight)", 55, "Mystic", "Avatar of Khonshu & Crescent Darts"],
+        ["Layla El-Faouly (Scarlet Scarab)", 53, "Mystic", "Avatar of Taweret & Golden Wings"],
+        ["Arthur Harrow", 50, "Mystic", "Ammit's Scales of Judgment"],
+        ["Jack Russell (Werewolf by Night)", 46, "Mystic", "Lycanthrope Curse & Bloodstone"],
+        ["Elsa Bloodstone", 35, "Mystic", "Monster Hunter & Bloodstone Relic"],
+        ["Ted Sallis (Man-Thing)", 58, "Mystic", "Nexus Guardian & Burning Touch"],
+        ["Blade (Eric Brooks)", 49, "Mystic", "Daywalker Vampire Hunter"],
+        ["Wong", 62, "Mystic", "Sorcerer Supreme of Kamar-Taj"],
+        ["Karl Mordo", 58, "Mystic", "Master of the Mystic Arts & Staff"],
+        ["Kaecilius", 61, "Mystic", "Dark Dimension Zealot & Space Folding"],
+        ["The Ancient One", 72, "Mystic", "Former Sorcerer Supreme & Time Stone Keeper"],
+        ["America Chavez", 63, "Quantum", "Star-Portal Multiverse Traveler"],
+        ["Rintrah", 48, "Mystic", "Minotaur Apprentice of Kamar-Taj"],
+        ["Valkyrie (King Brunnhilde)", 59, "Enhanced", "Asgardian Scrapper & Dragonfang Blade"],
+        ["Lady Sif", 48, "Enhanced", "Asgardian Shieldmaiden Warrior"],
+        ["Heimdall", 57, "Cosmic", "All-Seeing Gatekeeper of the Bifrost"],
+        ["Loki Laufeyson (God of Mischief)", 64, "Mystic", "Frost Giant Illusionist & Sorcerer"],
+        ["Sylvie Laufeydottir", 63, "Mystic", "Enchantment & TVA Variant"],
+        ["Classic Loki", 67, "Mystic", "Asgard-Scale Illusion Projection"],
+        ["Mobius M. Mobius", 22, "Tech", "TVA Analyst & Time-Stick"],
+        ["Hunter B-15", 26, "Tech", "TVA Minute-Man Commander"],
+        ["Ravonna Renslayer", 30, "Tech", "TVA Judge & Pruning Baton"],
+        ["Emil Blonsky (Abomination)", 65, "Enhanced", "Gamma-Mutated Super-Soldier"],
+        ["Jennifer Walters (She-Hulk)", 64, "Enhanced", "Gamma-Irradiated Attorney & Fourth-Wall"],
+        ["Red Hulk (Thaddeus Ross)", 67, "Enhanced", "Gamma Rage & Extreme Thermal Heat"],
+        ["The Leader (Samuel Sterns)", 54, "Enhanced", "Gamma-Mutated Super-Genius"],
+        ["Namor (K'uk'ulkan)", 69, "Enhanced", "Talokan Mutant King & Vibranium Spear"],
+
+        // --- TIER 71-88: COSMIC THREATS, ETERNALS, OMEGA MUTANTS & GODS (42) ---
+        ["Attuma", 46, "Enhanced", "Talokan Warlord"],
+        ["Namora", 45, "Enhanced", "Talokan Royal Guard"],
+        ["Shang-Chi (Ten Rings)", 71, "Mystic", "Wielder of Xu Wenwu's Ten Rings"],
+        ["Xu Wenwu (The Mandarin)", 68, "Mystic", "Millennial Conqueror & Ten Rings"],
+        ["Dweller-in-Darkness", 75, "Mystic", "Soul-Eating Demon of Ta Lo"],
+        ["Great Protector", 73, "Mystic", "Ancient Dragon Guardian of Ta Lo"],
+        ["Korg", 38, "Cosmic", "Kronan Gladiator"],
+        ["Skurge", 44, "Enhanced", "Asgardian Executioner & Des & Troy"],
+        ["Laufey", 60, "Enhanced", "King of the Jotunheim Frost Giants"],
+        ["Malekith (Aether)", 74, "Quantum", "Dark Elf Lord & Reality Stone"],
+        ["Kurse (Algrim)", 69, "Enhanced", "Kursed Dark Elf Juggernaut"],
+        ["Ronan the Accuser (Power Stone)", 79, "Cosmic", "Kree Fanatic & Universal Weapon"],
+        ["Korath the Pursuer", 36, "Tech", "Kree Starforce Cybernetic Hunter"],
+        ["Minn-Erva", 35, "Tech", "Kree Starforce Sniper"],
+        ["Yon-Rogg", 44, "Tech", "Kree Starforce Commander"],
+        ["Talos", 34, "Enhanced", "Skrull General & Shapeshifter"],
+        ["Gravik (Super-Skrull)", 72, "Enhanced", "Harvest DNA Extremis/Groot/Captain Marvel"],
+        ["G'iah (Super-Skrull)", 76, "Enhanced", "Full Avengers & Thanos DNA Harvest"],
+        ["High Evolutionary", 73, "Tech", "Counter-Earth Creator & Gravity Tech"],
+        ["Adam Warlock", 77, "Cosmic", "Sovereign Golden Being & Cosmic Flight"],
+        ["Ayesha", 32, "Cosmic", "High Priestess of the Sovereign"],
+        ["Phastos", 71, "Tech", "Eternal Master Technopath & Uni-Mind"],
+        ["Kingo", 66, "Cosmic", "Eternal Cosmic Finger-Gun Marksman"],
+        ["Sprite", 56, "Mystic", "Eternal Illusionist"],
+        ["Ajak", 62, "Cosmic", "Eternal Prime & Cosmic Healer"],
+        ["Druig", 72, "Enhanced", "Eternal Telepathic Mind Controller"],
+        ["Makkari", 74, "Enhanced", "Eternal Supersonic Speedster"],
+        ["Sersi", 75, "Quantum", "Eternal Matter Transmutation"],
+        ["Gilgamesh", 74, "Cosmic", "Eternal Cosmic Exoskeleton Brawler"],
+        ["Thena", 75, "Cosmic", "Eternal Cosmic Weapon Conjurer"],
+        ["Ikaris", 80, "Cosmic", "Eternal Flight & Solar Eye Beams"],
+        ["Starfox (Eros)", 61, "Cosmic", "Titan Prince & Brother of Thanos"],
+        ["Pip the Troll", 28, "Cosmic", "Teleporting Companion of Eros"],
+        ["Black Bolt", 78, "Enhanced", "Inhuman King & Quasi-Sonic Whisper"],
+        ["Professor Charles Xavier (838)", 79, "Enhanced", "Illuminati Founder & Omega Telepath"],
+        ["Reed Richards (838)", 65, "Tech", "Smartest Man Alive & Elasticity"],
+        ["Captain Carter (838)", 44, "Enhanced", "Illuminati Super-Soldier & Shield"],
+        ["Maria Rambeau (838 Captain Marvel)", 82, "Cosmic", "Illuminati Binary Cosmic Power"],
+        ["Deadpool (Wade Wilson)", 55, "Enhanced", "Regenerating Degenerate & Adamantium Katanas"],
+        ["Wolverine (Logan)", 66, "Enhanced", "Adamantium Skeleton & Berserker Claws"],
+        ["Cassandra Nova", 86, "Enhanced", "Void Omega Telekinetic & Mind-Ripper"],
+        ["Sabretooth (Victor Creed)", 47, "Enhanced", "Feral Mutant Tracker"],
+
+        // --- TIER 80-100: HEAVY COSMIC, GOD-TIER & MULTIVERSAL ENTITIES (20) ---
+        ["Pyro (John Allerdyce)", 43, "Quantum", "Void Pyrokinetic Mutant"],
+        ["Human Torch (Johnny Storm)", 62, "Quantum", "Supernova Plasma Flight"],
+        ["Gambit (Remy LeBeau)", 52, "Quantum", "Kinetic Card Charging & Bo Staff"],
+        ["Elektra (Void Resistance)", 31, "Street", "Twin Sai Warrior"],
+        ["X-23 (Laura)", 54, "Enhanced", "Adamantium Claws & Healing Factor"],
+        ["Agatha Harkness", 78, "Mystic", "Salem Witch & Magic Absorption"],
+        ["Billy Maximoff (Wiccan)", 82, "Mystic", "Chaos Magic Heir & Demiurge"],
+        ["Rio Vidal (Lady Death)", 95, "Cosmic", "Original Green Witch & Embodiment of Death"],
+        ["Bruce Banner (Smart Hulk)", 81, "Enhanced", "Gamma Strength & Genius Intellect"],
+        ["Thor Odinson (Stormbreaker)", 85, "Quantum", "God of Thunder & Bifrost Summoner"],
+        ["Carol Danvers (Captain Marvel)", 86, "Cosmic", "Binary Star-Reigniting Powerhouse"],
+        ["Stephen Strange (Doctor Strange)", 84, "Mystic", "Master of the Mystic Arts & Darkhold"],
+        ["Hela", 85, "Mystic", "Goddess of Death & Necroswords"],
+        ["Odin Borson", 87, "Cosmic", "Allfather of Asgard & Odinforce"],
+        ["Surtur (Eternal Flame)", 88, "Quantum", "Ragnarok Destroyer of Asgard"],
+        ["Gorr the God Butcher", 84, "Mystic", "All-Black the Necrosword"],
+        ["Khonshu", 83, "Mystic", "Egyptian God of the Moon"],
+        ["Ego the Living Planet", 86, "Cosmic", "Celestial Expansion & Light Manipulation"],
+        ["Thanos (Titan Warlord)", 85, "Cosmic", "Mad Titan & Double-Edged Uru Blade"],
+        ["Wanda Maximoff (Scarlet Witch)", 91, "Mystic", "Chaos Magic & Darkhold Reality Warping"],
+        ["Thanos (Full Infinity Gauntlet)", 94, "Cosmic", "Wielder of All Six Infinity Stones"],
+        ["Dormammu", 93, "Mystic", "Ruler of the Dark Dimension"],
+        ["Arishem the Judge", 95, "Cosmic", "Prime Celestial & Universe Architect"],
+        ["Tiamut the Communing", 92, "Cosmic", "Emerging Earth Celestial"],
+        ["Strange Supreme", 95, "Mystic", "Universe-Collapsing Sorcerer"],
+        ["Infinity Ultron", 96, "Tech", "Multiverse-Conquering Six-Stone Android"],
+        ["Uatu (The Watcher)", 96, "Cosmic", "Fifth-Dimensional Multiverse Observer"],
+        ["He Who Remains", 93, "Quantum", "Citadel at the End of Time Architect"],
+        ["Kang the Conqueror", 87, "Tech", "31st-Century Multiversal Warlord"],
+        ["Alioth", 94, "Quantum", "Trans-Temporal Void Leviathan"],
+        ["Loki (God of Stories)", 98, "Mystic", "Living Temporal Loom of the Multiverse"],
+        ["Eternity", 99, "Cosmic", "Cosmic Wish-Granting Embodiment of Time"],
+        ["K.E.V.I.N.", 100, "Tech", "Knowledge Enhanced Visual Interconnectivity Nexus"]
+      ];
+
+      const CHARACTERS = RAW_MCU_ROSTER.map((item, idx) => ({
+        id: idx + 1,
+        name: item[0],
+        tier: item[1],
+        type: item[2],
+        subtitle: item[3]
+      }));
+
+      /* ======================================================================
+         3. GAME STATE (10 Cards & 10 Rounds, 1vAI or 1v1 Local, Easy or Hard)
+         ====================================================================== */
+      const TOTAL_ROUNDS = 10;
+
+      let setupSelection = {
+        gameMode: "1vAI",     // '1vAI' | '1v1'
+        difficulty: "easy"    // 'easy' (Scouted Type) | 'hard' (Blind Clash)
+      };
+
+      let state = {
+        gameMode: "1vAI",
+        difficulty: "easy",
+        round: 1,
+        p1Score: 0,
+        p2Score: 0,
+        p1Hand: [],
+        p2Hand: [],
+        p1SelectedCardId: null,
+        p2SelectedCardId: null,
+        hoveredCardId: null,
+        // 1v1 Local turn phase: 'p1_pick' | 'pass_to_p2' | 'p2_pick' | 'resolved'
+        localPhase: "p1_pick",
+        roundResolved: false,
+        matchOver: false,
+        suddenDeath: false,
+        logs: []
+      };
+
+      /* ======================================================================
+         4. CORE EFFECTIVENESS & CLASH MATH ENGINE
+         ====================================================================== */
+      function getMultiplier(attackerType, defenderType) {
+        return MATCHUP_MATRIX[attackerType][defenderType];
+      }
+
+      function getOutcomeMeta(mult) {
+        if (mult === 2) {
+          return {
+            code: "SUPER",
+            label: "Super Effective (2.0×)",
+            short: "2.0×",
+            color: "#34d399",
+            cssClass: "eff-super"
+          };
+        }
+        if (mult === 1) {
+          return {
+            code: "NEUTRAL",
+            label: "Neutral (1.0×)",
+            short: "1.0×",
+            color: "#cbd5e1",
+            cssClass: "eff-neutral"
+          };
+        }
+        if (mult === 0.5) {
+          return {
+            code: "RESIST",
+            label: "Resisted (0.5×)",
+            short: "0.5×",
+            color: "#fbbf24",
+            cssClass: "eff-resist"
+          };
+        }
+        return {
+          code: "IMMUNE",
+          label: "Immune / Countered (0×)",
+          short: "0×",
+          color: "#f87171",
+          cssClass: "eff-immune"
+        };
+      }
+
+      function computeEffectiveTier(baseTier, multiplier) {
+        if (multiplier === 0) return 0;
+        if (multiplier === 0.5) return Math.floor(baseTier * 0.5);
+        return Math.round(baseTier * multiplier);
+      }
+
+      function evaluateClash(p1Card, p2Card) {
+        const p1Mult = getMultiplier(p1Card.type, p2Card.type);
+        const p2Mult = getMultiplier(p2Card.type, p1Card.type);
+
+        const p1Eff = computeEffectiveTier(p1Card.tier, p1Mult);
+        const p2Eff = computeEffectiveTier(p2Card.tier, p2Mult);
+
+        const p1Meta = getOutcomeMeta(p1Mult);
+        const p2Meta = getOutcomeMeta(p2Mult);
+
+        let result = "tie"; // 'p1_win' | 'p2_win' | 'tie'
+        let reason = "";
+
+        if (p1Eff > p2Eff) {
+          result = "p1_win";
+          if (p2Mult === 0 && p1Mult > 0) {
+            reason = `${p2Card.name} is hard-countered by ${p1Card.type} (0 power)!`;
+          } else {
+            reason = `${p1Card.name} (${p1Eff}) overwhelms ${p2Card.name} (${p2Eff}).`;
+          }
+        } else if (p2Eff > p1Eff) {
+          result = "p2_win";
+          if (p1Mult === 0 && p2Mult > 0) {
+            reason = `${p1Card.name} is hard-countered by ${p2Card.type} (0 power)!`;
+          } else {
+            reason = `${p2Card.name} (${p2Eff}) overpowers ${p1Card.name} (${p1Eff}).`;
+          }
+        } else {
+          result = "tie";
+          if (p1Eff === 0 && p2Eff === 0) {
+            reason = `Mutual hard-counter! Both fighters drop to 0 effective power — Stalemate!`;
+          } else {
+            reason = `Exact power match (${p1Eff} vs ${p2Eff}) — Multiverse Stalemate!`;
+          }
+        }
+
+        return {
+          p1Mult,
+          p2Mult,
+          p1Eff,
+          p2Eff,
+          p1Meta,
+          p2Meta,
+          result,
+          reason
+        };
+      }
+
+      /* ======================================================================
+         5. BALANCED 10-CARD DECK DRAFTING & AI STRATEGY
+         ====================================================================== */
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function draftBalanced10CardHand(excludeIds = new Set()) {
+        // 10 cards balanced across the 5 MCU power brackets:
+        // 2 Street (1-20), 2 Heroes (21-45), 3 Heavy Hitters (46-70), 2 Omega (71-88), 1 God-Tier (89-100)
+        const brackets = [
+          [1, 20, 2],
+          [21, 45, 2],
+          [46, 70, 3],
+          [71, 88, 2],
+          [89, 100, 1]
+        ];
+
+        const hand = [];
+        for (const [minT, maxT, count] of brackets) {
+          const pool = shuffleArray(
+            CHARACTERS.filter((c) => c.tier >= minT && c.tier <= maxT && !excludeIds.has(c.id))
+          );
+          for (let i = 0; i < count && i < pool.length; i++) {
+            hand.push(pool[i]);
+            excludeIds.add(pool[i].id);
+          }
+        }
+        return shuffleArray(hand);
+      }
+
+      function chooseAiCardForTurn(aiHand, playerHand) {
+        if (aiHand.length === 1) return aiHand[0];
+        let bestCard = aiHand[0];
+        let bestScore = -Infinity;
+
+        for (const candidate of aiHand) {
+          let totalEdge = 0;
+          for (const pCard of playerHand) {
+            const sim = evaluateClash(pCard, candidate);
+            if (sim.result === "p2_win") totalEdge += 1.2;
+            else if (sim.result === "tie") totalEdge += 0.2;
+            else totalEdge -= 1.0;
+          }
+          const avgEdge = totalEdge / playerHand.length + (Math.random() * 0.75 - 0.35);
+          if (avgEdge > bestScore) {
+            bestScore = avgEdge;
+            bestCard = candidate;
+          }
+        }
+        return bestCard;
+      }
+
+      /* ======================================================================
+         6. UI CARD & BADGE RENDERING HELPERS
+         ====================================================================== */
+      function getBracketLabel(tier) {
+        if (tier <= 20) return "Street";
+        if (tier <= 45) return "Hero";
+        if (tier <= 70) return "Heavy";
+        if (tier <= 88) return "Omega";
+        return "Multiversal";
+      }
+
+      function renderTypeBadge(typeKey) {
+        const t = TYPES[typeKey];
+        return `<span class="type-badge" style="color:${t.color};">${t.icon}<span>${t.label}</span></span>`;
+      }
+
+      function renderCharacterCardHTML(card, options = {}) {
+        const {
+          interactive = false,
+          selected = false,
+          disabled = false,
+          previewMatchup = null,
+          effectiveTier = null
+        } = options;
+
+        const t = TYPES[card.type];
+        const classes = ["mcu-card"];
+        if (selected) classes.push("selected");
+        if (disabled) classes.push("disabled");
+
+        let previewFooter = "";
+        if (previewMatchup) {
+          previewFooter = `
+            <div class="card-preview-hint">
+              <span>You&rarr;Opp: <strong style="color:${previewMatchup.atkMeta.color}">${previewMatchup.atkMeta.short} (${previewMatchup.atkEff})</strong></span>
+              <span>Opp&rarr;You: <strong style="color:${previewMatchup.defMeta.color}">${previewMatchup.defMeta.short}</strong></span>
+            </div>
+          `;
+        } else if (effectiveTier !== null) {
+          previewFooter = `
+            <div class="card-preview-hint">
+              <span>Base Tier: <strong>${card.tier}</strong></span>
+              <span>Effective: <strong style="color:#fff; font-family:var(--font-mono); font-size:0.82rem;">${effectiveTier}</strong></span>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="${classes.join(" ")}"
+               style="--card-type-color:${t.color};"
+               ${interactive ? `data-card-id="${card.id}" tabindex="0" role="button" aria-label="Play ${card.name}, Tier ${card.tier}, ${t.label}"` : ""}>
+            <div>
+              <div class="card-top">
+                <span class="tier-pill">TIER ${card.tier}</span>
+                <span class="tier-bracket-tag">${getBracketLabel(card.tier)}</span>
+              </div>
+              <div class="card-name" style="margin-top:7px;">${card.name}</div>
+              <div class="card-sub" style="margin-top:3px;">${card.subtitle}</div>
+            </div>
+            <div style="margin-top:6px;">
+              ${renderTypeBadge(card.type)}
+              ${previewFooter}
+            </div>
+          </div>
+        `;
+      }
+
+      /* ======================================================================
+         7. INTERACTIVE 6x6 TYPE MATRIX
+         ====================================================================== */
+      function getActiveTurnContext() {
+        // Returns { activeHand, activeCardId, knownOpponentType } for highlighting the 6x6 chart
+        if (state.roundResolved) {
+          const p1Card = CHARACTERS.find((c) => c.id === state.p1SelectedCardId);
+          const p2Card = CHARACTERS.find((c) => c.id === state.p2SelectedCardId);
+          return {
+            activeType: p1Card ? p1Card.type : null,
+            knownOpponentType: p2Card ? p2Card.type : null
+          };
+        }
+
+        if (state.gameMode === "1vAI") {
+          const hovered = state.p1Hand.find((c) => c.id === state.hoveredCardId);
+          const p2Card = CHARACTERS.find((c) => c.id === state.p2SelectedCardId);
+          return {
+            activeType: hovered ? hovered.type : null,
+            knownOpponentType: state.difficulty === "easy" && p2Card ? p2Card.type : null
+          };
+        }
+
+        // 1v1 Local mode
+        if (state.localPhase === "p1_pick") {
+          const hovered = state.p1Hand.find((c) => c.id === state.hoveredCardId);
+          return {
+            activeType: hovered ? hovered.type : null,
+            knownOpponentType: null
+          };
+        }
+        if (state.localPhase === "p2_pick") {
+          const hovered = state.p2Hand.find((c) => c.id === state.hoveredCardId);
+          const p1Card = CHARACTERS.find((c) => c.id === state.p1SelectedCardId);
+          return {
+            activeType: hovered ? hovered.type : null,
+            knownOpponentType: state.difficulty === "easy" && p1Card ? p1Card.type : null
+          };
+        }
+        return { activeType: null, knownOpponentType: null };
+      }
+
+      function renderTypeMatrix() {
+        const table = document.getElementById("typeMatrixTable");
+        const { activeType, knownOpponentType } = getActiveTurnContext();
+
+        let html = `<thead><tr><th class="corner-cell">ATK &darr; / DEF &rarr;</th>`;
+        for (const defType of TYPE_KEYS) {
+          const t = TYPES[defType];
+          html += `<th style="color:${t.color};" title="Defender: ${t.label}">${t.short}</th>`;
+        }
+        html += `</tr></thead><tbody>`;
+
+        for (const atkType of TYPE_KEYS) {
+          const atkInfo = TYPES[atkType];
+          html += `<tr><th class="row-head" style="color:${atkInfo.color};" title="Attacker: ${atkInfo.label}">${atkInfo.short}</th>`;
+
+          for (const defType of TYPE_KEYS) {
+            const mult = getMultiplier(atkType, defType);
+            const meta = getOutcomeMeta(mult);
+
+            const isRowMatch = activeType && activeType === atkType;
+            const isColMatch = knownOpponentType && knownOpponentType === defType;
+            const isExactMatch = isRowMatch && isColMatch;
+
+            const cellClasses = ["matrix-cell", meta.cssClass];
+            if (isExactMatch) cellClasses.push("highlight-exact");
+            else if (isRowMatch) cellClasses.push("highlight-row");
+            else if (isColMatch) cellClasses.push("highlight-col");
+
+            html += `
+              <td class="${cellClasses.join(" ")}"
+                  data-atk="${atkType}"
+                  data-def="${defType}"
+                  title="${atkInfo.label} attacking ${TYPES[defType].label}: ${meta.label}">
+                ${meta.short}
+              </td>
+            `;
+          }
+          html += `</tr>`;
+        }
+
+        html += `</tbody>`;
+        table.innerHTML = html;
+
+        table.querySelectorAll(".matrix-cell").forEach((cell) => {
+          cell.addEventListener("click", () => {
+            updateMatrixInspector(cell.dataset.atk, cell.dataset.def);
+          });
+        });
+      }
+
+      function updateMatrixInspector(atkType, defType) {
+        const box = document.getElementById("matrixInspector");
+        const fwdMult = getMultiplier(atkType, defType);
+        const revMult = getMultiplier(defType, atkType);
+        const fwdMeta = getOutcomeMeta(fwdMult);
+        const revMeta = getOutcomeMeta(revMult);
+
+        const noteKey = `${atkType}->${defType}`;
+        const revNoteKey = `${defType}->${atkType}`;
+        const loreNote =
+          MATCHUP_NOTES[noteKey] ||
+          MATCHUP_NOTES[revNoteKey] ||
+          `${TYPES[atkType].label} engages ${TYPES[defType].label} with ${fwdMeta.label.toLowerCase()} efficiency.`;
+
+        box.innerHTML = `
+          <div style="margin-bottom:4px;">
+            <strong style="color:${TYPES[atkType].color}">${TYPES[atkType].label}</strong>
+            &rarr;
+            <strong style="color:${TYPES[defType].color}">${TYPES[defType].label}</strong>:
+            <span style="color:${fwdMeta.color}; font-weight:700;">${fwdMeta.label}</span>
+          </div>
+          <div style="margin-bottom:5px; font-size:0.74rem;">
+            Reverse Direction (<strong style="color:${TYPES[defType].color}">${TYPES[defType].short}</strong> &rarr;
+            <strong style="color:${TYPES[atkType].color}">${TYPES[atkType].short}</strong>):
+            <span style="color:${revMeta.color}; font-weight:700;">${revMeta.label}</span>
+          </div>
+          <div style="font-size:0.73rem; color:#94a3b8; font-style:italic;">${loreNote}</div>
+        `;
+      }
+
+      /* ======================================================================
+         8. RENDER ARENA, 1vAI & 1v1 LOCAL HANDS, SCOREBOARD
+         ====================================================================== */
+      function renderScoutedCardBox(typeKey, headingText, subText) {
+        const t = TYPES[typeKey];
+        return `
+          <div class="mcu-card" style="--card-type-color:${t.color}; text-align:center; align-items:center; justify-content:center; min-height:176px;">
+            <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); font-weight:700;">
+              ${headingText}
+            </div>
+            <div style="font-size:1.3rem; font-weight:900; color:#f8fafc; margin:6px 0;">??? (Tier Hidden)</div>
+            ${renderTypeBadge(typeKey)}
+            <div style="font-size:0.74rem; color:var(--text-secondary); margin-top:8px;">
+              ${subText}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderFaceDownCardBox(titleText, subText) {
+        return `
+          <div class="mcu-card" style="--card-type-color:#64748b; text-align:center; align-items:center; justify-content:center; min-height:176px;">
+            <div style="font-size:1.25rem; font-weight:900; color:var(--text-secondary);">${titleText}</div>
+            <div style="font-size:0.76rem; color:var(--text-muted); margin-top:6px;">
+              ${subText}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderGame() {
+        const is1v1 = state.gameMode === "1v1";
+        const isEasy = state.difficulty === "easy";
+
+        // Mode Chips
+        document.getElementById("activeFormatChip").textContent = is1v1
+          ? "1v1 Local (Pass & Play)"
+          : "1vAI (vs. Ultron)";
+        const diffChip = document.getElementById("activeDiffChip");
+        diffChip.textContent = isEasy ? "Easy • Scouted Type" : "Hard • Blind Clash";
+        diffChip.className = `status-chip ${isEasy ? "easy" : "hard"}`;
+
+        // Labels & Scoreboard
+        document.getElementById("p1Label").textContent = is1v1 ? "PLAYER 1" : "YOU (AVENGERS)";
+        document.getElementById("p2Label").textContent = is1v1 ? "PLAYER 2" : "ULTRON AI";
+        document.getElementById("p1SlotTitle").textContent = is1v1 ? "Player 1 Champion" : "Your Champion";
+        document.getElementById("p2SlotTitle").textContent = is1v1 ? "Player 2 Champion" : "Ultron AI Champion";
+        document.getElementById("p1MathLabel").innerHTML = is1v1 ? "P1 &rarr; P2" : "You &rarr; AI";
+        document.getElementById("p2MathLabel").innerHTML = is1v1 ? "P2 &rarr; P1" : "AI &rarr; You";
+
+        document.getElementById("p1Score").textContent = state.p1Score;
+        document.getElementById("p2Score").textContent = state.p2Score;
+        document.getElementById("p1DeckInfo").textContent = `${state.p1Hand.length} Card${state.p1Hand.length === 1 ? "" : "s"} Left`;
+        document.getElementById("p2DeckInfo").textContent = `${state.p2Hand.length} Card${state.p2Hand.length === 1 ? "" : "s"} Left`;
+
+        const roundPill = document.getElementById("roundIndicator");
+        if (state.suddenDeath) {
+          roundPill.textContent = "SUDDEN DEATH OVERTIME";
+        } else {
+          roundPill.textContent = `ROUND ${Math.min(state.round, TOTAL_ROUNDS)} OF ${TOTAL_ROUNDS}`;
+        }
+
+        // Match Over Banner
+        const matchOverContainer = document.getElementById("matchOverContainer");
+        if (state.matchOver) {
+          const p1Won = state.p1Score > state.p2Score;
+          const headline = is1v1
+            ? p1Won
+              ? "PLAYER 1 WINS THE MULTIVERSE CLASH!"
+              : "PLAYER 2 WINS THE MULTIVERSE CLASH!"
+            : p1Won
+            ? "VICTORY! The Sacred Timeline is Saved"
+            : "DEFEAT! Ultron Conquers the Multiverse";
+
+          const subScore = is1v1
+            ? `Final Score: <strong>Player 1: ${state.p1Score}</strong> &mdash; <strong>Player 2: ${state.p2Score}</strong>`
+            : `Final Score: <strong>You: ${state.p1Score}</strong> &mdash; <strong>Ultron AI: ${state.p2Score}</strong>`;
+
+          matchOverContainer.innerHTML = `
+            <div class="match-over-card">
+              <h2 style="color:${p1Won ? "#34d399" : "#f87171"};">${headline}</h2>
+              <p style="color:var(--text-secondary); font-size:0.88rem; margin-bottom:12px;">${subScore}</p>
+              <button type="button" class="nav-btn primary" id="btnRematch">Play New 10-Round Match</button>
+            </div>
+          `;
+          document.getElementById("btnRematch").addEventListener("click", () => openSetupModal());
+        } else {
+          matchOverContainer.innerHTML = "";
+        }
+
+        // Arena Slots & Math Box
+        const p1Slot = document.getElementById("p1Slot");
+        const p1SlotContent = document.getElementById("p1SlotContent");
+        const p1SlotStatus = document.getElementById("p1SlotStatus");
+
+        const p2Slot = document.getElementById("p2Slot");
+        const p2SlotContent = document.getElementById("p2SlotContent");
+        const p2SlotStatus = document.getElementById("p2SlotStatus");
+
+        const p1Tag = document.getElementById("p1OutcomeTag");
+        const p1Formula = document.getElementById("p1Formula");
+        const p2Tag = document.getElementById("p2OutcomeTag");
+        const p2Formula = document.getElementById("p2Formula");
+        const banner = document.getElementById("roundWinnerBanner");
+        const btnNext = document.getElementById("btnNextRound");
+
+        p1Slot.classList.remove("active-card", "winner-glow", "loser-dim");
+        p2Slot.classList.remove("active-card", "winner-glow", "loser-dim");
+        banner.className = "winner-banner";
+
+        const p1Card = CHARACTERS.find((c) => c.id === state.p1SelectedCardId) || null;
+        const p2Card = CHARACTERS.find((c) => c.id === state.p2SelectedCardId) || null;
+
+        if (state.roundResolved && p1Card && p2Card) {
+          const clash = evaluateClash(p1Card, p2Card);
+
+          p1Slot.classList.add("active-card");
+          p2Slot.classList.add("active-card");
+          p1SlotStatus.textContent = "Revealed";
+          p2SlotStatus.textContent = "Revealed";
+
+          p1SlotContent.innerHTML = renderCharacterCardHTML(p1Card, { effectiveTier: clash.p1Eff });
+          p2SlotContent.innerHTML = renderCharacterCardHTML(p2Card, { effectiveTier: clash.p2Eff });
+
+          if (clash.result === "p1_win") {
+            p1Slot.classList.add("winner-glow");
+            p2Slot.classList.add("loser-dim");
+            banner.classList.add("win");
+            banner.textContent = `${is1v1 ? "PLAYER 1 WINS ROUND!" : "ROUND WIN!"} ${clash.reason}`;
+          } else if (clash.result === "p2_win") {
+            p2Slot.classList.add("winner-glow");
+            p1Slot.classList.add("loser-dim");
+            banner.classList.add("lose");
+            banner.textContent = `${is1v1 ? "PLAYER 2 WINS ROUND!" : "ROUND LOSS!"} ${clash.reason}`;
+          } else {
+            banner.classList.add("tie");
+            banner.textContent = `DRAW! ${clash.reason}`;
+          }
+
+          p1Tag.textContent = clash.p1Meta.label;
+          p1Tag.style.color = clash.p1Meta.color;
+          p1Formula.textContent = `Base ${p1Card.tier} × ${clash.p1Meta.short} = Effective ${clash.p1Eff}`;
+
+          p2Tag.textContent = clash.p2Meta.label;
+          p2Tag.style.color = clash.p2Meta.color;
+          p2Formula.textContent = `Base ${p2Card.tier} × ${clash.p2Meta.short} = Effective ${clash.p2Eff}`;
+
+          btnNext.style.display = state.matchOver ? "none" : "inline-flex";
+        } else {
+          btnNext.style.display = "none";
+
+          if (!is1v1) {
+            // 1vAI Unresolved State
+            if (p2Card) {
+              if (isEasy) {
+                p2Slot.classList.add("active-card");
+                p2SlotStatus.textContent = "Type Scouted";
+                const t = TYPES[p2Card.type];
+                p2SlotContent.innerHTML = renderScoutedCardBox(
+                  p2Card.type,
+                  "Incoming Threat Scouted",
+                  `Check column <strong style="color:${t.color}">${t.short}</strong> on the 6&times;6 chart!`
+                );
+              } else {
+                p2SlotStatus.textContent = "Hidden";
+                p2SlotContent.innerHTML = renderFaceDownCardBox(
+                  "FACE-DOWN CARD",
+                  "Hard Mode (Blind Clash): AI type & tier remain hidden until clash."
+                );
+              }
+            }
+
+            p1SlotStatus.textContent = "Awaiting Deployment";
+            p1SlotContent.innerHTML = `
+              <div style="padding:18px; text-align:center; color:var(--text-muted); font-size:0.84rem;">
+                Select any champion from your 10-card hand below to deploy into the arena.
+              </div>
+            `;
+            p1Tag.textContent = "Pending";
+            p1Tag.style.color = "var(--text-muted)";
+            p1Formula.textContent = isEasy ? "Hover a card to preview" : "Locked on selection";
+            p2Tag.textContent = "Pending";
+            p2Tag.style.color = "var(--text-muted)";
+            p2Formula.textContent = "Evaluated independently";
+            banner.textContent = "Choose a character card from your tactical hand to initiate the clash.";
+          } else {
+            // 1v1 Local Unresolved States
+            if (state.localPhase === "p1_pick") {
+              p1SlotStatus.textContent = "Player 1 Turn";
+              p1SlotContent.innerHTML = `
+                <div style="padding:18px; text-align:center; color:#38bdf8; font-size:0.84rem;">
+                  <strong>Player 1:</strong> Pick your champion from your 10-card hand below.
+                </div>
+              `;
+              p2SlotStatus.textContent = "Waiting for P1";
+              p2SlotContent.innerHTML = renderFaceDownCardBox(
+                "PLAYER 2 WAITING",
+                "Player 2 selects after Player 1 locks in."
+              );
+              p1Tag.textContent = "P1 Picking";
+              p1Tag.style.color = "#38bdf8";
+              p1Formula.textContent = "Hidden from Player 2";
+              p2Tag.textContent = "Waiting";
+              p2Tag.style.color = "var(--text-muted)";
+              p2Formula.textContent = "Evaluated after P2 picks";
+              banner.textContent = "Player 1's Turn: Select a card while Player 2 looks away.";
+            } else if (state.localPhase === "pass_to_p2") {
+              p1Slot.classList.add("active-card");
+              p1SlotStatus.textContent = "Locked In";
+              p1SlotContent.innerHTML = renderFaceDownCardBox(
+                "PLAYER 1 LOCKED IN",
+                "Pass the device to Player 2 before revealing Player 2's hand."
+              );
+              p2SlotStatus.textContent = "Next Up";
+              p2SlotContent.innerHTML = renderFaceDownCardBox(
+                "PLAYER 2 READY?",
+                "Click the button below when Player 2 is looking at the screen."
+              );
+              p1Tag.textContent = "Locked";
+              p1Tag.style.color = "#34d399";
+              p1Formula.textContent = "Ready for clash";
+              p2Tag.textContent = "Up Next";
+              p2Tag.style.color = "#f87171";
+              p2Formula.textContent = "Awaiting Player 2";
+              banner.textContent = "Pass device to Player 2!";
+            } else if (state.localPhase === "p2_pick" && p1Card) {
+              p1Slot.classList.add("active-card");
+              if (isEasy) {
+                p1SlotStatus.textContent = "Type Scouted";
+                const t = TYPES[p1Card.type];
+                p1SlotContent.innerHTML = renderScoutedCardBox(
+                  p1Card.type,
+                  "Player 1 Type Scouted",
+                  `Player 1 locked a <strong style="color:${t.color}">${t.label}</strong> champion!`
+                );
+              } else {
+                p1SlotStatus.textContent = "Hidden";
+                p1SlotContent.innerHTML = renderFaceDownCardBox(
+                  "PLAYER 1 LOCKED IN",
+                  "Hard Mode (Blind Clash): Player 1's type & tier are hidden!"
+                );
+              }
+
+              p2SlotStatus.textContent = "Player 2 Turn";
+              p2SlotContent.innerHTML = `
+                <div style="padding:18px; text-align:center; color:#f87171; font-size:0.84rem;">
+                  <strong>Player 2:</strong> Pick your champion below to trigger the clash!
+                </div>
+              `;
+              p1Tag.textContent = "Locked";
+              p1Tag.style.color = "var(--text-muted)";
+              p1Formula.textContent = "Reveals on clash";
+              p2Tag.textContent = "P2 Picking";
+              p2Tag.style.color = "#f87171";
+              p2Formula.textContent = isEasy ? "Hover a card to preview" : "Locked on selection";
+              banner.textContent = "Player 2's Turn: Select a card to reveal and resolve the clash!";
+            }
+          }
+        }
+
+        renderHandArea();
+        renderBattleLog();
+        renderTypeMatrix();
+      }
+
+      function renderHandArea() {
+        const is1v1 = state.gameMode === "1v1";
+        const isEasy = state.difficulty === "easy";
+        const handContainer = document.getElementById("handAreaContainer");
+        const handTitle = document.getElementById("handSectionTitle");
+        const handHint = document.getElementById("handHintText");
+
+        // 1v1 Privacy Curtain between Player 1 and Player 2 picks
+        if (is1v1 && state.localPhase === "pass_to_p2" && !state.roundResolved && !state.matchOver) {
+          handTitle.innerHTML = `<span>&#128274;</span> Pass Device to Player 2`;
+          handHint.textContent = "Privacy Shield Active";
+          handContainer.innerHTML = `
+            <div class="pass-curtain">
+              <h3>Player 1 Has Locked In Their Champion!</h3>
+              <p>Hand the device to <strong>Player 2</strong>. Once Player 2 is ready, click below to reveal Player 2's 10-card hand${isEasy ? " (and scout Player 1's card Type)" : ""}.</p>
+              <button type="button" class="nav-btn primary" id="btnRevealP2Hand" style="padding:11px 22px; font-size:0.92rem;">
+                &#128065; I am Player 2 &mdash; Show My Hand
+              </button>
+            </div>
+          `;
+          document.getElementById("btnRevealP2Hand").addEventListener("click", () => {
+            state.localPhase = "p2_pick";
+            state.hoveredCardId = null;
+            renderGame();
+          });
+          return;
+        }
+
+        // Determine which hand is currently displayed
+        const showingP2Hand = is1v1 && state.localPhase === "p2_pick" && !state.roundResolved;
+        const activeHand = showingP2Hand ? state.p2Hand : state.p1Hand;
+        const opponentLockedCard = showingP2Hand
+          ? CHARACTERS.find((c) => c.id === state.p1SelectedCardId)
+          : !is1v1
+          ? CHARACTERS.find((c) => c.id === state.p2SelectedCardId)
+          : null;
+
+        if (is1v1) {
+          handTitle.innerHTML = showingP2Hand
+            ? `<span>&#127183;</span> Player 2's Tactical Hand (${activeHand.length} Left)`
+            : `<span>&#127183;</span> Player 1's Tactical Hand (${activeHand.length} Left)`;
+        } else {
+          handTitle.innerHTML = `<span>&#127183;</span> Your Tactical Hand (${activeHand.length} Left)`;
+        }
+
+        handHint.textContent = isEasy
+          ? "Click a card to deploy • Hover to preview & highlight 6×6 chart"
+          : "Hard Mode (Blind Clash) • Click a card to deploy";
+
+        handContainer.innerHTML = `
+          <div class="hand-grid" id="activeHandGrid">
+            ${activeHand
+              .map((card) => {
+                let previewMatchup = null;
+                if (!state.roundResolved && !state.matchOver && isEasy && opponentLockedCard) {
+                  const atkMult = getMultiplier(card.type, opponentLockedCard.type);
+                  const defMult = getMultiplier(opponentLockedCard.type, card.type);
+                  previewMatchup = {
+                    atkMeta: getOutcomeMeta(atkMult),
+                    defMeta: getOutcomeMeta(defMult),
+                    atkEff: computeEffectiveTier(card.tier, atkMult)
+                  };
+                }
+                const isSelected = showingP2Hand
+                  ? state.p2SelectedCardId === card.id
+                  : state.p1SelectedCardId === card.id;
+
+                return renderCharacterCardHTML(card, {
+                  interactive: true,
+                  selected: isSelected,
+                  disabled: state.roundResolved || state.matchOver,
+                  previewMatchup
+                });
+              })
+              .join("")}
+          </div>
+        `;
+
+        const grid = document.getElementById("activeHandGrid");
+        grid.querySelectorAll(".mcu-card").forEach((el) => {
+          const id = Number(el.dataset.cardId);
+
+          el.addEventListener("mouseenter", () => {
+            if (state.roundResolved || state.matchOver) return;
+            state.hoveredCardId = id;
+            const hoveredCard = activeHand.find((c) => c.id === id);
+            if (hoveredCard && opponentLockedCard && isEasy) {
+              updateMatrixInspector(hoveredCard.type, opponentLockedCard.type);
+            }
+            renderTypeMatrix();
+            updateLiveHoverSlotPreview(activeHand, opponentLockedCard, showingP2Hand);
+          });
+
+          el.addEventListener("mouseleave", () => {
+            if (state.roundResolved || state.matchOver) return;
+            state.hoveredCardId = null;
+            renderTypeMatrix();
+            updateLiveHoverSlotPreview(activeHand, opponentLockedCard, showingP2Hand);
+          });
+
+          el.addEventListener("click", () => {
+            if (state.roundResolved || state.matchOver) return;
+            handleCardSelection(id);
+          });
+
+          el.addEventListener("keydown", (e) => {
+            if ((e.key === "Enter" || e.key === " ") && !state.roundResolved && !state.matchOver) {
+              e.preventDefault();
+              handleCardSelection(id);
+            }
+          });
+        });
+      }
+
+      function updateLiveHoverSlotPreview(activeHand, opponentLockedCard, showingP2Hand) {
+        if (state.roundResolved || state.matchOver) return;
+        if (state.difficulty !== "easy" || !opponentLockedCard) return;
+
+        const hoveredCard = activeHand.find((c) => c.id === state.hoveredCardId);
+        const targetSlot = showingP2Hand ? document.getElementById("p2Slot") : document.getElementById("p1Slot");
+        const targetContent = showingP2Hand
+          ? document.getElementById("p2SlotContent")
+          : document.getElementById("p1SlotContent");
+        const targetStatus = showingP2Hand
+          ? document.getElementById("p2SlotStatus")
+          : document.getElementById("p1SlotStatus");
+
+        const p1Tag = document.getElementById("p1OutcomeTag");
+        const p1Formula = document.getElementById("p1Formula");
+        const p2Tag = document.getElementById("p2OutcomeTag");
+        const p2Formula = document.getElementById("p2Formula");
+
+        if (hoveredCard) {
+          const p1Card = showingP2Hand ? opponentLockedCard : hoveredCard;
+          const p2Card = showingP2Hand ? hoveredCard : opponentLockedCard;
+
+          const p1Mult = getMultiplier(p1Card.type, p2Card.type);
+          const p2Mult = getMultiplier(p2Card.type, p1Card.type);
+          const p1Meta = getOutcomeMeta(p1Mult);
+          const p2Meta = getOutcomeMeta(p2Mult);
+
+          targetSlot.classList.add("active-card");
+          targetStatus.textContent = "Tactical Preview";
+          targetContent.innerHTML = renderCharacterCardHTML(hoveredCard, {
+            effectiveTier: computeEffectiveTier(
+              hoveredCard.tier,
+              showingP2Hand ? p2Mult : p1Mult
+            )
+          });
+
+          p1Tag.textContent = p1Meta.label;
+          p1Tag.style.color = p1Meta.color;
+          p1Formula.textContent = showingP2Hand
+            ? `P1 Base × ${p1Meta.short}`
+            : `Base ${p1Card.tier} × ${p1Meta.short} = Effective ${computeEffectiveTier(p1Card.tier, p1Mult)}`;
+
+          p2Tag.textContent = p2Meta.label;
+          p2Tag.style.color = p2Meta.color;
+          p2Formula.textContent = showingP2Hand
+            ? `Base ${p2Card.tier} × ${p2Meta.short} = Effective ${computeEffectiveTier(p2Card.tier, p2Mult)}`
+            : `AI Base × ${p2Meta.short}`;
+        } else {
+          targetSlot.classList.remove("active-card");
+          targetStatus.textContent = showingP2Hand ? "Player 2 Turn" : "Awaiting Deployment";
+          targetContent.innerHTML = `
+            <div style="padding:18px; text-align:center; color:var(--text-muted); font-size:0.84rem;">
+              Select any champion from your hand below to deploy into the arena.
+            </div>
+          `;
+          p1Tag.textContent = showingP2Hand ? "Locked" : "Pending";
+          p1Tag.style.color = "var(--text-muted)";
+          p1Formula.textContent = showingP2Hand ? "Reveals on clash" : "Hover a card to preview";
+          p2Tag.textContent = showingP2Hand ? "P2 Picking" : "Pending";
+          p2Tag.style.color = showingP2Hand ? "#f87171" : "var(--text-muted)";
+          p2Formula.textContent = showingP2Hand ? "Hover a card to preview" : "Evaluated independently";
+        }
+      }
+
+      function renderBattleLog() {
+        const logContainer = document.getElementById("battleLog");
+        logContainer.innerHTML = state.logs
+          .map((entry) => `<div class="log-entry ${entry.result}">${entry.html}</div>`)
+          .join("");
+      }
+
+      /* ======================================================================
+         9. GAME FLOW & TURN RESOLUTION
+         ====================================================================== */
+      function handleCardSelection(cardId) {
+        if (state.gameMode === "1vAI") {
+          state.p1SelectedCardId = cardId;
+          state.hoveredCardId = null;
+          resolveCurrentRound();
+          return;
+        }
+
+        // 1v1 Local Pass & Play Flow
+        if (state.localPhase === "p1_pick") {
+          state.p1SelectedCardId = cardId;
+          state.hoveredCardId = null;
+          state.localPhase = "pass_to_p2";
+          renderGame();
+        } else if (state.localPhase === "p2_pick") {
+          state.p2SelectedCardId = cardId;
+          state.hoveredCardId = null;
+          state.localPhase = "resolved";
+          resolveCurrentRound();
+        }
+      }
+
+      function resolveCurrentRound() {
+        const p1Card = CHARACTERS.find((c) => c.id === state.p1SelectedCardId);
+        const p2Card = CHARACTERS.find((c) => c.id === state.p2SelectedCardId);
+        if (!p1Card || !p2Card) return;
+
+        state.roundResolved = true;
+        const clash = evaluateClash(p1Card, p2Card);
+
+        if (clash.result === "p1_win") state.p1Score += 1;
+        else if (clash.result === "p2_win") state.p2Score += 1;
+
+        const is1v1 = state.gameMode === "1v1";
+        const roundLabel = state.suddenDeath ? "Sudden Death" : `Round ${state.round}`;
+        const logClass =
+          clash.result === "p1_win" ? "win" : clash.result === "p2_win" ? "lose" : "tie";
+        const badgeText = is1v1
+          ? clash.result === "p1_win"
+            ? "P1 WIN"
+            : clash.result === "p2_win"
+            ? "P2 WIN"
+            : "DRAW"
+          : clash.result === "p1_win"
+          ? "WIN"
+          : clash.result === "p2_win"
+          ? "LOSS"
+          : "DRAW";
+
+        const p1Actor = is1v1 ? "P1" : "You";
+        const p2Actor = is1v1 ? "P2" : "AI";
+
+        state.logs.unshift({
+          result: logClass,
+          html: `<strong>[${roundLabel} &bull; ${badgeText}]</strong> ${p1Actor} played <strong>${p1Card.name}</strong> (T${p1Card.tier} ${p1Card.type} &rarr; <strong>${clash.p1Eff}</strong>) vs ${p2Actor}'s <strong>${p2Card.name}</strong> (T${p2Card.tier} ${p2Card.type} &rarr; <strong>${clash.p2Eff}</strong>).`
+        });
+
+        updateMatrixInspector(p1Card.type, p2Card.type);
+
+        // Check if all 10 cards in hand have been played
+        const remainingCards = state.p1Hand.length - 1;
+        if (remainingCards === 0) {
+          state.p1Hand = [];
+          state.p2Hand = [];
+          if (state.p1Score !== state.p2Score) {
+            state.matchOver = true;
+          } else {
+            // Clean Sudden Death Tie-Breaker if all 10 rounds finish tied
+            state.suddenDeath = true;
+            const sdPool = shuffleArray(CHARACTERS);
+            state.p1Hand = sdPool.slice(0, 3);
+            state.p2Hand = sdPool.slice(3, 6);
+            state.logs.unshift({
+              result: "tie",
+              html: `<strong>[MULTIVERSE OVERTIME]</strong> 10 rounds ended tied ${state.p1Score}–${state.p2Score}! 3 Sudden Death champions drafted for each side.`
+            });
+          }
+        }
+
+        renderGame();
+      }
+
+      function advanceToNextRound() {
+        if (!state.roundResolved || state.matchOver) return;
+
+        // Remove expended cards from both hands
+        if (state.p1Hand.length > 0 && state.p1SelectedCardId !== null) {
+          state.p1Hand = state.p1Hand.filter((c) => c.id !== state.p1SelectedCardId);
+        }
+        if (state.p2Hand.length > 0 && state.p2SelectedCardId !== null) {
+          state.p2Hand = state.p2Hand.filter((c) => c.id !== state.p2SelectedCardId);
+        }
+
+        state.round += 1;
+        state.p1SelectedCardId = null;
+        state.p2SelectedCardId = null;
+        state.hoveredCardId = null;
+        state.roundResolved = false;
+        state.localPhase = "p1_pick";
+
+        if (state.gameMode === "1vAI" && state.p2Hand.length > 0) {
+          const aiPick = chooseAiCardForTurn(state.p2Hand, state.p1Hand);
+          state.p2SelectedCardId = aiPick.id;
+        }
+
+        renderGame();
+      }
+
+      function startNewMatch(gameMode, difficulty) {
+        const usedIds = new Set();
+        const p1Hand = draftBalanced10CardHand(usedIds);
+        const p2Hand = draftBalanced10CardHand(usedIds);
+
+        const initialAiCard =
+          gameMode === "1vAI" ? chooseAiCardForTurn(p2Hand, p1Hand) : null;
+
+        state = {
+          gameMode,
+          difficulty,
+          round: 1,
+          p1Score: 0,
+          p2Score: 0,
+          p1Hand,
+          p2Hand,
+          p1SelectedCardId: null,
+          p2SelectedCardId: initialAiCard ? initialAiCard.id : null,
+          hoveredCardId: null,
+          localPhase: "p1_pick",
+          roundResolved: false,
+          matchOver: false,
+          suddenDeath: false,
+          logs: [
+            {
+              result: "tie",
+              html: `<strong>[NEW 10-ROUND MATCH]</strong> Mode: <strong>${gameMode === "1v1" ? "1v1 Local" : "1vAI"}</strong> &bull; Difficulty: <strong>${difficulty === "easy" ? "Easy (Scouted Type)" : "Hard (Blind Clash)"}</strong>. 10 MCU champions drafted per side!`
+            }
+          ]
+        };
+
+        renderGame();
+      }
+
+      /* ======================================================================
+         10. FULL-PAGE 200-CHARACTER CODEX LOGIC (NO SQUASHING)
+         ====================================================================== */
+      function renderCodex() {
+        const query = document.getElementById("codexSearch").value.trim().toLowerCase();
+        const typeFilter = document.getElementById("codexTypeFilter").value;
+        const tierFilter = document.getElementById("codexTierFilter").value;
+        const sortBy = document.getElementById("codexSort").value;
+
+        let filtered = CHARACTERS.filter((c) => {
+          if (typeFilter !== "ALL" && c.type !== typeFilter) return false;
+          if (tierFilter !== "ALL") {
+            const [minT, maxT] = tierFilter.split("-").map(Number);
+            if (c.tier < minT || c.tier > maxT) return false;
+          }
+          if (query) {
+            const hay = `${c.name} ${c.subtitle} ${c.type} tier ${c.tier}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+
+        filtered.sort((a, b) => {
+          if (sortBy === "tier-desc") return b.tier - a.tier || a.name.localeCompare(b.name);
+          if (sortBy === "tier-asc") return a.tier - b.tier || a.name.localeCompare(b.name);
+          return a.name.localeCompare(b.name);
+        });
+
+        document.getElementById("codexCount").textContent = filtered.length;
+        document.getElementById("codexGrid").innerHTML = filtered
+          .map((c) => renderCharacterCardHTML(c))
+          .join("");
+      }
+
+      /* ======================================================================
+         11. SETUP OVERLAY & EVENT WIRING
+         ====================================================================== */
+      const setupModal = document.getElementById("setupModal");
+
+      function openSetupModal() {
+        setupModal.classList.add("open");
+      }
+
+      function closeSetupModal() {
+        setupModal.classList.remove("open");
+      }
+
+      // Setup Mode Choice Tiles
+      document.querySelectorAll("#setupModeGrid .choice-tile").forEach((tile) => {
+        tile.addEventListener("click", () => {
+          document.querySelectorAll("#setupModeGrid .choice-tile").forEach((t) => {
+            t.classList.remove("selected");
+            t.querySelector(".choice-title span:last-child").textContent = "";
+          });
+          tile.classList.add("selected");
+          tile.querySelector(".choice-title span:last-child").textContent = "✓";
+          setupSelection.gameMode = tile.dataset.mode;
+        });
+      });
+
+      // Setup Difficulty Choice Tiles
+      document.querySelectorAll("#setupDiffGrid .choice-tile").forEach((tile) => {
+        tile.addEventListener("click", () => {
+          document.querySelectorAll("#setupDiffGrid .choice-tile").forEach((t) => {
+            t.classList.remove("selected");
+            t.querySelector(".choice-title span:last-child").textContent = "";
+          });
+          tile.classList.add("selected");
+          tile.querySelector(".choice-title span:last-child").textContent = "✓";
+          setupSelection.difficulty = tile.dataset.diff;
+        });
+      });
+
+      document.getElementById("btnStartBattle").addEventListener("click", () => {
+        closeSetupModal();
+        startNewMatch(setupSelection.gameMode, setupSelection.difficulty);
+      });
+
+      document.getElementById("btnOpenSetup").addEventListener("click", openSetupModal);
+      document.getElementById("btnNextRound").addEventListener("click", advanceToNextRound);
+
+      // Full-Page Codex Modal
+      const codexModal = document.getElementById("codexModal");
+      function openCodex() {
+        renderCodex();
+        codexModal.scrollTop = 0;
+        codexModal.classList.add("open");
+      }
+      document.getElementById("btnOpenCodex").addEventListener("click", openCodex);
+      document.getElementById("btnSetupCodex").addEventListener("click", openCodex);
+      document.getElementById("btnCloseCodex").addEventListener("click", () => {
+        codexModal.classList.remove("open");
+      });
+
+      ["codexSearch", "codexTypeFilter", "codexTierFilter", "codexSort"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderCodex);
+        document.getElementById(id).addEventListener("change", renderCodex);
+      });
+
+      // Rules Modal
+      const rulesModal = document.getElementById("rulesModal");
+      document.getElementById("btnRules").addEventListener("click", () => {
+        rulesModal.classList.add("open");
+      });
+      document.getElementById("btnCloseRules").addEventListener("click", () => {
+        rulesModal.classList.remove("open");
+      });
+      rulesModal.addEventListener("click", (e) => {
+        if (e.target === rulesModal) rulesModal.classList.remove("open");
+      });
+
+      // Pre-populate background arena while Start Setup Screen is open
+      startNewMatch(setupSelection.gameMode, setupSelection.difficulty);
+    })();
+  </script>
+</body>
+</html>

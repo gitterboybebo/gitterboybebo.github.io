@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Color Switcher - One-Tap Color Matching Reflex Game</title><meta name="description" content="Tap to bounce your ball through spinning multi-colored rings and match colors to climb endlessly in this free browser game." />
+  <title>Color Switcher - One-Tap Color Matching Reflex Game</title>
+  <meta name="description" content="Tap to bounce your ball through spinning multi-colored rings and match colors to climb endlessly in this free browser game." />
+  <meta name="emoji" content="🌈" />
+  <meta name="category" content="Arcade" />
   <style>
     :root {
       --bg: #070913;
@@ -478,8 +481,8 @@
       }
 
       // Game State
-      const GRAVITY = 1520;
-      const JUMP_VEL = -535;
+      const GRAVITY = 1320;
+      const JUMP_VEL = -495;
       const BALL_RADIUS = 12;
 
       let highScore = loadHighScore();
@@ -561,51 +564,51 @@
           type = types[Math.floor(Math.random() * types.length)];
         }
 
-        const speedScale = 1 + Math.min(score * 0.03, 0.95);
+        const speedScale = 1 + Math.min(score * 0.02, 0.65);
         const dir = Math.random() < 0.5 ? 1 : -1;
         const cy = nextSpawnY;
 
         if (type === 'ring') {
-          const radius = Math.min(86, Math.max(66, width * 0.17));
+          const radius = Math.min(94, Math.max(74, width * 0.19));
           obstacles.push({
             type: 'ring',
             x: width / 2,
             y: cy,
             radius,
-            thickness: 18,
+            thickness: 16,
             angle: Math.random() * Math.PI * 2,
-            speed: dir * (1.45 + Math.random() * 0.45) * speedScale,
+            speed: dir * (1.15 + Math.random() * 0.35) * speedScale,
             star: { x: width / 2, y: cy, collected: false, pulse: Math.random() * Math.PI * 2 }
           });
-          nextSpawnY -= 295;
+          nextSpawnY -= 380;
         } else if (type === 'cross') {
-          const armLength = Math.min(92, Math.max(72, width * 0.18));
+          const armLength = Math.min(98, Math.max(78, width * 0.19));
           const offsetDir = Math.random() < 0.5 ? -1 : 1;
-          const cx = width / 2 + offsetDir * (armLength * 0.52);
+          const cx = width / 2 + offsetDir * (armLength * 0.54);
           obstacles.push({
             type: 'cross',
             x: cx,
             y: cy,
             armLength,
-            armWidth: 16,
+            armWidth: 14,
             angle: Math.random() * Math.PI * 2,
-            speed: dir * (1.65 + Math.random() * 0.4) * speedScale,
+            speed: dir * (1.3 + Math.random() * 0.32) * speedScale,
             star: { x: width / 2, y: cy, collected: false, pulse: Math.random() * Math.PI * 2 }
           });
-          nextSpawnY -= 295;
+          nextSpawnY -= 380;
         } else {
-          const segWidth = Math.max(76, Math.min(115, width * 0.26));
+          const segWidth = Math.max(84, Math.min(125, width * 0.28));
           obstacles.push({
             type: 'bars',
             x: width / 2,
             y: cy,
             segWidth,
-            barHeight: 20,
+            barHeight: 18,
             offset: Math.random() * segWidth * 4,
-            speed: dir * (105 + Math.random() * 35) * speedScale,
+            speed: dir * (82 + Math.random() * 28) * speedScale,
             star: { x: width / 2, y: cy, collected: false, pulse: Math.random() * Math.PI * 2 }
           });
-          nextSpawnY -= 275;
+          nextSpawnY -= 355;
         }
 
         // Place a multi-colored Color Switcher orb between this obstacle and the next
@@ -723,21 +726,25 @@
         const dist = Math.hypot(dx, dy);
         const rIn = obs.radius - obs.thickness / 2;
         const rOut = obs.radius + obs.thickness / 2;
-        const hitR = ball.radius * 0.85;
+        const hitR = ball.radius * 0.68;
 
         if (dist + hitR > rIn && dist - hitR < rOut) {
           const worldAngle = Math.atan2(dy, dx);
           const relAngle = normalizeAngle(worldAngle - obs.angle);
           const segIndex = Math.floor(relAngle / (Math.PI / 2)) % 4;
           if (segIndex !== ball.colorIndex) {
-            return true;
+            const segLocal = relAngle % (Math.PI / 2);
+            const edgeGrace = 0.06;
+            if (segLocal > edgeGrace && segLocal < Math.PI / 2 - edgeGrace) {
+              return true;
+            }
           }
         }
         return false;
       }
 
       function checkCrossCollision(obs) {
-        const hitR = ball.radius * 0.85;
+        const hitR = ball.radius * 0.68;
         const halfW = obs.armWidth / 2;
         const dx = ball.x - obs.x;
         const dy = ball.y - obs.y;
@@ -760,7 +767,7 @@
       }
 
       function checkBarsCollision(obs) {
-        const hitR = ball.radius * 0.85;
+        const hitR = ball.radius * 0.68;
         if (Math.abs(ball.y - obs.y) < obs.barHeight / 2 + hitR) {
           const patternW = obs.segWidth * 4;
           const relX = ((ball.x - obs.offset) % patternW + patternW) % patternW;
