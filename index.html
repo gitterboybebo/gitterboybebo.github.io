@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Baraa's Game stash #1</title>
+  <title>Beboss Blockless</title>
   <link id="faviconLink" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
@@ -204,7 +204,7 @@
       background: none;
       border: none;
       color: var(--text-main);
-      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.46s ease;
       transform-origin: center center;
       outline: none;
     }
@@ -213,7 +213,7 @@
       font-size: 42px;
       line-height: 1;
       filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
     }
 
     .xmb-cat.active .xmb-cat-emoji {
@@ -228,7 +228,7 @@
       white-space: nowrap;
       opacity: 0;
       transform: translateY(-4px);
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      transition: opacity 0.4s ease, transform 0.4s ease;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
     }
 
@@ -276,7 +276,7 @@
       text-align: left;
       cursor: pointer;
       outline: none;
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease;
     }
 
     .xmb-item-emoji {
@@ -286,7 +286,7 @@
       text-align: center;
       flex-shrink: 0;
       filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.55));
-      transition: transform 0.28s ease, filter 0.28s ease;
+      transition: transform 0.44s ease, filter 0.44s ease;
     }
 
     .xmb-item-text {
@@ -303,7 +303,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
-      transition: font-size 0.28s ease, text-shadow 0.28s ease;
+      transition: font-size 0.42s ease, text-shadow 0.42s ease;
     }
 
     .xmb-item-sub {
@@ -816,7 +816,7 @@
   <header class="status-bar">
     <div class="brand">
       <span class="brand-badge">Unblocked Games</span>
-      <span class="brand-title">Baraa's Game stash #1</span>
+      <span class="brand-title">Beboss Blockless</span>
     </div>
 
     <div class="status-utilities">
@@ -943,6 +943,57 @@
     </div>
   </div>
 
+  <!-- Secret Developer Menu -->
+  <div id="devOverlay" class="overlay" role="dialog" aria-modal="true" aria-label="Developer Menu">
+    <div class="search-modal" style="max-width:460px;">
+      <div class="search-head" style="justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;">
+          <span>🛠️</span>
+          <span>Developer Menu</span>
+        </div>
+        <button id="closeDevBtn" class="util-btn" type="button">Esc</button>
+      </div>
+      <div class="search-results" style="padding:12px;display:flex;flex-direction:column;gap:8px;">
+        <button id="devRefreshBtn" type="button" class="search-row">
+          <div class="search-row-left">
+            <span style="font-size:20px;">🔄</span>
+            <div>
+              <div class="search-row-title">Refresh Game Library</div>
+              <div class="search-row-sub">Fetch latest games.json and update cache</div>
+            </div>
+          </div>
+        </button>
+        <button id="devScanBtn" type="button" class="search-row">
+          <div class="search-row-left">
+            <span style="font-size:20px;">📂</span>
+            <div>
+              <div class="search-row-title">Scan Local Folder</div>
+              <div class="search-row-sub">Load .html / .htm games from disk</div>
+            </div>
+          </div>
+        </button>
+        <button id="devWavesBtn" type="button" class="search-row">
+          <div class="search-row-left">
+            <span style="font-size:20px;">🌊</span>
+            <div>
+              <div class="search-row-title" id="devWavesTitle">Pause Waves & Sparkles</div>
+              <div class="search-row-sub">Toggle animated canvas background</div>
+            </div>
+          </div>
+        </button>
+        <button id="devClearCacheBtn" type="button" class="search-row">
+          <div class="search-row-left">
+            <span style="font-size:20px;">🗑️</span>
+            <div>
+              <div class="search-row-title">Clear Saved Cache</div>
+              <div class="search-row-sub">Clear cached games.json (keeps Favorites & Stats)</div>
+            </div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1045,6 +1096,7 @@
       activeGame: null,
       pausedGame: null,
       searchOpen: false,
+      devOpen: false,
       searchSelectedIndex: 0,
       waveSpeed: 1
     };
@@ -1092,6 +1144,14 @@
     const cloakScreen = document.getElementById("cloakScreen");
     const uncloakBtn = document.getElementById("uncloakBtn");
     const folderInput = document.getElementById("folderInput");
+    const brandEl = document.querySelector(".brand");
+    const devOverlay = document.getElementById("devOverlay");
+    const closeDevBtn = document.getElementById("closeDevBtn");
+    const devRefreshBtn = document.getElementById("devRefreshBtn");
+    const devScanBtn = document.getElementById("devScanBtn");
+    const devWavesBtn = document.getElementById("devWavesBtn");
+    const devWavesTitle = document.getElementById("devWavesTitle");
+    const devClearCacheBtn = document.getElementById("devClearCacheBtn");
     const toastEl = document.getElementById("toast");
 
     let toastTimer = null;
@@ -1243,28 +1303,6 @@
         return [
           {
             isAction: true,
-            id: "refresh",
-            emoji: "🔄",
-            title: "Refresh Game Library",
-            file: "games.json",
-            genre: "Library",
-            description: "Fetch the latest game list from games.json and update local cache.",
-            controls: ["Enter", "Click"],
-            action: () => loadGames(true)
-          },
-          {
-            isAction: true,
-            id: "scan",
-            emoji: "📂",
-            title: "Scan Local Folder",
-            file: "Local Disk",
-            genre: "Local Files",
-            description: "Pick a folder on your computer to load .html / .htm games directly.",
-            controls: ["Enter", "Click"],
-            action: () => folderInput.click()
-          },
-          {
-            isAction: true,
             id: "cloak",
             emoji: "🎭",
             title: state.cloaked ? "Disable Tab Cloak" : "Enable Tab Cloak",
@@ -1273,36 +1311,6 @@
             description: "Disguise tab title & icon as Google Docs and pause active games.",
             controls: ["Esc", "Click"],
             action: () => toggleCloak()
-          },
-          {
-            isAction: true,
-            id: "waves",
-            emoji: "🌊",
-            title: state.waveSpeed > 0 ? "Pause Waves & Sparkles" : "Resume Waves & Sparkles",
-            file: "HTML5 Canvas",
-            genre: "Display",
-            description: "Toggle the animated PS3-style background wave motion.",
-            controls: ["Enter", "Click"],
-            action: () => {
-              state.waveSpeed = state.waveSpeed > 0 ? 0 : 1;
-              showToast(state.waveSpeed > 0 ? "Background waves resumed" : "Background waves paused");
-              renderAll();
-            }
-          },
-          {
-            isAction: true,
-            id: "clear-cache",
-            emoji: "🗑️",
-            title: "Clear Saved Cache",
-            file: "localStorage",
-            genre: "Storage",
-            description: "Clear cached games.json data (keeps your Favorites intact).",
-            controls: ["Enter", "Click"],
-            action: () => {
-              try { localStorage.removeItem(CACHE_KEY); } catch (_) {}
-              showToast("Cache cleared. Refreshing...");
-              loadGames(true);
-            }
           }
         ];
       }
@@ -1400,6 +1408,9 @@
       });
     }
 
+    let lastItemsKey = "";
+    let currentRenderedItems = [];
+
     function renderItems() {
       const cat = CATEGORIES[state.catIndex];
       const items = getItemsForCategory(cat.id);
@@ -1408,24 +1419,50 @@
       const anchorX = getAnchorX();
       itemsViewport.style.setProperty("--anchor-x", `${anchorX}px`);
 
-      itemsTrack.innerHTML = items.map((item, idx) => {
-        const isFav = !item.isAction && !item.isPlaceholder && state.favorites.has(item.file);
-        return `
-        <button type="button" class="xmb-item" data-item-idx="${idx}">
-          <span class="xmb-item-emoji">${item.emoji}</span>
-          <span class="xmb-item-text">
-            <span class="xmb-item-title">${isFav ? "★ " : ""}${escapeHtml(item.title)}</span>
-            <span class="xmb-item-sub">${escapeHtml(item.file)}</span>
-          </span>
-        </button>
-      `;
-      }).join("");
+      const itemsKey = `${cat.id}|${items.map((it) => `${it.id || it.file}:${it.title}`).join(",")}`;
+      currentRenderedItems = items;
+
+      if (itemsKey !== lastItemsKey || itemsTrack.children.length !== items.length) {
+        lastItemsKey = itemsKey;
+        itemsTrack.innerHTML = items.map((item, idx) => {
+          const isFav = !item.isAction && !item.isPlaceholder && state.favorites.has(item.file);
+          return `
+          <button type="button" class="xmb-item" data-item-idx="${idx}">
+            <span class="xmb-item-emoji">${item.emoji}</span>
+            <span class="xmb-item-text">
+              <span class="xmb-item-title">${isFav ? "★ " : ""}${escapeHtml(item.title)}</span>
+              <span class="xmb-item-sub">${escapeHtml(item.file)}</span>
+            </span>
+          </button>
+        `;
+        }).join("");
+
+        Array.from(itemsTrack.children).forEach((el, idx) => {
+          el.addEventListener("click", () => {
+            const targetItem = currentRenderedItems[idx];
+            if (idx !== state.itemIndex) {
+              state.itemIndex = idx;
+              renderAll();
+            } else {
+              activateItem(targetItem);
+            }
+          });
+        });
+      }
 
       const vpHeight = itemsViewport.clientHeight || 320;
       const centerY = vpHeight * 0.44;
       const rowStep = 64;
 
       Array.from(itemsTrack.children).forEach((el, idx) => {
+        const item = items[idx];
+        const isFav = item && !item.isAction && !item.isPlaceholder && state.favorites.has(item.file);
+        const titleEl = el.querySelector(".xmb-item-title");
+        if (titleEl && item) {
+          const expectedTitle = `${isFav ? "★ " : ""}${item.title}`;
+          if (titleEl.textContent !== expectedTitle) titleEl.textContent = expectedTitle;
+        }
+
         const offset = idx - state.itemIndex;
         const y = centerY + offset * rowStep - 28;
         const isFocused = offset === 0;
@@ -1435,15 +1472,6 @@
         el.style.transform = `translate3d(0, ${y}px, 0) scale(${scale})`;
         el.style.opacity = String(opacity);
         el.classList.toggle("focused", isFocused);
-
-        el.addEventListener("click", () => {
-          if (idx !== state.itemIndex) {
-            state.itemIndex = idx;
-            renderAll();
-          } else {
-            activateItem(items[idx]);
-          }
-        });
       });
 
       renderInfoPanel(cat, items[state.itemIndex]);
@@ -1561,7 +1589,7 @@
         }
         cloakScreen.classList.add("open");
       } else {
-        document.title = "Baraa's Game stash #1";
+        document.title = "Beboss Blockless";
         faviconLink.href = DEFAULT_FAVICON;
         cloakBtn.classList.remove("active");
         cloakLabel.textContent = "Cloak";
@@ -1740,14 +1768,24 @@
     // 9. KEYBOARD, WHEEL & BUTTON CONTROLS
     // =========================================================================
     document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === "d" || e.key === "D")) {
+        e.preventDefault();
+        state.devOpen ? closeDevMenu() : openDevMenu();
+        return;
+      }
+
       if (e.key === "Escape") {
-        if (state.searchOpen) {
+        if (state.devOpen) {
+          closeDevMenu();
+        } else if (state.searchOpen) {
           closeSearch();
         } else {
           toggleCloak();
         }
         return;
       }
+
+      if (state.devOpen) return;
 
       if (state.cloaked) return;
 
@@ -1917,6 +1955,53 @@
       if (e.target === searchOverlay) closeSearch();
     });
 
+    function openDevMenu() {
+      state.devOpen = true;
+      devWavesTitle.textContent = state.waveSpeed > 0 ? "Pause Waves & Sparkles" : "Resume Waves & Sparkles";
+      devOverlay.classList.add("open");
+    }
+
+    function closeDevMenu() {
+      state.devOpen = false;
+      devOverlay.classList.remove("open");
+    }
+
+    let brandTapCount = 0;
+    let brandTapTimer = null;
+    brandEl.addEventListener("click", () => {
+      brandTapCount++;
+      clearTimeout(brandTapTimer);
+      brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 1600);
+      if (brandTapCount >= 5) {
+        brandTapCount = 0;
+        openDevMenu();
+      }
+    });
+
+    closeDevBtn.addEventListener("click", closeDevMenu);
+    devOverlay.addEventListener("click", (e) => {
+      if (e.target === devOverlay) closeDevMenu();
+    });
+    devRefreshBtn.addEventListener("click", () => {
+      closeDevMenu();
+      loadGames(true);
+    });
+    devScanBtn.addEventListener("click", () => {
+      closeDevMenu();
+      folderInput.click();
+    });
+    devWavesBtn.addEventListener("click", () => {
+      state.waveSpeed = state.waveSpeed > 0 ? 0 : 1;
+      devWavesTitle.textContent = state.waveSpeed > 0 ? "Pause Waves & Sparkles" : "Resume Waves & Sparkles";
+      showToast(state.waveSpeed > 0 ? "Waves & sparkles resumed" : "Waves & sparkles paused");
+    });
+    devClearCacheBtn.addEventListener("click", () => {
+      try { localStorage.removeItem(CACHE_KEY); } catch (_) {}
+      closeDevMenu();
+      showToast("Cache cleared. Refreshing...");
+      loadGames(true);
+    });
+
     cloakBtn.addEventListener("click", toggleCloak);
     playerCloakBtn.addEventListener("click", toggleCloak);
     uncloakBtn.addEventListener("click", toggleCloak);
@@ -1961,10 +2046,10 @@
       x: Math.random(),
       y: Math.random(),
       r: 0.9 + Math.random() * 1.9,
-      vx: (Math.random() - 0.5) * 0.00022,
-      vy: -(0.00018 + Math.random() * 0.00035),
+      vx: (Math.random() - 0.5) * 0.00011,
+      vy: -(0.00009 + Math.random() * 0.00017),
       phase: Math.random() * Math.PI * 2,
-      twinkle: 0.02 + Math.random() * 0.03
+      twinkle: 0.01 + Math.random() * 0.015
     }));
 
     function resizeCanvas() {
@@ -2041,7 +2126,7 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      waveTime += 0.014 * state.waveSpeed;
+      waveTime += 0.0065 * state.waveSpeed;
 
       drawWave(0.56, 36, 0.0032, 1.0, cat.waveA, 2);
       drawWave(0.66, 28, 0.0044, -0.8, cat.waveB, 1.5);
