@@ -14,6 +14,13 @@
     "category": "arcade"
   },
   {
+    "file": "drift_circuit.html",
+    "title": "Drift Circuit",
+    "description": "Hold left or right to drift around sharp asphalt corners and set your fastest 3-lap record.",
+    "emoji": "🏎️",
+    "category": "racing"
+  },
+  {
     "file": "flappy_sky_retro_arcade.html",
     "title": "Flappy Sky — Retro Arcade",
     "description": "A polished, single-file HTML5 Canvas Flappy Bird arcade game featuring multi-layer parallax backgrounds, Day/Night themes, procedural Web Audio sound effects, and Bronze to Platinum medal rewards.",
@@ -25,6 +32,41 @@
     "title": "Grav-Flip",
     "description": "A fast-paced neon arcade runner where you flip gravity to dodge spikes and blocks between the floor and ceiling.",
     "emoji": "⚡",
+    "category": "arcade"
+  },
+  {
+    "file": "helix_jump.html",
+    "title": "Helix Jump",
+    "description": "Drag left or right to rotate the tower and drop a bouncing ball through safe gaps without hitting red hazard zones.",
+    "emoji": "🌀",
+    "category": "arcade"
+  },
+  {
+    "file": "highway_rush.html",
+    "title": "Highway Rush",
+    "description": "Swipe left or right between highway lanes to weave past speeding traffic and grab nitro boosts.",
+    "emoji": "🚗",
+    "category": "racing"
+  },
+  {
+    "file": "hill_buggy.html",
+    "title": "Hill Buggy",
+    "description": "Balance gas and brake to climb steep procedural hills and collect fuel cans without flipping over.",
+    "emoji": "🚙",
+    "category": "racing"
+  },
+  {
+    "file": "jetpack_dash.html",
+    "title": "Jetpack Dash",
+    "description": "Hold to fire your jetpack and release to drop while dodging rotating laser gates and collecting coins.",
+    "emoji": "🚀",
+    "category": "popular"
+  },
+  {
+    "file": "knife_hit.html",
+    "title": "Knife Hit",
+    "description": "Tap to throw knives into a spinning wooden log without hitting the blades already stuck in it.",
+    "emoji": "🗡️",
     "category": "arcade"
   },
   {
@@ -54,6 +96,13 @@
     "description": "Strategic 200-card MCU battle game with directional 6-type effectiveness, 1vAI and 1v1 local modes, and a full character codex.",
     "emoji": "🛡️",
     "category": "arcade"
+  },
+  {
+    "file": "outrun_chase.html",
+    "title": "Outrun Chase",
+    "description": "Steer your getaway car across an open desert to make pursuing police cruisers crash into each other.",
+    "emoji": "🚓",
+    "category": "racing"
   },
   {
     "file": "pipe_plumber.html",
