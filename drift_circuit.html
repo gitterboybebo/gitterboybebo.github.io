@@ -453,6 +453,121 @@
       transform: scale(0.97);
     }
 
+    /* Medals & Car Skins */
+    .medals-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .medal-tier {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 8px 6px;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.58;
+      transition: opacity 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .medal-tier.earned {
+      opacity: 1;
+      background: rgba(30, 41, 59, 0.92);
+      border-color: rgba(250, 204, 21, 0.55);
+    }
+
+    .medal-tier .m-icon {
+      font-size: 18px;
+      line-height: 1.1;
+    }
+
+    .medal-tier .m-name {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .medal-tier .m-time {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .medal-tier.earned .m-time {
+      color: var(--gold);
+    }
+
+    .skin-section {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .skin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .skin-header span.skin-active-name {
+      color: #fff;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .skin-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .skin-btn {
+      position: relative;
+      background: rgba(30, 41, 59, 0.72);
+      border: 2px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      padding: 8px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text);
+      font-size: 10.5px;
+      font-weight: 700;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .skin-btn:hover:not(.locked) {
+      transform: translateY(-1px);
+    }
+
+    .skin-btn.selected {
+      border-color: #fff;
+      background: rgba(51, 65, 85, 0.9);
+    }
+
+    .skin-btn.locked {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .skin-swatch {
+      width: 24px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
     @media (max-width: 520px) {
       .hud-card {
         padding: 6px 10px;
@@ -557,6 +672,14 @@
           </div>
         </div>
 
+        <div class="skin-section">
+          <div class="skin-header">
+            <span>Car Paint &amp; Underglow</span>
+            <span class="skin-active-name" id="titleSkinName">Apex Orange</span>
+          </div>
+          <div class="skin-grid" id="titleSkinGrid"></div>
+        </div>
+
         <button class="primary-btn" id="btnStart">START RACE</button>
       </div>
     </div>
@@ -587,6 +710,32 @@
           </div>
         </div>
 
+        <div class="medals-row" id="finishMedalsRow">
+          <div class="medal-tier" data-medal="bronze">
+            <div class="m-icon">🥉</div>
+            <div class="m-name">Bronze</div>
+            <div class="m-time" id="medalTimeBronze">00:44.00</div>
+          </div>
+          <div class="medal-tier" data-medal="silver">
+            <div class="m-icon">🥈</div>
+            <div class="m-name">Silver</div>
+            <div class="m-time" id="medalTimeSilver">00:38.00</div>
+          </div>
+          <div class="medal-tier" data-medal="gold">
+            <div class="m-icon">🥇</div>
+            <div class="m-name">Gold</div>
+            <div class="m-time" id="medalTimeGold">00:34.00</div>
+          </div>
+        </div>
+
+        <div class="skin-section">
+          <div class="skin-header">
+            <span>Car Paint &amp; Underglow</span>
+            <span class="skin-active-name" id="finishSkinName">Apex Orange</span>
+          </div>
+          <div class="skin-grid" id="finishSkinGrid"></div>
+        </div>
+
         <button class="primary-btn" id="btnPlayAgain">RACE AGAIN</button>
       </div>
     </div>
@@ -599,6 +748,65 @@
       // --- Storage Keys ---
       const STORAGE_BEST_LAP = 'drift_circuit_best_lap_ms';
       const STORAGE_BEST_RACE = 'drift_circuit_best_race_ms';
+      const STORAGE_GHOST = 'drift_circuit_best_ghost_v1';
+      const STORAGE_MEDALS = 'drift_circuit_medals_v1';
+      const STORAGE_SKIN = 'drift_circuit_skin_v1';
+
+      const MEDAL_TARGETS = {
+        bronze: 44000,
+        silver: 38000,
+        gold: 34000
+      };
+
+      const CAR_SKINS = [
+        {
+          id: 'orange',
+          name: 'Apex Orange',
+          unlock: null,
+          body: '#f97316',
+          stripe: '#f8fafc',
+          glow: null
+        },
+        {
+          id: 'cyan',
+          name: 'Midnight Cyan',
+          unlock: 'bronze',
+          body: '#0ea5e9',
+          stripe: '#e0f2fe',
+          glow: 'rgba(56, 189, 248, 0.7)'
+        },
+        {
+          id: 'lime',
+          name: 'Venom Lime',
+          unlock: 'silver',
+          body: '#22c55e',
+          stripe: '#ecfccb',
+          glow: 'rgba(74, 222, 128, 0.75)'
+        },
+        {
+          id: 'gold',
+          name: 'Solar Gold',
+          unlock: 'gold',
+          body: '#eab308',
+          stripe: '#fef9c3',
+          glow: 'rgba(250, 204, 21, 0.85)'
+        }
+      ];
+
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveJson(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {}
+      }
 
       function loadRecord(key) {
         try {
@@ -663,6 +871,11 @@
       const btnPlayAgain = document.getElementById('btnPlayAgain');
       const btnMute = document.getElementById('btnMute');
       const btnRestart = document.getElementById('btnRestart');
+      const titleSkinGrid = document.getElementById('titleSkinGrid');
+      const finishSkinGrid = document.getElementById('finishSkinGrid');
+      const titleSkinName = document.getElementById('titleSkinName');
+      const finishSkinName = document.getElementById('finishSkinName');
+      const finishMedalsRow = document.getElementById('finishMedalsRow');
 
       // --- World & Track Configuration ---
       const WORLD_W = 1900;
@@ -1021,6 +1234,73 @@
       let gameState = 'title'; // 'title' | 'countdown' | 'racing' | 'finished'
       let bestLapMs = loadRecord(STORAGE_BEST_LAP);
       let bestRaceMs = loadRecord(STORAGE_BEST_RACE);
+      let earnedMedals = loadJson(STORAGE_MEDALS, { bronze: false, silver: false, gold: false });
+      let selectedSkinId = (function () {
+        try {
+          return localStorage.getItem(STORAGE_SKIN) || 'orange';
+        } catch (e) {
+          return 'orange';
+        }
+      })();
+
+      // Ghost replay: flat array [tMs, x, y, angle, ...]
+      let bestGhostData = loadJson(STORAGE_GHOST, null);
+      let ghostRecording = [];
+      let ghostPlaybackIdx = 0;
+
+      function getActiveSkin() {
+        const found = CAR_SKINS.find((s) => s.id === selectedSkinId);
+        if (found && (!found.unlock || earnedMedals[found.unlock])) {
+          return found;
+        }
+        return CAR_SKINS[0];
+      }
+
+      function renderSkinSelectors() {
+        const active = getActiveSkin();
+        titleSkinName.textContent = active.name;
+        finishSkinName.textContent = active.name;
+
+        [titleSkinGrid, finishSkinGrid].forEach((grid) => {
+          grid.innerHTML = '';
+          CAR_SKINS.forEach((skin) => {
+            const unlocked = !skin.unlock || !!earnedMedals[skin.unlock];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'skin-btn' +
+              (skin.id === active.id ? ' selected' : '') +
+              (!unlocked ? ' locked' : '');
+            btn.title = unlocked
+              ? skin.name
+              : `Earn ${skin.unlock.toUpperCase()} medal to unlock`;
+
+            const swatch = document.createElement('span');
+            swatch.className = 'skin-swatch';
+            swatch.style.background = skin.body;
+            if (skin.glow) {
+              swatch.style.boxShadow = `0 0 8px ${skin.glow}`;
+            }
+
+            const label = document.createElement('span');
+            label.textContent = unlocked ? skin.name.split(' ')[1] : `🔒 ${skin.unlock}`;
+
+            btn.appendChild(swatch);
+            btn.appendChild(label);
+
+            if (unlocked) {
+              btn.addEventListener('click', () => {
+                selectedSkinId = skin.id;
+                try {
+                  localStorage.setItem(STORAGE_SKIN, skin.id);
+                } catch (e) {}
+                renderSkinSelectors();
+              });
+            }
+            grid.appendChild(btn);
+          });
+        });
+      }
+      renderSkinSelectors();
 
       let currentLap = 1;
       let lapStartPerf = 0;
@@ -1090,6 +1370,8 @@
         lastTrackIdx = trackSamples.length - 8;
         sectorFlags = 0;
         particles.length = 0;
+        ghostRecording = [];
+        ghostPlaybackIdx = 0;
         skidCtx.clearRect(0, 0, WORLD_W, WORLD_H);
       }
 
@@ -1347,8 +1629,29 @@
           if (bestRaceMs == null || totalMs < bestRaceMs) {
             bestRaceMs = totalMs;
             saveRecord(STORAGE_BEST_RACE, bestRaceMs);
+            if (ghostRecording.length >= 4) {
+              bestGhostData = ghostRecording.slice();
+              saveJson(STORAGE_GHOST, bestGhostData);
+            }
             isNewBestRace = true;
             refreshRecordDisplays();
+          }
+
+          const newlyUnlocked = [];
+          if (totalMs <= MEDAL_TARGETS.bronze && !earnedMedals.bronze) {
+            earnedMedals.bronze = true;
+            newlyUnlocked.push('Bronze (Midnight Cyan)');
+          }
+          if (totalMs <= MEDAL_TARGETS.silver && !earnedMedals.silver) {
+            earnedMedals.silver = true;
+            newlyUnlocked.push('Silver (Venom Lime)');
+          }
+          if (totalMs <= MEDAL_TARGETS.gold && !earnedMedals.gold) {
+            earnedMedals.gold = true;
+            newlyUnlocked.push('Gold (Solar Gold)');
+          }
+          if (newlyUnlocked.length > 0) {
+            saveJson(STORAGE_MEDALS, earnedMedals);
           }
 
           sound.beep(880, 0.14, 0.15);
@@ -1356,7 +1659,7 @@
 
           gameState = 'finished';
           sound.update(0, 0, false, false);
-          showFinishScreen(totalMs, isNewBestLap, isNewBestRace);
+          showFinishScreen(totalMs, isNewBestLap, isNewBestRace, newlyUnlocked);
         } else {
           sound.beep(isNewBestLap ? 987 : 660, 0.16, 0.13);
           showToast(
@@ -1371,7 +1674,7 @@
         }
       }
 
-      function showFinishScreen(totalMs, anyBestLap, isNewBestRace) {
+      function showFinishScreen(totalMs, anyBestLap, isNewBestRace, newlyUnlocked) {
         const raceBestLap = Math.min(...lapTimes);
         resTotalTime.innerHTML =
           formatTime(totalMs) +
@@ -1382,18 +1685,98 @@
         resLapSplits.textContent = lapTimes.map((t) => formatTime(t)).join(' / ');
         resAllTimeRace.textContent = formatTime(bestRaceMs);
 
-        finishSubtitle.textContent = isNewBestRace
-          ? 'New 3-lap circuit record! Clean drifting.'
-          : '3 laps completed on Drift Circuit.';
+        finishMedalsRow.querySelectorAll('.medal-tier').forEach((el) => {
+          const tier = el.getAttribute('data-medal');
+          el.classList.toggle('earned', !!earnedMedals[tier]);
+        });
+        renderSkinSelectors();
+
+        if (newlyUnlocked && newlyUnlocked.length > 0) {
+          finishSubtitle.textContent = `Unlocked ${newlyUnlocked.join(', ')}!`;
+        } else {
+          finishSubtitle.textContent = isNewBestRace
+            ? 'New 3-lap circuit record! Ghost updated.'
+            : '3 laps completed on Drift Circuit.';
+        }
 
         finishOverlay.classList.remove('hidden');
       }
 
       // --- Rendering ---
+      function getGhostPose(elapsedMs) {
+        if (!bestGhostData || bestGhostData.length < 4) return null;
+        const n = bestGhostData.length;
+        while (ghostPlaybackIdx + 4 < n && bestGhostData[ghostPlaybackIdx + 4] <= elapsedMs) {
+          ghostPlaybackIdx += 4;
+        }
+        const t0 = bestGhostData[ghostPlaybackIdx];
+        const x0 = bestGhostData[ghostPlaybackIdx + 1];
+        const y0 = bestGhostData[ghostPlaybackIdx + 2];
+        const a0 = bestGhostData[ghostPlaybackIdx + 3];
+        if (ghostPlaybackIdx + 4 >= n) {
+          return { x: x0, y: y0, angle: a0 };
+        }
+        const t1 = bestGhostData[ghostPlaybackIdx + 4];
+        const x1 = bestGhostData[ghostPlaybackIdx + 5];
+        const y1 = bestGhostData[ghostPlaybackIdx + 6];
+        const a1 = bestGhostData[ghostPlaybackIdx + 7];
+        const span = Math.max(1, t1 - t0);
+        const alpha = Math.max(0, Math.min(1, (elapsedMs - t0) / span));
+        let diff = a1 - a0;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        return {
+          x: x0 + (x1 - x0) * alpha,
+          y: y0 + (y1 - y0) * alpha,
+          angle: a0 + diff * alpha
+        };
+      }
+
+      function drawGhostCar(pose) {
+        if (!pose) return;
+        ctx.save();
+        ctx.globalAlpha = 0.42;
+        ctx.translate(pose.x, pose.y);
+        ctx.rotate(pose.angle);
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.roundRect(-19, -10, 38, 20, 6);
+        ctx.fill();
+
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillRect(-18, -2, 35, 4);
+
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath();
+        ctx.roundRect(-8, -7.5, 17, 15, 4);
+        ctx.fill();
+
+        ctx.strokeStyle = '#bae6fd';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(-19, -10, 38, 20, 6);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
       function drawCar() {
+        const skin = getActiveSkin();
         ctx.save();
         ctx.translate(car.x, car.y);
         ctx.rotate(car.angle);
+
+        if (skin.glow) {
+          ctx.save();
+          ctx.shadowColor = skin.glow;
+          ctx.shadowBlur = 18;
+          ctx.fillStyle = skin.glow;
+          ctx.beginPath();
+          ctx.roundRect(-20, -11, 40, 22, 7);
+          ctx.fill();
+          ctx.restore();
+        }
 
         ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
         ctx.beginPath();
@@ -1415,12 +1798,12 @@
         ctx.fillRect(-15, -13, 10, 5);
         ctx.fillRect(-15, 8, 10, 5);
 
-        ctx.fillStyle = '#f97316';
+        ctx.fillStyle = skin.body;
         ctx.beginPath();
         ctx.roundRect(-19, -10, 38, 20, 6);
         ctx.fill();
 
-        ctx.fillStyle = '#f8fafc';
+        ctx.fillStyle = skin.stripe;
         ctx.fillRect(-18, -2, 35, 4);
 
         ctx.fillStyle = '#1e293b';
@@ -1509,6 +1892,12 @@
           ctx.fill();
         }
 
+        if (gameState === 'racing') {
+          drawGhostCar(getGhostPose(performance.now() - raceStartPerf));
+        } else if (gameState === 'countdown' && bestGhostData && bestGhostData.length >= 4) {
+          drawGhostCar({ x: bestGhostData[1], y: bestGhostData[2], angle: bestGhostData[3] });
+        }
+
         drawCar();
 
         ctx.restore();
@@ -1558,6 +1947,12 @@
 
           const curLapMs = now - lapStartPerf;
           const curTotalMs = now - raceStartPerf;
+          ghostRecording.push(
+            Math.round(curTotalMs),
+            Math.round(car.x * 10) / 10,
+            Math.round(car.y * 10) / 10,
+            Math.round(car.angle * 1000) / 1000
+          );
           hudLapTime.textContent = formatTime(curLapMs);
           hudTotalTime.textContent = formatTime(curTotalMs);
 

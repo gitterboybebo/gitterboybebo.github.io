@@ -204,6 +204,183 @@
       transition: width 0.05s linear;
     }
 
+    .fever-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 999px;
+      padding: 4px 10px;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .fever-bar-wrap.active {
+      background: rgba(69, 26, 3, 0.88);
+      border-color: rgba(251, 191, 36, 0.85);
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.42);
+    }
+
+    .fever-tag {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      color: var(--gold);
+      white-space: nowrap;
+    }
+
+    .fever-track {
+      flex: 1;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .fever-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24, #fef08a);
+      border-radius: 999px;
+      transition: width 0.12s ease;
+    }
+
+    .combo-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      align-self: flex-start;
+      background: rgba(14, 165, 233, 0.22);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #7dd3fc;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+
+    .combo-pill.active {
+      display: inline-flex;
+    }
+
+    .bank-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .garage-card-shell {
+      max-width: 390px;
+      padding: 20px 18px;
+    }
+
+    .garage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .garage-header h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .garage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .garage-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .garage-item.selected {
+      border-color: var(--nitro);
+      background: rgba(0, 229, 255, 0.09);
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.16);
+    }
+
+    .garage-preview {
+      width: 60px;
+      height: 74px;
+      border-radius: 10px;
+      background: rgba(9, 14, 27, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .garage-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .garage-desc {
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.25;
+      min-height: 24px;
+    }
+
+    .garage-action {
+      width: 100%;
+      border: none;
+      border-radius: 9px;
+      padding: 7px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .garage-action:active {
+      transform: scale(0.95);
+    }
+
+    .garage-action.select {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+    }
+
+    .garage-action.equipped {
+      background: linear-gradient(135deg, #38bdf8, #00e5ff);
+      color: #031322;
+    }
+
+    .garage-action.unlock {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #1c1002;
+    }
+
+    .garage-toast {
+      min-height: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fb7185;
+      margin-bottom: 8px;
+    }
+
     /* Overlays */
     .overlay {
       position: absolute;
@@ -427,11 +604,23 @@
           </div>
         </div>
 
+        <div class="fever-bar-wrap" id="feverBarWrap">
+          <span class="fever-tag" id="feverTag">🔥 FEVER 0%</span>
+          <div class="fever-track">
+            <div class="fever-fill" id="feverFill"></div>
+          </div>
+        </div>
+
         <div class="nitro-bar-wrap" id="nitroBarWrap">
           <span class="nitro-tag">⚡ NITRO INVINCIBLE</span>
           <div class="nitro-track">
             <div class="nitro-fill" id="nitroFill"></div>
           </div>
+        </div>
+
+        <div class="combo-pill" id="hudComboWrap">
+          <span>🔥</span>
+          <span id="hudCombo">x1 COMBO</span>
         </div>
       </div>
 
@@ -460,7 +649,9 @@
             </div>
           </div>
 
+          <div class="bank-pill">🪙 Bank: <span id="startBankCoins">0</span></div>
           <button class="primary-btn" id="startBtn">Start Driving</button>
+          <button class="secondary-btn" id="openGarageBtn">🚗 Car Garage</button>
           <div class="controls-hint">
             Swipe <span class="kbd">←</span> <span class="kbd">→</span> or press <span class="kbd">A</span> <span class="kbd">D</span> / <span class="kbd">◀</span> <span class="kbd">▶</span>
           </div>
@@ -502,6 +693,20 @@
             </div>
           </div>
           <button class="primary-btn" id="retryBtn">Play Again</button>
+          <button class="secondary-btn" id="gameOverGarageBtn">🚗 Car Garage</button>
+        </div>
+      </div>
+
+      <!-- Garage Overlay -->
+      <div class="overlay hidden" id="garageOverlay">
+        <div class="card garage-card-shell">
+          <div class="garage-header">
+            <h2>Car Garage</h2>
+            <div class="bank-pill" style="margin-bottom:0;">🪙 <span id="garageBankCoins">0</span></div>
+          </div>
+          <div class="garage-grid" id="garageGrid"></div>
+          <div class="garage-toast" id="garageToast"></div>
+          <button class="secondary-btn" id="closeGarageBtn" style="margin-top:0;">Back to Menu</button>
         </div>
       </div>
     </div>
@@ -512,9 +717,21 @@
       'use strict';
 
       const STORAGE_KEY = 'highway_rush_best_score';
+      const COINS_KEY = 'highway_rush_coins';
+      const UNLOCKED_KEY = 'highway_rush_unlocked_cars';
+      const SELECTED_CAR_KEY = 'highway_rush_selected_car';
       const LANES = 4;
       const NITRO_DURATION = 4.6;
+      const FEVER_DURATION = 5.0;
+      const COMBO_WINDOW = 3.2;
       const SWIPE_THRESHOLD = 26;
+
+      const VEHICLES = [
+        { id: 'coupe', name: 'Street Coupe', cost: 0, desc: 'Balanced cobalt racer' },
+        { id: 'police', name: 'Police Interceptor', cost: 50, desc: 'Flashing roof lightbar' },
+        { id: 'cyber', name: 'Cyber Supercar', cost: 120, desc: 'Neon cyan wedge' },
+        { id: 'golden_truck', name: 'Golden Semi-Truck', cost: 250, desc: 'Gleaming gold rig' }
+      ];
 
       // DOM elements
       const stage = document.getElementById('stage');
@@ -524,6 +741,11 @@
       const hudScore = document.getElementById('hudScore');
       const hudBest = document.getElementById('hudBest');
       const hudCoins = document.getElementById('hudCoins');
+      const feverBarWrap = document.getElementById('feverBarWrap');
+      const feverTag = document.getElementById('feverTag');
+      const feverFill = document.getElementById('feverFill');
+      const hudComboWrap = document.getElementById('hudComboWrap');
+      const hudCombo = document.getElementById('hudCombo');
       const nitroBarWrap = document.getElementById('nitroBarWrap');
       const nitroFill = document.getElementById('nitroFill');
       const muteBtn = document.getElementById('muteBtn');
@@ -537,6 +759,15 @@
       const finalBestEl = document.getElementById('finalBest');
       const finalCoinsEl = document.getElementById('finalCoins');
       const finalNearMissesEl = document.getElementById('finalNearMisses');
+
+      const startBankCoins = document.getElementById('startBankCoins');
+      const openGarageBtn = document.getElementById('openGarageBtn');
+      const gameOverGarageBtn = document.getElementById('gameOverGarageBtn');
+      const garageOverlay = document.getElementById('garageOverlay');
+      const garageBankCoins = document.getElementById('garageBankCoins');
+      const garageGrid = document.getElementById('garageGrid');
+      const garageToast = document.getElementById('garageToast');
+      const closeGarageBtn = document.getElementById('closeGarageBtn');
 
       const startBtn = document.getElementById('startBtn');
       const resumeBtn = document.getElementById('resumeBtn');
@@ -594,6 +825,15 @@
         smash() {
           this.playTone(180, 70, 0.18, 'square', 0.12);
         },
+        fever() {
+          this.playTone(523, 784, 0.14, 'triangle', 0.13);
+          setTimeout(() => this.playTone(659, 1046, 0.16, 'triangle', 0.13), 80);
+          setTimeout(() => this.playTone(784, 1568, 0.24, 'sine', 0.14), 160);
+        },
+        unlock() {
+          this.playTone(660, 990, 0.12, 'sine', 0.12);
+          setTimeout(() => this.playTone(990, 1320, 0.18, 'sine', 0.12), 90);
+        },
         crash() {
           this.playTone(140, 38, 0.42, 'sawtooth', 0.18);
           setTimeout(() => this.playTone(95, 28, 0.35, 'square', 0.14), 60);
@@ -613,6 +853,55 @@
       function saveBestScore(val) {
         try {
           localStorage.setItem(STORAGE_KEY, String(Math.floor(val)));
+        } catch (_) {}
+      }
+
+      function loadTotalCoins() {
+        try {
+          const val = parseInt(localStorage.getItem(COINS_KEY) || '0', 10);
+          return Number.isFinite(val) && val > 0 ? val : 0;
+        } catch (_) {
+          return 0;
+        }
+      }
+
+      function saveTotalCoins(val) {
+        try {
+          localStorage.setItem(COINS_KEY, String(Math.max(0, Math.floor(val))));
+        } catch (_) {}
+      }
+
+      function loadUnlockedCars() {
+        try {
+          const raw = localStorage.getItem(UNLOCKED_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              if (!parsed.includes('coupe')) parsed.unshift('coupe');
+              return parsed;
+            }
+          }
+        } catch (_) {}
+        return ['coupe'];
+      }
+
+      function saveUnlockedCars(list) {
+        try {
+          localStorage.setItem(UNLOCKED_KEY, JSON.stringify(list));
+        } catch (_) {}
+      }
+
+      function loadSelectedCar() {
+        try {
+          const id = localStorage.getItem(SELECTED_CAR_KEY);
+          if (id && VEHICLES.some((v) => v.id === id)) return id;
+        } catch (_) {}
+        return 'coupe';
+      }
+
+      function saveSelectedCar(id) {
+        try {
+          localStorage.setItem(SELECTED_CAR_KEY, id);
         } catch (_) {}
       }
 
@@ -657,9 +946,17 @@
       // Game State
       let state = 'start'; // 'start' | 'playing' | 'paused' | 'gameover'
       let bestScore = loadBestScore();
+      let totalCoins = loadTotalCoins();
+      let unlockedCars = loadUnlockedCars();
+      let selectedCarId = unlockedCars.includes(loadSelectedCar()) ? loadSelectedCar() : 'coupe';
+      let garageReturnTarget = 'start';
       let score = 0;
       let coins = 0;
       let nearMisses = 0;
+      let nearMissCombo = 0;
+      let comboTimer = 0;
+      let feverProgress = 0;
+      let feverTimer = 0;
       let distance = 0;
       let baseSpeed = 360; // px/s
       let roadOffset = 0;
@@ -673,6 +970,7 @@
       let animTime = 0;
       let rafId = null;
       let lastFrameTime = 0;
+      let gameOverTimeout = null;
 
       const player = {
         lane: 1,
@@ -712,6 +1010,10 @@
         score = 0;
         coins = 0;
         nearMisses = 0;
+        nearMissCombo = 0;
+        comboTimer = 0;
+        feverProgress = 0;
+        feverTimer = 0;
         distance = 0;
         baseSpeed = 370;
         nitroTimer = 0;
@@ -728,6 +1030,13 @@
         player.tilt = 0;
         player.lastSwitchTime = -10;
 
+        if (gameOverTimeout) {
+          clearTimeout(gameOverTimeout);
+          gameOverTimeout = null;
+        }
+        activePointerId = null;
+        pointerSwiped = false;
+
         traffic = [];
         pickups = [];
         particles = [];
@@ -740,6 +1049,25 @@
         hudScore.textContent = Math.floor(score).toLocaleString();
         hudBest.textContent = Math.floor(bestScore).toLocaleString();
         hudCoins.textContent = String(coins);
+        startBankCoins.textContent = String(totalCoins);
+        garageBankCoins.textContent = String(totalCoins);
+
+        if (feverTimer > 0) {
+          feverBarWrap.classList.add('active');
+          feverTag.textContent = `🪙 COIN FEVER ${feverTimer.toFixed(1)}s`;
+          feverFill.style.width = Math.max(0, Math.min(100, (feverTimer / FEVER_DURATION) * 100)) + '%';
+        } else {
+          feverBarWrap.classList.remove('active');
+          feverTag.textContent = `🔥 FEVER ${Math.floor(feverProgress)}%`;
+          feverFill.style.width = Math.max(0, Math.min(100, feverProgress)) + '%';
+        }
+
+        if (nearMissCombo > 0) {
+          hudComboWrap.classList.add('active');
+          hudCombo.textContent = `x${nearMissCombo} COMBO`;
+        } else {
+          hudComboWrap.classList.remove('active');
+        }
 
         if (nitroTimer > 0) {
           nitroBarWrap.classList.add('active');
@@ -926,7 +1254,11 @@
           gameOverBadge.classList.remove('new-best');
         }
 
-        setTimeout(() => {
+        activePointerId = null;
+        pointerSwiped = false;
+        if (gameOverTimeout) clearTimeout(gameOverTimeout);
+        gameOverTimeout = setTimeout(() => {
+          gameOverTimeout = null;
           if (state === 'gameover') {
             gameOverOverlay.classList.remove('hidden');
           }
@@ -942,18 +1274,187 @@
         if (state === 'playing') pauseGame();
         else if (state === 'paused') resumeGame();
       });
+      function activateCoinFever() {
+        feverTimer = FEVER_DURATION;
+        feverProgress = 0;
+        Sound.fever();
+        edgeFlash = 0.5;
+        edgeFlashColor = '#fbbf24';
+        screenShake = 6;
+        addPopup(player.x, player.y - 68, 'COIN FEVER! 5s', '#fbbf24');
+        spawnParticles(player.x, player.y, '#fbbf24', 24, 240);
+
+        // Turn all existing traffic into collectible gold coins
+        for (const v of traffic) {
+          if (v.smashed) continue;
+          if (v.type === 'truck') {
+            for (const offset of [-32, 0, 32]) {
+              pickups.push({ kind: 'coin', lane: v.lane, x: v.x, y: v.y + offset, r: 14 });
+            }
+          } else {
+            pickups.push({ kind: 'coin', lane: v.lane, x: v.x, y: v.y, r: 14 });
+          }
+          spawnParticles(v.x, v.y, '#fde047', 8, 120);
+        }
+        traffic = [];
+      }
+
+      function renderGarage() {
+        garageBankCoins.textContent = String(totalCoins);
+        garageGrid.innerHTML = '';
+        for (const car of VEHICLES) {
+          const isUnlocked = unlockedCars.includes(car.id);
+          const isSelected = selectedCarId === car.id;
+
+          const card = document.createElement('div');
+          card.className = 'garage-item' + (isSelected ? ' selected' : '');
+
+          const preview = document.createElement('canvas');
+          preview.width = 120;
+          preview.height = 148;
+          preview.className = 'garage-preview';
+          const pctx = preview.getContext('2d');
+          pctx.scale(2, 2);
+          pctx.save();
+          pctx.translate(30, 37);
+          drawVehicleSprite(pctx, car.id, 30, 54, false);
+          pctx.restore();
+
+          const name = document.createElement('div');
+          name.className = 'garage-name';
+          name.textContent = car.name;
+
+          const desc = document.createElement('div');
+          desc.className = 'garage-desc';
+          desc.textContent = car.desc;
+
+          const btn = document.createElement('button');
+          if (isSelected) {
+            btn.className = 'garage-action equipped';
+            btn.textContent = 'Equipped';
+          } else if (isUnlocked) {
+            btn.className = 'garage-action select';
+            btn.textContent = 'Select';
+          } else {
+            btn.className = 'garage-action unlock';
+            btn.textContent = `Unlock 🪙 ${car.cost}`;
+          }
+
+          btn.addEventListener('click', () => {
+            Sound.init();
+            if (unlockedCars.includes(car.id)) {
+              selectedCarId = car.id;
+              saveSelectedCar(car.id);
+              garageToast.textContent = '';
+              Sound.laneSwitch();
+              renderGarage();
+            } else if (totalCoins >= car.cost) {
+              totalCoins -= car.cost;
+              saveTotalCoins(totalCoins);
+              unlockedCars.push(car.id);
+              saveUnlockedCars(unlockedCars);
+              selectedCarId = car.id;
+              saveSelectedCar(car.id);
+              garageToast.textContent = '';
+              Sound.unlock();
+              updateHud();
+              renderGarage();
+            } else {
+              const need = car.cost - totalCoins;
+              garageToast.textContent = `Need ${need} more coin${need === 1 ? '' : 's'}!`;
+              Sound.smash();
+            }
+          });
+
+          card.appendChild(preview);
+          card.appendChild(name);
+          card.appendChild(desc);
+          card.appendChild(btn);
+          garageGrid.appendChild(card);
+        }
+      }
+
+      function openGarage(fromTarget) {
+        Sound.init();
+        garageReturnTarget = fromTarget || 'start';
+        garageToast.textContent = '';
+        startOverlay.classList.add('hidden');
+        gameOverOverlay.classList.add('hidden');
+        garageOverlay.classList.remove('hidden');
+        renderGarage();
+      }
+
+      function closeGarage() {
+        garageOverlay.classList.add('hidden');
+        if (garageReturnTarget === 'gameover') {
+          gameOverOverlay.classList.remove('hidden');
+        } else {
+          startOverlay.classList.remove('hidden');
+        }
+        updateHud();
+      }
+
       startBtn.addEventListener('click', startGame);
       resumeBtn.addEventListener('click', resumeGame);
       restartFromPauseBtn.addEventListener('click', startGame);
       retryBtn.addEventListener('click', startGame);
+      openGarageBtn.addEventListener('click', () => openGarage('start'));
+      gameOverGarageBtn.addEventListener('click', () => openGarage('gameover'));
+      closeGarageBtn.addEventListener('click', closeGarage);
 
       // Traffic & Pickup Spawning (guarantees >= 1 passable lane)
       function isLaneClearAtTop(lane, minGap) {
         for (const v of traffic) {
-          if (v.lane === lane && v.y - v.h * 0.5 < minGap) {
+          if (!v.smashed && v.lane === lane && v.y - v.h * 0.5 < minGap) {
             return false;
           }
         }
+        return true;
+      }
+
+      function canSpawnVehicle(cand) {
+        const candRatio = 1 - cand.speedFactor;
+        const dStart = Math.max(0, (-40 - cand.y) / candRatio);
+        const dEnd = (H + 80 - cand.y) / candRatio;
+        const pad = player.h * 0.75 + 24;
+
+        // 1. Same-lane spacing & anti-overtake check
+        for (const v of traffic) {
+          if (v.smashed || v.lane !== cand.lane) continue;
+          const vRatio = 1 - v.speedFactor;
+          const minSep = (cand.h + v.h) * 0.5 + 95;
+          if (Math.abs(v.y - cand.y) < minSep) return false;
+          const vyAtEnd = v.y + vRatio * dEnd;
+          const cyAtEnd = cand.y + candRatio * dEnd;
+          if (vyAtEnd - cyAtEnd < minSep) return false;
+        }
+
+        // 2. Global 4-lane corridor check: ensure at least 1 lane stays passable at every moment on screen
+        const steps = 14;
+        for (let sIdx = 0; sIdx <= steps; sIdx++) {
+          const d = dStart + ((dEnd - dStart) * sIdx) / steps;
+          const cy = cand.y + candRatio * d;
+          const cTop = cy - cand.h * 0.5 - pad;
+          const cBot = cy + cand.h * 0.5 + pad;
+
+          const blocked = [false, false, false, false];
+          blocked[cand.lane] = true;
+
+          for (const v of traffic) {
+            if (v.smashed || v.lane === cand.lane) continue;
+            const vy = v.y + (1 - v.speedFactor) * d;
+            const vTop = vy - v.h * 0.5;
+            const vBot = vy + v.h * 0.5;
+            if (vBot >= cTop && vTop <= cBot) {
+              blocked[v.lane] = true;
+            }
+          }
+
+          if (blocked[0] && blocked[1] && blocked[2] && blocked[3]) {
+            return false;
+          }
+        }
+
         return true;
       }
 
@@ -999,6 +1500,19 @@
       }
 
       function spawnTrafficWave() {
+        // During Coin Fever, spawn streams of collectible gold coins instead of traffic
+        if (feverTimer > 0) {
+          const laneA = Math.floor(Math.random() * LANES);
+          const laneB = (laneA + 1 + Math.floor(Math.random() * (LANES - 1))) % LANES;
+          for (let c = 0; c < 3; c++) {
+            pickups.push({ kind: 'coin', lane: laneA, x: laneCenter(laneA), y: -40 - c * 46, r: 14 });
+            if (c % 2 === 0) {
+              pickups.push({ kind: 'coin', lane: laneB, x: laneCenter(laneB), y: -62 - c * 46, r: 14 });
+            }
+          }
+          return;
+        }
+
         // Choose a reachable safe lane (shift by at most 1 from previous safe lane)
         const shift = Math.floor(Math.random() * 3) - 1; // -1, 0, +1
         const safeLane = Math.max(0, Math.min(LANES - 1, lastSafeLane + shift));
@@ -1021,10 +1535,13 @@
         let spawned = 0;
         for (const lane of candidateLanes) {
           if (spawned >= spawnCount) break;
-          if (isLaneClearAtTop(lane, 145)) {
-            const stagger = spawned * (18 + Math.random() * 34);
-            traffic.push(createVehicle(lane, stagger));
-            spawned++;
+          if (isLaneClearAtTop(lane, 155)) {
+            const stagger = spawned * (22 + Math.random() * 36);
+            const cand = createVehicle(lane, stagger);
+            if (canSpawnVehicle(cand)) {
+              traffic.push(cand);
+              spawned++;
+            }
           }
         }
 
@@ -1084,6 +1601,18 @@
         if (isNitro) {
           nitroTimer = Math.max(0, nitroTimer - dt);
         }
+        if (feverTimer > 0) {
+          feverTimer = Math.max(0, feverTimer - dt);
+          if (feverTimer === 0) {
+            spawnTimer = Math.max(spawnTimer, 0.75);
+          }
+        }
+        if (comboTimer > 0) {
+          comboTimer = Math.max(0, comboTimer - dt);
+          if (comboTimer === 0) {
+            nearMissCombo = 0;
+          }
+        }
 
         const worldSpeed = isNitro ? baseSpeed * 1.58 : baseSpeed;
         const roadStep = worldSpeed * dt;
@@ -1135,6 +1664,7 @@
         // Update Traffic
         for (let i = traffic.length - 1; i >= 0; i--) {
           const v = traffic[i];
+          if (!v) continue;
 
           if (v.smashed) {
             v.x += v.vx * dt;
@@ -1150,27 +1680,7 @@
           const relSpeed = worldSpeed * (1 - v.speedFactor);
           v.y += relSpeed * dt;
 
-          // Near Miss detection: switched lanes recently & passing closely beside traffic
-          if (!v.nearMissed) {
-            const dy = Math.abs(v.y - player.y);
-            const dxAbs = Math.abs(v.x - player.x);
-            const passVert = (v.h * 0.5 + player.h * 0.5) + 18;
-            const adjacentLane = Math.abs(v.lane - player.lane) === 1 || (dxAbs > (v.w + player.w) * 0.48 && dxAbs < laneWidth * 1.35);
-            const recentlySwitched = (animTime - player.lastSwitchTime) < 0.75;
-
-            if (dy < passVert && adjacentLane && recentlySwitched) {
-              v.nearMissed = true;
-              nearMisses++;
-              const bonus = isNitro ? 150 : 75;
-              score += bonus;
-              Sound.nearMiss();
-              edgeFlash = 0.24;
-              edgeFlashColor = '#38bdf8';
-              addPopup(player.x, player.y - 46, `NEAR MISS! +${bonus}`, '#38bdf8');
-            }
-          }
-
-          // Collision detection (slightly forgiving hitbox)
+          // Collision detection first (slightly forgiving hitbox)
           const hitW = (player.w + v.w) * 0.42;
           const hitH = (player.h + v.h) * 0.44;
           if (Math.abs(player.x - v.x) < hitW && Math.abs(player.y - v.y) < hitH) {
@@ -1184,9 +1694,41 @@
               Sound.smash();
               spawnParticles(v.x, v.y, '#00e5ff', 16, 220);
               addPopup(v.x, v.y - 20, 'SMASH +100', '#00e5ff');
+              continue;
             } else {
               triggerGameOver();
               return;
+            }
+          }
+
+          // Near Miss detection: switched lanes recently & passing closely beside traffic without colliding
+          if (!v.nearMissed) {
+            const dy = Math.abs(v.y - player.y);
+            const dxAbs = Math.abs(v.x - player.x);
+            const passVert = (v.h * 0.5 + player.h * 0.5) + 18;
+            const adjacentLane = Math.abs(v.lane - player.lane) === 1 || (dxAbs > (v.w + player.w) * 0.48 && dxAbs < laneWidth * 1.35);
+            const recentlySwitched = (animTime - player.lastSwitchTime) < 0.75;
+
+            if (dy < passVert && adjacentLane && recentlySwitched) {
+              v.nearMissed = true;
+              nearMisses++;
+              nearMissCombo = Math.min(10, nearMissCombo + 1);
+              comboTimer = COMBO_WINDOW;
+              const bonus = (isNitro ? 150 : 75) * nearMissCombo;
+              score += bonus;
+              Sound.nearMiss();
+              edgeFlash = 0.24;
+              edgeFlashColor = '#38bdf8';
+              const comboLabel = nearMissCombo > 1 ? ` x${nearMissCombo}` : '';
+              addPopup(player.x, player.y - 46, `NEAR MISS!${comboLabel} +${bonus}`, '#38bdf8');
+
+              if (feverTimer <= 0) {
+                feverProgress = Math.min(100, feverProgress + 25);
+                if (feverProgress >= 100) {
+                  activateCoinFever();
+                  break;
+                }
+              }
             }
           }
 
@@ -1213,7 +1755,9 @@
               addPopup(player.x, player.y - 52, 'NITRO BOOST!', '#00e5ff');
             } else {
               coins++;
-              const pts = isNitro ? 100 : 50;
+              totalCoins++;
+              saveTotalCoins(totalCoins);
+              const pts = (isNitro ? 100 : 50) * Math.max(1, nearMissCombo);
               score += pts;
               Sound.coin();
               spawnParticles(p.x, p.y, '#fbbf24', 10, 150);
@@ -1318,6 +1862,130 @@
         }
       }
 
+      function drawVehicleSprite(c, carId, w, h, isNitro) {
+        const rr = (x, y, rw, rh, rad) => {
+          c.beginPath();
+          c.roundRect(x, y, rw, rh, rad);
+        };
+
+        // Shadow
+        c.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        rr(-w * 0.52, -h * 0.46 + 5, w * 1.04, h * 0.96, 10);
+        c.fill();
+
+        // Wheels
+        c.fillStyle = '#090d16';
+        c.fillRect(-w * 0.56, -h * 0.34, 4.5, 12);
+        c.fillRect(w * 0.56 - 4.5, -h * 0.34, 4.5, 12);
+        c.fillRect(-w * 0.56, h * 0.18, 4.5, 13);
+        c.fillRect(w * 0.56 - 4.5, h * 0.18, 4.5, 13);
+
+        if (carId === 'police') {
+          // Black & white cruiser
+          c.fillStyle = '#0f172a';
+          rr(-w * 0.5, -h * 0.5, w, h, 9);
+          c.fill();
+
+          c.fillStyle = '#f8fafc';
+          rr(-w * 0.48, -h * 0.14, w * 0.96, h * 0.36, 4);
+          c.fill();
+
+          // Push bumper
+          c.fillStyle = '#94a3b8';
+          c.fillRect(-w * 0.34, -h * 0.53, w * 0.68, 4);
+
+          // Windshield
+          c.fillStyle = '#020617';
+          rr(-w * 0.37, -h * 0.24, w * 0.74, h * 0.48, 5);
+          c.fill();
+
+          // Flashing red/blue lightbar
+          const flash = Math.floor(animTime * 10) % 2 === 0;
+          c.fillStyle = flash ? '#ef4444' : '#3b82f6';
+          c.fillRect(-w * 0.28, -h * 0.03, w * 0.28, 5);
+          c.fillStyle = flash ? '#3b82f6' : '#ef4444';
+          c.fillRect(0, -h * 0.03, w * 0.28, 5);
+        } else if (carId === 'cyber') {
+          // Matte dark neon wedge
+          c.fillStyle = '#1e1b4b';
+          rr(-w * 0.5, -h * 0.5, w, h, 8);
+          c.fill();
+
+          c.strokeStyle = '#00e5ff';
+          c.lineWidth = 2;
+          rr(-w * 0.48, -h * 0.48, w * 0.96, h * 0.96, 8);
+          c.stroke();
+
+          // Canopy
+          c.fillStyle = '#090d16';
+          rr(-w * 0.34, -h * 0.20, w * 0.68, h * 0.48, 5);
+          c.fill();
+
+          // Neon spine
+          c.fillStyle = '#a855f7';
+          c.fillRect(-2.5, -h * 0.45, 5, h * 0.9);
+
+          // Twin rear thrusters
+          c.fillStyle = '#00e5ff';
+          c.fillRect(-w * 0.28, h * 0.44, 6, 5);
+          c.fillRect(w * 0.28 - 6, h * 0.44, 6, 5);
+        } else if (carId === 'golden_truck') {
+          // Golden semi-truck rig
+          c.fillStyle = '#fbbf24';
+          rr(-w * 0.5, -h * 0.14, w, h * 0.64, 5);
+          c.fill();
+
+          c.fillStyle = '#fef08a';
+          c.fillRect(-w * 0.38, -h * 0.08, w * 0.76, h * 0.52);
+
+          // Cab
+          c.fillStyle = '#d97706';
+          rr(-w * 0.44, -h * 0.5, w * 0.88, h * 0.38, 7);
+          c.fill();
+
+          // Chrome grille & windshield
+          c.fillStyle = '#0f172a';
+          rr(-w * 0.35, -h * 0.40, w * 0.70, h * 0.14, 3);
+          c.fill();
+          c.fillStyle = '#f8fafc';
+          c.fillRect(-w * 0.26, -h * 0.51, w * 0.52, 4);
+        } else {
+          // Street Coupe
+          c.fillStyle = isNitro ? '#0284c7' : '#0ea5e9';
+          rr(-w * 0.5, -h * 0.5, w, h, 10);
+          c.fill();
+
+          // Racing stripes
+          c.fillStyle = '#f8fafc';
+          c.fillRect(-5, -h * 0.48, 3.5, h * 0.94);
+          c.fillRect(1.5, -h * 0.48, 3.5, h * 0.94);
+
+          // Cabin / windshield
+          c.fillStyle = '#0f172a';
+          rr(-w * 0.37, -h * 0.22, w * 0.74, h * 0.46, 6);
+          c.fill();
+
+          // Roof
+          c.fillStyle = isNitro ? '#38bdf8' : '#0284c7';
+          rr(-w * 0.30, -h * 0.06, w * 0.60, h * 0.22, 4);
+          c.fill();
+
+          // Rear spoiler
+          c.fillStyle = '#0369a1';
+          rr(-w * 0.52, h * 0.40, w * 1.04, 6, 2);
+          c.fill();
+        }
+
+        // Headlights & Taillights
+        c.fillStyle = '#fef08a';
+        c.fillRect(-w * 0.38, -h * 0.50, 6, 4);
+        c.fillRect(w * 0.38 - 6, -h * 0.50, 6, 4);
+
+        c.fillStyle = '#f43f5e';
+        c.fillRect(-w * 0.38, h * 0.46, 7, 4);
+        c.fillRect(w * 0.38 - 7, h * 0.46, 7, 4);
+      }
+
       function drawPlayerCar() {
         ctx.save();
         ctx.translate(player.x, player.y);
@@ -1326,13 +1994,14 @@
         const w = player.w;
         const h = player.h;
         const isNitro = nitroTimer > 0;
+        const isFever = feverTimer > 0;
 
-        // Nitro shield aura
-        if (isNitro) {
+        // Fever or Nitro shield aura
+        if (isNitro || isFever) {
           ctx.save();
-          ctx.strokeStyle = 'rgba(0, 229, 255, 0.85)';
+          ctx.strokeStyle = isNitro ? 'rgba(0, 229, 255, 0.85)' : 'rgba(251, 191, 36, 0.85)';
           ctx.lineWidth = 3;
-          ctx.shadowColor = '#00e5ff';
+          ctx.shadowColor = isNitro ? '#00e5ff' : '#fbbf24';
           ctx.shadowBlur = 18;
           roundRect(-w * 0.68, -h * 0.58, w * 1.36, h * 1.16, 18);
           ctx.stroke();
@@ -1352,52 +2021,7 @@
         ctx.closePath();
         ctx.fill();
 
-        // Shadow
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-        roundRect(-w * 0.52, -h * 0.46 + 6, w * 1.04, h * 0.96, 11);
-        ctx.fill();
-
-        // Wheels
-        ctx.fillStyle = '#090d16';
-        ctx.fillRect(-w * 0.56, -h * 0.34, 5, 14);
-        ctx.fillRect(w * 0.56 - 5, -h * 0.34, 5, 14);
-        ctx.fillRect(-w * 0.56, h * 0.18, 5, 15);
-        ctx.fillRect(w * 0.56 - 5, h * 0.18, 5, 15);
-
-        // Main sports car body
-        ctx.fillStyle = isNitro ? '#0284c7' : '#0ea5e9';
-        roundRect(-w * 0.5, -h * 0.5, w, h, 10);
-        ctx.fill();
-
-        // Racing stripes
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(-5, -h * 0.48, 3.5, h * 0.94);
-        ctx.fillRect(1.5, -h * 0.48, 3.5, h * 0.94);
-
-        // Cabin / windshield
-        ctx.fillStyle = '#0f172a';
-        roundRect(-w * 0.37, -h * 0.22, w * 0.74, h * 0.46, 6);
-        ctx.fill();
-
-        // Roof
-        ctx.fillStyle = isNitro ? '#38bdf8' : '#0284c7';
-        roundRect(-w * 0.30, -h * 0.06, w * 0.60, h * 0.22, 4);
-        ctx.fill();
-
-        // Rear spoiler
-        ctx.fillStyle = '#0369a1';
-        roundRect(-w * 0.52, h * 0.40, w * 1.04, 6, 2);
-        ctx.fill();
-
-        // Headlights
-        ctx.fillStyle = '#fef08a';
-        ctx.fillRect(-w * 0.38, -h * 0.50, 7, 4);
-        ctx.fillRect(w * 0.38 - 7, -h * 0.50, 7, 4);
-
-        // Taillights
-        ctx.fillStyle = '#f43f5e';
-        ctx.fillRect(-w * 0.38, h * 0.46, 8, 4);
-        ctx.fillRect(w * 0.38 - 8, h * 0.46, 8, 4);
+        drawVehicleSprite(ctx, selectedCarId, w, h, isNitro);
 
         ctx.restore();
       }

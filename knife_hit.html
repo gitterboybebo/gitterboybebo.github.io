@@ -47,7 +47,7 @@
       position: absolute;
       top: 14px;
       right: 14px;
-      z-index: 20;
+      z-index: 25;
       width: 42px;
       height: 42px;
       border-radius: 50%;
@@ -80,9 +80,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      background: rgba(10, 6, 4, 0.68);
-      backdrop-filter: blur(4px);
+      padding: 18px;
+      background: rgba(10, 6, 4, 0.72);
+      backdrop-filter: blur(5px);
       transition: opacity 0.2s ease;
     }
 
@@ -93,8 +93,8 @@
 
     .card {
       width: 100%;
-      max-width: 340px;
-      padding: 28px 24px 24px;
+      max-width: 356px;
+      padding: 26px 22px 22px;
       border-radius: 20px;
       background: linear-gradient(165deg, #2b1c12 0%, #1a110b 100%);
       border: 1.5px solid rgba(255, 210, 155, 0.22);
@@ -102,10 +102,18 @@
       text-align: center;
     }
 
+    .shop-card {
+      max-width: 410px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 18px 18px;
+    }
+
     .badge {
       display: inline-block;
       padding: 4px 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
@@ -123,7 +131,7 @@
     }
 
     h1, h2 {
-      font-size: 32px;
+      font-size: 30px;
       font-weight: 900;
       letter-spacing: 0.04em;
       color: #fff6eb;
@@ -135,14 +143,14 @@
       font-size: 14px;
       line-height: 1.45;
       color: #cbb8a4;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .stat-box {
@@ -171,6 +179,12 @@
       color: #fbbf24;
     }
 
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
     .primary-btn {
       width: 100%;
       padding: 14px 20px;
@@ -183,7 +197,7 @@
       letter-spacing: 0.06em;
       text-transform: uppercase;
       cursor: pointer;
-      box-shadow: 0 6px 0 #92400e, 0 12px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 5px 0 #92400e, 0 12px 24px rgba(0, 0, 0, 0.45);
       transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
       touch-action: none;
     }
@@ -194,13 +208,141 @@
 
     .primary-btn:active {
       transform: translateY(3px);
-      box-shadow: 0 3px 0 #92400e, 0 6px 12px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 2px 0 #92400e, 0 6px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border: 1.5px solid rgba(255, 210, 155, 0.28);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #f7efe5;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+      touch-action: none;
+    }
+
+    .secondary-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.98);
     }
 
     .controls-hint {
       margin-top: 14px;
       font-size: 12px;
       color: #96816d;
+    }
+
+    /* Blade Shop */
+    .shop-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .shop-title {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #fff6eb;
+    }
+
+    .wallet-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      font-size: 14px;
+      font-weight: 800;
+      color: #fecaca;
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      overflow-y: auto;
+      padding: 2px;
+      margin-bottom: 14px;
+      touch-action: pan-y;
+    }
+
+    .blade-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 10px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1.5px solid rgba(255, 220, 180, 0.12);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .blade-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .blade-item.equipped {
+      border-color: #fbbf24;
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .blade-item.locked-boss {
+      opacity: 0.72;
+    }
+
+    .blade-preview {
+      width: 56px;
+      height: 76px;
+      margin-bottom: 6px;
+    }
+
+    .blade-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff6eb;
+      margin-bottom: 4px;
+    }
+
+    .blade-action {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2d5c7;
+    }
+
+    .blade-item.equipped .blade-action {
+      background: #fbbf24;
+      color: #1c1008;
+    }
+
+    .blade-action.buyable {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+    }
+
+    .blade-action.boss-tag {
+      background: rgba(168, 85, 247, 0.22);
+      color: #d8b4fe;
+      border: 1px solid rgba(192, 132, 252, 0.35);
     }
   </style>
 </head>
@@ -214,19 +356,33 @@
       <div class="card">
         <div class="badge">Arcade Timing</div>
         <h1>KNIFE HIT</h1>
-        <p class="subtitle">Sink every knife into the spinning log without striking a blade already stuck in the wood.</p>
+        <p class="subtitle">Sink every knife into the spinning target without striking a blade already stuck in it.</p>
         <div class="stats-grid">
           <div class="stat-box">
             <div class="stat-label">Best Score</div>
             <div class="stat-val accent" id="start-best">0</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">Apples</div>
-            <div class="stat-val" id="start-apples">0</div>
+            <div class="stat-label">Apple Wallet</div>
+            <div class="stat-val" id="start-apples">🍎 0</div>
           </div>
         </div>
-        <button id="start-btn" class="primary-btn" type="button">Tap to Play</button>
+        <div class="btn-stack">
+          <button id="start-btn" class="primary-btn" type="button">Tap to Play</button>
+          <button id="blades-btn" class="secondary-btn" type="button">🗡️ Blades</button>
+        </div>
         <div class="controls-hint">Tap, Click, or Press Space to throw</div>
+      </div>
+    </div>
+
+    <div id="shop-overlay" class="overlay hidden">
+      <div class="card shop-card">
+        <div class="shop-header">
+          <div class="shop-title">BLADE SHOP</div>
+          <div class="wallet-pill" id="shop-wallet">🍎 0</div>
+        </div>
+        <div class="shop-grid" id="shop-grid"></div>
+        <button id="shop-close-btn" class="secondary-btn" type="button">Back</button>
       </div>
     </div>
 
@@ -253,7 +409,10 @@
             <div class="stat-val" id="go-apples">0</div>
           </div>
         </div>
-        <button id="restart-btn" class="primary-btn" type="button">Play Again</button>
+        <div class="btn-stack">
+          <button id="restart-btn" class="primary-btn" type="button">Play Again</button>
+          <button id="go-blades-btn" class="secondary-btn" type="button">🗡️ Blades</button>
+        </div>
         <div class="controls-hint">Press Space or Tap to retry</div>
       </div>
     </div>
@@ -265,6 +424,8 @@
 
       const STORAGE_KEY_BEST = "knife_hit_best_score_v1";
       const STORAGE_KEY_APPLES = "knife_hit_total_apples_v1";
+      const STORAGE_KEY_UNLOCKED = "knife_hit_unlocked_skins_v1";
+      const STORAGE_KEY_EQUIPPED = "knife_hit_equipped_skin_v1";
 
       const LOGICAL_W = 420;
       const LOGICAL_H = 720;
@@ -277,6 +438,36 @@
       const BLADE_COLLISION_ANGLE = 0.21;
       const APPLE_HIT_ANGLE = 0.24;
 
+      const BLADE_CATALOG = [
+        { id: "classic", name: "Classic Dagger", cost: 0, bossStage: 0 },
+        { id: "neon", name: "Neon Laser Sword", cost: 5, bossStage: 0 },
+        { id: "kunai", name: "Golden Kunai", cost: 12, bossStage: 0 },
+        { id: "katana", name: "Pixel Katana", cost: 20, bossStage: 0 },
+        { id: "boss_crimson", name: "Crimson Cleaver", cost: 0, bossStage: 5 },
+        { id: "boss_cyber", name: "Cyber Edge", cost: 0, bossStage: 10 }
+      ];
+
+      const BOSS_THEMES = [
+        {
+          id: "pizza",
+          title: "BOSS: SPINNING PIZZA",
+          rewardSkin: "boss_crimson",
+          chunkColors: ["#f59e0b", "#ef4444", "#fde047"]
+        },
+        {
+          id: "cyber",
+          title: "BOSS: CYBER SHIELD",
+          rewardSkin: "boss_cyber",
+          chunkColors: ["#06b6d4", "#0f172a", "#38bdf8"]
+        },
+        {
+          id: "tire",
+          title: "BOSS: MONSTER TIRE",
+          rewardSkin: "boss_crimson",
+          chunkColors: ["#1e293b", "#475569", "#94a3b8"]
+        }
+      ];
+
       const canvas = document.getElementById("game-canvas");
       const ctx = canvas.getContext("2d");
       const wrap = document.getElementById("game-wrap");
@@ -284,8 +475,14 @@
 
       const startOverlay = document.getElementById("start-overlay");
       const startBtn = document.getElementById("start-btn");
+      const bladesBtn = document.getElementById("blades-btn");
       const startBestEl = document.getElementById("start-best");
       const startApplesEl = document.getElementById("start-apples");
+
+      const shopOverlay = document.getElementById("shop-overlay");
+      const shopWalletEl = document.getElementById("shop-wallet");
+      const shopGridEl = document.getElementById("shop-grid");
+      const shopCloseBtn = document.getElementById("shop-close-btn");
 
       const gameoverOverlay = document.getElementById("gameover-overlay");
       const gameoverBadge = document.getElementById("gameover-badge");
@@ -294,11 +491,13 @@
       const goStageEl = document.getElementById("go-stage");
       const goApplesEl = document.getElementById("go-apples");
       const restartBtn = document.getElementById("restart-btn");
+      const goBladesBtn = document.getElementById("go-blades-btn");
 
       let viewScale = 1;
       let offsetX = 0;
       let offsetY = 0;
       let dpr = 1;
+      let shopReturnMode = "start";
 
       function loadInt(key, fallback) {
         try {
@@ -314,7 +513,47 @@
         try {
           localStorage.setItem(key, String(value));
         } catch (e) {
-          // Ignore storage errors in restricted environments
+          // Ignore storage errors
+        }
+      }
+
+      function loadUnlockedSkins() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_UNLOCKED);
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr) && arr.length > 0) {
+            if (!arr.includes("classic")) arr.unshift("classic");
+            return arr;
+          }
+        } catch (e) {
+          // Ignore
+        }
+        return ["classic"];
+      }
+
+      function saveUnlockedSkins(arr) {
+        try {
+          localStorage.setItem(STORAGE_KEY_UNLOCKED, JSON.stringify(arr));
+        } catch (e) {
+          // Ignore
+        }
+      }
+
+      function loadEquippedSkin(unlocked) {
+        try {
+          const val = localStorage.getItem(STORAGE_KEY_EQUIPPED);
+          if (val && unlocked.includes(val)) return val;
+        } catch (e) {
+          // Ignore
+        }
+        return "classic";
+      }
+
+      function saveEquippedSkin(id) {
+        try {
+          localStorage.setItem(STORAGE_KEY_EQUIPPED, id);
+        } catch (e) {
+          // Ignore
         }
       }
 
@@ -350,7 +589,6 @@
         playWoodHit() {
           if (this.muted || !this.ctx) return;
           const now = this.ctx.currentTime;
-
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = "sine";
@@ -409,6 +647,22 @@
           osc.start(now);
           osc.stop(now + 0.13);
         },
+        playUnlock() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(f, now + i * 0.055);
+            g.gain.setValueAtTime(0.12, now + i * 0.055);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.22);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(now + i * 0.055);
+            osc.stop(now + i * 0.055 + 0.24);
+          });
+        },
         playLogSplit() {
           if (this.muted || !this.ctx) return;
           const now = this.ctx.currentTime;
@@ -446,15 +700,20 @@
         }
       };
 
+      const initialUnlocked = loadUnlockedSkins();
       const state = {
         mode: "start",
         stage: 1,
         score: 0,
         bestScore: loadInt(STORAGE_KEY_BEST, 0),
         totalApples: loadInt(STORAGE_KEY_APPLES, 0),
+        unlockedSkins: initialUnlocked,
+        equippedSkin: loadEquippedSkin(initialUnlocked),
         runApples: 0,
         knivesRemaining: 7,
         totalStageKnives: 7,
+        bossTheme: null,
+        bossPauseTimer: 0,
         logAngle: 0,
         logBaseSpeed: 1.85,
         logCurrentSpeed: 1.85,
@@ -512,18 +771,33 @@
         state.logRecoilY = 0;
         state.logFlash = 0;
         state.stageTimer = 0;
+        state.bossPauseTimer = 0;
 
-        const baseKnives = Math.min(6 + Math.floor(stageNum * 0.85), 13);
+        const isBoss = stageNum % 5 === 0;
+        if (isBoss) {
+          const bossIdx = (Math.floor(stageNum / 5) - 1) % BOSS_THEMES.length;
+          state.bossTheme = BOSS_THEMES[bossIdx];
+        } else {
+          state.bossTheme = null;
+        }
+
+        const baseKnives = isBoss
+          ? Math.min(9 + Math.floor(stageNum / 5), 14)
+          : Math.min(6 + Math.floor(stageNum * 0.85), 13);
         state.totalStageKnives = baseKnives;
         state.knivesRemaining = baseKnives;
 
-        const speedScale = Math.min(1.65 + (stageNum - 1) * 0.24, 4.1);
+        const speedScale = isBoss
+          ? Math.min(2.6 + (stageNum / 5) * 0.35, 4.4)
+          : Math.min(1.65 + (stageNum - 1) * 0.24, 4.1);
         state.logDir = stageNum % 2 === 0 ? -1 : 1;
         state.logBaseSpeed = speedScale;
         state.logCurrentSpeed = speedScale * state.logDir;
         state.targetSpeed = speedScale;
         state.targetDir = state.logDir;
-        state.nextSpeedChange = stageNum >= 2 ? 1.4 + Math.random() * 1.4 : 999;
+        state.nextSpeedChange = isBoss
+          ? 0.7 + Math.random() * 0.7
+          : (stageNum >= 2 ? 1.4 + Math.random() * 1.4 : 999);
 
         state.embeddedKnives = [];
         const preStuckCount = stageNum === 1 ? 0 : Math.min(1 + Math.floor((stageNum - 1) / 2), 4);
@@ -541,7 +815,7 @@
         }
 
         state.apples = [];
-        const appleCount = stageNum === 1 ? 1 : (Math.random() < 0.55 ? 2 : 1);
+        const appleCount = isBoss ? 2 : (stageNum === 1 ? 1 : (Math.random() < 0.55 ? 2 : 1));
         for (let i = 0; i < appleCount; i++) {
           let candidate = 0;
           let tries = 0;
@@ -558,8 +832,8 @@
           }
         }
 
-        state.bannerText = stageNum % 5 === 0 ? `BOSS STAGE ${stageNum}` : `STAGE ${stageNum}`;
-        state.bannerAlpha = 1.4;
+        state.bannerText = isBoss ? state.bossTheme.title : `STAGE ${stageNum}`;
+        state.bannerAlpha = 1.6;
       }
 
       function startNewGame() {
@@ -569,13 +843,104 @@
         state.particles = [];
         state.floatingTexts = [];
         startOverlay.classList.add("hidden");
+        shopOverlay.classList.add("hidden");
         gameoverOverlay.classList.add("hidden");
         setupStage(1);
       }
 
       function syncStartOverlay() {
         startBestEl.textContent = String(state.bestScore);
-        startApplesEl.textContent = String(state.totalApples);
+        startApplesEl.textContent = `🍎 ${state.totalApples}`;
+      }
+
+      function openShop(fromMode) {
+        audio.ensureContext();
+        shopReturnMode = fromMode;
+        startOverlay.classList.add("hidden");
+        gameoverOverlay.classList.add("hidden");
+        renderShop();
+        shopOverlay.classList.remove("hidden");
+      }
+
+      function closeShop() {
+        shopOverlay.classList.add("hidden");
+        syncStartOverlay();
+        if (shopReturnMode === "gameover") {
+          gameoverOverlay.classList.remove("hidden");
+        } else {
+          startOverlay.classList.remove("hidden");
+        }
+      }
+
+      function renderShop() {
+        shopWalletEl.textContent = `🍎 ${state.totalApples}`;
+        shopGridEl.innerHTML = "";
+
+        BLADE_CATALOG.forEach((blade) => {
+          const isUnlocked = state.unlockedSkins.includes(blade.id);
+          const isEquipped = state.equippedSkin === blade.id;
+          const isBossLocked = !isUnlocked && blade.bossStage > 0;
+
+          const card = document.createElement("div");
+          card.className = "blade-item";
+          if (isEquipped) card.classList.add("equipped");
+          if (isBossLocked) card.classList.add("locked-boss");
+
+          const preview = document.createElement("canvas");
+          preview.className = "blade-preview";
+          preview.width = 112;
+          preview.height = 152;
+          const pCtx = preview.getContext("2d");
+          pCtx.save();
+          pCtx.translate(56, 20);
+          drawKnifeOnContext(pCtx, 0, 0, 0, 1.3, blade.id);
+          pCtx.restore();
+
+          const nameEl = document.createElement("div");
+          nameEl.className = "blade-name";
+          nameEl.textContent = blade.name;
+
+          const actionEl = document.createElement("div");
+          actionEl.className = "blade-action";
+          if (isEquipped) {
+            actionEl.textContent = "Equipped";
+          } else if (isUnlocked) {
+            actionEl.textContent = "Equip";
+          } else if (blade.bossStage > 0) {
+            actionEl.textContent = `Stage ${blade.bossStage} Boss`;
+            actionEl.classList.add("boss-tag");
+          } else {
+            actionEl.textContent = `🍎 ${blade.cost}`;
+            if (state.totalApples >= blade.cost) {
+              actionEl.classList.add("buyable");
+            }
+          }
+
+          card.appendChild(preview);
+          card.appendChild(nameEl);
+          card.appendChild(actionEl);
+
+          card.addEventListener("click", () => {
+            audio.ensureContext();
+            if (isUnlocked) {
+              state.equippedSkin = blade.id;
+              saveEquippedSkin(blade.id);
+              audio.playWoodHit();
+              renderShop();
+            } else if (blade.bossStage === 0 && state.totalApples >= blade.cost) {
+              state.totalApples -= blade.cost;
+              saveInt(STORAGE_KEY_APPLES, state.totalApples);
+              state.unlockedSkins.push(blade.id);
+              saveUnlockedSkins(state.unlockedSkins);
+              state.equippedSkin = blade.id;
+              saveEquippedSkin(blade.id);
+              audio.playUnlock();
+              renderShop();
+            }
+          });
+
+          shopGridEl.appendChild(card);
+        });
       }
 
       function triggerGameOver() {
@@ -607,7 +972,9 @@
       }
 
       function spawnWoodChips(x, y, count, speedMult = 1) {
-        const colors = ["#d99b5e", "#b5743c", "#f0c28b", "#8a5226"];
+        const colors = state.bossTheme
+          ? state.bossTheme.chunkColors
+          : ["#d99b5e", "#b5743c", "#f0c28b", "#8a5226"];
         for (let i = 0; i < count; i++) {
           const a = Math.random() * Math.PI * 2;
           const spd = (90 + Math.random() * 240) * speedMult;
@@ -671,11 +1038,26 @@
 
       function splitLog() {
         state.mode = "stage_clear";
-        state.stageClearTimer = 0.95;
-        state.shakeTime = 0.25;
-        state.shakeIntensity = 7;
+        state.stageClearTimer = 1.05;
+        state.shakeTime = 0.28;
+        state.shakeIntensity = 8;
         audio.playLogSplit();
-        spawnWoodChips(LOG_X, LOG_Y, 34, 1.5);
+        spawnWoodChips(LOG_X, LOG_Y, 36, 1.55);
+
+        let unlockedMsg = "STAGE CLEAR!";
+        if (state.bossTheme) {
+          unlockedMsg = "BOSS DEFEATED!";
+          const rewardId = state.bossTheme.rewardSkin;
+          if (rewardId && !state.unlockedSkins.includes(rewardId)) {
+            state.unlockedSkins.push(rewardId);
+            saveUnlockedSkins(state.unlockedSkins);
+            audio.playUnlock();
+            const skinObj = BLADE_CATALOG.find((b) => b.id === rewardId);
+            if (skinObj) {
+              unlockedMsg = `UNLOCKED: ${skinObj.name.toUpperCase()}!`;
+            }
+          }
+        }
 
         const slices = [
           { startA: 0, endA: (Math.PI * 2) / 3, vx: -150, vy: -180, vrot: -4.2 },
@@ -690,7 +1072,8 @@
           rot: state.logAngle,
           vrot: s.vrot,
           startA: s.startA,
-          endA: s.endA
+          endA: s.endA,
+          theme: state.bossTheme ? state.bossTheme.id : "wood"
         }));
 
         state.embeddedKnives.forEach((k) => {
@@ -708,18 +1091,19 @@
             vrot: (Math.random() < 0.5 ? -1 : 1) * 9,
             life: 0.9,
             maxLife: 0.9,
-            shape: "knife"
+            shape: "knife",
+            skin: state.equippedSkin
           });
         });
 
         state.floatingTexts.push({
           x: LOG_X,
           y: LOG_Y - 10,
-          vy: -55,
-          text: "STAGE CLEAR!",
+          vy: -50,
+          text: unlockedMsg,
           color: "#fbbf24",
-          life: 0.9,
-          maxLife: 0.9
+          life: 1.0,
+          maxLife: 1.0
         });
       }
 
@@ -763,7 +1147,7 @@
           state.shakeTime = Math.max(0, state.shakeTime - dt);
         }
         if (state.bannerAlpha > 0) {
-          state.bannerAlpha = Math.max(0, state.bannerAlpha - dt * 0.9);
+          state.bannerAlpha = Math.max(0, state.bannerAlpha - dt * 0.85);
         }
         if (state.logRecoilY < 0) {
           state.logRecoilY = Math.min(0, state.logRecoilY + 95 * dt);
@@ -811,7 +1195,29 @@
         if (state.mode !== "playing") return;
 
         state.stageTimer += dt;
-        if (state.stage >= 2) {
+        if (state.bossTheme) {
+          // Erratic stop-and-go boss rotation
+          if (state.bossPauseTimer > 0) {
+            state.bossPauseTimer -= dt;
+            state.logCurrentSpeed += (0 - state.logCurrentSpeed) * Math.min(1, dt * 12);
+          } else {
+            state.nextSpeedChange -= dt;
+            if (state.nextSpeedChange <= 0) {
+              const roll = Math.random();
+              if (roll < 0.38) {
+                // Sudden stop
+                state.bossPauseTimer = 0.35 + Math.random() * 0.4;
+                state.nextSpeedChange = 0.55 + Math.random() * 0.75;
+              } else {
+                if (Math.random() < 0.65) state.targetDir *= -1;
+                state.targetSpeed = state.logBaseSpeed * (0.85 + Math.random() * 0.85);
+                state.nextSpeedChange = 0.5 + Math.random() * 0.8;
+              }
+            }
+            const desired = state.targetSpeed * state.targetDir;
+            state.logCurrentSpeed += (desired - state.logCurrentSpeed) * Math.min(1, dt * 7.5);
+          }
+        } else if (state.stage >= 2) {
           state.nextSpeedChange -= dt;
           if (state.nextSpeedChange <= 0) {
             const reverseChance = state.stage >= 3 ? 0.55 : 0.35;
@@ -892,7 +1298,7 @@
             spawnWoodChips(LOG_X, impactY, 10, 0.85);
 
             if (state.knivesRemaining === 0) {
-              state.score += 5;
+              state.score += state.bossTheme ? 10 : 5;
               if (state.score > state.bestScore) {
                 state.bestScore = state.score;
                 saveInt(STORAGE_KEY_BEST, state.bestScore);
@@ -903,54 +1309,208 @@
         }
       }
 
+      function drawKnifeOnContext(targetCtx, x, y, angle, scale, skinId) {
+        const skin = skinId || state.equippedSkin || "classic";
+        targetCtx.save();
+        targetCtx.translate(x, y);
+        targetCtx.rotate(angle);
+        targetCtx.scale(scale, scale);
+
+        if (skin === "neon") {
+          // Neon Laser Sword
+          targetCtx.shadowColor = "#22d3ee";
+          targetCtx.shadowBlur = 12;
+          targetCtx.fillStyle = "#06b6d4";
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, 0);
+          targetCtx.lineTo(6.5, 12);
+          targetCtx.lineTo(6.5, 52);
+          targetCtx.lineTo(-6.5, 52);
+          targetCtx.lineTo(-6.5, 12);
+          targetCtx.closePath();
+          targetCtx.fill();
+
+          targetCtx.shadowBlur = 0;
+          targetCtx.fillStyle = "#ecfeff";
+          targetCtx.beginPath();
+          targetCtx.roundRect(-2.5, 6, 5, 44, 2);
+          targetCtx.fill();
+
+          // Tech guard
+          targetCtx.fillStyle = "#1e293b";
+          targetCtx.beginPath();
+          targetCtx.roundRect(-13, 50, 26, 7, 3);
+          targetCtx.fill();
+          targetCtx.fillStyle = "#ec4899";
+          targetCtx.fillRect(-9, 52, 18, 3);
+
+          // Hilt
+          targetCtx.fillStyle = "#334155";
+          targetCtx.beginPath();
+          targetCtx.roundRect(-5, 57, 10, 27, 3);
+          targetCtx.fill();
+          targetCtx.fillStyle = "#22d3ee";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 84, 4.5, 0, Math.PI * 2);
+          targetCtx.fill();
+        } else if (skin === "kunai") {
+          // Golden Kunai
+          const goldGrad = targetCtx.createLinearGradient(-10, 0, 10, 0);
+          goldGrad.addColorStop(0, "#b45309");
+          goldGrad.addColorStop(0.5, "#fde047");
+          goldGrad.addColorStop(1, "#d97706");
+          targetCtx.fillStyle = goldGrad;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, 0);
+          targetCtx.lineTo(11, 24);
+          targetCtx.lineTo(0, 46);
+          targetCtx.lineTo(-11, 24);
+          targetCtx.closePath();
+          targetCtx.fill();
+
+          targetCtx.strokeStyle = "#fef9c3";
+          targetCtx.lineWidth = 1.2;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, 2);
+          targetCtx.lineTo(0, 44);
+          targetCtx.stroke();
+
+          // Neck & crimson wrap
+          targetCtx.fillStyle = "#b45309";
+          targetCtx.fillRect(-3, 45, 6, 10);
+          targetCtx.fillStyle = "#b91c1c";
+          targetCtx.beginPath();
+          targetCtx.roundRect(-4.5, 54, 9, 20, 2);
+          targetCtx.fill();
+
+          // Ring pommel
+          targetCtx.strokeStyle = "#fbbf24";
+          targetCtx.lineWidth = 3.2;
+          targetCtx.beginPath();
+          targetCtx.arc(0, 80, 7, 0, Math.PI * 2);
+          targetCtx.stroke();
+        } else if (skin === "katana") {
+          // Pixel Katana
+          targetCtx.fillStyle = "#e2e8f0";
+          targetCtx.fillRect(-3, 0, 6, 4);
+          targetCtx.fillRect(-5, 4, 9, 6);
+          targetCtx.fillRect(-5, 10, 10, 40);
+          targetCtx.fillStyle = "#ffffff";
+          targetCtx.fillRect(1, 6, 3, 44);
+          targetCtx.fillStyle = "#64748b";
+          targetCtx.fillRect(-5, 10, 2, 40);
+
+          // Square pixel tsuba
+          targetCtx.fillStyle = "#eab308";
+          targetCtx.fillRect(-12, 49, 24, 6);
+
+          // Emerald wrapped handle
+          targetCtx.fillStyle = "#065f46";
+          targetCtx.fillRect(-5, 55, 10, 27);
+          targetCtx.fillStyle = "#10b981";
+          for (let py = 57; py < 80; py += 6) {
+            targetCtx.fillRect(-4, py, 8, 3);
+          }
+          targetCtx.fillStyle = "#eab308";
+          targetCtx.fillRect(-6, 82, 12, 4);
+        } else if (skin === "boss_crimson") {
+          // Crimson Cleaver (Boss 5)
+          const cGrad = targetCtx.createLinearGradient(-10, 0, 10, 0);
+          cGrad.addColorStop(0, "#7f1d1d");
+          cGrad.addColorStop(0.5, "#f87171");
+          cGrad.addColorStop(1, "#991b1b");
+          targetCtx.fillStyle = cGrad;
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, 0);
+          targetCtx.lineTo(11, 14);
+          targetCtx.lineTo(11, 50);
+          targetCtx.lineTo(-7, 50);
+          targetCtx.lineTo(-7, 18);
+          targetCtx.closePath();
+          targetCtx.fill();
+
+          targetCtx.fillStyle = "#111827";
+          targetCtx.beginPath();
+          targetCtx.arc(4, 22, 2.5, 0, Math.PI * 2);
+          targetCtx.fill();
+
+          targetCtx.fillStyle = "#fbbf24";
+          targetCtx.fillRect(-11, 49, 24, 6);
+          targetCtx.fillStyle = "#1f2937";
+          targetCtx.beginPath();
+          targetCtx.roundRect(-5, 55, 10, 28, 3);
+          targetCtx.fill();
+        } else if (skin === "boss_cyber") {
+          // Cyber Edge (Boss 10)
+          targetCtx.fillStyle = "#38bdf8";
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, 0);
+          targetCtx.lineTo(9, 16);
+          targetCtx.lineTo(6, 50);
+          targetCtx.lineTo(-6, 50);
+          targetCtx.lineTo(-9, 16);
+          targetCtx.closePath();
+          targetCtx.fill();
+
+          targetCtx.fillStyle = "#0f172a";
+          targetCtx.fillRect(-2, 14, 4, 32);
+          targetCtx.fillStyle = "#a855f7";
+          targetCtx.beginPath();
+          targetCtx.roundRect(-12, 49, 24, 6, 2);
+          targetCtx.fill();
+          targetCtx.fillStyle = "#1e293b";
+          targetCtx.beginPath();
+          targetCtx.roundRect(-5, 55, 10, 28, 3);
+          targetCtx.fill();
+        } else {
+          // Classic Dagger
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, 0);
+          targetCtx.lineTo(8.5, 18);
+          targetCtx.lineTo(7, 50);
+          targetCtx.lineTo(-7, 50);
+          targetCtx.lineTo(-8.5, 18);
+          targetCtx.closePath();
+          const bladeGrad = targetCtx.createLinearGradient(-8, 0, 8, 0);
+          bladeGrad.addColorStop(0, "#94a3b8");
+          bladeGrad.addColorStop(0.45, "#f8fafc");
+          bladeGrad.addColorStop(0.55, "#cbd5e1");
+          bladeGrad.addColorStop(1, "#64748b");
+          targetCtx.fillStyle = bladeGrad;
+          targetCtx.fill();
+
+          targetCtx.beginPath();
+          targetCtx.moveTo(0, 3);
+          targetCtx.lineTo(0, 49);
+          targetCtx.strokeStyle = "rgba(255,255,255,0.65)";
+          targetCtx.lineWidth = 1.2;
+          targetCtx.stroke();
+
+          targetCtx.fillStyle = "#d97706";
+          targetCtx.beginPath();
+          targetCtx.roundRect(-12, 48, 24, 6, 3);
+          targetCtx.fill();
+
+          const handleGrad = targetCtx.createLinearGradient(-5, 54, 5, 54);
+          handleGrad.addColorStop(0, "#1f1510");
+          handleGrad.addColorStop(0.5, "#4a3222");
+          handleGrad.addColorStop(1, "#180f0a");
+          targetCtx.fillStyle = handleGrad;
+          targetCtx.beginPath();
+          targetCtx.roundRect(-5.5, 54, 11, 30, 3);
+          targetCtx.fill();
+
+          targetCtx.fillStyle = "#f59e0b";
+          targetCtx.beginPath();
+          targetCtx.arc(0, 84, 5.5, 0, Math.PI * 2);
+          targetCtx.fill();
+        }
+
+        targetCtx.restore();
+      }
+
       function drawKnifeShape(x, y, angle, scale = 1) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(angle);
-        ctx.scale(scale, scale);
-
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(8.5, 18);
-        ctx.lineTo(7, 50);
-        ctx.lineTo(-7, 50);
-        ctx.lineTo(-8.5, 18);
-        ctx.closePath();
-        const bladeGrad = ctx.createLinearGradient(-8, 0, 8, 0);
-        bladeGrad.addColorStop(0, "#94a3b8");
-        bladeGrad.addColorStop(0.45, "#f8fafc");
-        bladeGrad.addColorStop(0.55, "#cbd5e1");
-        bladeGrad.addColorStop(1, "#64748b");
-        ctx.fillStyle = bladeGrad;
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.moveTo(0, 3);
-        ctx.lineTo(0, 49);
-        ctx.strokeStyle = "rgba(255,255,255,0.65)";
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-
-        ctx.fillStyle = "#d97706";
-        ctx.beginPath();
-        ctx.roundRect(-12, 48, 24, 6, 3);
-        ctx.fill();
-
-        const handleGrad = ctx.createLinearGradient(-5, 54, 5, 54);
-        handleGrad.addColorStop(0, "#1f1510");
-        handleGrad.addColorStop(0.5, "#4a3222");
-        handleGrad.addColorStop(1, "#180f0a");
-        ctx.fillStyle = handleGrad;
-        ctx.beginPath();
-        ctx.roundRect(-5.5, 54, 11, 30, 3);
-        ctx.fill();
-
-        ctx.fillStyle = "#f59e0b";
-        ctx.beginPath();
-        ctx.arc(0, 84, 5.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
+        drawKnifeOnContext(ctx, x, y, angle, scale, state.equippedSkin);
       }
 
       function drawApple(cx, cy, worldAngle) {
@@ -992,56 +1552,165 @@
         ctx.restore();
       }
 
-      function drawWoodLog(cx, cy, angle) {
+      function drawTarget(cx, cy, angle) {
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(angle);
 
         ctx.beginPath();
         ctx.arc(0, 8, LOG_RADIUS + 2, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+        ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
         ctx.fill();
 
-        ctx.beginPath();
-        ctx.arc(0, 0, LOG_RADIUS, 0, Math.PI * 2);
-        ctx.fillStyle = "#5a351d";
-        ctx.fill();
+        const themeId = state.bossTheme ? state.bossTheme.id : "wood";
 
-        ctx.strokeStyle = "#3a2010";
-        ctx.lineWidth = 3;
-        for (let i = 0; i < 12; i++) {
-          const a = (i / 12) * Math.PI * 2;
+        if (themeId === "pizza") {
+          // Spinning Pizza Boss
           ctx.beginPath();
-          ctx.moveTo(Math.cos(a) * (LOG_RADIUS - 7), Math.sin(a) * (LOG_RADIUS - 7));
-          ctx.lineTo(Math.cos(a) * LOG_RADIUS, Math.sin(a) * LOG_RADIUS);
+          ctx.arc(0, 0, LOG_RADIUS, 0, Math.PI * 2);
+          ctx.fillStyle = "#d97706";
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(0, 0, LOG_RADIUS - 11, 0, Math.PI * 2);
+          ctx.fillStyle = "#dc2626";
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(0, 0, LOG_RADIUS - 14, 0, Math.PI * 2);
+          ctx.fillStyle = "#fde047";
+          ctx.fill();
+
+          // Slice lines
+          ctx.strokeStyle = "rgba(180, 83, 9, 0.35)";
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(a) * (LOG_RADIUS - 12), Math.sin(a) * (LOG_RADIUS - 12));
+            ctx.stroke();
+          }
+
+          // Pepperoni
+          const peps = [
+            [0.3, 38], [1.4, 48], [2.5, 34], [3.6, 52], [4.7, 36], [5.7, 48], [0.8, 16]
+          ];
+          peps.forEach(([pa, pr]) => {
+            ctx.beginPath();
+            ctx.arc(Math.cos(pa) * pr, Math.sin(pa) * pr, 10, 0, Math.PI * 2);
+            ctx.fillStyle = "#b91c1c";
+            ctx.fill();
+          });
+        } else if (themeId === "cyber") {
+          // Cyber Shield Boss
+          ctx.beginPath();
+          ctx.arc(0, 0, LOG_RADIUS, 0, Math.PI * 2);
+          ctx.fillStyle = "#0f172a";
+          ctx.fill();
+
+          ctx.strokeStyle = "#06b6d4";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(0, 0, LOG_RADIUS - 6, 0, Math.PI * 2);
           ctx.stroke();
+
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * 18, Math.sin(a) * 18);
+            ctx.lineTo(Math.cos(a) * (LOG_RADIUS - 12), Math.sin(a) * (LOG_RADIUS - 12));
+            ctx.stroke();
+          }
+
+          ctx.beginPath();
+          ctx.arc(0, 0, 22, 0, Math.PI * 2);
+          ctx.fillStyle = "#0284c7";
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(0, 0, 10, 0, Math.PI * 2);
+          ctx.fillStyle = "#e0f2fe";
+          ctx.fill();
+        } else if (themeId === "tire") {
+          // Monster Tire Boss
+          ctx.beginPath();
+          ctx.arc(0, 0, LOG_RADIUS, 0, Math.PI * 2);
+          ctx.fillStyle = "#1e293b";
+          ctx.fill();
+
+          // Tire treads
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 5;
+          for (let i = 0; i < 16; i++) {
+            const a = (i / 16) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * (LOG_RADIUS - 14), Math.sin(a) * (LOG_RADIUS - 14));
+            ctx.lineTo(Math.cos(a) * LOG_RADIUS, Math.sin(a) * LOG_RADIUS);
+            ctx.stroke();
+          }
+
+          // Alloy rim
+          ctx.beginPath();
+          ctx.arc(0, 0, LOG_RADIUS - 26, 0, Math.PI * 2);
+          ctx.fillStyle = "#94a3b8";
+          ctx.fill();
+
+          ctx.fillStyle = "#334155";
+          for (let i = 0; i < 5; i++) {
+            const a = (i / 5) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.arc(Math.cos(a) * 34, Math.sin(a) * 34, 8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.beginPath();
+          ctx.arc(0, 0, 14, 0, Math.PI * 2);
+          ctx.fillStyle = "#e2e8f0";
+          ctx.fill();
+        } else {
+          // Classic Wooden Log
+          ctx.beginPath();
+          ctx.arc(0, 0, LOG_RADIUS, 0, Math.PI * 2);
+          ctx.fillStyle = "#5a351d";
+          ctx.fill();
+
+          ctx.strokeStyle = "#3a2010";
+          ctx.lineWidth = 3;
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * (LOG_RADIUS - 7), Math.sin(a) * (LOG_RADIUS - 7));
+            ctx.lineTo(Math.cos(a) * LOG_RADIUS, Math.sin(a) * LOG_RADIUS);
+            ctx.stroke();
+          }
+
+          const woodGrad = ctx.createRadialGradient(0, 0, 8, 0, 0, LOG_RADIUS - 8);
+          woodGrad.addColorStop(0, "#f3cfa0");
+          woodGrad.addColorStop(0.55, "#dba66b");
+          woodGrad.addColorStop(1, "#b87b40");
+          ctx.beginPath();
+          ctx.arc(0, 0, LOG_RADIUS - 8, 0, Math.PI * 2);
+          ctx.fillStyle = woodGrad;
+          ctx.fill();
+
+          ctx.strokeStyle = "rgba(120, 68, 28, 0.28)";
+          ctx.lineWidth = 1.6;
+          [20, 36, 52, 68].forEach((ringR) => {
+            ctx.beginPath();
+            ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+            ctx.stroke();
+          });
+
+          ctx.strokeStyle = "rgba(95, 50, 18, 0.35)";
+          ctx.lineWidth = 1.8;
+          [0.4, 2.2, 4.1].forEach((a) => {
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a) * 14, Math.sin(a) * 14);
+            ctx.lineTo(Math.cos(a) * (LOG_RADIUS - 12), Math.sin(a) * (LOG_RADIUS - 12));
+            ctx.stroke();
+          });
         }
-
-        const woodGrad = ctx.createRadialGradient(0, 0, 8, 0, 0, LOG_RADIUS - 8);
-        woodGrad.addColorStop(0, "#f3cfa0");
-        woodGrad.addColorStop(0.55, "#dba66b");
-        woodGrad.addColorStop(1, "#b87b40");
-        ctx.beginPath();
-        ctx.arc(0, 0, LOG_RADIUS - 8, 0, Math.PI * 2);
-        ctx.fillStyle = woodGrad;
-        ctx.fill();
-
-        ctx.strokeStyle = "rgba(120, 68, 28, 0.28)";
-        ctx.lineWidth = 1.6;
-        [20, 36, 52, 68].forEach((ringR) => {
-          ctx.beginPath();
-          ctx.arc(0, 0, ringR, 0, Math.PI * 2);
-          ctx.stroke();
-        });
-
-        ctx.strokeStyle = "rgba(95, 50, 18, 0.35)";
-        ctx.lineWidth = 1.8;
-        [0.4, 2.2, 4.1].forEach((a) => {
-          ctx.beginPath();
-          ctx.moveTo(Math.cos(a) * 14, Math.sin(a) * 14);
-          ctx.lineTo(Math.cos(a) * (LOG_RADIUS - 12), Math.sin(a) * (LOG_RADIUS - 12));
-          ctx.stroke();
-        });
 
         if (state.logFlash > 0) {
           ctx.beginPath();
@@ -1063,10 +1732,22 @@
           ctx.moveTo(0, 0);
           ctx.arc(0, 0, LOG_RADIUS, c.startA, c.endA);
           ctx.closePath();
-          ctx.fillStyle = "#c98b4e";
+
+          if (c.theme === "pizza") {
+            ctx.fillStyle = "#fde047";
+            ctx.strokeStyle = "#d97706";
+          } else if (c.theme === "cyber") {
+            ctx.fillStyle = "#0f172a";
+            ctx.strokeStyle = "#06b6d4";
+          } else if (c.theme === "tire") {
+            ctx.fillStyle = "#334155";
+            ctx.strokeStyle = "#0f172a";
+          } else {
+            ctx.fillStyle = "#c98b4e";
+            ctx.strokeStyle = "#5a351d";
+          }
           ctx.fill();
           ctx.lineWidth = 5;
-          ctx.strokeStyle = "#5a351d";
           ctx.stroke();
 
           ctx.restore();
@@ -1076,9 +1757,13 @@
       function drawHUD() {
         ctx.save();
         ctx.textAlign = "center";
-        ctx.fillStyle = "#e8d6c3";
+        ctx.fillStyle = state.bossTheme ? "#fbbf24" : "#e8d6c3";
         ctx.font = "800 15px -apple-system, BlinkMacSystemFont, sans-serif";
-        ctx.fillText(`STAGE ${state.stage}`, LOGICAL_W / 2, 34);
+        ctx.fillText(
+          state.bossTheme ? `BOSS STAGE ${state.stage}` : `STAGE ${state.stage}`,
+          LOGICAL_W / 2,
+          34
+        );
 
         ctx.fillStyle = "#fff7ed";
         ctx.font = "900 40px -apple-system, BlinkMacSystemFont, sans-serif";
@@ -1094,7 +1779,7 @@
 
         ctx.fillStyle = "#fca5a5";
         ctx.font = "700 14px -apple-system, BlinkMacSystemFont, sans-serif";
-        ctx.fillText(`🍎 ${state.runApples}`, 20, 72);
+        ctx.fillText(`🍎 ${state.totalApples}`, 20, 72);
 
         const startY = 560;
         const stepY = 23;
@@ -1159,7 +1844,7 @@
             drawKnifeShape(tipX, tipY, worldA - Math.PI / 2, 1);
           }
 
-          drawWoodLog(LOG_X, logY, state.logAngle);
+          drawTarget(LOG_X, logY, state.logAngle);
         } else {
           drawLogChunks();
         }
@@ -1175,7 +1860,7 @@
           ctx.save();
           ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
           if (p.shape === "knife") {
-            drawKnifeShape(p.x, p.y, p.rot, 0.95);
+            drawKnifeOnContext(ctx, p.x, p.y, p.rot, 0.95, p.skin || state.equippedSkin);
           } else if (p.shape === "spark") {
             ctx.fillStyle = p.color;
             ctx.beginPath();
@@ -1195,7 +1880,7 @@
           ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
           ctx.textAlign = "center";
           ctx.fillStyle = ft.color;
-          ctx.font = "900 20px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.font = "900 19px -apple-system, BlinkMacSystemFont, sans-serif";
           ctx.fillText(ft.text, ft.x, ft.y);
           ctx.restore();
         }
@@ -1215,6 +1900,7 @@
         if (e.code === "Space" || e.key === " ") {
           e.preventDefault();
           if (e.repeat) return;
+          if (!shopOverlay.classList.contains("hidden")) return;
           if (state.mode === "start") {
             startNewGame();
           } else if (state.mode === "gameover" && state.gameoverGraceTimer <= 0) {
@@ -1225,25 +1911,26 @@
         }
       });
 
-      startBtn.addEventListener("pointerdown", (e) => {
-        e.stopPropagation();
-      });
-      startBtn.addEventListener("click", () => {
-        startNewGame();
-      });
+      startBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+      startBtn.addEventListener("click", () => startNewGame());
 
-      restartBtn.addEventListener("pointerdown", (e) => {
-        e.stopPropagation();
-      });
+      bladesBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+      bladesBtn.addEventListener("click", () => openShop("start"));
+
+      goBladesBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+      goBladesBtn.addEventListener("click", () => openShop("gameover"));
+
+      shopCloseBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+      shopCloseBtn.addEventListener("click", () => closeShop());
+
+      restartBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
       restartBtn.addEventListener("click", () => {
         if (state.gameoverGraceTimer <= 0) {
           startNewGame();
         }
       });
 
-      muteBtn.addEventListener("pointerdown", (e) => {
-        e.stopPropagation();
-      });
+      muteBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
       muteBtn.addEventListener("click", () => {
         audio.ensureContext();
         audio.muted = !audio.muted;

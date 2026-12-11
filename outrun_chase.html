@@ -340,6 +340,156 @@
       vertical-align: middle;
     }
 
+    .wanted-stars {
+      font-size: 15px;
+      letter-spacing: 2px;
+      line-height: 1.25;
+      color: #fbbf24;
+      text-shadow: 0 0 8px rgba(251, 191, 36, 0.5);
+    }
+
+    .wanted-stars.heat-max {
+      color: #ef4444;
+      text-shadow: 0 0 10px rgba(239, 68, 68, 0.85);
+      animation: heatPulse 0.6s infinite alternate;
+    }
+
+    @keyframes heatPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    .shield-pill {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.9), rgba(37, 99, 235, 0.9));
+      border-color: rgba(186, 230, 253, 0.6);
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .shield-pill.hidden {
+      opacity: 0;
+      transform: scale(0.85);
+      pointer-events: none;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #fde68a;
+      background: rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      margin-top: 10px;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .secondary-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .garage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 14px 0 18px;
+      text-align: left;
+    }
+
+    .car-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .car-card.selected {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
+    }
+
+    .car-card-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .car-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      display: inline-block;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      flex-shrink: 0;
+    }
+
+    .car-stats {
+      font-size: 11px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    .car-action-btn {
+      width: 100%;
+      padding: 7px 8px;
+      border: none;
+      border-radius: 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      background: #fde047;
+      color: #14111a;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .car-action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .car-action-btn.is-selected {
+      background: #22c55e;
+      color: #052e16;
+      cursor: default;
+    }
+
+    .car-action-btn.locked {
+      background: rgba(255, 255, 255, 0.12);
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .cash-bank-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      color: #4ade80;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
     @media (max-width: 520px) {
       .hud-pill {
         padding: 5px 9px;
@@ -364,13 +514,17 @@
         <span class="hud-value" id="hudScore">0</span>
       </div>
       <div class="hud-pill">
-        <span class="hud-label">Wave</span>
-        <span class="hud-value" id="hudWave">1</span>
+        <span class="hud-label">Wanted</span>
+        <span class="wanted-stars" id="hudWanted">★☆☆☆☆</span>
       </div>
       <div class="hud-pill combo-pill hidden" id="hudComboPill">
         <span class="hud-label">Combo</span>
         <span class="hud-value" id="hudCombo">x2</span>
         <div class="combo-bar-wrap"><div class="combo-bar" id="hudComboBar"></div></div>
+      </div>
+      <div class="hud-pill shield-pill hidden" id="hudShieldPill">
+        <span class="hud-label">Shield</span>
+        <span class="hud-value" id="hudShieldTime">8.0s</span>
       </div>
     </div>
 
@@ -418,7 +572,9 @@
         <strong>Tip:</strong> Sharp J-turns make cruisers overshoot into boulders &amp; chain explosions!
       </div>
 
+      <div class="cash-bank-pill">💵 Bank: <span id="startBank">$0</span></div>
       <button class="primary-btn" id="btnStart">Start Chase</button>
+      <button class="secondary-btn" id="btnOpenGarageStart">🚗 Getaway Garage</button>
     </div>
   </div>
 
@@ -460,6 +616,18 @@
       </div>
 
       <button class="primary-btn" id="btnRestart">Play Again</button>
+      <button class="secondary-btn" id="btnOpenGarageOver">🚗 Getaway Garage (<span id="overBank">$0</span>)</button>
+    </div>
+  </div>
+
+  <!-- Garage Overlay -->
+  <div class="overlay hidden" id="garageOverlay">
+    <div class="card" style="max-width: 470px;">
+      <div class="badge-row">🔧 Getaway Garage</div>
+      <h1 style="font-size: 26px;">Select Ride</h1>
+      <div class="cash-bank-pill">💵 Available Cash: <span id="garageBank">$0</span></div>
+      <div class="garage-grid" id="garageGrid"></div>
+      <button class="primary-btn" id="btnCloseGarage">Done</button>
     </div>
   </div>
 
@@ -467,9 +635,67 @@
     (function () {
       'use strict';
 
+      // --- Cars & Garage Catalog ---
+      const CARS = [
+        {
+          id: 'muscle',
+          name: 'Muscle Car',
+          cost: 0,
+          speed: 315,
+          turnRate: 3.35,
+          hull: 3,
+          color: '#ef4444',
+          accent: '#fef08a',
+          roof: '#dc2626',
+          desc: 'Balanced getaway coupe'
+        },
+        {
+          id: 'buggy',
+          name: 'Dune Buggy',
+          cost: 500,
+          speed: 325,
+          turnRate: 4.05,
+          hull: 2,
+          color: '#f97316',
+          accent: '#fde047',
+          roof: '#334155',
+          desc: 'Razor-sharp desert turns'
+        },
+        {
+          id: 'van',
+          name: 'Armored Van',
+          cost: 1200,
+          speed: 288,
+          turnRate: 2.85,
+          hull: 5,
+          color: '#475569',
+          accent: '#94a3b8',
+          roof: '#334155',
+          desc: 'Heavy 5-armor bruiser'
+        },
+        {
+          id: 'drift',
+          name: 'Drift Spec',
+          cost: 2000,
+          speed: 355,
+          turnRate: 3.85,
+          hull: 3,
+          color: '#06b6d4',
+          accent: '#f43f5e',
+          roof: '#0e7490',
+          desc: 'High-speed street tuner'
+        }
+      ];
+
       // --- Storage ---
       const STORAGE_KEY = 'outrun_chase_records_v1';
-      let records = { bestScore: 0, bestTime: 0 };
+      let records = {
+        bestScore: 0,
+        bestTime: 0,
+        totalCash: 0,
+        unlockedCars: ['muscle'],
+        selectedCar: 'muscle'
+      };
 
       function loadRecords() {
         try {
@@ -478,6 +704,13 @@
             const parsed = JSON.parse(raw);
             if (typeof parsed.bestScore === 'number') records.bestScore = parsed.bestScore;
             if (typeof parsed.bestTime === 'number') records.bestTime = parsed.bestTime;
+            if (typeof parsed.totalCash === 'number') records.totalCash = parsed.totalCash;
+            if (Array.isArray(parsed.unlockedCars) && parsed.unlockedCars.length > 0) {
+              records.unlockedCars = parsed.unlockedCars;
+            }
+            if (typeof parsed.selectedCar === 'string' && CARS.some(c => c.id === parsed.selectedCar)) {
+              records.selectedCar = parsed.selectedCar;
+            }
           }
         } catch (e) {
           // Ignore storage errors
@@ -565,6 +798,15 @@
           setTimeout(() => this.playTone(740, 520, 0.16, 'square', 0.08), 150);
         },
 
+        playShield() {
+          this.playTone(380, 920, 0.22, 'sine', 0.16);
+        },
+
+        playShockwave() {
+          this.playTone(720, 90, 0.45, 'sawtooth', 0.22);
+          this.playNoise(0.35, 1400, 0.22);
+        },
+
         playNoise(duration, cutoff, vol) {
           if (this.muted || !this.ctx || !this.noiseBuffer) return;
           try {
@@ -607,8 +849,10 @@
 
       // --- DOM Refs ---
       const hudScore = document.getElementById('hudScore');
-      const hudWave = document.getElementById('hudWave');
+      const hudWanted = document.getElementById('hudWanted');
       const hudTime = document.getElementById('hudTime');
+      const hudShieldPill = document.getElementById('hudShieldPill');
+      const hudShieldTime = document.getElementById('hudShieldTime');
       const hudComboPill = document.getElementById('hudComboPill');
       const hudCombo = document.getElementById('hudCombo');
       const hudComboBar = document.getElementById('hudComboBar');
@@ -628,6 +872,14 @@
       const finalBests = document.getElementById('finalBests');
       const newScoreTag = document.getElementById('newScoreTag');
       const newTimeTag = document.getElementById('newTimeTag');
+      const startBank = document.getElementById('startBank');
+      const overBank = document.getElementById('overBank');
+      const garageOverlay = document.getElementById('garageOverlay');
+      const garageBank = document.getElementById('garageBank');
+      const garageGrid = document.getElementById('garageGrid');
+      const btnOpenGarageStart = document.getElementById('btnOpenGarageStart');
+      const btnOpenGarageOver = document.getElementById('btnOpenGarageOver');
+      const btnCloseGarage = document.getElementById('btnCloseGarage');
 
       // --- Helpers ---
       function formatTime(sec) {
@@ -687,15 +939,16 @@
         hull: 3,
         maxHull: 3,
         invulnTimer: 0,
-        driftAmount: 0
+        shieldTimer: 0,
+        driftAmount: 0,
+        carSpec: CARS[0]
       };
 
       let score = 0;
       let survivalTime = 0;
       let copsWrecked = 0;
       let cashCollected = 0;
-      let wave = 1;
-      let waveTimer = 0;
+      let heatLevel = 1;
       let combo = 1;
       let comboTimer = 0;
       const COMBO_DURATION = 4.5;
@@ -703,6 +956,9 @@
       let boulders = [];
       let cacti = [];
       let cashBundles = [];
+      let powerUps = [];
+      let spikeStrips = [];
+      let shockwaves = [];
       let cops = [];
       let particles = [];
       let tireMarks = [];
@@ -788,25 +1044,74 @@
         });
       }
 
-      function spawnPoliceCar(forceWaveScaling = true) {
+      function spawnPoliceCar(forceHeatScaling = true) {
         const ang = Math.random() * Math.PI * 2;
         const spawnDist = Math.max(viewW, viewH) * 0.65 + randRange(120, 260);
         const x = player.x + Math.cos(ang) * spawnDist;
         const y = player.y + Math.sin(ang) * spawnDist;
         const aimAngle = Math.atan2(player.y - y, player.x - x);
 
-        const speedScale = forceWaveScaling ? Math.min(1 + (wave - 1) * 0.045, 1.42) : 1;
-        const turnScale = forceWaveScaling ? Math.min(1 + (wave - 1) * 0.03, 1.32) : 1;
+        let unitType = 'cruiser';
+        if (forceHeatScaling) {
+          const r = Math.random();
+          if (heatLevel >= 5 && r < 0.25) unitType = 'armored';
+          else if (heatLevel >= 3 && r < 0.62) unitType = 'swat';
+        }
 
+        let speed = randRange(255, 285);
+        let turnRate = randRange(1.75, 2.2);
+        let radius = 17;
+
+        if (unitType === 'swat') {
+          speed = randRange(300, 330);
+          turnRate = randRange(2.15, 2.55);
+          radius = 18;
+        } else if (unitType === 'armored') {
+          speed = randRange(245, 270);
+          turnRate = randRange(1.35, 1.65);
+          radius = 23;
+        }
+
+        const heatBoost = forceHeatScaling ? 1 + (heatLevel - 1) * 0.035 : 1;
         cops.push({
           x, y,
+          type: unitType,
           angle: aimAngle,
-          speed: randRange(255, 290) * speedScale,
-          turnRate: randRange(1.75, 2.25) * turnScale, // Limited turn radius!
-          radius: 17,
+          speed: speed * heatBoost,
+          turnRate, // Limited turn radius!
+          radius,
           sirenPhase: Math.random() * Math.PI * 2,
           alive: true,
           leadFactor: randRange(0.15, 0.45)
+        });
+      }
+
+      function spawnSpikeStripAhead() {
+        const spread = randRange(-0.7, 0.7);
+        const ang = player.angle + spread;
+        const dist = Math.max(viewW, viewH) * 0.52 + randRange(140, 260);
+        const x = player.x + Math.cos(ang) * dist;
+        const y = player.y + Math.sin(ang) * dist;
+        for (let i = 0; i < boulders.length; i++) {
+          if (Math.hypot(x - boulders[i].x, y - boulders[i].y) < boulders[i].radius + 45) return;
+        }
+        spikeStrips.push({
+          x, y,
+          angle: player.angle + Math.PI * 0.5 + randRange(-0.35, 0.35),
+          halfLen: 38,
+          life: 24
+        });
+      }
+
+      function maybeDropPowerUp(x, y) {
+        if (Math.random() > 0.38) return;
+        const kind = Math.random() < 0.55 ? 'shield' : 'shockwave';
+        powerUps.push({
+          x, y,
+          kind,
+          radius: 17,
+          phase: Math.random() * Math.PI * 2,
+          life: 20
         });
       }
 
@@ -814,6 +1119,9 @@
         boulders = [];
         cacti = [];
         cashBundles = [];
+        powerUps = [];
+        spikeStrips = [];
+        shockwaves = [];
         cops = [];
         particles = [];
         tireMarks = [];
@@ -824,12 +1132,11 @@
         for (let i = 0; i < 45; i++) spawnCactusAround(0, 0, 140, ARENA_SPAWN_RADIUS);
         for (let i = 0; i < 18; i++) spawnCashAround(0, 0, 180, ARENA_SPAWN_RADIUS * 0.85);
 
-        // Wave 1 cops
+        // 1★ Heat initial cruisers
         for (let i = 0; i < 3; i++) spawnPoliceCar(false);
       }
 
       function maintainWorldEntities() {
-        // Despawn far items & respawn ahead/around player
         boulders = boulders.filter(b => Math.hypot(b.x - player.x, b.y - player.y) < DESPAWN_RADIUS);
         while (boulders.length < 36) {
           spawnBoulderAround(player.x, player.y, Math.max(viewW, viewH) * 0.65 + 120, ARENA_SPAWN_RADIUS);
@@ -845,10 +1152,15 @@
           spawnCashAround(player.x, player.y, Math.max(viewW, viewH) * 0.55 + 60, ARENA_SPAWN_RADIUS * 0.9);
         }
 
-        // Keep minimum active cops scaled to wave
-        const targetCops = Math.min(3 + Math.floor((wave - 1) * 1.4), 14);
+        // Keep minimum active cops scaled to 1★–5★ Wanted Heat
+        const targetCops = [3, 5, 7, 10, 13][heatLevel - 1] || 13;
         if (cops.length < targetCops) {
           spawnPoliceCar(true);
+        }
+
+        // Spike strips at 5★ Heat
+        if (heatLevel >= 5 && spikeStrips.length < 4 && Math.random() < 0.04) {
+          spawnSpikeStripAhead();
         }
       }
 
@@ -933,26 +1245,107 @@
         }
       }
 
-      // --- Start / Reset / End ---
+      // --- Start / Reset / End & Garage ---
+      function getSelectedCar() {
+        return CARS.find(c => c.id === records.selectedCar) || CARS[0];
+      }
+
       function updateHullUI() {
-        const pips = hudHull.children;
-        for (let i = 0; i < pips.length; i++) {
-          pips[i].classList.toggle('lost', i >= player.hull);
+        hudHull.innerHTML = '';
+        for (let i = 0; i < player.maxHull; i++) {
+          const pip = document.createElement('div');
+          pip.className = 'hull-pip' + (i >= player.hull ? ' lost' : '');
+          hudHull.appendChild(pip);
         }
+      }
+
+      function updateWantedUI() {
+        hudWanted.textContent = '★'.repeat(heatLevel) + '☆'.repeat(5 - heatLevel);
+        hudWanted.classList.toggle('heat-max', heatLevel >= 5);
       }
 
       function updateStartBests() {
         startBestScore.textContent = records.bestScore.toLocaleString();
         startBestTime.textContent = formatTime(records.bestTime);
+        const bankStr = '$' + records.totalCash.toLocaleString();
+        startBank.textContent = bankStr;
+        overBank.textContent = bankStr;
+        garageBank.textContent = bankStr;
+      }
+
+      function renderGarage() {
+        updateStartBests();
+        garageGrid.innerHTML = '';
+        CARS.forEach(car => {
+          const unlocked = records.unlockedCars.includes(car.id);
+          const selected = records.selectedCar === car.id;
+          const canAfford = records.totalCash >= car.cost;
+
+          const card = document.createElement('div');
+          card.className = 'car-card' + (selected ? ' selected' : '');
+
+          const btnLabel = selected ? 'Selected' : (unlocked ? 'Select' : `Unlock $${car.cost.toLocaleString()}`);
+          const btnClass = selected ? 'car-action-btn is-selected' : (unlocked || canAfford ? 'car-action-btn' : 'car-action-btn locked');
+
+          card.innerHTML = `
+            <div>
+              <div class="car-card-title">
+                <span>${car.name}</span>
+                <span class="car-swatch" style="background:${car.color}"></span>
+              </div>
+              <div class="car-stats">
+                Speed: ${car.speed} • Turn: ${car.turnRate.toFixed(1)}<br/>
+                Armor: ${car.hull} • ${car.desc}
+              </div>
+            </div>
+            <button class="${btnClass}" data-car-id="${car.id}">${btnLabel}</button>
+          `;
+
+          const btn = card.querySelector('button');
+          btn.addEventListener('click', () => {
+            if (selected) return;
+            if (unlocked) {
+              records.selectedCar = car.id;
+              saveRecords();
+              Sound.playCash();
+              renderGarage();
+            } else if (records.totalCash >= car.cost) {
+              records.totalCash -= car.cost;
+              records.unlockedCars.push(car.id);
+              records.selectedCar = car.id;
+              saveRecords();
+              Sound.playWave();
+              renderGarage();
+            }
+          });
+
+          garageGrid.appendChild(card);
+        });
+      }
+
+      function openGarage() {
+        Sound.init();
+        renderGarage();
+        garageOverlay.classList.remove('hidden');
+      }
+
+      function closeGarage() {
+        garageOverlay.classList.add('hidden');
       }
 
       function resetGame() {
+        const car = getSelectedCar();
+        player.carSpec = car;
         player.x = 0;
         player.y = 0;
         player.angle = -Math.PI / 2;
-        player.speed = player.baseSpeed;
-        player.hull = player.maxHull;
+        player.baseSpeed = car.speed;
+        player.speed = car.speed;
+        player.turnRate = car.turnRate;
+        player.maxHull = car.hull;
+        player.hull = car.hull;
         player.invulnTimer = 1.2;
+        player.shieldTimer = 0;
         player.driftAmount = 0;
 
         camera.x = 0;
@@ -963,17 +1356,17 @@
         survivalTime = 0;
         copsWrecked = 0;
         cashCollected = 0;
-        wave = 1;
-        waveTimer = 0;
+        heatLevel = 1;
         combo = 1;
         comboTimer = 0;
 
         populateInitialWorld();
         updateHullUI();
+        updateWantedUI();
         hudScore.textContent = '0';
-        hudWave.textContent = '1';
         hudTime.textContent = '00:00';
         hudComboPill.classList.add('hidden');
+        hudShieldPill.classList.add('hidden');
 
         touchHint.classList.add('visible');
         setTimeout(() => touchHint.classList.remove('visible'), 5000);
@@ -1019,9 +1412,7 @@
           records.bestTime = finalT;
           isNewTime = true;
         }
-        if (isNewScore || isNewTime) {
-          saveRecords();
-        }
+        saveRecords();
 
         finalScore.textContent = finalS.toLocaleString();
         finalTime.textContent = formatTime(finalT);
@@ -1035,7 +1426,7 @@
         gameOverOverlay.classList.remove('hidden');
       }
 
-      function awardPoliceWreck(x, y, reasonText) {
+      function awardPoliceWreck(x, y, reasonText, dropPowerUp = true) {
         copsWrecked++;
         combo = Math.min(12, combo + 1);
         comboTimer = COMBO_DURATION;
@@ -1043,9 +1434,36 @@
         score += pts;
         addFloatingText(x, y - 12, `${reasonText} +${pts}`, combo >= 3 ? '#fb923c' : '#fde047', 17);
         Sound.playExplosion();
+        if (dropPowerUp) maybeDropPowerUp(x, y);
+      }
+
+      function triggerShockwaveBlast() {
+        Sound.playShockwave();
+        camera.shake = 18;
+        shockwaves.push({ x: player.x, y: player.y, radius: 24, maxRadius: 340, life: 0.45, maxLife: 0.45 });
+        addFloatingText(player.x, player.y - 32, 'SHOCKWAVE!', '#fde047', 20);
+
+        for (let i = 0; i < cops.length; i++) {
+          const cop = cops[i];
+          if (!cop.alive) continue;
+          if (Math.hypot(cop.x - player.x, cop.y - player.y) < 340) {
+            cop.alive = false;
+            createExplosion(cop.x, cop.y, 1.15);
+            awardPoliceWreck(cop.x, cop.y, 'BLASTED!', false);
+          }
+        }
+        spikeStrips = spikeStrips.filter(sp => Math.hypot(sp.x - player.x, sp.y - player.y) >= 340);
       }
 
       function damagePlayer() {
+        if (player.shieldTimer > 0) {
+          player.shieldTimer = 0;
+          player.invulnTimer = 0.85;
+          camera.shake = 8;
+          Sound.playHit();
+          addFloatingText(player.x, player.y - 24, 'SHIELDED!', '#38bdf8', 18);
+          return;
+        }
         if (player.invulnTimer > 0) return;
         player.hull--;
         player.invulnTimer = 1.35;
@@ -1065,15 +1483,19 @@
         survivalTime += dt;
         score += dt * 15; // Survival trickle
 
-        // Wave progression every 18 seconds
-        waveTimer += dt;
-        if (waveTimer >= 18) {
-          waveTimer = 0;
-          wave++;
-          hudWave.textContent = String(wave);
+        // 1★ to 5★ Wanted Heat progression based on survival time
+        const nextHeat = survivalTime >= 95 ? 5 : survivalTime >= 65 ? 4 : survivalTime >= 40 ? 3 : survivalTime >= 20 ? 2 : 1;
+        if (nextHeat > heatLevel) {
+          heatLevel = nextHeat;
+          updateWantedUI();
           Sound.playWave();
-          addFloatingText(player.x, player.y - 45, `WAVE ${wave}!`, '#38bdf8', 20);
+          const heatMsg = heatLevel === 3 ? '★★★ SWAT INTERCEPTORS!' : heatLevel === 5 ? '★★★★★ ARMORED + SPIKES!' : `WANTED ${'★'.repeat(heatLevel)}!`;
+          addFloatingText(player.x, player.y - 48, heatMsg, heatLevel >= 5 ? '#ef4444' : '#38bdf8', 19);
           spawnPoliceCar(true);
+        }
+
+        if (player.shieldTimer > 0) {
+          player.shieldTimer = Math.max(0, player.shieldTimer - dt);
         }
 
         // Combo decay
@@ -1179,12 +1601,69 @@
           cb.phase += dt * 4;
           if (Math.hypot(player.x - cb.x, player.y - cb.y) < player.radius + cb.radius + 6) {
             cashCollected++;
+            const bankCash = 50;
+            records.totalCash += bankCash;
+            saveRecords();
             const bonus = 100 * combo;
             score += bonus;
             Sound.playCash();
-            addFloatingText(cb.x, cb.y - 10, `+$${bonus}`, '#4ade80', 16);
+            addFloatingText(cb.x, cb.y - 10, `+$${bankCash} CASH`, '#4ade80', 16);
             cashBundles.splice(i, 1);
           }
+        }
+
+        // Player vs Power-Ups (Energy Shield / Shockwave Blast)
+        for (let i = powerUps.length - 1; i >= 0; i--) {
+          const pu = powerUps[i];
+          pu.phase += dt * 5;
+          pu.life -= dt;
+          if (pu.life <= 0) {
+            powerUps.splice(i, 1);
+            continue;
+          }
+          if (Math.hypot(player.x - pu.x, player.y - pu.y) < player.radius + pu.radius + 6) {
+            if (pu.kind === 'shield') {
+              player.shieldTimer = 8.0;
+              Sound.playShield();
+              addFloatingText(pu.x, pu.y - 14, 'ENERGY SHIELD!', '#38bdf8', 17);
+            } else {
+              triggerShockwaveBlast();
+            }
+            powerUps.splice(i, 1);
+          }
+        }
+
+        // Player vs Spike Strips
+        for (let i = spikeStrips.length - 1; i >= 0; i--) {
+          const sp = spikeStrips[i];
+          sp.life -= dt;
+          if (sp.life <= 0 || Math.hypot(sp.x - player.x, sp.y - player.y) > DESPAWN_RADIUS) {
+            spikeStrips.splice(i, 1);
+            continue;
+          }
+          // Line-segment distance check from player center to spike strip
+          const cos = Math.cos(sp.angle);
+          const sin = Math.sin(sp.angle);
+          const relX = player.x - sp.x;
+          const relY = player.y - sp.y;
+          const proj = clamp(relX * cos + relY * sin, -sp.halfLen, sp.halfLen);
+          const closestX = sp.x + cos * proj;
+          const closestY = sp.y + sin * proj;
+          if (Math.hypot(player.x - closestX, player.y - closestY) < player.radius + 8) {
+            createExplosion(sp.x, sp.y, 0.55);
+            spikeStrips.splice(i, 1);
+            damagePlayer();
+            if (gameState !== STATE.PLAYING) return;
+          }
+        }
+
+        // Update Shockwaves
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.life -= dt;
+          const prog = 1 - clamp(sw.life / sw.maxLife, 0, 1);
+          sw.radius = 24 + (sw.maxRadius - 24) * prog;
+          if (sw.life <= 0) shockwaves.splice(i, 1);
         }
 
         // Update Police Cruisers
@@ -1297,6 +1776,12 @@
           hudComboBar.style.transform = `scaleX(${clamp(comboTimer / COMBO_DURATION, 0, 1)})`;
         } else {
           hudComboPill.classList.add('hidden');
+        }
+        if (player.shieldTimer > 0) {
+          hudShieldPill.classList.remove('hidden');
+          hudShieldTime.textContent = player.shieldTimer.toFixed(1) + 's';
+        } else {
+          hudShieldPill.classList.add('hidden');
         }
       }
 
@@ -1438,59 +1923,148 @@
         ctx.restore();
       }
 
+      function drawPowerUp(pu) {
+        const pulse = 1 + Math.sin(pu.phase) * 0.12;
+        const isShield = pu.kind === 'shield';
+        ctx.save();
+        ctx.translate(pu.x, pu.y);
+
+        ctx.fillStyle = isShield ? 'rgba(56, 189, 248, 0.28)' : 'rgba(251, 191, 36, 0.3)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 21 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.scale(pulse, pulse);
+        ctx.fillStyle = isShield ? '#0284c7' : '#d97706';
+        ctx.strokeStyle = isShield ? '#bae6fd' : '#fef08a';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(isShield ? '🛡' : '⚡', 0, 1);
+
+        ctx.restore();
+      }
+
+      function drawSpikeStrip(sp) {
+        ctx.save();
+        ctx.translate(sp.x, sp.y);
+        ctx.rotate(sp.angle);
+
+        // Shadow
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+        ctx.fillRect(-sp.halfLen + 2, -4, sp.halfLen * 2, 10);
+
+        // Metal bar
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(-sp.halfLen, -4, sp.halfLen * 2, 8);
+
+        // Spikes
+        ctx.fillStyle = '#e2e8f0';
+        for (let sx = -sp.halfLen + 4; sx < sp.halfLen; sx += 9) {
+          ctx.beginPath();
+          ctx.moveTo(sx, -7);
+          ctx.lineTo(sx + 3, 0);
+          ctx.lineTo(sx - 3, 0);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Red hazard end caps
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(-sp.halfLen - 4, -5, 6, 10);
+        ctx.fillRect(sp.halfLen - 2, -5, 6, 10);
+
+        ctx.restore();
+      }
+
       function drawPlayerCar() {
         if (player.invulnTimer > 0 && Math.floor(player.invulnTimer * 16) % 2 === 0) {
-          // Flash during invulnerability
           ctx.globalAlpha = 0.5;
         }
 
+        const spec = player.carSpec || CARS[0];
         ctx.save();
         ctx.translate(player.x, player.y);
+
+        // Energy Shield Bubble
+        if (player.shieldTimer > 0) {
+          const sPulse = 28 + Math.sin(survivalTime * 10) * 2.5;
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+          ctx.strokeStyle = 'rgba(186, 230, 253, 0.85)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, sPulse, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
         ctx.rotate(player.angle);
+
+        const isVan = spec.id === 'van';
+        const isBuggy = spec.id === 'buggy';
+        const w = isVan ? 42 : 38;
+        const h = isVan ? 24 : 21;
 
         // Shadow
         ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
         ctx.beginPath();
-        ctx.roundRect(-18, -9, 38, 22, 6);
+        ctx.roundRect(-w * 0.5 + 1, -h * 0.5 + 2, w, h, 6);
         ctx.fill();
 
         // Tires
         ctx.fillStyle = '#18181b';
-        ctx.fillRect(-14, -12.5, 9, 3.5);
-        ctx.fillRect(-14, 9, 9, 3.5);
-        ctx.fillRect(6, -12.5, 9, 3.5);
-        ctx.fillRect(6, 9, 9, 3.5);
+        ctx.fillRect(-14, -h * 0.5 - 2.5, 9, 3.5);
+        ctx.fillRect(-14, h * 0.5 - 1, 9, 3.5);
+        ctx.fillRect(6, -h * 0.5 - 2.5, 9, 3.5);
+        ctx.fillRect(6, h * 0.5 - 1, 9, 3.5);
 
-        // Sports coupe body
-        ctx.fillStyle = '#ef4444';
-        ctx.strokeStyle = '#7f1d1d';
+        // Body
+        ctx.fillStyle = spec.color;
+        ctx.strokeStyle = '#0f172a';
         ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.roundRect(-19, -10.5, 38, 21, 5);
+        ctx.roundRect(-w * 0.5, -h * 0.5, w, h, isBuggy ? 8 : 5);
         ctx.fill();
         ctx.stroke();
 
-        // Racing stripes
-        ctx.fillStyle = '#fef08a';
-        ctx.fillRect(-18, -3.5, 36, 2.2);
-        ctx.fillRect(-18, 1.3, 36, 2.2);
+        // Stripes / Rollcage
+        ctx.fillStyle = spec.accent;
+        if (isBuggy) {
+          ctx.fillRect(-10, -2, 24, 4);
+        } else {
+          ctx.fillRect(-w * 0.5 + 2, -3.5, w - 4, 2.2);
+          ctx.fillRect(-w * 0.5 + 2, 1.3, w - 4, 2.2);
+        }
 
-        // Cabin / Windshield
+        // Windshield
         ctx.fillStyle = '#1e293b';
         ctx.beginPath();
-        ctx.roundRect(-7, -8, 15, 16, 3);
+        ctx.roundRect(isVan ? 2 : -7, -h * 0.38, isVan ? 13 : 15, h * 0.76, 3);
         ctx.fill();
 
         // Roof
-        ctx.fillStyle = '#dc2626';
+        ctx.fillStyle = spec.roof;
         ctx.beginPath();
-        ctx.roundRect(-6, -6.5, 9, 13, 2);
+        ctx.roundRect(isVan ? -15 : -6, -h * 0.3, isVan ? 18 : 9, h * 0.6, 2);
         ctx.fill();
+
+        // Drift Spec spoiler
+        if (spec.id === 'drift') {
+          ctx.fillStyle = spec.accent;
+          ctx.fillRect(-20, -10.5, 4, 21);
+        }
 
         // Headlights
         ctx.fillStyle = '#fef9c3';
-        ctx.fillRect(17, -8.5, 2.5, 4);
-        ctx.fillRect(17, 4.5, 2.5, 4);
+        ctx.fillRect(w * 0.5 - 2, -h * 0.4, 2.5, 4);
+        ctx.fillRect(w * 0.5 - 2, h * 0.4 - 4, 2.5, 4);
 
         ctx.restore();
         ctx.globalAlpha = 1;
@@ -1501,36 +2075,49 @@
         ctx.translate(cop.x, cop.y);
         ctx.rotate(cop.angle);
 
+        const isArmored = cop.type === 'armored';
+        const isSwat = cop.type === 'swat';
+        const w = isArmored ? 48 : 38;
+        const h = isArmored ? 26 : 21;
+
         // Shadow
         ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
         ctx.beginPath();
-        ctx.roundRect(-18, -9, 38, 22, 5);
+        ctx.roundRect(-w * 0.5 + 1, -h * 0.5 + 2, w, h, 5);
         ctx.fill();
 
         // Tires
         ctx.fillStyle = '#18181b';
-        ctx.fillRect(-14, -12.5, 9, 3.5);
-        ctx.fillRect(-14, 9, 9, 3.5);
-        ctx.fillRect(6, -12.5, 9, 3.5);
-        ctx.fillRect(6, 9, 9, 3.5);
+        ctx.fillRect(-w * 0.36, -h * 0.5 - 2.5, 10, 3.5);
+        ctx.fillRect(-w * 0.36, h * 0.5 - 1, 10, 3.5);
+        ctx.fillRect(w * 0.18, -h * 0.5 - 2.5, 10, 3.5);
+        ctx.fillRect(w * 0.18, h * 0.5 - 1, 10, 3.5);
 
-        // Cruiser body (black & white)
-        ctx.fillStyle = '#0f172a';
-        ctx.strokeStyle = '#020617';
+        // Body
+        ctx.fillStyle = isArmored ? '#334155' : (isSwat ? '#09090b' : '#0f172a');
+        ctx.strokeStyle = isSwat ? '#38bdf8' : '#020617';
         ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.roundRect(-19, -10.5, 38, 21, 4);
+        ctx.roundRect(-w * 0.5, -h * 0.5, w, h, isArmored ? 3 : 4);
         ctx.fill();
         ctx.stroke();
 
-        // White doors/roof section
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(-7, -10, 14, 20);
+        if (!isSwat && !isArmored) {
+          // Standard cruiser white doors
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(-7, -10, 14, 20);
+        } else if (isArmored) {
+          // Armored truck bullbar & roof hatch
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillRect(w * 0.5 - 2, -h * 0.45, 4, h * 0.9);
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(-10, -7, 14, 14);
+        }
 
         // Windshield
         ctx.fillStyle = '#334155';
         ctx.beginPath();
-        ctx.roundRect(-5, -8, 13, 16, 2);
+        ctx.roundRect(isArmored ? 6 : -5, -h * 0.36, isArmored ? 12 : 13, h * 0.72, 2);
         ctx.fill();
 
         // Flashing Red & Blue Lightbar
@@ -1544,7 +2131,7 @@
         ctx.globalCompositeOperation = 'lighter';
         ctx.fillStyle = flashRed ? 'rgba(239, 68, 68, 0.38)' : 'rgba(59, 130, 246, 0.38)';
         ctx.beginPath();
-        ctx.arc(-0.5, flashRed ? -4 : 4, 16, 0, Math.PI * 2);
+        ctx.arc(-0.5, flashRed ? -4 : 4, isArmored ? 20 : 16, 0, Math.PI * 2);
         ctx.fill();
         ctx.globalCompositeOperation = 'source-over';
 
@@ -1650,8 +2237,25 @@
           ctx.fill();
         }
 
+        // Spike strips
+        for (let i = 0; i < spikeStrips.length; i++) drawSpikeStrip(spikeStrips[i]);
+
         // Cash bundles
         for (let i = 0; i < cashBundles.length; i++) drawCashBundle(cashBundles[i]);
+
+        // Power-Ups
+        for (let i = 0; i < powerUps.length; i++) drawPowerUp(powerUps[i]);
+
+        // Shockwave rings
+        for (let i = 0; i < shockwaves.length; i++) {
+          const sw = shockwaves[i];
+          const alpha = clamp(sw.life / sw.maxLife, 0, 1);
+          ctx.strokeStyle = `rgba(253, 224, 71, ${alpha})`;
+          ctx.lineWidth = 6 * alpha + 2;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+          ctx.stroke();
+        }
 
         // Cacti
         for (let i = 0; i < cacti.length; i++) drawCactus(cacti[i]);
@@ -1779,6 +2383,9 @@
       btnResume.addEventListener('click', togglePause);
       btnRestartFromPause.addEventListener('click', startGame);
       btnPause.addEventListener('click', togglePause);
+      btnOpenGarageStart.addEventListener('click', openGarage);
+      btnOpenGarageOver.addEventListener('click', openGarage);
+      btnCloseGarage.addEventListener('click', closeGarage);
 
       btnMute.addEventListener('click', () => {
         Sound.muted = !Sound.muted;

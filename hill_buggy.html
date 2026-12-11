@@ -361,9 +361,192 @@
     }
 
     .controls-hint {
-      margin-top: 14px;
+      margin-top: 12px;
       font-size: 12px;
       color: #94a3b8;
+    }
+
+    .modal {
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .coin-bank-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(234, 179, 8, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.38);
+      color: #fef08a;
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .daily-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .daily-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .daily-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .daily-sub {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .toggle-btn {
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.7);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle-btn.active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: #fde68a;
+      color: #0f172a;
+    }
+
+    .garage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .garage-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+
+    .garage-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .garage-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .garage-lvl {
+      font-size: 11px;
+      color: #38bdf8;
+      font-weight: 800;
+    }
+
+    .garage-desc {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .pips {
+      display: flex;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .pip {
+      height: 5px;
+      flex: 1;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .pip.filled {
+      background: #22c55e;
+    }
+
+    .upgrade-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 10px;
+      min-width: 72px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(135deg, #eab308, #ca8a04);
+      color: #0f172a;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .upgrade-btn:disabled {
+      background: rgba(255, 255, 255, 0.1);
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    .upgrade-btn:not(:disabled):active {
+      transform: scale(0.95);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      border: 1.5px solid rgba(255, 255, 255, 0.2);
+      border-radius: 16px;
+      padding: 13px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.97);
     }
 
     @media (max-width: 520px) {
@@ -450,9 +633,61 @@
       <div class="modal">
         <div class="modal-emoji">🚙</div>
         <h1>Hill Buggy</h1>
-        <p class="modal-subtitle">
-          Climb endless procedural hills, collect red fuel cans before your tank runs dry, and balance your buggy in mid-air so you don't flip onto your roof!
+        <p class="modal-subtitle" style="margin-bottom: 12px;">
+          Climb procedural hills, pull +10 flip stunts, and grab fuel cans before your tank runs dry!
         </p>
+
+        <div class="coin-bank-pill">
+          <div class="coin-dot" style="width:14px;height:14px;"></div>
+          <span>Coins: <strong id="bank-coins">0</strong></span>
+        </div>
+
+        <div class="daily-toggle-row">
+          <div class="daily-info">
+            <span class="daily-title">📅 Daily Challenge</span>
+            <span class="daily-sub" id="daily-seed-label">Seeded hills for today</span>
+          </div>
+          <button class="toggle-btn" id="daily-toggle-btn" type="button" aria-pressed="false">OFF</button>
+        </div>
+
+        <div class="garage-list" id="garage-list">
+          <div class="garage-item">
+            <div class="garage-meta">
+              <div class="garage-name-row">
+                <span>⚡ Engine</span>
+                <span class="garage-lvl" id="lvl-engine">Lv. 1/5</span>
+              </div>
+              <div class="garage-desc">Top speed &amp; hill climb</div>
+              <div class="pips" id="pips-engine"></div>
+            </div>
+            <button class="upgrade-btn" id="upg-engine" type="button">50</button>
+          </div>
+
+          <div class="garage-item">
+            <div class="garage-meta">
+              <div class="garage-name-row">
+                <span>🔩 Suspension</span>
+                <span class="garage-lvl" id="lvl-suspension">Lv. 1/5</span>
+              </div>
+              <div class="garage-desc">Air tilt &amp; soft landings</div>
+              <div class="pips" id="pips-suspension"></div>
+            </div>
+            <button class="upgrade-btn" id="upg-suspension" type="button">50</button>
+          </div>
+
+          <div class="garage-item">
+            <div class="garage-meta">
+              <div class="garage-name-row">
+                <span>⛽ Fuel Tank</span>
+                <span class="garage-lvl" id="lvl-fuel">Lv. 1/5</span>
+              </div>
+              <div class="garage-desc">Slower fuel drain</div>
+              <div class="pips" id="pips-fuel"></div>
+            </div>
+            <button class="upgrade-btn" id="upg-fuel" type="button">50</button>
+          </div>
+        </div>
+
         <button class="btn-primary" id="start-btn" type="button">START DRIVING</button>
         <div class="controls-hint">
           Touch Pedals or <strong>◀ / ▶ Arrow Keys</strong>
@@ -481,7 +716,10 @@
             <div class="num" id="go-score">0</div>
           </div>
         </div>
-        <button class="btn-primary" id="restart-btn" type="button">PLAY AGAIN</button>
+        <div class="btn-row">
+          <button class="btn-secondary" id="garage-btn" type="button">GARAGE</button>
+          <button class="btn-primary" id="restart-btn" type="button" style="flex: 1.5;">PLAY AGAIN</button>
+        </div>
         <div class="controls-hint">Press <strong>Space</strong> or <strong>Enter</strong> to retry</div>
       </div>
     </div>
@@ -511,6 +749,7 @@
       const startBtn = document.getElementById('start-btn');
       const gameoverOverlay = document.getElementById('gameover-overlay');
       const restartBtn = document.getElementById('restart-btn');
+      const garageBtn = document.getElementById('garage-btn');
       const goEmoji = document.getElementById('go-emoji');
       const goTitle = document.getElementById('go-title');
       const goReason = document.getElementById('go-reason');
@@ -519,23 +758,109 @@
       const goScore = document.getElementById('go-score');
       const newBestBadge = document.getElementById('new-best-badge');
 
-      // --- LocalStorage Best Distance ---
+      const bankCoinsEl = document.getElementById('bank-coins');
+      const dailyToggleBtn = document.getElementById('daily-toggle-btn');
+      const dailySeedLabel = document.getElementById('daily-seed-label');
+      const upgBtns = {
+        engine: document.getElementById('upg-engine'),
+        suspension: document.getElementById('upg-suspension'),
+        fuel: document.getElementById('upg-fuel')
+      };
+      const lvlEls = {
+        engine: document.getElementById('lvl-engine'),
+        suspension: document.getElementById('lvl-suspension'),
+        fuel: document.getElementById('lvl-fuel')
+      };
+      const pipEls = {
+        engine: document.getElementById('pips-engine'),
+        suspension: document.getElementById('pips-suspension'),
+        fuel: document.getElementById('pips-fuel')
+      };
+
+      // --- LocalStorage Persistence ---
       const STORAGE_KEY = 'hill_buggy_best_distance_v1';
-      function loadBestDistance() {
+      const COINS_KEY = 'hill_buggy_coins_v1';
+      const UPGRADES_KEY = 'hill_buggy_upgrades_v1';
+      const TODAY_STR = new Date().toDateString();
+      const DAILY_BEST_KEY = 'hill_buggy_daily_best_' + TODAY_STR;
+
+      function loadInt(key, fallback) {
         try {
-          const val = parseInt(localStorage.getItem(STORAGE_KEY), 10);
-          return Number.isFinite(val) && val > 0 ? val : 0;
+          const val = parseInt(localStorage.getItem(key), 10);
+          return Number.isFinite(val) && val >= 0 ? val : fallback;
         } catch (e) {
-          return 0;
+          return fallback;
         }
+      }
+      function saveVal(key, val) {
+        try {
+          localStorage.setItem(key, String(val));
+        } catch (e) {}
+      }
+      function loadBestDistance() {
+        return loadInt(STORAGE_KEY, 0);
       }
       function saveBestDistance(dist) {
+        saveVal(STORAGE_KEY, dist);
+      }
+      function loadUpgrades() {
+        const defaults = { engine: 1, suspension: 1, fuel: 1 };
         try {
-          localStorage.setItem(STORAGE_KEY, String(dist));
+          const raw = JSON.parse(localStorage.getItem(UPGRADES_KEY));
+          if (!raw || typeof raw !== 'object') return defaults;
+          return {
+            engine: Math.min(5, Math.max(1, parseInt(raw.engine, 10) || 1)),
+            suspension: Math.min(5, Math.max(1, parseInt(raw.suspension, 10) || 1)),
+            fuel: Math.min(5, Math.max(1, parseInt(raw.fuel, 10) || 1))
+          };
         } catch (e) {
-          // Ignore storage errors in restricted environments
+          return defaults;
         }
       }
+      function saveUpgrades(upgs) {
+        saveVal(UPGRADES_KEY, JSON.stringify(upgs));
+      }
+
+      const UPGRADE_COSTS = [0, 50, 120, 220, 350]; // Cost to upgrade from Lv 1->2, 2->3, 3->4, 4->5
+      let totalCoins = loadInt(COINS_KEY, 0);
+      let upgrades = loadUpgrades();
+      let isDailyMode = false;
+      let dailyBestDistance = loadInt(DAILY_BEST_KEY, 0);
+
+      // --- Seeded RNG for Daily Challenge ---
+      function hashString(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const dailySeedVal = hashString(TODAY_STR);
+      let dailyTerrainParams = null;
+      (function initDailyParams() {
+        const rng = mulberry32(dailySeedVal);
+        dailyTerrainParams = {
+          p1: rng() * Math.PI * 2,
+          p2: rng() * Math.PI * 2,
+          p3: rng() * Math.PI * 2,
+          p4: rng() * Math.PI * 2,
+          f1: 0.0024 + rng() * 0.001,
+          f2: 0.0062 + rng() * 0.0022,
+          f3: 0.0135 + rng() * 0.004
+        };
+      })();
+      let pickupRng = Math.random;
 
       // --- Web Audio Synthesizer (No external audio files) ---
       const Sound = {
@@ -611,6 +936,24 @@
           gain.connect(this.ctx.destination);
           osc.start(now);
           osc.stop(now + 0.19);
+        },
+
+        playStunt() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.05);
+            gain.gain.setValueAtTime(0.11, now + i * 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.22);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + i * 0.05);
+            osc.stop(now + i * 0.05 + 0.23);
+          });
         },
 
         playFuel() {
@@ -774,6 +1117,14 @@
         }
         const ramp = Math.min(1, Math.max(0, (x - 160) / 700));
         const difficulty = 1 + Math.min(0.85, x / 18000);
+        if (isDailyMode && dailyTerrainParams) {
+          const dp = dailyTerrainParams;
+          const h1 = Math.sin(x * dp.f1 + dp.p1) * 98 * difficulty;
+          const h2 = Math.sin(x * dp.f2 + dp.p2) * 46 * difficulty;
+          const h3 = Math.sin(x * dp.f3 + dp.p3) * 18;
+          const h4 = Math.sin(x * 0.0011 + dp.p4) * 68;
+          return 420 + (h1 + h2 + h3 + h4) * ramp;
+        }
         const h1 = Math.sin(x * 0.0028) * 95 * difficulty;
         const h2 = Math.sin(x * 0.0072 + 1.1) * 44 * difficulty;
         const h3 = Math.sin(x * 0.0155 + 2.4) * 16;
@@ -795,6 +1146,7 @@
       let fuel = 100;
       let emptyFuelTimer = 0;
       let roofHitTimer = 0;
+      let airRotation = 0;
       let rafId = null;
       let lastTime = 0;
 
@@ -853,6 +1205,8 @@
         fuel = 100;
         emptyFuelTimer = 0;
         roofHitTimer = 0;
+        airRotation = 0;
+        pickupRng = isDailyMode ? mulberry32(dailySeedVal ^ 0x9e3779b9) : Math.random;
 
         pickups = [];
         particles = [];
@@ -872,8 +1226,8 @@
         const horizon = buggy.x + viewW * 2.2;
         while (nextSpawnX < horizon) {
           // Spawn a cluster of 3 to 5 coins following the hill contour
-          const count = 3 + Math.floor(Math.random() * 3);
-          const arcLift = Math.random() < 0.35 ? 34 : 0;
+          const count = 3 + Math.floor(pickupRng() * 3);
+          const arcLift = pickupRng() < 0.35 ? 34 : 0;
           for (let i = 0; i < count; i++) {
             const cx = nextSpawnX + i * 54;
             const cy = terrainY(cx) - 28 - (arcLift > 0 ? Math.sin((i / (count - 1)) * Math.PI) * arcLift : 0);
@@ -882,10 +1236,10 @@
               y: cy,
               type: 'coin',
               collected: false,
-              bobPhase: Math.random() * Math.PI * 2
+              bobPhase: pickupRng() * Math.PI * 2
             });
           }
-          nextSpawnX += 340 + Math.random() * 260;
+          nextSpawnX += 340 + pickupRng() * 260;
         }
 
         while (nextFuelX < horizon) {
@@ -896,10 +1250,10 @@
             y: fy,
             type: 'fuel',
             collected: false,
-            bobPhase: Math.random() * Math.PI * 2
+            bobPhase: pickupRng() * Math.PI * 2
           });
           // Fuel cans spaced reliably so skilled driving reaches them
-          nextFuelX += 780 + Math.random() * 260;
+          nextFuelX += 780 + pickupRng() * 260;
         }
 
         // Prune far-behind pickups
@@ -957,13 +1311,20 @@
         cam.shake = 14;
 
         let isNewBest = false;
-        if (distanceMeters > bestDistance) {
+        if (isDailyMode) {
+          if (distanceMeters > dailyBestDistance) {
+            dailyBestDistance = distanceMeters;
+            saveVal(DAILY_BEST_KEY, dailyBestDistance);
+            isNewBest = true;
+          }
+        } else if (distanceMeters > bestDistance) {
           bestDistance = distanceMeters;
           saveBestDistance(bestDistance);
           isNewBest = true;
         }
 
         updateHUD();
+        renderGarageUI();
 
         if (reasonType === 'fuel') {
           goEmoji.textContent = '⛽';
@@ -975,12 +1336,78 @@
           goReason.textContent = 'You landed upside down on your roof.';
         }
 
+        const activeBest = isDailyMode ? dailyBestDistance : bestDistance;
         goDist.textContent = distanceMeters + ' m';
-        goBest.textContent = bestDistance + ' m';
+        goBest.textContent = activeBest + ' m';
         goScore.textContent = String(score);
         newBestBadge.classList.toggle('hidden', !isNewBest);
         gameoverOverlay.classList.remove('hidden');
       }
+
+      function renderGarageUI() {
+        bankCoinsEl.textContent = String(totalCoins);
+        dailySeedLabel.textContent = isDailyMode ? ('Seed: ' + TODAY_STR) : 'Standard endless hills';
+        dailyToggleBtn.textContent = isDailyMode ? 'ON' : 'OFF';
+        dailyToggleBtn.classList.toggle('active', isDailyMode);
+        dailyToggleBtn.setAttribute('aria-pressed', String(isDailyMode));
+
+        ['engine', 'suspension', 'fuel'].forEach((stat) => {
+          const lvl = upgrades[stat];
+          lvlEls[stat].textContent = 'Lv. ' + lvl + '/5';
+
+          const pipsContainer = pipEls[stat];
+          pipsContainer.innerHTML = '';
+          for (let i = 1; i <= 5; i++) {
+            const pip = document.createElement('span');
+            pip.className = 'pip' + (i <= lvl ? ' filled' : '');
+            pipsContainer.appendChild(pip);
+          }
+
+          const btn = upgBtns[stat];
+          if (lvl >= 5) {
+            btn.textContent = 'MAX';
+            btn.disabled = true;
+          } else {
+            const cost = UPGRADE_COSTS[lvl];
+            btn.textContent = '🪙 ' + cost;
+            btn.disabled = totalCoins < cost;
+          }
+        });
+      }
+
+      ['engine', 'suspension', 'fuel'].forEach((stat) => {
+        upgBtns[stat].addEventListener('click', () => {
+          Sound.init();
+          const lvl = upgrades[stat];
+          if (lvl >= 5) return;
+          const cost = UPGRADE_COSTS[lvl];
+          if (totalCoins < cost) return;
+          totalCoins -= cost;
+          upgrades[stat] = lvl + 1;
+          saveVal(COINS_KEY, totalCoins);
+          saveUpgrades(upgrades);
+          Sound.playFuel();
+          renderGarageUI();
+        });
+      });
+
+      dailyToggleBtn.addEventListener('click', () => {
+        Sound.init();
+        isDailyMode = !isDailyMode;
+        resetGame();
+        renderGarageUI();
+        render();
+      });
+
+      garageBtn.addEventListener('click', () => {
+        Sound.init();
+        gameState = 'start';
+        gameoverOverlay.classList.add('hidden');
+        startOverlay.classList.remove('hidden');
+        resetGame();
+        renderGarageUI();
+        render();
+      });
 
       startBtn.addEventListener('click', startGame);
       restartBtn.addEventListener('click', startGame);
@@ -991,21 +1418,25 @@
         fuelPct.textContent = f + '%';
         fuelPill.classList.toggle('fuel-low', f > 0 && f <= 25 && gameState === 'playing');
         distVal.textContent = distanceMeters + ' m';
-        bestVal.textContent = bestDistance + ' m';
+        bestVal.textContent = (isDailyMode ? dailyBestDistance : bestDistance) + ' m';
         scoreVal.textContent = String(score);
       }
 
       // --- Physics Step ---
       function stepPhysics(dt) {
-        const subSteps = 4;
+        const subSteps = 6;
         const sdt = dt / subSteps;
 
+        const engLvl = upgrades.engine - 1;
+        const suspLvl = upgrades.suspension - 1;
+        const fuelLvl = upgrades.fuel - 1;
+
         const gravity = 860;
-        const springK = 260;
-        const damperC = 22;
-        const engineForce = 640;
-        const brakeForce = 560;
-        const maxForwardSpeed = 760;
+        const springK = 235 - suspLvl * 8;
+        const damperC = 20 + suspLvl * 2.5;
+        const engineForce = 640 + engLvl * 55;
+        const brakeForce = 560 + engLvl * 35;
+        const maxForwardSpeed = 740 + engLvl * 55;
         const maxReverseSpeed = -340;
 
         for (let s = 0; s < subSteps; s++) {
@@ -1071,9 +1502,15 @@
               const vmx = buggy.vx - buggy.angularVel * ry;
               const vmy = buggy.vy + buggy.angularVel * rx;
 
-              // Relative velocity along chassis down/normal
+              // Relative velocity along chassis down/normal (clamped to prevent explosive rebound on hard landings)
               const vAlongNormal = vmx * nx + vmy * ny;
-              const springForce = Math.max(0, compression * springK - vAlongNormal * damperC);
+              const dampingTerm = Math.max(-1000, Math.min(1600, -vAlongNormal * damperC));
+              const springForce = Math.min(4200, Math.max(0, compression * springK + dampingTerm));
+
+              // Soften bottom-out impacts at higher suspension levels
+              if (suspLen <= buggy.minSuspLen + 0.5 && buggy.vy > 0) {
+                buggy.vy *= (0.92 - suspLvl * 0.03);
+              }
 
               const fnx = nx * springForce;
               const fny = ny * springForce;
@@ -1119,9 +1556,33 @@
             }
           }
 
+          // Track airborne flip stunts
+          if (groundedCount === 0) {
+            airRotation += buggy.angularVel * sdt;
+            if (airRotation <= -Math.PI * 1.72) {
+              airRotation += Math.PI * 2;
+              score += 10;
+              totalCoins += 10;
+              saveVal(COINS_KEY, totalCoins);
+              Sound.playStunt();
+              addParticles(buggy.x, buggy.y, '#38bdf8', 16, 1.2);
+              addPopup(buggy.x, buggy.y - 38, 'BACKFLIP! +10', '#38bdf8');
+            } else if (airRotation >= Math.PI * 1.72) {
+              airRotation -= Math.PI * 2;
+              score += 10;
+              totalCoins += 10;
+              saveVal(COINS_KEY, totalCoins);
+              Sound.playStunt();
+              addParticles(buggy.x, buggy.y, '#f472b6', 16, 1.2);
+              addPopup(buggy.x, buggy.y - 38, 'FRONTFLIP! +10', '#f472b6');
+            }
+          } else {
+            airRotation = 0;
+          }
+
           // Air control & subtle ground wheelie torque
           if (fuel > 0) {
-            const airTorque = groundedCount === 0 ? 11.5 : 3.2;
+            const airTorque = groundedCount === 0 ? (11.0 + suspLvl * 1.1) : 3.0;
             if (input.gas) {
               totalTorque += airTorque; // Tilt forward (clockwise)
             }
@@ -1211,9 +1672,10 @@
         }
         distanceMeters = Math.max(0, Math.floor((maxWorldX - 120) / 18));
 
-        // Fuel consumption
-        const baseDrain = 2.6;
-        const pedalDrain = (input.gas || input.brake) ? 2.1 : 0;
+        // Fuel consumption (reduced by Fuel Tank upgrade)
+        const fuelMult = Math.max(0.48, 1 - fuelLvl * 0.12);
+        const baseDrain = 2.6 * fuelMult;
+        const pedalDrain = ((input.gas || input.brake) ? 2.1 : 0) * fuelMult;
         fuel = Math.max(0, fuel - (baseDrain + pedalDrain) * dt);
 
         if (fuel <= 0) {
@@ -1243,10 +1705,12 @@
               addParticles(p.x, p.y, '#ef4444', 14, 1.1);
               addPopup(p.x, p.y - 20, '+FUEL!', '#4ade80');
             } else {
-              score += 25;
+              score += 1;
+              totalCoins += 1;
+              saveVal(COINS_KEY, totalCoins);
               Sound.playCoin();
               addParticles(p.x, p.y, '#facc15', 10, 0.9);
-              addPopup(p.x, p.y - 18, '+25', '#fde047');
+              addPopup(p.x, p.y - 18, '+1', '#fde047');
             }
           }
         }
@@ -1627,6 +2091,7 @@
       window.onload = function () {
         resizeCanvas();
         resetGame();
+        renderGarageUI();
         if (rafId) cancelAnimationFrame(rafId);
         lastTime = 0;
         rafId = requestAnimationFrame(loop);

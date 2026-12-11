@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Helix Jump</title><meta name="description" content="Drag left or right to rotate the tower and drop a bouncing ball through safe gaps without hitting red hazard zones." /><meta name="emoji" content="🌀" /><meta name="category" content="Arcade" />
   <style>
-    /* Reset & Fullscreen Layout */
     *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
@@ -44,7 +43,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: max(18px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+      padding: max(16px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
       z-index: 10;
     }
 
@@ -62,7 +61,7 @@
     }
 
     .score-value {
-      font-size: clamp(2.2rem, 5vw, 3.2rem);
+      font-size: clamp(2.1rem, 5vw, 3.1rem);
       font-weight: 900;
       color: #ffffff;
       line-height: 1;
@@ -71,7 +70,7 @@
     }
 
     .best-score {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -82,7 +81,45 @@
     .hud-right {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .gem-badge {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 999px;
+      padding: 7px 14px;
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .gem-badge:hover {
+      background: rgba(255, 255, 255, 0.24);
+      transform: scale(1.04);
+    }
+
+    .gem-icon {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      background: linear-gradient(135deg, #f472b6, #38bdf8);
+      transform: rotate(45deg);
+      border-radius: 2px;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
+      flex-shrink: 0;
     }
 
     .floor-badge {
@@ -91,9 +128,9 @@
       -webkit-backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 999px;
-      padding: 8px 16px;
+      padding: 7px 14px;
       color: #ffffff;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 800;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -102,8 +139,8 @@
 
     .mute-btn {
       pointer-events: auto;
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.18);
       background: rgba(255, 255, 255, 0.12);
@@ -123,21 +160,23 @@
       transform: scale(1.06);
     }
 
-    .mute-btn:active {
-      transform: scale(0.94);
-    }
-
-    /* Level Progress & Streak Container */
+    /* Level Progress & Fireball Combo Container */
     .hud-center-top {
       position: fixed;
-      top: max(22px, env(safe-area-inset-top));
+      top: max(68px, calc(env(safe-area-inset-top) + 52px));
       left: 50%;
       transform: translateX(-50%);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       pointer-events: none;
+    }
+
+    @media (min-width: 680px) {
+      .hud-center-top {
+        top: max(20px, env(safe-area-inset-top));
+      }
     }
 
     .progress-track {
@@ -147,13 +186,13 @@
     }
 
     .level-dot {
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
       color: #fff;
       background: rgba(255, 255, 255, 0.16);
@@ -168,7 +207,7 @@
     }
 
     .progress-bar-bg {
-      width: clamp(90px, 20vw, 150px);
+      width: clamp(95px, 22vw, 155px);
       height: 10px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.14);
@@ -184,7 +223,6 @@
       transition: width 0.18s ease-out;
     }
 
-    /* Fireball Combo Pill */
     .streak-pill {
       opacity: 0;
       transform: translateY(-6px) scale(0.9);
@@ -209,7 +247,7 @@
     .streak-pill.fireball {
       background: linear-gradient(135deg, #ff512f, #f09819);
       border-color: #fff3b0;
-      box-shadow: 0 0 22px rgba(255, 115, 0, 0.75);
+      box-shadow: 0 0 22px rgba(255, 115, 0, 0.78);
       animation: pulseFire 0.45s infinite alternate;
     }
 
@@ -221,31 +259,58 @@
     /* Interactive Start Hint */
     .start-hint {
       align-self: center;
-      margin-bottom: 6vh;
+      margin-bottom: 4vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       opacity: 1;
       transition: opacity 0.35s ease;
     }
 
     .start-hint.hidden {
       opacity: 0;
+      pointer-events: none;
+    }
+
+    .shop-trigger-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(168, 85, 247, 0.26));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .shop-trigger-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(56, 189, 248, 0.38);
     }
 
     .swipe-pill {
       display: flex;
       align-items: center;
-      gap: 14px;
-      padding: 12px 24px;
+      gap: 12px;
+      padding: 11px 22px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15, 23, 42, 0.68);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       color: #ffffff;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       font-weight: 700;
       letter-spacing: 0.05em;
       text-transform: uppercase;
@@ -262,11 +327,11 @@
       50% { transform: translateX(5px); }
     }
 
-    /* Modal Overlays (Game Over / Level Complete Banner) */
+    /* Modal Overlays (Game Over & Trail Shop) */
     .overlay-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(8, 12, 26, 0.68);
+      background: rgba(8, 12, 26, 0.72);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       display: flex;
@@ -276,7 +341,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.28s ease;
-      padding: 20px;
+      padding: 18px;
     }
 
     .overlay-backdrop.active {
@@ -286,16 +351,18 @@
 
     .modal-card {
       width: 100%;
-      max-width: 360px;
-      background: linear-gradient(165deg, rgba(30, 41, 69, 0.94), rgba(15, 23, 42, 0.96));
+      max-width: 390px;
+      background: linear-gradient(165deg, rgba(30, 41, 69, 0.96), rgba(15, 23, 42, 0.98));
       border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 28px;
-      padding: 32px 26px;
+      padding: 24px 20px;
       text-align: center;
       color: #ffffff;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
       transform: translateY(18px) scale(0.95);
       transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 92vh;
+      overflow-y: auto;
     }
 
     .overlay-backdrop.active .modal-card {
@@ -309,36 +376,36 @@
       background: rgba(255, 59, 92, 0.2);
       border: 1px solid rgba(255, 59, 92, 0.45);
       color: #ff6b84;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 800;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
     }
 
     .modal-title {
-      font-size: 2rem;
+      font-size: 1.8rem;
       font-weight: 900;
       letter-spacing: -0.02em;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
     }
 
     .stats-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 24px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 14px;
     }
 
     .stat-box {
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 18px;
-      padding: 14px 10px;
+      border-radius: 16px;
+      padding: 11px 6px;
     }
 
     .stat-label {
-      font-size: 0.72rem;
+      font-size: 0.66rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -347,7 +414,7 @@
     }
 
     .stat-num {
-      font-size: 1.6rem;
+      font-size: 1.3rem;
       font-weight: 900;
       color: #ffffff;
     }
@@ -356,14 +423,101 @@
       color: #38bdf8;
     }
 
+    .stat-num.gem-num {
+      color: #f472b6;
+    }
+
+    /* Floor Milestones Section */
+    .milestones-section {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .milestones-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.69rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.65);
+      margin-bottom: 9px;
+      padding: 0 4px;
+    }
+
+    .milestones-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .milestone-card {
+      border-radius: 14px;
+      padding: 10px 6px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      opacity: 0.42;
+      filter: grayscale(0.85);
+      transition: all 0.25s ease;
+    }
+
+    .milestone-card.unlocked {
+      opacity: 1;
+      filter: none;
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.3);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .medal-disc {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.84rem;
+      font-weight: 900;
+    }
+
+    .medal-bronze { background: linear-gradient(135deg, #f59e0b, #b45309); color: #ffffff; }
+    .medal-silver { background: linear-gradient(135deg, #f1f5f9, #94a3b8); color: #0f172a; }
+    .medal-gold   { background: linear-gradient(135deg, #fde047, #eab308); color: #0f172a; }
+
+    .milestone-name {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .milestone-req {
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
     .primary-btn {
       width: 100%;
-      padding: 16px 24px;
+      padding: 15px 22px;
       border: none;
       border-radius: 16px;
       background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
       color: #071124;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 900;
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -381,7 +535,143 @@
       transform: translateY(1px) scale(0.98);
     }
 
-    /* Floating Level Complete Toast */
+    .secondary-btn {
+      width: 100%;
+      padding: 13px 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.09);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .secondary-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+
+    /* Trail Shop Grid */
+    .shop-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .shop-gem-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(244, 114, 182, 0.18);
+      border: 1px solid rgba(244, 114, 182, 0.4);
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: #f9a8d4;
+    }
+
+    .trail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .trail-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 13px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .trail-card:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .trail-card.equipped {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.22);
+    }
+
+    .trail-preview {
+      height: 34px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      background: rgba(9, 14, 28, 0.72);
+    }
+
+    .trail-ribbon {
+      height: 10px;
+      flex: 1;
+      border-radius: 999px;
+      opacity: 0.9;
+    }
+
+    .trail-orb {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      margin-left: -6px;
+      box-shadow: 0 0 12px currentColor;
+    }
+
+    .trail-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .trail-action-btn {
+      width: 100%;
+      padding: 8px 8px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .trail-action-btn.equip {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .trail-action-btn.equipped-state {
+      background: #38bdf8;
+      color: #071124;
+    }
+
+    .trail-action-btn.buy {
+      background: linear-gradient(135deg, #f472b6, #a855f7);
+      color: #ffffff;
+    }
+
+    .trail-action-btn.locked {
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.45);
+      cursor: not-allowed;
+    }
+
+    /* Floating Stage Clear Toast */
     .level-toast {
       position: fixed;
       top: 26%;
@@ -421,6 +711,10 @@
       </div>
 
       <div class="hud-right">
+        <button id="hudGemBtn" class="gem-badge" aria-label="Open Trail Shop" title="Open Trail Shop">
+          <span class="gem-icon"></span>
+          <span id="gemDisplay">0</span>
+        </button>
         <div id="floorDisplay" class="floor-badge">FLOOR 1</div>
         <button id="muteBtn" class="mute-btn" aria-label="Toggle Sound" title="Toggle Sound">
           <svg id="soundOnIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -445,10 +739,14 @@
         </div>
         <div id="nextLevelDot" class="level-dot">2</div>
       </div>
-      <div id="streakPill" class="streak-pill">COMBO x2</div>
+      <div id="streakPill" class="streak-pill">🔥 FIREBALL 2X</div>
     </div>
 
     <div id="startHint" class="start-hint">
+      <button id="openShopStartBtn" class="shop-trigger-btn">
+        <span class="gem-icon"></span>
+        <span>Trail Shop &amp; Themes</span>
+      </button>
       <div class="swipe-pill">
         <span class="swipe-arrow">◀</span>
         <span>Drag or Arrow Keys to Rotate</span>
@@ -457,7 +755,7 @@
     </div>
   </div>
 
-  <!-- Level Up Floating Toast -->
+  <!-- Stage Clear Floating Toast -->
   <div id="levelToast" class="level-toast">STAGE CLEAR!</div>
 
   <!-- Game Over Overlay -->
@@ -474,8 +772,56 @@
           <div class="stat-label">Best</div>
           <div id="finalBest" class="stat-num highlight">0</div>
         </div>
+        <div class="stat-box">
+          <div class="stat-label">Gems</div>
+          <div id="finalGems" class="stat-num gem-num">0</div>
+        </div>
       </div>
-      <button id="restartBtn" class="primary-btn">Play Again</button>
+
+      <!-- Floor Milestones -->
+      <div class="milestones-section">
+        <div class="milestones-header">
+          <span>Floor Milestones</span>
+          <span id="maxFloorLabel">Best Floor: 1</span>
+        </div>
+        <div class="milestones-grid">
+          <div id="milestoneBronze" class="milestone-card">
+            <div class="medal-disc medal-bronze">B</div>
+            <div class="milestone-name">Bronze</div>
+            <div class="milestone-req">Floor 10</div>
+          </div>
+          <div id="milestoneSilver" class="milestone-card">
+            <div class="medal-disc medal-silver">S</div>
+            <div class="milestone-name">Silver</div>
+            <div class="milestone-req">Floor 25</div>
+          </div>
+          <div id="milestoneGold" class="milestone-card">
+            <div class="medal-disc medal-gold">G</div>
+            <div class="milestone-name">Gold</div>
+            <div class="milestone-req">Floor 50</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="restartBtn" class="primary-btn">Play Again</button>
+        <button id="openShopGameOverBtn" class="secondary-btn">Trail Shop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trail Shop Modal -->
+  <div id="shopOverlay" class="overlay-backdrop">
+    <div class="modal-card">
+      <div class="shop-header-bar">
+        <div class="modal-title" style="margin-bottom:0; font-size:1.5rem;">TRAIL SHOP</div>
+        <div class="shop-gem-pill">
+          <span class="gem-icon"></span>
+          <span id="shopGemCount">0</span>
+        </div>
+      </div>
+      <div id="trailGrid" class="trail-grid"></div>
+      <button id="closeShopBtn" class="primary-btn">Done</button>
     </div>
   </div>
 
@@ -541,7 +887,6 @@
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
 
-          // Pitch escalates cleanly with consecutive drops
           const baseFreq = Math.min(340 + streak * 85, 1100);
           osc.type = streak >= 3 ? 'triangle' : 'sine';
           osc.frequency.setValueAtTime(baseFreq, now);
@@ -562,8 +907,6 @@
           if (!this.ctx) return;
 
           const now = this.ctx.currentTime;
-
-          // Sub-bass punch
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = 'sawtooth';
@@ -578,8 +921,7 @@
           osc.start(now);
           osc.stop(now + 0.31);
 
-          // Crisp shatter noise burst
-          const bufferSize = this.ctx.sampleRate * 0.22;
+          const bufferSize = Math.floor(this.ctx.sampleRate * 0.22);
           const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
           const data = buffer.getChannelData(0);
           for (let i = 0; i < bufferSize; i++) {
@@ -607,7 +949,7 @@
           this.init();
           if (!this.ctx) return;
 
-          const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+          const notes = [523.25, 659.25, 783.99, 1046.50];
           notes.forEach((freq, idx) => {
             const start = this.ctx.currentTime + idx * 0.065;
             const osc = this.ctx.createOscillator();
@@ -647,13 +989,88 @@
           osc.start(now);
           osc.stop(now + 0.4);
         }
+
+        playGemPickup() {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          [880, 1318.5].forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.055);
+            gain.gain.setValueAtTime(0.18, now + i * 0.055);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.16);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + i * 0.055);
+            osc.stop(now + i * 0.055 + 0.17);
+          });
+        }
       }
 
       const sound = new SoundEngine();
 
       // =========================================================================
-      // 2. COLOR PALETTES & THEME DEFINITIONS
+      // 2. COLOR PALETTES & TRAIL THEMES
       // =========================================================================
+      const TRAIL_THEMES = [
+        {
+          id: 'plasma',
+          name: 'Plasma',
+          cost: 0,
+          ballCore: '#ffffff',
+          ballColor: '#38bdf8',
+          ballShade: '#0284c7',
+          glowColor: 'rgba(56, 189, 248, 0.52)',
+          trailStops: ['#38bdf8', '#818cf8'],
+          splatColor: '#38bdf8',
+          cssGradient: 'linear-gradient(90deg, rgba(129,140,248,0.2), #38bdf8)',
+          rainbow: false
+        },
+        {
+          id: 'magma',
+          name: 'Magma',
+          cost: 15,
+          ballCore: '#fef08a',
+          ballColor: '#f97316',
+          ballShade: '#b91c1c',
+          glowColor: 'rgba(249, 115, 22, 0.55)',
+          trailStops: ['#fb923c', '#ef4444'],
+          splatColor: '#f97316',
+          cssGradient: 'linear-gradient(90deg, rgba(239,68,68,0.2), #f97316)',
+          rainbow: false
+        },
+        {
+          id: 'toxic',
+          name: 'Toxic Slime',
+          cost: 30,
+          ballCore: '#ecfccb',
+          ballColor: '#84cc16',
+          ballShade: '#15803d',
+          glowColor: 'rgba(132, 204, 22, 0.55)',
+          trailStops: ['#a3e635', '#22c55e'],
+          splatColor: '#84cc16',
+          cssGradient: 'linear-gradient(90deg, rgba(34,197,94,0.2), #a3e635)',
+          rainbow: false
+        },
+        {
+          id: 'rainbow',
+          name: 'Rainbow',
+          cost: 50,
+          ballCore: '#ffffff',
+          ballColor: '#f472b6',
+          ballShade: '#8b5cf6',
+          glowColor: 'rgba(244, 114, 182, 0.55)',
+          trailStops: ['#f43f5e', '#eab308', '#22c55e', '#38bdf8', '#a855f7'],
+          splatColor: '#e879f9',
+          cssGradient: 'linear-gradient(90deg, #f43f5e, #eab308, #22c55e, #38bdf8, #a855f7)',
+          rainbow: true
+        }
+      ];
+
       const STAGE_THEMES = [
         {
           bgTop: '#0d152c',
@@ -662,11 +1079,7 @@
           pillarMid: '#233457',
           pillarDark: '#141f38',
           safeTop: '#22d3ee',
-          safeSide: '#0891b2',
-          safeGlow: 'rgba(34, 211, 238, 0.35)',
-          ballColor: '#fde047',
-          ballCore: '#ffffff',
-          splatColor: '#fde047'
+          safeSide: '#0891b2'
         },
         {
           bgTop: '#16112e',
@@ -675,11 +1088,7 @@
           pillarMid: '#372663',
           pillarDark: '#1f153b',
           safeTop: '#a78bfa',
-          safeSide: '#7c3aed',
-          safeGlow: 'rgba(167, 139, 250, 0.35)',
-          ballColor: '#34d399',
-          ballCore: '#ffffff',
-          splatColor: '#34d399'
+          safeSide: '#7c3aed'
         },
         {
           bgTop: '#0b1f24',
@@ -688,11 +1097,7 @@
           pillarMid: '#204950',
           pillarDark: '#112a2f',
           safeTop: '#34d399',
-          safeSide: '#059669',
-          safeGlow: 'rgba(52, 211, 153, 0.35)',
-          ballColor: '#fbbf24',
-          ballCore: '#ffffff',
-          splatColor: '#fbbf24'
+          safeSide: '#059669'
         },
         {
           bgTop: '#1e1326',
@@ -701,11 +1106,7 @@
           pillarMid: '#482554',
           pillarDark: '#291330',
           safeTop: '#f472b6',
-          safeSide: '#db2777',
-          safeGlow: 'rgba(244, 114, 182, 0.35)',
-          ballColor: '#38bdf8',
-          ballCore: '#ffffff',
-          splatColor: '#38bdf8'
+          safeSide: '#db2777'
         },
         {
           bgTop: '#111827',
@@ -714,11 +1115,7 @@
           pillarMid: '#374151',
           pillarDark: '#1f2937',
           safeTop: '#60a5fa',
-          safeSide: '#2563eb',
-          safeGlow: 'rgba(96, 165, 250, 0.35)',
-          ballColor: '#facc15',
-          ballCore: '#ffffff',
-          splatColor: '#facc15'
+          safeSide: '#2563eb'
         }
       ];
 
@@ -737,16 +1134,15 @@
       let height = window.innerHeight;
       let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      // Responsive layout geometry computed on resize
       const geom = {
         centerX: 0,
         pillarRadius: 54,
         ringOuterRadius: 162,
         ringThickness: 22,
-        perspectiveY: 0.36, // Vertical foreshortening of ellipses
+        perspectiveY: 0.36,
         floorSpacing: 155,
         ballRadius: 15,
-        ballOrbitRadius: 108 // Distance from tower center where ball bounces
+        ballOrbitRadius: 108
       };
 
       function resizeCanvas() {
@@ -775,10 +1171,11 @@
       resizeCanvas();
 
       // =========================================================================
-      // 4. DOM REFERENCES & STORAGE
+      // 4. DOM REFERENCES & LOCALSTORAGE PROGRESSION
       // =========================================================================
       const scoreDisplay = document.getElementById('scoreDisplay');
       const bestDisplay = document.getElementById('bestDisplay');
+      const gemDisplay = document.getElementById('gemDisplay');
       const floorDisplay = document.getElementById('floorDisplay');
       const currLevelDot = document.getElementById('currLevelDot');
       const nextLevelDot = document.getElementById('nextLevelDot');
@@ -789,17 +1186,64 @@
       const gameOverOverlay = document.getElementById('gameOverOverlay');
       const finalScoreEl = document.getElementById('finalScore');
       const finalBestEl = document.getElementById('finalBest');
+      const finalGemsEl = document.getElementById('finalGems');
+      const maxFloorLabel = document.getElementById('maxFloorLabel');
+      const milestoneBronze = document.getElementById('milestoneBronze');
+      const milestoneSilver = document.getElementById('milestoneSilver');
+      const milestoneGold = document.getElementById('milestoneGold');
       const restartBtn = document.getElementById('restartBtn');
+      const hudGemBtn = document.getElementById('hudGemBtn');
+      const openShopStartBtn = document.getElementById('openShopStartBtn');
+      const openShopGameOverBtn = document.getElementById('openShopGameOverBtn');
+      const shopOverlay = document.getElementById('shopOverlay');
+      const shopGemCount = document.getElementById('shopGemCount');
+      const trailGrid = document.getElementById('trailGrid');
+      const closeShopBtn = document.getElementById('closeShopBtn');
       const muteBtn = document.getElementById('muteBtn');
       const soundOnIcon = document.getElementById('soundOnIcon');
       const soundOffIcon = document.getElementById('soundOffIcon');
 
       const STORAGE_KEY = 'helixJumpBestScore';
+      const META_STORAGE_KEY = 'helixJumpProgressionV1';
+
       let bestScore = 0;
+      let progression = {
+        gems: 0,
+        maxFloor: 1,
+        unlockedTrails: ['plasma'],
+        equippedTrail: 'plasma'
+      };
+
       try {
         bestScore = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10) || 0;
-      } catch (e) {
-        bestScore = 0;
+        const savedMeta = JSON.parse(localStorage.getItem(META_STORAGE_KEY) || 'null');
+        if (savedMeta && typeof savedMeta === 'object') {
+          progression.gems = Number(savedMeta.gems) || 0;
+          progression.maxFloor = Math.max(1, Number(savedMeta.maxFloor) || 1);
+          if (Array.isArray(savedMeta.unlockedTrails) && savedMeta.unlockedTrails.length > 0) {
+            progression.unlockedTrails = savedMeta.unlockedTrails;
+          }
+          if (savedMeta.equippedTrail) {
+            progression.equippedTrail = savedMeta.equippedTrail;
+          }
+        }
+      } catch (e) {}
+
+      function saveProgression() {
+        try {
+          localStorage.setItem(META_STORAGE_KEY, JSON.stringify(progression));
+        } catch (e) {}
+        gemDisplay.textContent = progression.gems;
+        shopGemCount.textContent = progression.gems;
+      }
+
+      function getEquippedTrailTheme() {
+        return TRAIL_THEMES.find(t => t.id === progression.equippedTrail) || TRAIL_THEMES[0];
+      }
+
+      function getFireballMultiplier(streak) {
+        if (streak < 3) return 1;
+        return Math.min(2 + (streak - 3), 6);
       }
 
       function saveBestScore(val) {
@@ -812,6 +1256,92 @@
         bestDisplay.textContent = `BEST ${bestScore}`;
       }
 
+      // Trail Shop UI
+      function renderTrailShop() {
+        shopGemCount.textContent = progression.gems;
+        trailGrid.innerHTML = '';
+
+        TRAIL_THEMES.forEach((trail) => {
+          const isUnlocked = progression.unlockedTrails.includes(trail.id);
+          const isEquipped = progression.equippedTrail === trail.id;
+          const canAfford = progression.gems >= trail.cost;
+
+          const card = document.createElement('div');
+          card.className = `trail-card${isEquipped ? ' equipped' : ''}`;
+
+          let btnClass = 'trail-action-btn ';
+          let btnText = '';
+          if (isEquipped) {
+            btnClass += 'equipped-state';
+            btnText = 'Equipped';
+          } else if (isUnlocked) {
+            btnClass += 'equip';
+            btnText = 'Equip';
+          } else if (canAfford) {
+            btnClass += 'buy';
+            btnText = `Unlock (${trail.cost} 💎)`;
+          } else {
+            btnClass += 'locked';
+            btnText = `${trail.cost} 💎`;
+          }
+
+          card.innerHTML = `
+            <div class="trail-preview">
+              <div class="trail-ribbon" style="background: ${trail.cssGradient};"></div>
+              <div class="trail-orb" style="background: ${trail.ballColor}; color: ${trail.ballColor};"></div>
+            </div>
+            <div class="trail-name">${trail.name}</div>
+            <button type="button" class="${btnClass}">${btnText}</button>
+          `;
+
+          card.addEventListener('click', () => {
+            sound.init();
+            if (isUnlocked) {
+              progression.equippedTrail = trail.id;
+              saveProgression();
+              sound.playBounce();
+              renderTrailShop();
+            } else if (canAfford) {
+              progression.gems -= trail.cost;
+              progression.unlockedTrails.push(trail.id);
+              progression.equippedTrail = trail.id;
+              saveProgression();
+              sound.playStageClear();
+              renderTrailShop();
+            }
+          });
+
+          trailGrid.appendChild(card);
+        });
+      }
+
+      function openTrailShop() {
+        sound.init();
+        renderTrailShop();
+        shopOverlay.classList.add('active');
+      }
+
+      function closeTrailShop() {
+        shopOverlay.classList.remove('active');
+      }
+
+      hudGemBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.status !== 'playing') openTrailShop();
+      });
+      openShopStartBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openTrailShop();
+      });
+      openShopGameOverBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openTrailShop();
+      });
+      closeShopBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeTrailShop();
+      });
+
       muteBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         const isMuted = sound.toggleMute();
@@ -823,14 +1353,13 @@
       // 5. GAME STATE & TOWER GENERATION
       // =========================================================================
       const TWO_PI = Math.PI * 2;
-      const FRONT_ANGLE = Math.PI * 0.5; // +Y in screen projection is front-facing!
+      const FRONT_ANGLE = Math.PI * 0.5;
 
       function normalizeAngle(a) {
         a = a % TWO_PI;
         return a < 0 ? a + TWO_PI : a;
       }
 
-      // Check if an angle (in local platform coordinates) falls inside [start, end]
       function isAngleInArc(angle, start, end) {
         angle = normalizeAngle(angle);
         start = normalizeAngle(start);
@@ -855,6 +1384,7 @@
         shakeTime: 0,
         shakeIntensity: 0,
         hasInteracted: false,
+        timeElapsed: 0,
         platforms: [],
         shards: [],
         particles: [],
@@ -864,24 +1394,25 @@
           vy: 0,
           streak: 0,
           fireball: false,
+          multiplier: 1,
           squashX: 1,
           squashY: 1,
           trail: []
         }
       };
 
-      // Generate a ring platform with 12 discrete 30-degree sectors for crisp geometry & fairness
       function createPlatform(floorIndex, stageNum, isTopSafe, isFinish) {
         const y = floorIndex * geom.floorSpacing;
-        const segments = []; // Each: { start, end, type: 'safe' | 'hazard' | 'finish' }
+        const segments = [];
+        const gems = [];
 
         if (isFinish) {
-          // Solid emerald finish ring
-          segments.push({ start: 0, end: TWO_PI - 0.0001, type: 'finish' });
+          segments.push({ start: 0, end: TWO_PI - 0.0001, type: 'finish', movingSpeed: 0 });
           return {
             index: floorIndex,
             y,
             segments,
+            gems,
             passed: false,
             shattered: false,
             isFinish: true,
@@ -894,14 +1425,12 @@
         const sectorArc = TWO_PI / totalSectors;
         const sectorTypes = new Array(totalSectors).fill('safe');
 
-        // Determine number of open gap sectors (2 to 4 adjacent sectors)
         const gapCount = stageNum === 1 ? 3 : (Math.random() < 0.65 ? 3 : 2);
         let gapStart;
 
         if (isTopSafe) {
-          // Ensure the starting platform has a safe landing pad directly under the ball (FRONT_ANGLE)
-          // FRONT_ANGLE is PI/2 -> sector 3 (PI/2 to 2PI/3). Place gap on the opposite/side!
-          gapStart = 7;
+          // Ensure landing pad directly under front ball (sector 3) while gap is visible nearby
+          gapStart = 6;
         } else {
           gapStart = Math.floor(Math.random() * totalSectors);
         }
@@ -910,7 +1439,16 @@
           sectorTypes[(gapStart + g) % totalSectors] = 'gap';
         }
 
-        // Add red hazard zones based on stage progression
+        // Spawn collectible gems inside open gaps (~35% chance per floor)
+        if (!isTopSafe && Math.random() < 0.35) {
+          const midGapSector = (gapStart + Math.floor(gapCount / 2)) % totalSectors;
+          gems.push({
+            localAngle: (midGapSector + 0.5) * sectorArc,
+            collected: false
+          });
+        }
+
+        // Add red hazard segments
         if (!isTopSafe) {
           const maxHazards = Math.min(1 + Math.floor(stageNum * 0.75), 5);
           const hazardCount = Math.min(maxHazards, totalSectors - gapCount - 3);
@@ -921,7 +1459,6 @@
             attempts++;
             const idx = Math.floor(Math.random() * totalSectors);
             if (sectorTypes[idx] === 'safe') {
-              // Keep at least 2 contiguous safe sectors somewhere so every floor is fair
               sectorTypes[idx] = 'hazard';
               const safeRemaining = sectorTypes.filter(t => t === 'safe').length;
               if (safeRemaining < 3) {
@@ -933,7 +1470,7 @@
           }
         }
 
-        // Merge contiguous sectors of the same non-gap type into clean arcs
+        // Merge contiguous sectors
         let i = 0;
         while (i < totalSectors) {
           const type = sectorTypes[i];
@@ -945,10 +1482,20 @@
           while (j + 1 < totalSectors && sectorTypes[j + 1] === type) {
             j++;
           }
+
+          // After Floor 10 (index >= 9), some red hazard segments rotate slowly
+          let movingSpeed = 0;
+          if (type === 'hazard' && floorIndex >= 9 && Math.random() < 0.65) {
+            const dir = Math.random() < 0.5 ? 1 : -1;
+            const speedMag = 0.45 + Math.min(stageNum * 0.08, 0.55);
+            movingSpeed = dir * speedMag;
+          }
+
           segments.push({
             start: i * sectorArc,
             end: (j + 1) * sectorArc,
-            type
+            type,
+            movingSpeed
           });
           i = j + 1;
         }
@@ -957,10 +1504,11 @@
           index: floorIndex,
           y,
           segments,
+          gems,
           passed: false,
           shattered: false,
           isFinish: false,
-          splats: [], // { localAngle, radius, color }
+          splats: [],
           pulse: 0
         };
       }
@@ -975,7 +1523,6 @@
           const isTop = f === 0;
           state.platforms.push(createPlatform(globalIdx, stageNum, isTop, false));
         }
-        // Finish platform at bottom of stage
         state.platforms.push(createPlatform(startFloorIndex + floorsCount, stageNum, false, true));
       }
 
@@ -998,6 +1545,7 @@
         state.ball.vy = 0;
         state.ball.streak = 0;
         state.ball.fireball = false;
+        state.ball.multiplier = 1;
         state.ball.squashX = 1;
         state.ball.squashY = 1;
         state.ball.trail = [];
@@ -1005,9 +1553,11 @@
         state.cameraY = state.ball.y - height * 0.28;
 
         gameOverOverlay.classList.remove('active');
+        shopOverlay.classList.remove('active');
         if (!state.hasInteracted) {
           startHint.classList.remove('hidden');
         }
+        saveProgression();
         updateHUD();
       }
 
@@ -1022,7 +1572,14 @@
       function updateHUD() {
         scoreDisplay.textContent = state.score;
         saveBestScore(state.score);
-        floorDisplay.textContent = `FLOOR ${state.totalFloorsCleared + 1}`;
+        gemDisplay.textContent = progression.gems;
+        const currentFloor = state.totalFloorsCleared + 1;
+        floorDisplay.textContent = `FLOOR ${currentFloor}`;
+
+        if (currentFloor > progression.maxFloor) {
+          progression.maxFloor = currentFloor;
+          saveProgression();
+        }
 
         currLevelDot.textContent = state.stage;
         nextLevelDot.textContent = state.stage + 1;
@@ -1032,15 +1589,23 @@
         levelProgressFill.style.width = `${Math.round(stageProgress * 100)}%`;
 
         if (state.ball.fireball) {
-          streakPill.textContent = `🔥 FIREBALL x${state.ball.streak}`;
+          streakPill.textContent = `🔥 FIREBALL ${state.ball.multiplier}x`;
           streakPill.classList.add('visible', 'fireball');
         } else if (state.ball.streak >= 2) {
-          streakPill.textContent = `COMBO x${state.ball.streak}`;
+          streakPill.textContent = `STREAK ${state.ball.streak}/3`;
           streakPill.classList.add('visible');
           streakPill.classList.remove('fireball');
         } else {
           streakPill.classList.remove('visible', 'fireball');
         }
+      }
+
+      function updateGameOverMilestones() {
+        const bestFloor = progression.maxFloor;
+        maxFloorLabel.textContent = `Best Floor: ${bestFloor}`;
+        milestoneBronze.classList.toggle('unlocked', bestFloor >= 10);
+        milestoneSilver.classList.toggle('unlocked', bestFloor >= 25);
+        milestoneGold.classList.toggle('unlocked', bestFloor >= 50);
       }
 
       function triggerShake(intensity, duration) {
@@ -1084,8 +1649,8 @@
         platform.passed = true;
 
         platform.segments.forEach((seg) => {
-          // Break each segment into 2-3 flying 3D-ish ring shards
-          const span = seg.end - seg.start;
+          let span = seg.end - seg.start;
+          if (span < 0) span += TWO_PI;
           const subCount = Math.max(1, Math.round(span / (Math.PI / 3)));
           const subArc = span / subCount;
 
@@ -1106,8 +1671,6 @@
               radialOffset: 0,
               radialVel: radialOut,
               spin: (Math.random() - 0.5) * 3.5,
-              tilt: 0,
-              tiltVel: (Math.random() - 0.5) * 4,
               topColor: topCol,
               sideColor: sideCol,
               life: 0.85,
@@ -1126,6 +1689,7 @@
       const keysDown = { left: false, right: false };
 
       function markInteracted() {
+        if (shopOverlay.classList.contains('active')) return;
         if (!state.hasInteracted) {
           state.hasInteracted = true;
           startHint.classList.add('hidden');
@@ -1136,7 +1700,7 @@
       }
 
       canvas.addEventListener('pointerdown', (e) => {
-        if (state.status === 'gameover') return;
+        if (state.status === 'gameover' || shopOverlay.classList.contains('active')) return;
         sound.init();
         markInteracted();
         isDragging = true;
@@ -1145,11 +1709,10 @@
       });
 
       canvas.addEventListener('pointermove', (e) => {
-        if (!isDragging || state.status === 'gameover') return;
+        if (!isDragging || state.status === 'gameover' || shopOverlay.classList.contains('active')) return;
         const dx = e.clientX - lastPointerX;
         lastPointerX = e.clientX;
 
-        // Responsive rotation sensitivity scaled to screen width
         const sensitivity = 5.4 / Math.max(320, width);
         const deltaAngle = dx * sensitivity;
         state.towerAngle = normalizeAngle(state.towerAngle + deltaAngle);
@@ -1169,6 +1732,10 @@
       canvas.addEventListener('pointercancel', endDrag);
 
       window.addEventListener('keydown', (e) => {
+        if (shopOverlay.classList.contains('active')) {
+          if (e.code === 'Escape') closeTrailShop();
+          return;
+        }
         if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
           keysDown.left = true;
           if (state.status !== 'gameover') {
@@ -1203,28 +1770,42 @@
       }
 
       function updatePhysics(dt) {
+        state.timeElapsed += dt;
         const theme = getCurrentTheme();
+        const trailTheme = getEquippedTrailTheme();
 
-        // Keyboard rotation
         const keySpeed = 4.3;
-        if (keysDown.left && !keysDown.right) {
-          state.towerAngle = normalizeAngle(state.towerAngle - keySpeed * dt);
-          state.towerAngularVelocity = -keySpeed;
-        } else if (keysDown.right && !keysDown.left) {
-          state.towerAngle = normalizeAngle(state.towerAngle + keySpeed * dt);
-          state.towerAngularVelocity = keySpeed;
-        } else if (!isDragging) {
-          // Smooth inertia decay after swipe
-          state.towerAngle = normalizeAngle(state.towerAngle + state.towerAngularVelocity * dt);
-          state.towerAngularVelocity *= Math.pow(0.0015, dt);
+        if (!shopOverlay.classList.contains('active')) {
+          if (keysDown.left && !keysDown.right) {
+            state.towerAngle = normalizeAngle(state.towerAngle - keySpeed * dt);
+            state.towerAngularVelocity = -keySpeed;
+          } else if (keysDown.right && !keysDown.left) {
+            state.towerAngle = normalizeAngle(state.towerAngle + keySpeed * dt);
+            state.towerAngularVelocity = keySpeed;
+          } else if (!isDragging) {
+            state.towerAngle = normalizeAngle(state.towerAngle + state.towerAngularVelocity * dt);
+            state.towerAngularVelocity *= Math.pow(0.0015, dt);
+          }
         }
 
-        // Screen shake decay
+        // Rotate moving hazard segments independently after Floor 10
+        for (let i = 0; i < state.platforms.length; i++) {
+          const plat = state.platforms[i];
+          if (plat.shattered) continue;
+          for (let s = 0; s < plat.segments.length; s++) {
+            const seg = plat.segments[s];
+            if (seg.movingSpeed !== 0) {
+              const span = seg.end >= seg.start ? seg.end - seg.start : (TWO_PI - seg.start + seg.end);
+              seg.start = normalizeAngle(seg.start + seg.movingSpeed * dt);
+              seg.end = normalizeAngle(seg.start + span);
+            }
+          }
+        }
+
         if (state.shakeTime > 0) {
           state.shakeTime = Math.max(0, state.shakeTime - dt);
         }
 
-        // Update particles
         for (let i = state.particles.length - 1; i >= 0; i--) {
           const p = state.particles[i];
           p.vy += p.gravity * dt;
@@ -1234,7 +1815,6 @@
           if (p.life <= 0) state.particles.splice(i, 1);
         }
 
-        // Update shattered platform shards
         for (let i = state.shards.length - 1; i >= 0; i--) {
           const s = state.shards[i];
           s.vy += 1250 * dt;
@@ -1242,12 +1822,10 @@
           s.radialOffset += s.radialVel * dt;
           s.worldStart += s.spin * dt;
           s.worldEnd += s.spin * dt;
-          s.tilt += s.tiltVel * dt;
           s.life -= dt;
           if (s.life <= 0) state.shards.splice(i, 1);
         }
 
-        // Update floating score popups
         for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
           const ft = state.floatingTexts[i];
           ft.y += ft.vy * dt;
@@ -1255,7 +1833,6 @@
           if (ft.life <= 0) state.floatingTexts.splice(i, 1);
         }
 
-        // Update platform pulse animations
         for (let i = 0; i < state.platforms.length; i++) {
           if (state.platforms[i].pulse > 0) {
             state.platforms[i].pulse = Math.max(0, state.platforms[i].pulse - dt * 4);
@@ -1264,29 +1841,25 @@
 
         if (state.status === 'gameover') return;
 
-        // Ball vertical integration
         const ball = state.ball;
         const prevBottom = ball.y + geom.ballRadius;
 
         ball.vy = Math.min(MAX_FALL_SPEED, ball.vy + GRAVITY * dt);
         ball.y += ball.vy * dt;
 
-        // Recover squash & stretch smoothly
         ball.squashX += (1 - ball.squashX) * Math.min(1, dt * 16);
         ball.squashY += (1 - ball.squashY) * Math.min(1, dt * 16);
 
-        // Record ball trail
-        const ballScreenY = ball.y - state.cameraY;
         ball.trail.unshift({
           x: geom.centerX,
           y: ball.y,
           fireball: ball.fireball,
-          radius: geom.ballRadius
+          radius: geom.ballRadius,
+          hue: (state.timeElapsed * 240) % 360
         });
-        if (ball.trail.length > 14) ball.trail.pop();
+        if (ball.trail.length > 16) ball.trail.pop();
 
-        // Spawn ambient embers in Fireball Mode
-        if (ball.fireball && Math.random() < 0.75) {
+        if (ball.fireball && Math.random() < 0.78) {
           state.particles.push({
             x: geom.centerX + (Math.random() - 0.5) * geom.ballRadius * 1.4,
             y: ball.y - state.cameraY,
@@ -1298,138 +1871,184 @@
             maxLife: 0.28,
             gravity: -100
           });
+        } else if (!ball.fireball && Math.random() < 0.28) {
+          const pCol = trailTheme.rainbow
+            ? `hsl(${Math.floor((state.timeElapsed * 260) % 360)}, 92%, 62%)`
+            : trailTheme.ballColor;
+          state.particles.push({
+            x: geom.centerX + (Math.random() - 0.5) * geom.ballRadius * 0.9,
+            y: ball.y - state.cameraY,
+            vx: (Math.random() - 0.5) * 35,
+            vy: -40 - Math.random() * 50,
+            radius: 2 + Math.random() * 2.5,
+            color: pCol,
+            life: 0.25,
+            maxLife: 0.25,
+            gravity: 60
+          });
         }
 
         const currBottom = ball.y + geom.ballRadius;
+        const localContactAngle = normalizeAngle(FRONT_ANGLE - state.towerAngle);
+
+        // Check collectible gem pickups
+        for (let i = 0; i < state.platforms.length; i++) {
+          const plat = state.platforms[i];
+          if (plat.shattered || !plat.gems || plat.gems.length === 0) continue;
+          const gemY = plat.y - geom.ringThickness * 0.65;
+          if (Math.abs(ball.y - gemY) < geom.ballRadius * 2.1) {
+            for (let g = 0; g < plat.gems.length; g++) {
+              const gem = plat.gems[g];
+              if (gem.collected) continue;
+              if (isAngleInArc(localContactAngle, gem.localAngle - 0.34, gem.localAngle + 0.34)) {
+                gem.collected = true;
+                progression.gems += 1;
+                state.score += 50 * ball.multiplier;
+                saveProgression();
+                sound.playGemPickup();
+                spawnBounceParticles(geom.centerX, gemY - state.cameraY, '#f472b6', 14);
+                spawnFloatingText('+1 💎', geom.centerX - 42, gemY - state.cameraY - 12, '#f472b6');
+                updateHUD();
+              }
+            }
+          }
+        }
 
         // Check platform crossings and collisions when falling downward
         if (ball.vy > 0) {
-          // Ball sits at FRONT_ANGLE (+PI/2) in world space.
-          // Local platform angle underneath the ball = FRONT_ANGLE - towerAngle
-          const localContactAngle = normalizeAngle(FRONT_ANGLE - state.towerAngle);
-
           for (let i = 0; i < state.platforms.length; i++) {
             const plat = state.platforms[i];
             if (plat.shattered) continue;
 
-            // Did the bottom of the ball cross the top surface of this platform?
             if (prevBottom <= plat.y + 4 && currBottom >= plat.y) {
-              // Determine what segment (if any) is beneath the ball
               let hitSegment = null;
               for (let s = 0; s < plat.segments.length; s++) {
                 const seg = plat.segments[s];
                 if (isAngleInArc(localContactAngle, seg.start, seg.end)) {
-                  hitSegment = seg;
-                  break;
+                  if (!hitSegment || seg.type === 'hazard') {
+                    hitSegment = seg;
+                  }
                 }
               }
 
               if (!hitSegment) {
-                // Ball dropped cleanly through an open gap!
+                // Clean pass through open gap
                 if (!plat.passed) {
                   plat.passed = true;
                   state.totalFloorsCleared++;
                   ball.streak++;
+                  ball.multiplier = getFireballMultiplier(ball.streak);
 
-                  const pointsEarned = 10 * ball.streak * state.stage;
+                  const pointsEarned = 10 * ball.multiplier * state.stage;
                   state.score += pointsEarned;
                   sound.playPass(ball.streak);
-
-                  // Shatter passed ring behind the ball for satisfying feedback
                   shatterPlatform(plat, theme);
-                  spawnFloatingText(`+${pointsEarned}`, geom.centerX + 48, plat.y - state.cameraY, '#ffffff');
 
-                  if (ball.streak >= 3 && !ball.fireball) {
+                  const wasFireball = ball.fireball;
+                  if (ball.streak >= 3) {
                     ball.fireball = true;
-                    spawnFloatingText('FIREBALL!', geom.centerX, plat.y - state.cameraY - 26, '#ff9e00');
+                  }
+
+                  const label = ball.fireball
+                    ? `+${pointsEarned} (${ball.multiplier}x)`
+                    : `+${pointsEarned}`;
+                  spawnFloatingText(label, geom.centerX + 54, plat.y - state.cameraY, ball.fireball ? '#ffb703' : '#ffffff');
+
+                  if (ball.streak === 3 && !wasFireball) {
+                    spawnFloatingText('🔥 FIREBALL 2x!', geom.centerX, plat.y - state.cameraY - 28, '#ff9e00');
+                  } else if (ball.streak > 3) {
+                    spawnFloatingText(`🔥 ${ball.multiplier}x MULTIPLIER!`, geom.centerX, plat.y - state.cameraY - 28, '#ff9e00');
                   }
                   updateHUD();
                 }
               } else {
-                // Ball impacted a solid platform surface!
                 ball.y = plat.y - geom.ballRadius;
                 const impactScreenY = plat.y - state.cameraY;
 
                 if (hitSegment.type === 'finish') {
-                  // Stage Complete! Advance seamlessly into next stage
                   sound.playStageClear();
                   plat.passed = true;
                   shatterPlatform(plat, theme);
 
-                  const bonus = 100 * state.stage;
+                  const bonus = 100 * state.stage * ball.multiplier;
                   state.score += bonus;
                   state.stage++;
                   ball.vy = BOUNCE_VELOCITY * 1.12;
                   ball.streak = 0;
                   ball.fireball = false;
+                  ball.multiplier = 1;
                   ball.squashX = 1.38;
                   ball.squashY = 0.65;
 
                   spawnBounceParticles(geom.centerX, impactScreenY, '#34d399', 26);
                   spawnFloatingText(`STAGE ${state.stage}! +${bonus}`, geom.centerX, impactScreenY - 30, '#34d399');
 
-                  // Show brief toast
                   levelToast.textContent = `STAGE ${state.stage}`;
                   levelToast.classList.add('show');
                   setTimeout(() => levelToast.classList.remove('show'), 1350);
 
-                  // Build next stage immediately below current finish line
                   buildStage(state.stage, plat.index + 1);
                   updateHUD();
                   break;
                 } else if (ball.fireball) {
-                  // FIREBALL SMASH! Destroys any platform (even red hazards) on impact
+                  // Fireball Mode smashes through any platform regardless of red hazard zones
                   sound.playFireballSmash();
                   shatterPlatform(plat, theme);
-                  triggerShake(11, 0.24);
+                  triggerShake(12, 0.26);
 
-                  const smashBonus = 25 * state.stage;
+                  const smashBonus = 25 * ball.multiplier * state.stage;
                   state.score += smashBonus;
                   state.totalFloorsCleared++;
 
                   ball.vy = BOUNCE_VELOCITY;
                   ball.fireball = false;
                   ball.streak = 0;
-                  ball.squashX = 1.45;
-                  ball.squashY = 0.6;
+                  ball.multiplier = 1;
+                  ball.squashX = 1.48;
+                  ball.squashY = 0.58;
 
-                  spawnBounceParticles(geom.centerX, impactScreenY, '#ff7b00', 28);
-                  spawnFloatingText(`SMASH! +${smashBonus}`, geom.centerX, impactScreenY - 24, '#ffb703');
+                  spawnBounceParticles(geom.centerX, impactScreenY, '#ff7b00', 30);
+                  spawnFloatingText(`🔥 SMASH! +${smashBonus}`, geom.centerX, impactScreenY - 26, '#ffb703');
                   updateHUD();
                   break;
                 } else if (hitSegment.type === 'hazard') {
-                  // GAME OVER on red hazard hit
                   state.status = 'gameover';
                   sound.playGameOver();
                   triggerShake(14, 0.32);
                   spawnBounceParticles(geom.centerX, impactScreenY, HAZARD_TOP, 34);
                   saveBestScore(state.score);
+                  saveProgression();
+                  updateGameOverMilestones();
 
                   finalScoreEl.textContent = state.score;
                   finalBestEl.textContent = bestScore;
+                  finalGemsEl.textContent = progression.gems;
                   setTimeout(() => {
                     gameOverOverlay.classList.add('active');
                   }, 260);
                   break;
                 } else {
-                  // Safe platform bounce
                   sound.playBounce();
                   ball.vy = BOUNCE_VELOCITY;
                   ball.streak = 0;
                   ball.fireball = false;
+                  ball.multiplier = 1;
                   ball.squashX = 1.34;
                   ball.squashY = 0.68;
                   plat.pulse = 1;
 
-                  // Add paint splat decal onto the platform at the impact angle
+                  const activeSplatColor = trailTheme.rainbow
+                    ? `hsl(${Math.floor((state.timeElapsed * 240) % 360)}, 90%, 60%)`
+                    : trailTheme.splatColor;
+
                   plat.splats.push({
                     localAngle: localContactAngle,
                     radius: geom.ballRadius * (0.95 + Math.random() * 0.35),
-                    color: theme.splatColor
+                    color: activeSplatColor
                   });
                   if (plat.splats.length > 14) plat.splats.shift();
 
-                  spawnBounceParticles(geom.centerX, impactScreenY, theme.ballColor, 12);
+                  spawnBounceParticles(geom.centerX, impactScreenY, activeSplatColor, 12);
                   updateHUD();
                   break;
                 }
@@ -1438,13 +2057,11 @@
           }
         }
 
-        // Smooth downward camera follow (ratchets downward so camera never jitter-bounces up)
         const desiredCamY = ball.y - height * 0.32;
         if (desiredCamY > state.cameraY) {
           state.cameraY += (desiredCamY - state.cameraY) * Math.min(1, dt * 11);
         }
 
-        // Prune far-above platforms for memory cleanliness
         while (state.platforms.length > 0 && state.platforms[0].y < state.cameraY - geom.floorSpacing * 3) {
           state.platforms.shift();
         }
@@ -1453,10 +2070,7 @@
       // =========================================================================
       // 9. PSEUDO-3D RENDERER (Painter's Algorithm Depth Sorting)
       // =========================================================================
-
-      // Helper: Draw a 3D extruded ring sector between world angles [a0, a1]
-      function drawRingSector(cx, cy, innerR, outerR, thickness, pY, a0, a1, topColor, sideColor, splats, towerAngle) {
-        // Normalize arc span cleanly
+      function drawRingSector(cx, cy, innerR, outerR, thickness, pY, a0, a1, topColor, sideColor, splats, towerAngle, isMovingHazard = false) {
         let span = a1 - a0;
         if (span < 0) span += TWO_PI;
         if (span <= 0.001) return;
@@ -1464,14 +2078,13 @@
         const steps = Math.max(6, Math.ceil(span / 0.14));
         const stepAngle = span / steps;
 
-        // 1. Extruded outer vertical wall (visible where sin(angle) > 0, i.e., front half)
+        // 1. Extruded outer and inner cylindrical walls
         ctx.fillStyle = sideColor;
         for (let i = 0; i < steps; i++) {
           const ang1 = a0 + i * stepAngle;
           const ang2 = ang1 + stepAngle;
           const mid = (ang1 + ang2) * 0.5;
 
-          // Only draw outer cylindrical skirt on front-facing arcs
           if (Math.sin(mid) > -0.15) {
             const x1 = cx + Math.cos(ang1) * outerR;
             const y1 = cy + Math.sin(ang1) * outerR * pY;
@@ -1487,7 +2100,6 @@
             ctx.fill();
           }
 
-          // Inner wall is visible when facing toward the viewer (sin(mid) < 0.15)
           if (Math.sin(mid) < 0.15) {
             const ix1 = cx + Math.cos(ang1) * innerR;
             const iy1 = cy + Math.sin(ang1) * innerR * pY;
@@ -1504,7 +2116,7 @@
           }
         }
 
-        // 2. Radial end-cap thickness faces at a0 and a1
+        // 2. Radial end caps
         const drawRadialCap = (ang) => {
           const ox = cx + Math.cos(ang) * outerR;
           const oy = cy + Math.sin(ang) * outerR * pY;
@@ -1544,17 +2156,21 @@
         ctx.closePath();
         ctx.fill();
 
-        // Crisp subtle rim highlight on top surface
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-        ctx.lineWidth = 1.2;
+        if (isMovingHazard) {
+          const pulseAlpha = 0.55 + 0.35 * Math.sin(state.timeElapsed * 7);
+          ctx.strokeStyle = `rgba(255, 230, 120, ${pulseAlpha.toFixed(3)})`;
+          ctx.lineWidth = 2.2;
+        } else {
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+          ctx.lineWidth = 1.2;
+        }
         ctx.stroke();
 
-        // 4. Render paint splats belonging to this sector
+        // 4. Paint splat decals on platform top
         if (splats && splats.length > 0) {
           for (let s = 0; s < splats.length; s++) {
             const sp = splats[s];
             const wAng = normalizeAngle(sp.localAngle + towerAngle);
-            // Check if splat falls inside [a0, a1]
             if (isAngleInArc(wAng, a0, a1)) {
               const sx = cx + Math.cos(wAng) * geom.ballOrbitRadius;
               const sy = cy + Math.sin(wAng) * geom.ballOrbitRadius * pY;
@@ -1568,13 +2184,10 @@
         }
       }
 
-      // Split any world-space arc [wStart, wEnd] into Back Half (PI..2PI) and Front Half (0..PI)
-      // so the central cylinder naturally occludes the back half!
       function splitArcByDepth(wStart, wEnd) {
         const backArcs = [];
         const frontArcs = [];
 
-        // Normalize into continuous range [wStart, wStart + span]
         let span = wEnd - wStart;
         if (span < 0) span += TWO_PI;
         if (span >= TWO_PI - 0.001) {
@@ -1583,7 +2196,6 @@
           return { backArcs, frontArcs };
         }
 
-        // Subdivide in small steps and group contiguous front/back runs
         const subSteps = Math.max(8, Math.ceil(span / 0.1));
         const dAng = span / subSteps;
 
@@ -1607,9 +2219,8 @@
           }
         }
 
-        const finalEnd = wStart + span;
-        if (currType === 'front') frontArcs.push([runStart, finalEnd]);
-        else backArcs.push([runStart, finalEnd]);
+        if (currType === 'front') frontArcs.push([runStart, wStart + span]);
+        else if (currType === 'back') backArcs.push([runStart, wStart + span]);
 
         return { backArcs, frontArcs };
       }
@@ -1618,26 +2229,24 @@
         const cx = geom.centerX;
         const r = geom.pillarRadius;
 
-        // Cylindrical horizontal gradient for 3D volume
-        const grad = ctx.createLinearGradient(cx - r, 0, cx + r, 0);
-        grad.addColorStop(0, theme.pillarDark);
-        grad.addColorStop(0.32, theme.pillarLight);
-        grad.addColorStop(0.68, theme.pillarMid);
-        grad.addColorStop(1, theme.pillarDark);
+        const cylGrad = ctx.createLinearGradient(cx - r, 0, cx + r, 0);
+        cylGrad.addColorStop(0, theme.pillarDark);
+        cylGrad.addColorStop(0.32, theme.pillarLight);
+        cylGrad.addColorStop(0.68, theme.pillarMid);
+        cylGrad.addColorStop(1, theme.pillarDark);
 
-        ctx.fillStyle = grad;
+        ctx.fillStyle = cylGrad;
         ctx.fillRect(cx - r, 0, r * 2, height);
 
-        // Rotating vertical architectural grooves on the front face of the cylinder
-        // so the player gets immediate visual feedback when rotating the tower
+        // Rotating vertical architectural grooves
         const grooveCount = 8;
-        for (let i = 0; i < grooveCount; i++) {
-          const ang = normalizeAngle(state.towerAngle + (i * TWO_PI) / grooveCount);
+        for (let g = 0; g < grooveCount; g++) {
+          const ang = normalizeAngle(state.towerAngle + (g * TWO_PI) / grooveCount);
           if (Math.sin(ang) > 0) {
             const gx = cx + Math.cos(ang) * r;
-            const alpha = Math.sin(ang) * 0.18;
+            const alpha = Math.sin(ang) * 0.22;
             ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = 2;
+            ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.moveTo(gx, 0);
             ctx.lineTo(gx, height);
@@ -1646,53 +2255,94 @@
         }
       }
 
-      function renderBall(theme) {
+      function renderGem(cx, cy, worldAngle) {
+        const gx = cx + Math.cos(worldAngle) * geom.ballOrbitRadius;
+        const gy = cy + Math.sin(worldAngle) * geom.ballOrbitRadius * geom.perspectiveY - geom.ringThickness * 0.65 + Math.sin(state.timeElapsed * 5) * 4;
+        const spinScale = Math.max(0.28, Math.abs(Math.cos(state.timeElapsed * 3.4)));
+        const r = geom.ballRadius * 0.72;
+
+        ctx.save();
+        ctx.translate(gx, gy);
+
+        const aura = ctx.createRadialGradient(0, 0, 1, 0, 0, r * 2.1);
+        aura.addColorStop(0, 'rgba(244, 114, 182, 0.65)');
+        aura.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 2.1, 0, TWO_PI);
+        ctx.fill();
+
+        ctx.scale(spinScale, 1);
+        const grad = ctx.createLinearGradient(-r, -r, r, r);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.45, '#f472b6');
+        grad.addColorStop(1, '#38bdf8');
+        ctx.fillStyle = grad;
+
+        ctx.beginPath();
+        ctx.moveTo(0, -r * 1.25);
+        ctx.lineTo(r * 0.95, 0);
+        ctx.lineTo(0, r * 1.25);
+        ctx.lineTo(-r * 0.95, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderBall() {
         const ball = state.ball;
+        const trailTheme = getEquippedTrailTheme();
         const bx = geom.centerX;
         const by = ball.y - state.cameraY;
         const r = geom.ballRadius;
 
-        // 1. Dynamic Drop Shadow projected onto the nearest platform beneath the ball
-        let nearestPlatY = null;
+        // 1. Dynamic Drop Shadow onto nearest platform beneath the ball
+        let nearestPlat = null;
         for (let i = 0; i < state.platforms.length; i++) {
           const p = state.platforms[i];
           if (!p.shattered && p.y >= ball.y + r * 0.5) {
-            nearestPlatY = p.y;
+            nearestPlat = p;
             break;
           }
         }
 
-        if (nearestPlatY !== null) {
-          const dist = nearestPlatY - (ball.y + r);
+        if (nearestPlat) {
+          const dist = nearestPlat.y - (ball.y + r);
           const maxShadowDist = geom.floorSpacing * 1.1;
           if (dist >= 0 && dist < maxShadowDist) {
             const localContactAngle = normalizeAngle(FRONT_ANGLE - state.towerAngle);
-            // Check if there is a platform surface under the ball
-            const platObj = state.platforms.find(p => p.y === nearestPlatY);
-            const hasFloorUnder = platObj && platObj.segments.some(seg => isAngleInArc(localContactAngle, seg.start, seg.end));
+            const hasFloorUnder = nearestPlat.segments.some(seg => isAngleInArc(localContactAngle, seg.start, seg.end));
 
             if (hasFloorUnder) {
               const shadowFactor = 1 - dist / maxShadowDist;
-              const sy = nearestPlatY - state.cameraY;
-              ctx.fillStyle = `rgba(0, 0, 0, ${(0.38 * shadowFactor).toFixed(3)})`;
+              const sy = nearestPlat.y - state.cameraY;
+              ctx.fillStyle = `rgba(0, 0, 0, ${(0.36 * shadowFactor).toFixed(3)})`;
               ctx.beginPath();
-              ctx.ellipse(bx, sy, r * (0.55 + 0.55 * shadowFactor), r * geom.perspectiveY * (0.55 + 0.55 * shadowFactor), 0, 0, TWO_PI);
+              ctx.ellipse(bx, sy, r * (0.65 + 0.55 * shadowFactor), r * 0.36 * (0.65 + 0.55 * shadowFactor), 0, 0, TWO_PI);
               ctx.fill();
             }
           }
         }
 
-        // 2. Motion Trail
+        // 2. Motion Ribbon Trail
         for (let i = ball.trail.length - 1; i >= 1; i--) {
           const t = ball.trail[i];
           const progress = 1 - i / ball.trail.length;
           const ty = t.y - state.cameraY;
-          const tr = r * progress * (ball.fireball ? 1.15 : 0.85);
+          const tr = r * progress * (ball.fireball ? 1.18 : 0.88);
 
-          ctx.fillStyle = ball.fireball
-            ? `rgba(255, ${Math.round(90 + 130 * progress)}, 0, ${(progress * 0.45).toFixed(3)})`
-            : theme.safeGlow;
-          ctx.globalAlpha = progress * 0.45;
+          if (ball.fireball) {
+            ctx.fillStyle = `rgba(255, ${Math.round(90 + 130 * progress)}, 0, ${(progress * 0.55).toFixed(3)})`;
+          } else if (trailTheme.rainbow) {
+            ctx.fillStyle = `hsla(${Math.floor(t.hue)}, 95%, 60%, ${(progress * 0.55).toFixed(3)})`;
+          } else {
+            ctx.fillStyle = trailTheme.trailStops[i % trailTheme.trailStops.length];
+          }
+          ctx.globalAlpha = progress * 0.52;
           ctx.beginPath();
           ctx.arc(bx, ty, tr, 0, TWO_PI);
           ctx.fill();
@@ -1704,15 +2354,19 @@
         ctx.translate(bx, by);
         ctx.scale(ball.squashX, ball.squashY);
 
-        const glowRadius = ball.fireball ? r * 2.5 : r * 1.9;
+        const activeBallColor = trailTheme.rainbow
+          ? `hsl(${Math.floor((state.timeElapsed * 240) % 360)}, 92%, 62%)`
+          : trailTheme.ballColor;
+
+        const glowRadius = ball.fireball ? r * 2.6 : r * 2.0;
         const auraGrad = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, glowRadius);
         if (ball.fireball) {
           auraGrad.addColorStop(0, 'rgba(255, 255, 220, 0.95)');
-          auraGrad.addColorStop(0.45, 'rgba(255, 130, 0, 0.7)');
+          auraGrad.addColorStop(0.45, 'rgba(255, 130, 0, 0.72)');
           auraGrad.addColorStop(1, 'rgba(255, 40, 0, 0)');
         } else {
-          auraGrad.addColorStop(0, theme.ballColor);
-          auraGrad.addColorStop(0.55, theme.safeGlow);
+          auraGrad.addColorStop(0, activeBallColor);
+          auraGrad.addColorStop(0.55, trailTheme.glowColor);
           auraGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
         }
         ctx.fillStyle = auraGrad;
@@ -1727,9 +2381,9 @@
           sphereGrad.addColorStop(0.55, '#ffb703');
           sphereGrad.addColorStop(1, '#fb5607');
         } else {
-          sphereGrad.addColorStop(0, ball.fireball ? '#ffffff' : theme.ballCore);
-          sphereGrad.addColorStop(0.45, theme.ballColor);
-          sphereGrad.addColorStop(1, '#d97706');
+          sphereGrad.addColorStop(0, trailTheme.ballCore);
+          sphereGrad.addColorStop(0.48, activeBallColor);
+          sphereGrad.addColorStop(1, trailTheme.ballShade);
         }
 
         ctx.fillStyle = sphereGrad;
@@ -1743,14 +2397,12 @@
       function render() {
         const theme = getCurrentTheme();
 
-        // Background vertical gradient
         const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
         bgGrad.addColorStop(0, theme.bgTop);
         bgGrad.addColorStop(1, theme.bgBottom);
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, width, height);
 
-        // Apply subtle camera shake if active
         ctx.save();
         if (state.shakeTime > 0) {
           const mag = state.shakeIntensity * (state.shakeTime / 0.3);
@@ -1759,7 +2411,6 @@
           ctx.translate(sx, sy);
         }
 
-        // Gather visible platforms sorted from bottom-most to top-most (painter's algorithm for camera perspective looking slightly down)
         const visiblePlatforms = [];
         for (let i = 0; i < state.platforms.length; i++) {
           const p = state.platforms[i];
@@ -1771,7 +2422,7 @@
         }
         visiblePlatforms.sort((a, b) => b.y - a.y);
 
-        // PASS 1: Draw BACK halves of all visible platforms (angles PI .. 2PI)
+        // PASS 1: Draw BACK halves of visible platforms
         for (let i = 0; i < visiblePlatforms.length; i++) {
           const plat = visiblePlatforms[i];
           const pulseScale = 1 + plat.pulse * 0.04;
@@ -1799,16 +2450,28 @@
                 topCol,
                 sideCol,
                 plat.splats,
-                state.towerAngle
+                state.towerAngle,
+                seg.movingSpeed !== 0
               );
+            }
+          }
+
+          if (plat.gems) {
+            for (let g = 0; g < plat.gems.length; g++) {
+              const gem = plat.gems[g];
+              if (gem.collected) continue;
+              const wAng = normalizeAngle(gem.localAngle + state.towerAngle);
+              if (Math.sin(wAng) < 0) {
+                renderGem(geom.centerX, screenY, wAng);
+              }
             }
           }
         }
 
-        // PASS 2: Draw Central Vertical Cylinder (occludes back arcs, occluded by front arcs!)
+        // PASS 2: Draw Central Vertical Cylinder
         renderCentralCylinder(theme);
 
-        // PASS 3: Draw FRONT halves of all visible platforms (angles 0 .. PI)
+        // PASS 3: Draw FRONT halves of visible platforms
         for (let i = 0; i < visiblePlatforms.length; i++) {
           const plat = visiblePlatforms[i];
           const pulseScale = 1 + plat.pulse * 0.04;
@@ -1836,8 +2499,20 @@
                 topCol,
                 sideCol,
                 plat.splats,
-                state.towerAngle
+                state.towerAngle,
+                seg.movingSpeed !== 0
               );
+            }
+          }
+
+          if (plat.gems) {
+            for (let g = 0; g < plat.gems.length; g++) {
+              const gem = plat.gems[g];
+              if (gem.collected) continue;
+              const wAng = normalizeAngle(gem.localAngle + state.towerAngle);
+              if (Math.sin(wAng) >= 0) {
+                renderGem(geom.centerX, screenY, wAng);
+              }
             }
           }
         }
@@ -1865,8 +2540,8 @@
         }
         ctx.globalAlpha = 1;
 
-        // PASS 5: Draw Glowing Ball & Shadow
-        renderBall(theme);
+        // PASS 5: Draw Glowing Ball & Drop Shadow
+        renderBall();
 
         // PASS 6: Draw Particles
         for (let i = 0; i < state.particles.length; i++) {
@@ -1898,9 +2573,10 @@
       }
 
       // =========================================================================
-      // 10. MAIN ANIMATION LOOP
+      // 10. MAIN ANIMATION LOOP & SAFE INITIALIZATION
       // =========================================================================
       let lastTimestamp = 0;
+      let started = false;
 
       function gameLoop(timestamp) {
         if (!lastTimestamp) lastTimestamp = timestamp;
@@ -1913,11 +2589,19 @@
         requestAnimationFrame(gameLoop);
       }
 
-      // Initialize game and start loop on window load
-      window.addEventListener('load', () => {
+      function startGame() {
+        if (started) return;
+        started = true;
+        resizeCanvas();
         resetGame();
         requestAnimationFrame(gameLoop);
-      });
+      }
+
+      if (document.readyState === 'complete') {
+        startGame();
+      } else {
+        window.addEventListener('load', startGame);
+      }
     })();
   </script>
 </body>

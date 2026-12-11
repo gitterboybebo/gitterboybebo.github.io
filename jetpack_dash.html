@@ -130,8 +130,40 @@
       background: rgba(15, 23, 50, 0.9);
     }
 
-    #mute-btn:active {
+    #mute-btn:active, .hud-icon-btn:active {
       transform: scale(0.94);
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-icon-btn {
+      pointer-events: auto;
+      background: rgba(8, 13, 30, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--text);
+      border-radius: 12px;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      touch-action: manipulation;
+    }
+
+    .hud-icon-btn:hover {
+      border-color: var(--cyan);
+      background: rgba(15, 23, 50, 0.9);
+    }
+
+    .hud-icon-btn.hidden {
+      display: none;
     }
 
     /* Overlays */
@@ -155,13 +187,253 @@
 
     .card {
       width: 100%;
-      max-width: 420px;
+      max-width: 460px;
+      max-height: 92dvh;
+      overflow-y: auto;
       background: var(--panel-bg);
       border: 1px solid var(--panel-border);
       border-radius: 20px;
-      padding: 28px 24px;
+      padding: 22px 20px;
       text-align: center;
       box-shadow: 0 0 40px rgba(56, 189, 248, 0.15), 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .card-header-row .badge {
+      margin-bottom: 0;
+    }
+
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      background: rgba(250, 204, 21, 0.14);
+      color: #fde047;
+    }
+
+    .rank-pill.ace {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+    }
+
+    .rank-pill.legend {
+      border-color: rgba(244, 63, 94, 0.6);
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.22), rgba(250, 204, 21, 0.22));
+      color: #fef08a;
+    }
+
+    .section-box {
+      background: rgba(15, 23, 42, 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .missions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .mission-item {
+      background: rgba(8, 13, 30, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .mission-item.done {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(20, 83, 45, 0.25);
+    }
+
+    .mission-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .mission-text {
+      color: var(--text);
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .mission-prog {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+      white-space: nowrap;
+      font-size: 11px;
+    }
+
+    .mission-item.done .mission-prog {
+      color: #4ade80;
+    }
+
+    .mission-bar {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      overflow: hidden;
+    }
+
+    .mission-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #22d3ee);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .mission-item.done .mission-bar-fill {
+      background: #4ade80;
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .shop-item {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(8, 13, 30, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, transform 0.1s ease, background 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .shop-item:hover:not(:disabled) {
+      border-color: var(--cyan);
+      background: rgba(15, 23, 50, 0.88);
+    }
+
+    .shop-item:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .shop-item.equipped {
+      border-color: #22d3ee;
+      background: rgba(34, 211, 238, 0.14);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.2);
+    }
+
+    .shop-item:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .shop-name {
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .shop-status {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .shop-item.unlocked .shop-status {
+      color: var(--muted);
+    }
+
+    .shop-item.equipped .shop-status {
+      color: #22d3ee;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .secondary-btn {
+      padding: 14px 16px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text);
+      background: rgba(15, 23, 42, 0.8);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .secondary-btn:hover {
+      border-color: var(--cyan);
+      background: rgba(30, 41, 59, 0.9);
+    }
+
+    #mission-toast {
+      position: absolute;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(74, 222, 128, 0.6);
+      color: #f8fafc;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      z-index: 25;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+    }
+
+    #mission-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
     .badge {
@@ -319,13 +591,20 @@
           <span class="hud-value" id="hud-speed">1.0x</span>
         </div>
       </div>
-      <button id="mute-btn" type="button" aria-label="Toggle sound" title="Toggle sound">🔊</button>
+      <div class="hud-actions">
+        <button id="pause-btn" class="hud-icon-btn hidden" type="button" aria-label="Pause game" title="Pause (P)">⏸️</button>
+        <button id="mute-btn" type="button" aria-label="Toggle sound" title="Toggle sound">🔊</button>
+      </div>
     </div>
+    <div id="mission-toast" role="status" aria-live="polite"></div>
 
     <!-- Start Overlay -->
     <div id="start-overlay" class="overlay">
       <div class="card">
-        <span class="badge">Neon Lab Runner</span>
+        <div class="card-header-row">
+          <span class="badge">Neon Lab Runner</span>
+          <span class="rank-pill" id="start-rank-badge">🥉 Rookie</span>
+        </div>
         <h1>🚀 Jetpack Dash</h1>
         <p class="subtitle">Fire your plasma jetpack to soar past zappers, rotating laser gates, and incoming rockets while grabbing coin trails.</p>
         <div class="stats-grid">
@@ -338,8 +617,45 @@
             <div class="stat-v gold" id="start-total-coins">0</div>
           </div>
         </div>
+        <div class="section-box">
+          <div class="section-title">
+            <span>Active Mini-Missions</span>
+            <span id="start-mission-count">0 / 3</span>
+          </div>
+          <div class="missions-list" id="start-missions-list"></div>
+        </div>
+        <div class="section-box">
+          <div class="section-title">
+            <span>Jetpack Exhaust Shop</span>
+            <span id="shop-coins-label">🪙 0</span>
+          </div>
+          <div class="shop-grid" id="shop-grid"></div>
+        </div>
         <button id="start-btn" class="primary-btn" type="button">Launch Run</button>
-        <p class="controls-hint">Hold <kbd>Space</kbd>, <kbd>Mouse</kbd>, or <kbd>Touch</kbd> to thrust upward</p>
+        <p class="controls-hint">Hold <kbd>Space</kbd>, <kbd>Mouse</kbd>, or <kbd>Touch</kbd> to thrust upward • <kbd>P</kbd> to Pause</p>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pause-overlay" class="overlay hidden">
+      <div class="card">
+        <div class="card-header-row">
+          <span class="badge">Paused</span>
+          <span class="rank-pill" id="pause-rank-badge">🥉 Rookie</span>
+        </div>
+        <h1>Flight Hold</h1>
+        <p class="subtitle">Complete all 3 active missions to level up your Rank Badge.</p>
+        <div class="section-box">
+          <div class="section-title">
+            <span>Active Mini-Missions</span>
+            <span id="pause-mission-count">0 / 3</span>
+          </div>
+          <div class="missions-list" id="pause-missions-list"></div>
+        </div>
+        <div class="btn-row">
+          <button id="resume-btn" class="primary-btn" type="button">Resume</button>
+          <button id="quit-btn" class="secondary-btn" type="button">Menu</button>
+        </div>
       </div>
     </div>
 
@@ -380,8 +696,52 @@
       const STORAGE_KEYS = {
         bestDistance: 'jetpack_dash_best_distance_v1',
         totalCoins: 'jetpack_dash_total_coins_v1',
-        muted: 'jetpack_dash_muted_v1'
+        muted: 'jetpack_dash_muted_v1',
+        rankIndex: 'jetpack_dash_rank_v1',
+        missions: 'jetpack_dash_missions_v1',
+        unlockedStyles: 'jetpack_dash_unlocked_styles_v1',
+        equippedStyle: 'jetpack_dash_equipped_style_v1'
       };
+
+      const RANKS = [
+        { id: 'rookie', name: 'Rookie', icon: '🥉', cls: '' },
+        { id: 'ace', name: 'Ace', icon: '🥈', cls: 'ace' },
+        { id: 'legend', name: 'Legend', icon: '🥇', cls: 'legend' }
+      ];
+
+      const MISSION_SETS = [
+        [
+          { id: 'r_coins', label: 'Collect 30 coins in one run', type: 'run_coins', target: 30 },
+          { id: 'r_air', label: 'Fly 400m without touching the floor', type: 'air_dist', target: 400 },
+          { id: 'r_rockets', label: 'Dodge 3 rockets', type: 'dodge_rockets', target: 3 }
+        ],
+        [
+          { id: 'a_coins', label: 'Collect 60 coins in one run', type: 'run_coins', target: 60 },
+          { id: 'a_dist', label: 'Reach 800m in a single run', type: 'run_dist', target: 800 },
+          { id: 'a_rockets', label: 'Dodge 6 rockets', type: 'dodge_rockets', target: 6 }
+        ],
+        [
+          { id: 'l_coins', label: 'Collect 100 coins in one run', type: 'run_coins', target: 100 },
+          { id: 'l_air', label: 'Fly 750m without touching the floor', type: 'air_dist', target: 750 },
+          { id: 'l_rockets', label: 'Dodge 10 rockets', type: 'dodge_rockets', target: 10 }
+        ]
+      ];
+
+      const JETPACK_STYLES = [
+        { id: 'flame', name: 'Flame Thruster', icon: '🔥', cost: 0 },
+        { id: 'bubble', name: 'Bubble Jet', icon: '🫧', cost: 40 },
+        { id: 'rainbow', name: 'Rainbow Stream', icon: '🌈', cost: 90 },
+        { id: 'cyber', name: 'Cyber Wings', icon: '⚡', cost: 150 }
+      ];
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
 
       function loadInt(key, fallback = 0) {
         try {
@@ -409,11 +769,25 @@
       const hudCoins = document.getElementById('hud-coins');
       const hudSpeed = document.getElementById('hud-speed');
       const muteBtn = document.getElementById('mute-btn');
+      const pauseBtn = document.getElementById('pause-btn');
+      const missionToast = document.getElementById('mission-toast');
 
       const startOverlay = document.getElementById('start-overlay');
       const startBest = document.getElementById('start-best');
       const startTotalCoins = document.getElementById('start-total-coins');
+      const startRankBadge = document.getElementById('start-rank-badge');
+      const startMissionCount = document.getElementById('start-mission-count');
+      const startMissionsList = document.getElementById('start-missions-list');
+      const shopCoinsLabel = document.getElementById('shop-coins-label');
+      const shopGrid = document.getElementById('shop-grid');
       const startBtn = document.getElementById('start-btn');
+
+      const pauseOverlay = document.getElementById('pause-overlay');
+      const pauseRankBadge = document.getElementById('pause-rank-badge');
+      const pauseMissionCount = document.getElementById('pause-mission-count');
+      const pauseMissionsList = document.getElementById('pause-missions-list');
+      const resumeBtn = document.getElementById('resume-btn');
+      const quitBtn = document.getElementById('quit-btn');
 
       const gameoverOverlay = document.getElementById('gameover-overlay');
       const gameoverBadge = document.getElementById('gameover-badge');
@@ -434,6 +808,149 @@
       let bestDistance = loadInt(STORAGE_KEYS.bestDistance, 0);
       let totalCoins = loadInt(STORAGE_KEYS.totalCoins, 0);
       let isMuted = loadInt(STORAGE_KEYS.muted, 0) === 1;
+      let rankIndex = Math.min(RANKS.length - 1, loadInt(STORAGE_KEYS.rankIndex, 0));
+      let missionProgress = loadJSON(STORAGE_KEYS.missions, [
+        { progress: 0, completed: false },
+        { progress: 0, completed: false },
+        { progress: 0, completed: false }
+      ]);
+      if (!Array.isArray(missionProgress) || missionProgress.length !== 3) {
+        missionProgress = [
+          { progress: 0, completed: false },
+          { progress: 0, completed: false },
+          { progress: 0, completed: false }
+        ];
+      }
+      let unlockedStyles = loadJSON(STORAGE_KEYS.unlockedStyles, ['flame']);
+      if (!Array.isArray(unlockedStyles) || !unlockedStyles.includes('flame')) {
+        unlockedStyles = ['flame'];
+      }
+      let equippedStyle = 'flame';
+      try {
+        const savedStyle = localStorage.getItem(STORAGE_KEYS.equippedStyle);
+        if (savedStyle && unlockedStyles.includes(savedStyle)) equippedStyle = savedStyle;
+      } catch (e) {}
+
+      let toastTimer = null;
+      function showToast(msg) {
+        missionToast.textContent = msg;
+        missionToast.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          missionToast.classList.remove('show');
+        }, 2600);
+      }
+
+      function saveMissionsAndRank() {
+        saveValue(STORAGE_KEYS.rankIndex, rankIndex);
+        saveValue(STORAGE_KEYS.missions, JSON.stringify(missionProgress));
+      }
+
+      function renderRankAndMissions() {
+        const rank = RANKS[rankIndex] || RANKS[0];
+        const set = MISSION_SETS[rankIndex] || MISSION_SETS[0];
+        const doneCount = missionProgress.filter((m) => m.completed).length;
+
+        [startRankBadge, pauseRankBadge].forEach((el) => {
+          el.textContent = `${rank.icon} ${rank.name}`;
+          el.className = `rank-pill ${rank.cls}`.trim();
+        });
+        startMissionCount.textContent = `${doneCount} / 3`;
+        pauseMissionCount.textContent = `${doneCount} / 3`;
+
+        const html = set.map((def, idx) => {
+          const st = missionProgress[idx] || { progress: 0, completed: false };
+          const cur = st.completed ? def.target : Math.min(def.target, Math.floor(st.progress));
+          const pct = Math.min(100, Math.round((cur / def.target) * 100));
+          return `
+            <div class="mission-item ${st.completed ? 'done' : ''}">
+              <div class="mission-top">
+                <span class="mission-text">${st.completed ? '✅ ' : ''}${def.label}</span>
+                <span class="mission-prog">${cur} / ${def.target}</span>
+              </div>
+              <div class="mission-bar"><div class="mission-bar-fill" style="width:${pct}%"></div></div>
+            </div>
+          `;
+        }).join('');
+
+        startMissionsList.innerHTML = html;
+        pauseMissionsList.innerHTML = html;
+      }
+
+      function renderShop() {
+        shopCoinsLabel.textContent = `🪙 ${totalCoins}`;
+        shopGrid.innerHTML = '';
+        JETPACK_STYLES.forEach((style) => {
+          const unlocked = unlockedStyles.includes(style.id);
+          const equipped = equippedStyle === style.id;
+          const canAfford = totalCoins >= style.cost;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `shop-item ${unlocked ? 'unlocked' : ''} ${equipped ? 'equipped' : ''}`.trim();
+          if (!unlocked && !canAfford) btn.disabled = true;
+
+          const statusText = equipped ? 'Equipped' : (unlocked ? 'Equip' : `🪙 ${style.cost}`);
+          btn.innerHTML = `<span class="shop-name">${style.icon} ${style.name}</span><span class="shop-status">${statusText}</span>`;
+          btn.addEventListener('click', () => {
+            Sound.unlock();
+            if (unlocked) {
+              equippedStyle = style.id;
+              saveValue(STORAGE_KEYS.equippedStyle, equippedStyle);
+              Sound.playCoin();
+              renderShop();
+            } else if (totalCoins >= style.cost) {
+              totalCoins -= style.cost;
+              unlockedStyles.push(style.id);
+              equippedStyle = style.id;
+              saveValue(STORAGE_KEYS.totalCoins, totalCoins);
+              saveValue(STORAGE_KEYS.unlockedStyles, JSON.stringify(unlockedStyles));
+              saveValue(STORAGE_KEYS.equippedStyle, equippedStyle);
+              Sound.playCoin();
+              syncHUD();
+              renderShop();
+              showToast(`Unlocked ${style.icon} ${style.name}!`);
+            }
+          });
+          shopGrid.appendChild(btn);
+        });
+      }
+
+      function updateMissionProgress(type, value, isCumulative = false) {
+        const set = MISSION_SETS[rankIndex] || MISSION_SETS[0];
+        let changed = false;
+        set.forEach((def, idx) => {
+          if (def.type !== type) return;
+          const st = missionProgress[idx];
+          if (st.completed) return;
+          const nextVal = isCumulative ? st.progress + value : Math.max(st.progress, value);
+          if (nextVal !== st.progress) {
+            st.progress = nextVal;
+            changed = true;
+          }
+          if (st.progress >= def.target) {
+            st.progress = def.target;
+            st.completed = true;
+            changed = true;
+            Sound.playCoin();
+            showToast(`Mission Complete: ${def.label}`);
+          }
+        });
+
+        if (changed) {
+          if (missionProgress.every((m) => m.completed) && rankIndex < RANKS.length - 1) {
+            rankIndex += 1;
+            missionProgress = [
+              { progress: 0, completed: false },
+              { progress: 0, completed: false },
+              { progress: 0, completed: false }
+            ];
+            const newRank = RANKS[rankIndex];
+            showToast(`Rank Up! ${newRank.icon} ${newRank.name}`);
+          }
+          saveMissionsAndRank();
+          renderRankAndMissions();
+        }
+      }
 
       // Web Audio Synthesizer (zero external assets)
       const Sound = {
@@ -566,6 +1083,7 @@
       const STATE = {
         START: 'start',
         PLAYING: 'playing',
+        PAUSED: 'paused',
         GAMEOVER: 'gameover'
       };
 
@@ -590,8 +1108,10 @@
       let distancePx = 0;
       let distanceMeters = 0;
       let runCoins = 0;
+      let airDistPx = 0;
       let bgOffset = 0;
       let screenShake = 0;
+      let rainbowHue = 0;
 
       // Player
       const player = {
@@ -640,6 +1160,7 @@
 
         startBest.textContent = `${bestDistance} m`;
         startTotalCoins.textContent = `${totalCoins}`;
+        shopCoinsLabel.textContent = `🪙 ${totalCoins}`;
       }
 
       function resetRun() {
@@ -647,6 +1168,7 @@
         distancePx = 0;
         distanceMeters = 0;
         runCoins = 0;
+        airDistPx = 0;
         screenShake = 0;
 
         player.x = Math.min(180, Math.max(96, VW * 0.18));
@@ -677,7 +1199,44 @@
         resetRun();
         gameState = STATE.PLAYING;
         startOverlay.classList.add('hidden');
+        pauseOverlay.classList.add('hidden');
         gameoverOverlay.classList.add('hidden');
+        pauseBtn.classList.remove('hidden');
+        renderRankAndMissions();
+      }
+
+      function pauseGame() {
+        if (gameState !== STATE.PLAYING) return;
+        gameState = STATE.PAUSED;
+        pointerHeld = false;
+        spaceHeld = false;
+        activePointers.clear();
+        Sound.setThrust(false);
+        renderRankAndMissions();
+        pauseOverlay.classList.remove('hidden');
+      }
+
+      function resumeGame() {
+        if (gameState !== STATE.PAUSED) return;
+        Sound.unlock();
+        lastTime = performance.now();
+        gameState = STATE.PLAYING;
+        pauseOverlay.classList.add('hidden');
+      }
+
+      function quitToMenu() {
+        gameState = STATE.START;
+        pointerHeld = false;
+        spaceHeld = false;
+        activePointers.clear();
+        Sound.setThrust(false);
+        pauseOverlay.classList.add('hidden');
+        gameoverOverlay.classList.add('hidden');
+        pauseBtn.classList.add('hidden');
+        resetRun();
+        renderRankAndMissions();
+        renderShop();
+        startOverlay.classList.remove('hidden');
       }
 
       function triggerGameOver(reason) {
@@ -687,6 +1246,7 @@
         pointerHeld = false;
         spaceHeld = false;
         activePointers.clear();
+        pauseBtn.classList.add('hidden');
         Sound.setThrust(false);
         Sound.playCrash();
         screenShake = 14;
@@ -894,21 +1454,61 @@
             player.vy -= THRUST * dt;
             player.grounded = false;
 
-            // Emit fiery exhaust particles
+            // Emit styled jetpack exhaust particles
             player.exhaustTimer -= dt;
             if (player.exhaustTimer <= 0) {
-              player.exhaustTimer = 0.016;
+              player.exhaustTimer = equippedStyle === 'bubble' ? 0.028 : 0.016;
+              rainbowHue = (rainbowHue + 18) % 360;
               for (let i = 0; i < 2; i++) {
-                particles.push({
-                  x: player.x - 14 + (Math.random() - 0.5) * 6,
-                  y: player.y + 10 + Math.random() * 6,
-                  vx: -scrollSpeed * 0.35 - 40 - Math.random() * 90,
-                  vy: 140 + Math.random() * 140,
-                  life: 0.22 + Math.random() * 0.18,
-                  maxLife: 0.4,
-                  size: 4 + Math.random() * 5,
-                  color: Math.random() < 0.45 ? '#fde047' : (Math.random() < 0.7 ? '#fb923c' : '#ef4444')
-                });
+                const px = player.x - 14 + (Math.random() - 0.5) * 6;
+                const py = player.y + 10 + Math.random() * 6;
+                if (equippedStyle === 'bubble') {
+                  particles.push({
+                    x: px,
+                    y: py,
+                    vx: -scrollSpeed * 0.3 - 30 - Math.random() * 60,
+                    vy: 90 + Math.random() * 110,
+                    life: 0.35 + Math.random() * 0.25,
+                    maxLife: 0.6,
+                    size: 4 + Math.random() * 6,
+                    color: i % 2 === 0 ? '#67e8f9' : '#a5f3fc',
+                    kind: 'bubble'
+                  });
+                } else if (equippedStyle === 'rainbow') {
+                  particles.push({
+                    x: px,
+                    y: py,
+                    vx: -scrollSpeed * 0.38 - 50 - Math.random() * 80,
+                    vy: 130 + Math.random() * 120,
+                    life: 0.26 + Math.random() * 0.18,
+                    maxLife: 0.44,
+                    size: 4.5 + Math.random() * 4.5,
+                    color: `hsl(${(rainbowHue + i * 35) % 360}, 95%, 62%)`
+                  });
+                } else if (equippedStyle === 'cyber') {
+                  particles.push({
+                    x: px,
+                    y: py,
+                    vx: -scrollSpeed * 0.42 - 60 - Math.random() * 90,
+                    vy: 120 + Math.random() * 130,
+                    life: 0.2 + Math.random() * 0.16,
+                    maxLife: 0.36,
+                    size: 4 + Math.random() * 4,
+                    color: i % 2 === 0 ? '#22d3ee' : '#f43f5e',
+                    kind: 'cyber'
+                  });
+                } else {
+                  particles.push({
+                    x: px,
+                    y: py,
+                    vx: -scrollSpeed * 0.35 - 40 - Math.random() * 90,
+                    vy: 140 + Math.random() * 140,
+                    life: 0.22 + Math.random() * 0.18,
+                    maxLife: 0.4,
+                    size: 4 + Math.random() * 5,
+                    color: Math.random() < 0.45 ? '#fde047' : (Math.random() < 0.7 ? '#fb923c' : '#ef4444')
+                  });
+                }
               }
             }
 
@@ -941,10 +1541,14 @@
             player.y = FLOOR_Y - player.radius;
             player.vy = 0;
             player.grounded = true;
+            airDistPx = 0;
             player.runPhase += dt * (scrollSpeed / 36);
           } else {
             player.grounded = false;
+            airDistPx += dx;
+            updateMissionProgress('air_dist', Math.floor(airDistPx / 28));
           }
+          updateMissionProgress('run_dist', distanceMeters);
 
           const targetTilt = player.grounded ? 0.05 : Math.max(-0.28, Math.min(0.28, player.vy / 1100));
           player.tilt += (targetTilt - player.tilt) * Math.min(1, dt * 12);
@@ -994,6 +1598,7 @@
               c.collected = true;
               runCoins += 1;
               totalCoins += 1;
+              updateMissionProgress('run_coins', runCoins);
               Sound.playCoin();
               popups.push({ x: c.x, y: c.y - 10, text: '+1', life: 0.55 });
               for (let k = 0; k < 7; k++) {
@@ -1087,12 +1692,15 @@
                 triggerGameOver('Blasted by an incoming homing rocket.');
                 return;
               }
-              if (r.x < -100) rockets.splice(i, 1);
+              if (r.x < -100) {
+                rockets.splice(i, 1);
+                updateMissionProgress('dodge_rockets', 1, true);
+              }
             }
           }
 
           syncHUD();
-        } else {
+        } else if (gameState !== STATE.PAUSED) {
           // Idle background drift on start/gameover
           bgOffset = (bgOffset + 90 * dt) % 240;
           if (gameState === STATE.START) {
@@ -1100,7 +1708,8 @@
           }
         }
 
-        // Always update particles & popups
+        // Update particles & popups when not paused
+        if (gameState !== STATE.PAUSED) {
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.x += p.vx * dt;
@@ -1118,6 +1727,7 @@
 
         if (screenShake > 0) {
           screenShake = Math.max(0, screenShake - dt * 36);
+        }
         }
       }
 
@@ -1426,12 +2036,30 @@
       function drawParticles() {
         for (const p of particles) {
           const alpha = Math.max(0, p.life / p.maxLife);
+          const r = p.size * (0.45 + 0.55 * alpha);
           ctx.save();
           ctx.globalAlpha = alpha;
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * (0.4 + 0.6 * alpha), 0, Math.PI * 2);
-          ctx.fill();
+          if (p.kind === 'bubble') {
+            ctx.strokeStyle = p.color;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.beginPath();
+            ctx.arc(p.x - r * 0.3, p.y - r * 0.3, r * 0.25, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (p.kind === 'cyber') {
+            ctx.translate(p.x, p.y);
+            ctx.rotate(alpha * 4);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-r, -r * 0.45, r * 2, r * 0.9);
+          } else {
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
           ctx.restore();
         }
       }
@@ -1442,6 +2070,24 @@
         ctx.save();
         ctx.translate(player.x, player.y);
         ctx.rotate(player.tilt);
+
+        // Cyber Wings visual accent when equipped and thrusting
+        if (equippedStyle === 'cyber' && isThrusting()) {
+          ctx.save();
+          ctx.strokeStyle = '#22d3ee';
+          ctx.fillStyle = 'rgba(34, 211, 238, 0.24)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-16, -6);
+          ctx.lineTo(-42, -22);
+          ctx.lineTo(-32, -2);
+          ctx.lineTo(-44, 6);
+          ctx.lineTo(-18, 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
 
         // Jetpack backpack
         ctx.fillStyle = '#475569';
@@ -1570,6 +2216,17 @@
       canvas.addEventListener('pointercancel', releasePointer);
 
       window.addEventListener('keydown', (e) => {
+        if (e.code === 'KeyP' || e.code === 'Escape') {
+          if (gameState === STATE.PLAYING) {
+            e.preventDefault();
+            pauseGame();
+            return;
+          } else if (gameState === STATE.PAUSED) {
+            e.preventDefault();
+            resumeGame();
+            return;
+          }
+        }
         if (e.code === 'Space') {
           e.preventDefault();
           Sound.unlock();
@@ -1607,6 +2264,20 @@
         updateMuteUI();
       });
 
+      pauseBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (gameState === STATE.PLAYING) pauseGame();
+        else if (gameState === STATE.PAUSED) resumeGame();
+      });
+
+      resumeBtn.addEventListener('click', () => {
+        resumeGame();
+      });
+
+      quitBtn.addEventListener('click', () => {
+        quitToMenu();
+      });
+
       startBtn.addEventListener('click', () => {
         startGame();
       });
@@ -1622,6 +2293,8 @@
 
       window.onload = function () {
         updateMuteUI();
+        renderRankAndMissions();
+        renderShop();
         resizeCanvas();
         resetRun();
         if (animId) cancelAnimationFrame(animId);
