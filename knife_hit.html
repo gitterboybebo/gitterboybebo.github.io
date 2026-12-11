@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Knife Hit</title><meta name="description" content="Tap to throw knives into a spinning wooden log without hitting the blades already stuck in it." /><meta name="emoji" content="🗡️" /><meta name="category" content="Arcade" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #120c08;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #f7efe5;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #game-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 35%, #2b1d14 0%, #160e09 62%, #0c0704 100%);
+      touch-action: none;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    #mute-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 20;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 224, 185, 0.28);
+      background: rgba(24, 15, 10, 0.72);
+      color: #f7efe5;
+      font-size: 19px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: transform 0.12s ease, background 0.15s ease;
+      touch-action: none;
+    }
+
+    #mute-btn:hover {
+      background: rgba(48, 30, 19, 0.88);
+    }
+
+    #mute-btn:active {
+      transform: scale(0.92);
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(10, 6, 4, 0.68);
+      backdrop-filter: blur(4px);
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.hidden {
+      display: none;
+      pointer-events: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 340px;
+      padding: 28px 24px 24px;
+      border-radius: 20px;
+      background: linear-gradient(165deg, #2b1c12 0%, #1a110b 100%);
+      border: 1.5px solid rgba(255, 210, 155, 0.22);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      margin-bottom: 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+
+    .badge.new-best {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+
+    h1, h2 {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #fff6eb;
+      margin-bottom: 8px;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .subtitle {
+      font-size: 14px;
+      line-height: 1.45;
+      color: #cbb8a4;
+      margin-bottom: 20px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      padding: 10px 8px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 220, 180, 0.1);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #9e8a76;
+      margin-bottom: 3px;
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff6eb;
+    }
+
+    .stat-val.accent {
+      color: #fbbf24;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #1c1008;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #92400e, 0 12px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      touch-action: none;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .primary-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 #92400e, 0 6px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .controls-hint {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #96816d;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="game-canvas" aria-label="Knife Hit arcade game"></canvas>
+
+    <button id="mute-btn" type="button" aria-label="Toggle sound" title="Toggle sound">🔊</button>
+
+    <div id="start-overlay" class="overlay">
+      <div class="card">
+        <div class="badge">Arcade Timing</div>
+        <h1>KNIFE HIT</h1>
+        <p class="subtitle">Sink every knife into the spinning log without striking a blade already stuck in the wood.</p>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Best Score</div>
+            <div class="stat-val accent" id="start-best">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Apples</div>
+            <div class="stat-val" id="start-apples">0</div>
+          </div>
+        </div>
+        <button id="start-btn" class="primary-btn" type="button">Tap to Play</button>
+        <div class="controls-hint">Tap, Click, or Press Space to throw</div>
+      </div>
+    </div>
+
+    <div id="gameover-overlay" class="overlay hidden">
+      <div class="card">
+        <div class="badge" id="gameover-badge">Game Over</div>
+        <h2>BLADE CLASH!</h2>
+        <p class="subtitle" id="gameover-msg">Your knife clipped an embedded blade.</p>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Score</div>
+            <div class="stat-val" id="go-score">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Best</div>
+            <div class="stat-val accent" id="go-best">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Stage</div>
+            <div class="stat-val" id="go-stage">1</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Apples</div>
+            <div class="stat-val" id="go-apples">0</div>
+          </div>
+        </div>
+        <button id="restart-btn" class="primary-btn" type="button">Play Again</button>
+        <div class="controls-hint">Press Space or Tap to retry</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY_BEST = "knife_hit_best_score_v1";
+      const STORAGE_KEY_APPLES = "knife_hit_total_apples_v1";
+
+      const LOGICAL_W = 420;
+      const LOGICAL_H = 720;
+      const LOG_X = LOGICAL_W / 2;
+      const LOG_Y = 232;
+      const LOG_RADIUS = 88;
+      const KNIFE_EMBED_DEPTH = 18;
+      const READY_KNIFE_Y = 582;
+      const THROW_SPEED = 1850;
+      const BLADE_COLLISION_ANGLE = 0.21;
+      const APPLE_HIT_ANGLE = 0.24;
+
+      const canvas = document.getElementById("game-canvas");
+      const ctx = canvas.getContext("2d");
+      const wrap = document.getElementById("game-wrap");
+      const muteBtn = document.getElementById("mute-btn");
+
+      const startOverlay = document.getElementById("start-overlay");
+      const startBtn = document.getElementById("start-btn");
+      const startBestEl = document.getElementById("start-best");
+      const startApplesEl = document.getElementById("start-apples");
+
+      const gameoverOverlay = document.getElementById("gameover-overlay");
+      const gameoverBadge = document.getElementById("gameover-badge");
+      const goScoreEl = document.getElementById("go-score");
+      const goBestEl = document.getElementById("go-best");
+      const goStageEl = document.getElementById("go-stage");
+      const goApplesEl = document.getElementById("go-apples");
+      const restartBtn = document.getElementById("restart-btn");
+
+      let viewScale = 1;
+      let offsetX = 0;
+      let offsetY = 0;
+      let dpr = 1;
+
+      function loadInt(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          const parsed = parseInt(val, 10);
+          return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveInt(key, value) {
+        try {
+          localStorage.setItem(key, String(value));
+        } catch (e) {
+          // Ignore storage errors in restricted environments
+        }
+      }
+
+      const audio = {
+        ctx: null,
+        muted: false,
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+        playThrow() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(340, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.075);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.085);
+        },
+        playWoodHit() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(165, now);
+          osc.frequency.exponentialRampToValueAtTime(58, now + 0.09);
+          gain.gain.setValueAtTime(0.35, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+
+          const click = this.ctx.createOscillator();
+          const cGain = this.ctx.createGain();
+          click.type = "square";
+          click.frequency.setValueAtTime(520, now);
+          click.frequency.exponentialRampToValueAtTime(190, now + 0.03);
+          cGain.gain.setValueAtTime(0.08, now);
+          cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+          click.connect(cGain);
+          cGain.connect(this.ctx.destination);
+          click.start(now);
+          click.stop(now + 0.04);
+        },
+        playClang() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const freqs = [920, 1480, 2310, 3190];
+          freqs.forEach((f, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = idx % 2 === 0 ? "triangle" : "sine";
+            osc.frequency.setValueAtTime(f, now);
+            osc.frequency.exponentialRampToValueAtTime(f * 0.94, now + 0.38);
+            const amp = 0.16 / (idx + 1);
+            gain.gain.setValueAtTime(amp, now);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.42);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.44);
+          });
+        },
+        playAppleSlice() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(580, now);
+          osc.frequency.exponentialRampToValueAtTime(1180, now + 0.09);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        },
+        playLogSplit() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const bufferSize = Math.floor(this.ctx.sampleRate * 0.22);
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.055));
+          }
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.value = 420;
+          const nGain = this.ctx.createGain();
+          nGain.gain.setValueAtTime(0.45, now);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          noise.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(this.ctx.destination);
+          noise.start(now);
+
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + i * 0.045);
+            g.gain.setValueAtTime(0.11, now + i * 0.045);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.28);
+            osc.connect(g);
+            g.connect(this.ctx.destination);
+            osc.start(now + i * 0.045);
+            osc.stop(now + i * 0.045 + 0.3);
+          });
+        }
+      };
+
+      const state = {
+        mode: "start",
+        stage: 1,
+        score: 0,
+        bestScore: loadInt(STORAGE_KEY_BEST, 0),
+        totalApples: loadInt(STORAGE_KEY_APPLES, 0),
+        runApples: 0,
+        knivesRemaining: 7,
+        totalStageKnives: 7,
+        logAngle: 0,
+        logBaseSpeed: 1.85,
+        logCurrentSpeed: 1.85,
+        logDir: 1,
+        stageTimer: 0,
+        nextSpeedChange: 2.0,
+        targetSpeed: 1.85,
+        targetDir: 1,
+        logRecoilY: 0,
+        logFlash: 0,
+        shakeTime: 0,
+        shakeIntensity: 0,
+        stageClearTimer: 0,
+        deflectTimer: 0,
+        gameoverGraceTimer: 0,
+        bannerText: "",
+        bannerAlpha: 0,
+        embeddedKnives: [],
+        apples: [],
+        activeKnife: null,
+        particles: [],
+        logChunks: [],
+        floatingTexts: []
+      };
+
+      function normalizeAngle(a) {
+        const twoPi = Math.PI * 2;
+        return ((a % twoPi) + twoPi) % twoPi;
+      }
+
+      function angleDiff(a, b) {
+        let d = Math.abs(normalizeAngle(a) - normalizeAngle(b));
+        if (d > Math.PI) d = Math.PI * 2 - d;
+        return d;
+      }
+
+      function resizeCanvas() {
+        const rect = wrap.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+
+        const scaleX = rect.width / LOGICAL_W;
+        const scaleY = rect.height / LOGICAL_H;
+        viewScale = Math.min(scaleX, scaleY);
+        offsetX = (rect.width - LOGICAL_W * viewScale) / 2;
+        offsetY = (rect.height - LOGICAL_H * viewScale) / 2;
+      }
+
+      function setupStage(stageNum) {
+        state.stage = stageNum;
+        state.mode = "playing";
+        state.activeKnife = null;
+        state.logChunks = [];
+        state.logRecoilY = 0;
+        state.logFlash = 0;
+        state.stageTimer = 0;
+
+        const baseKnives = Math.min(6 + Math.floor(stageNum * 0.85), 13);
+        state.totalStageKnives = baseKnives;
+        state.knivesRemaining = baseKnives;
+
+        const speedScale = Math.min(1.65 + (stageNum - 1) * 0.24, 4.1);
+        state.logDir = stageNum % 2 === 0 ? -1 : 1;
+        state.logBaseSpeed = speedScale;
+        state.logCurrentSpeed = speedScale * state.logDir;
+        state.targetSpeed = speedScale;
+        state.targetDir = state.logDir;
+        state.nextSpeedChange = stageNum >= 2 ? 1.4 + Math.random() * 1.4 : 999;
+
+        state.embeddedKnives = [];
+        const preStuckCount = stageNum === 1 ? 0 : Math.min(1 + Math.floor((stageNum - 1) / 2), 4);
+        for (let i = 0; i < preStuckCount; i++) {
+          let candidate = 0;
+          let tries = 0;
+          do {
+            candidate = Math.random() * Math.PI * 2;
+            tries++;
+          } while (
+            tries < 25 &&
+            state.embeddedKnives.some((k) => angleDiff(k.angle, candidate) < 0.55)
+          );
+          state.embeddedKnives.push({ angle: candidate });
+        }
+
+        state.apples = [];
+        const appleCount = stageNum === 1 ? 1 : (Math.random() < 0.55 ? 2 : 1);
+        for (let i = 0; i < appleCount; i++) {
+          let candidate = 0;
+          let tries = 0;
+          do {
+            candidate = Math.random() * Math.PI * 2;
+            tries++;
+          } while (
+            tries < 30 &&
+            (state.embeddedKnives.some((k) => angleDiff(k.angle, candidate) < 0.42) ||
+              state.apples.some((a) => angleDiff(a.angle, candidate) < 0.65))
+          );
+          if (tries < 30) {
+            state.apples.push({ angle: candidate, sliced: false });
+          }
+        }
+
+        state.bannerText = stageNum % 5 === 0 ? `BOSS STAGE ${stageNum}` : `STAGE ${stageNum}`;
+        state.bannerAlpha = 1.4;
+      }
+
+      function startNewGame() {
+        audio.ensureContext();
+        state.score = 0;
+        state.runApples = 0;
+        state.particles = [];
+        state.floatingTexts = [];
+        startOverlay.classList.add("hidden");
+        gameoverOverlay.classList.add("hidden");
+        setupStage(1);
+      }
+
+      function syncStartOverlay() {
+        startBestEl.textContent = String(state.bestScore);
+        startApplesEl.textContent = String(state.totalApples);
+      }
+
+      function triggerGameOver() {
+        state.mode = "gameover";
+        state.gameoverGraceTimer = 0.35;
+
+        let isNewBest = false;
+        if (state.score > state.bestScore) {
+          state.bestScore = state.score;
+          saveInt(STORAGE_KEY_BEST, state.bestScore);
+          isNewBest = true;
+        }
+        saveInt(STORAGE_KEY_APPLES, state.totalApples);
+
+        goScoreEl.textContent = String(state.score);
+        goBestEl.textContent = String(state.bestScore);
+        goStageEl.textContent = String(state.stage);
+        goApplesEl.textContent = String(state.runApples);
+
+        if (isNewBest && state.score > 0) {
+          gameoverBadge.textContent = "New Best Score!";
+          gameoverBadge.classList.add("new-best");
+        } else {
+          gameoverBadge.textContent = "Game Over";
+          gameoverBadge.classList.remove("new-best");
+        }
+
+        gameoverOverlay.classList.remove("hidden");
+      }
+
+      function spawnWoodChips(x, y, count, speedMult = 1) {
+        const colors = ["#d99b5e", "#b5743c", "#f0c28b", "#8a5226"];
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const spd = (90 + Math.random() * 240) * speedMult;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd - 60,
+            size: 4 + Math.random() * 6,
+            color: colors[i % colors.length],
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 14,
+            life: 0.45 + Math.random() * 0.45,
+            maxLife: 0.9,
+            shape: "chip"
+          });
+        }
+      }
+
+      function spawnSparks(x, y, count) {
+        const colors = ["#fff7ad", "#fbbf24", "#ffffff"];
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const spd = 140 + Math.random() * 280;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd,
+            size: 2.5 + Math.random() * 3,
+            color: colors[i % colors.length],
+            rot: 0,
+            vrot: 0,
+            life: 0.25 + Math.random() * 0.25,
+            maxLife: 0.5,
+            shape: "spark"
+          });
+        }
+      }
+
+      function spawnAppleSliceParticles(x, y) {
+        const colors = ["#ef4444", "#dc2626", "#fef08a", "#fca5a5"];
+        for (let i = 0; i < 16; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const spd = 80 + Math.random() * 210;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(a) * spd,
+            vy: Math.sin(a) * spd - 50,
+            size: 4 + Math.random() * 5,
+            color: colors[i % colors.length],
+            rot: Math.random() * Math.PI,
+            vrot: (Math.random() - 0.5) * 10,
+            life: 0.5 + Math.random() * 0.35,
+            maxLife: 0.85,
+            shape: "chip"
+          });
+        }
+      }
+
+      function splitLog() {
+        state.mode = "stage_clear";
+        state.stageClearTimer = 0.95;
+        state.shakeTime = 0.25;
+        state.shakeIntensity = 7;
+        audio.playLogSplit();
+        spawnWoodChips(LOG_X, LOG_Y, 34, 1.5);
+
+        const slices = [
+          { startA: 0, endA: (Math.PI * 2) / 3, vx: -150, vy: -180, vrot: -4.2 },
+          { startA: (Math.PI * 2) / 3, endA: (Math.PI * 4) / 3, vx: 165, vy: -150, vrot: 4.5 },
+          { startA: (Math.PI * 4) / 3, endA: Math.PI * 2, vx: 10, vy: -240, vrot: 2.6 }
+        ];
+        state.logChunks = slices.map((s) => ({
+          x: LOG_X,
+          y: LOG_Y,
+          vx: s.vx,
+          vy: s.vy,
+          rot: state.logAngle,
+          vrot: s.vrot,
+          startA: s.startA,
+          endA: s.endA
+        }));
+
+        state.embeddedKnives.forEach((k) => {
+          const worldA = k.angle + state.logAngle;
+          const kx = LOG_X + Math.cos(worldA) * LOG_RADIUS;
+          const ky = LOG_Y + Math.sin(worldA) * LOG_RADIUS;
+          state.particles.push({
+            x: kx,
+            y: ky,
+            vx: Math.cos(worldA) * 260 + (Math.random() - 0.5) * 80,
+            vy: Math.sin(worldA) * 260 - 120,
+            size: 1,
+            color: "#e2e8f0",
+            rot: worldA - Math.PI / 2,
+            vrot: (Math.random() < 0.5 ? -1 : 1) * 9,
+            life: 0.9,
+            maxLife: 0.9,
+            shape: "knife"
+          });
+        });
+
+        state.floatingTexts.push({
+          x: LOG_X,
+          y: LOG_Y - 10,
+          vy: -55,
+          text: "STAGE CLEAR!",
+          color: "#fbbf24",
+          life: 0.9,
+          maxLife: 0.9
+        });
+      }
+
+      function launchKnife() {
+        audio.ensureContext();
+        if (state.mode !== "playing") return;
+        if (state.activeKnife !== null) return;
+        if (state.knivesRemaining <= 0) return;
+
+        state.knivesRemaining -= 1;
+        state.activeKnife = {
+          x: LOG_X,
+          y: READY_KNIFE_Y,
+          vy: -THROW_SPEED,
+          angle: 0,
+          rotSpeed: 0,
+          deflected: false
+        };
+        audio.playThrow();
+      }
+
+      function update(dt) {
+        for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = state.floatingTexts[i];
+          ft.y += ft.vy * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+        }
+
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 680 * dt;
+          p.rot += p.vrot * dt;
+          p.life -= dt;
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+
+        if (state.shakeTime > 0) {
+          state.shakeTime = Math.max(0, state.shakeTime - dt);
+        }
+        if (state.bannerAlpha > 0) {
+          state.bannerAlpha = Math.max(0, state.bannerAlpha - dt * 0.9);
+        }
+        if (state.logRecoilY < 0) {
+          state.logRecoilY = Math.min(0, state.logRecoilY + 95 * dt);
+        }
+        if (state.logFlash > 0) {
+          state.logFlash = Math.max(0, state.logFlash - dt * 5);
+        }
+
+        if (state.mode === "gameover") {
+          if (state.gameoverGraceTimer > 0) {
+            state.gameoverGraceTimer = Math.max(0, state.gameoverGraceTimer - dt);
+          }
+          return;
+        }
+
+        if (state.mode === "stage_clear") {
+          state.stageClearTimer -= dt;
+          for (const chunk of state.logChunks) {
+            chunk.x += chunk.vx * dt;
+            chunk.y += chunk.vy * dt;
+            chunk.vy += 760 * dt;
+            chunk.rot += chunk.vrot * dt;
+          }
+          if (state.stageClearTimer <= 0) {
+            setupStage(state.stage + 1);
+          }
+          return;
+        }
+
+        if (state.mode === "deflecting") {
+          state.deflectTimer -= dt;
+          if (state.activeKnife) {
+            const k = state.activeKnife;
+            k.x += k.vx * dt;
+            k.y += k.vy * dt;
+            k.vy += 1250 * dt;
+            k.angle += k.rotSpeed * dt;
+          }
+          if (state.deflectTimer <= 0) {
+            triggerGameOver();
+          }
+          return;
+        }
+
+        if (state.mode !== "playing") return;
+
+        state.stageTimer += dt;
+        if (state.stage >= 2) {
+          state.nextSpeedChange -= dt;
+          if (state.nextSpeedChange <= 0) {
+            const reverseChance = state.stage >= 3 ? 0.55 : 0.35;
+            if (Math.random() < reverseChance) {
+              state.targetDir *= -1;
+            }
+            const variance = 0.65 + Math.random() * 0.75;
+            state.targetSpeed = state.logBaseSpeed * variance;
+            state.nextSpeedChange = Math.max(0.9, 2.5 - state.stage * 0.12) + Math.random() * 1.1;
+          }
+          const desired = state.targetSpeed * state.targetDir;
+          state.logCurrentSpeed += (desired - state.logCurrentSpeed) * Math.min(1, dt * 3.6);
+        } else {
+          state.logCurrentSpeed = state.logBaseSpeed * state.logDir;
+        }
+
+        state.logAngle = normalizeAngle(state.logAngle + state.logCurrentSpeed * dt);
+
+        if (state.activeKnife) {
+          const k = state.activeKnife;
+          k.y += k.vy * dt;
+
+          const impactY = LOG_Y + LOG_RADIUS;
+          if (k.y <= impactY) {
+            const hitAngle = normalizeAngle(Math.PI / 2 - state.logAngle);
+
+            const collided = state.embeddedKnives.some(
+              (ek) => angleDiff(ek.angle, hitAngle) < BLADE_COLLISION_ANGLE
+            );
+
+            if (collided) {
+              k.y = impactY + 4;
+              k.deflected = true;
+              k.vx = (Math.random() < 0.5 ? -1 : 1) * (130 + Math.random() * 90);
+              k.vy = 420;
+              k.rotSpeed = (k.vx > 0 ? 1 : -1) * 14;
+              state.mode = "deflecting";
+              state.deflectTimer = 0.48;
+              state.shakeTime = 0.22;
+              state.shakeIntensity = 8;
+              audio.playClang();
+              spawnSparks(LOG_X, impactY, 16);
+              return;
+            }
+
+            for (const apple of state.apples) {
+              if (!apple.sliced && angleDiff(apple.angle, hitAngle) < APPLE_HIT_ANGLE) {
+                apple.sliced = true;
+                state.score += 3;
+                state.runApples += 1;
+                state.totalApples += 1;
+                saveInt(STORAGE_KEY_APPLES, state.totalApples);
+                audio.playAppleSlice();
+                spawnAppleSliceParticles(LOG_X, impactY + 10);
+                state.floatingTexts.push({
+                  x: LOG_X + 34,
+                  y: impactY - 12,
+                  vy: -65,
+                  text: "+3 🍎",
+                  color: "#fca5a5",
+                  life: 0.75,
+                  maxLife: 0.75
+                });
+              }
+            }
+
+            state.embeddedKnives.push({ angle: hitAngle });
+            state.activeKnife = null;
+            state.score += 1;
+            if (state.score > state.bestScore) {
+              state.bestScore = state.score;
+              saveInt(STORAGE_KEY_BEST, state.bestScore);
+            }
+
+            state.logRecoilY = -8;
+            state.logFlash = 1;
+            audio.playWoodHit();
+            spawnWoodChips(LOG_X, impactY, 10, 0.85);
+
+            if (state.knivesRemaining === 0) {
+              state.score += 5;
+              if (state.score > state.bestScore) {
+                state.bestScore = state.score;
+                saveInt(STORAGE_KEY_BEST, state.bestScore);
+              }
+              splitLog();
+            }
+          }
+        }
+      }
+
+      function drawKnifeShape(x, y, angle, scale = 1) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.scale(scale, scale);
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(8.5, 18);
+        ctx.lineTo(7, 50);
+        ctx.lineTo(-7, 50);
+        ctx.lineTo(-8.5, 18);
+        ctx.closePath();
+        const bladeGrad = ctx.createLinearGradient(-8, 0, 8, 0);
+        bladeGrad.addColorStop(0, "#94a3b8");
+        bladeGrad.addColorStop(0.45, "#f8fafc");
+        bladeGrad.addColorStop(0.55, "#cbd5e1");
+        bladeGrad.addColorStop(1, "#64748b");
+        ctx.fillStyle = bladeGrad;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(0, 3);
+        ctx.lineTo(0, 49);
+        ctx.strokeStyle = "rgba(255,255,255,0.65)";
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#d97706";
+        ctx.beginPath();
+        ctx.roundRect(-12, 48, 24, 6, 3);
+        ctx.fill();
+
+        const handleGrad = ctx.createLinearGradient(-5, 54, 5, 54);
+        handleGrad.addColorStop(0, "#1f1510");
+        handleGrad.addColorStop(0.5, "#4a3222");
+        handleGrad.addColorStop(1, "#180f0a");
+        ctx.fillStyle = handleGrad;
+        ctx.beginPath();
+        ctx.roundRect(-5.5, 54, 11, 30, 3);
+        ctx.fill();
+
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath();
+        ctx.arc(0, 84, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawApple(cx, cy, worldAngle) {
+        const r = LOG_RADIUS + 14;
+        const ax = cx + Math.cos(worldAngle) * r;
+        const ay = cy + Math.sin(worldAngle) * r;
+
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(worldAngle + Math.PI / 2);
+
+        ctx.beginPath();
+        ctx.arc(-3.5, 0, 10.5, 0, Math.PI * 2);
+        ctx.arc(3.5, 0, 10.5, 0, Math.PI * 2);
+        const grad = ctx.createRadialGradient(-3, -4, 2, 0, 0, 14);
+        grad.addColorStop(0, "#ff7b7b");
+        grad.addColorStop(0.55, "#ef4444");
+        grad.addColorStop(1, "#991b1b");
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(-4, -4, 3.5, 2, -0.5, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+        ctx.fill();
+
+        ctx.strokeStyle = "#5c3a21";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(0, -9);
+        ctx.quadraticCurveTo(2, -15, 4, -17);
+        ctx.stroke();
+
+        ctx.fillStyle = "#22c55e";
+        ctx.beginPath();
+        ctx.ellipse(5, -13, 5, 2.5, 0.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawWoodLog(cx, cy, angle) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle);
+
+        ctx.beginPath();
+        ctx.arc(0, 8, LOG_RADIUS + 2, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, LOG_RADIUS, 0, Math.PI * 2);
+        ctx.fillStyle = "#5a351d";
+        ctx.fill();
+
+        ctx.strokeStyle = "#3a2010";
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * (LOG_RADIUS - 7), Math.sin(a) * (LOG_RADIUS - 7));
+          ctx.lineTo(Math.cos(a) * LOG_RADIUS, Math.sin(a) * LOG_RADIUS);
+          ctx.stroke();
+        }
+
+        const woodGrad = ctx.createRadialGradient(0, 0, 8, 0, 0, LOG_RADIUS - 8);
+        woodGrad.addColorStop(0, "#f3cfa0");
+        woodGrad.addColorStop(0.55, "#dba66b");
+        woodGrad.addColorStop(1, "#b87b40");
+        ctx.beginPath();
+        ctx.arc(0, 0, LOG_RADIUS - 8, 0, Math.PI * 2);
+        ctx.fillStyle = woodGrad;
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(120, 68, 28, 0.28)";
+        ctx.lineWidth = 1.6;
+        [20, 36, 52, 68].forEach((ringR) => {
+          ctx.beginPath();
+          ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        ctx.strokeStyle = "rgba(95, 50, 18, 0.35)";
+        ctx.lineWidth = 1.8;
+        [0.4, 2.2, 4.1].forEach((a) => {
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * 14, Math.sin(a) * 14);
+          ctx.lineTo(Math.cos(a) * (LOG_RADIUS - 12), Math.sin(a) * (LOG_RADIUS - 12));
+          ctx.stroke();
+        });
+
+        if (state.logFlash > 0) {
+          ctx.beginPath();
+          ctx.arc(0, 0, LOG_RADIUS, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 244, 214, ${state.logFlash * 0.25})`;
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function drawLogChunks() {
+        for (const c of state.logChunks) {
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.rot);
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, LOG_RADIUS, c.startA, c.endA);
+          ctx.closePath();
+          ctx.fillStyle = "#c98b4e";
+          ctx.fill();
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = "#5a351d";
+          ctx.stroke();
+
+          ctx.restore();
+        }
+      }
+
+      function drawHUD() {
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#e8d6c3";
+        ctx.font = "800 15px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(`STAGE ${state.stage}`, LOGICAL_W / 2, 34);
+
+        ctx.fillStyle = "#fff7ed";
+        ctx.font = "900 40px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(String(state.score), LOGICAL_W / 2, 76);
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#b89f86";
+        ctx.font = "700 12px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("BEST", 20, 28);
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "800 18px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(String(state.bestScore), 20, 49);
+
+        ctx.fillStyle = "#fca5a5";
+        ctx.font = "700 14px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(`🍎 ${state.runApples}`, 20, 72);
+
+        const startY = 560;
+        const stepY = 23;
+        for (let i = 0; i < state.totalStageKnives; i++) {
+          const isLeft = i < state.knivesRemaining;
+          const ky = startY - i * stepY;
+          ctx.save();
+          ctx.translate(26, ky);
+          ctx.rotate(-Math.PI / 4);
+          ctx.globalAlpha = isLeft ? 0.95 : 0.2;
+          ctx.fillStyle = isLeft ? "#f8fafc" : "#64748b";
+          ctx.beginPath();
+          ctx.moveTo(0, -10);
+          ctx.lineTo(3.5, 2);
+          ctx.lineTo(-3.5, 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = isLeft ? "#f59e0b" : "#475569";
+          ctx.fillRect(-2, 2, 4, 8);
+          ctx.restore();
+        }
+
+        if (state.bannerAlpha > 0 && state.mode === "playing") {
+          ctx.globalAlpha = Math.min(1, state.bannerAlpha);
+          ctx.textAlign = "center";
+          ctx.fillStyle = "rgba(251, 191, 36, 0.95)";
+          ctx.font = "900 20px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.fillText(state.bannerText, LOGICAL_W / 2, LOG_Y + LOG_RADIUS + 145);
+        }
+
+        ctx.restore();
+      }
+
+      function render() {
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+
+        let sx = 0;
+        let sy = 0;
+        if (state.shakeTime > 0) {
+          sx = (Math.random() - 0.5) * state.shakeIntensity * 2;
+          sy = (Math.random() - 0.5) * state.shakeIntensity * 2;
+        }
+
+        ctx.translate(offsetX + sx, offsetY + sy);
+        ctx.scale(viewScale, viewScale);
+
+        const logY = LOG_Y + state.logRecoilY;
+
+        if (state.mode !== "stage_clear") {
+          for (const apple of state.apples) {
+            if (!apple.sliced) {
+              drawApple(LOG_X, logY, apple.angle + state.logAngle);
+            }
+          }
+
+          for (const ek of state.embeddedKnives) {
+            const worldA = ek.angle + state.logAngle;
+            const tipX = LOG_X + Math.cos(worldA) * (LOG_RADIUS - KNIFE_EMBED_DEPTH);
+            const tipY = logY + Math.sin(worldA) * (LOG_RADIUS - KNIFE_EMBED_DEPTH);
+            drawKnifeShape(tipX, tipY, worldA - Math.PI / 2, 1);
+          }
+
+          drawWoodLog(LOG_X, logY, state.logAngle);
+        } else {
+          drawLogChunks();
+        }
+
+        if (state.activeKnife) {
+          drawKnifeShape(state.activeKnife.x, state.activeKnife.y, state.activeKnife.angle, 1);
+        } else if (state.mode === "playing" && state.knivesRemaining > 0) {
+          const bob = Math.sin(performance.now() * 0.005) * 3;
+          drawKnifeShape(LOG_X, READY_KNIFE_Y + bob, 0, 1);
+        }
+
+        for (const p of state.particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          if (p.shape === "knife") {
+            drawKnifeShape(p.x, p.y, p.rot, 0.95);
+          } else if (p.shape === "spark") {
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+          }
+          ctx.restore();
+        }
+
+        for (const ft of state.floatingTexts) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+          ctx.textAlign = "center";
+          ctx.fillStyle = ft.color;
+          ctx.font = "900 20px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        drawHUD();
+        ctx.restore();
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (state.mode === "playing") {
+          launchKnife();
+        }
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space" || e.key === " ") {
+          e.preventDefault();
+          if (e.repeat) return;
+          if (state.mode === "start") {
+            startNewGame();
+          } else if (state.mode === "gameover" && state.gameoverGraceTimer <= 0) {
+            startNewGame();
+          } else if (state.mode === "playing") {
+            launchKnife();
+          }
+        }
+      });
+
+      startBtn.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+      });
+      startBtn.addEventListener("click", () => {
+        startNewGame();
+      });
+
+      restartBtn.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+      });
+      restartBtn.addEventListener("click", () => {
+        if (state.gameoverGraceTimer <= 0) {
+          startNewGame();
+        }
+      });
+
+      muteBtn.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+      });
+      muteBtn.addEventListener("click", () => {
+        audio.ensureContext();
+        audio.muted = !audio.muted;
+        muteBtn.textContent = audio.muted ? "🔇" : "🔊";
+      });
+
+      window.addEventListener("resize", () => {
+        resizeCanvas();
+        render();
+      });
+
+      let lastTime = 0;
+      let rafId = null;
+
+      function loop(ts) {
+        if (!lastTime) lastTime = ts;
+        const dt = Math.min((ts - lastTime) / 1000, 0.05);
+        lastTime = ts;
+
+        update(dt);
+        render();
+        rafId = requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        resizeCanvas();
+        syncStartOverlay();
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
