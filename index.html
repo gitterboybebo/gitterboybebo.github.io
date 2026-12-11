@@ -352,6 +352,43 @@
       transition: border-color 0.3s ease;
     }
 
+    .info-cover {
+      position: relative;
+      height: 92px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 50%, var(--accent-glow), rgba(255, 255, 255, 0.03) 72%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .info-cover-emoji {
+      font-size: 52px;
+      line-height: 1;
+      filter: drop-shadow(0 0 22px var(--accent-glow)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6));
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .info-panel:hover .info-cover-emoji {
+      transform: scale(1.08);
+    }
+
+    .info-stats {
+      margin-top: 8px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.65);
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-stats.visible {
+      display: flex;
+    }
+
     .info-top {
       display: flex;
       align-items: flex-start;
@@ -783,6 +820,10 @@
     </div>
 
     <div class="status-utilities">
+      <button id="randomBtn" class="util-btn" type="button" title="Random Game (R)">
+        <span>🎲</span>
+        <span>Random</span>
+      </button>
       <button id="searchBtn" class="util-btn" type="button" title="Search ( / )">
         <span>🔍</span>
         <span>Search</span>
@@ -813,8 +854,11 @@
 
       <aside class="info-panel-wrap" aria-label="Selected Game Details">
         <div class="info-panel" id="infoPanel">
+          <div class="info-cover" id="infoCover">
+            <span id="infoCoverEmoji" class="info-cover-emoji">🎮</span>
+          </div>
           <div class="info-top">
-            <span id="infoGenre" class="info-genre">🔥 Popular</span>
+            <span id="infoGenre" class="info-genre">🔥 All Games</span>
             <button id="infoFavBtn" class="fav-btn" type="button" title="Toggle Favorite (F)">
               <span id="infoFavIcon">☆</span>
               <span id="infoFavText">Favorite</span>
@@ -822,6 +866,7 @@
           </div>
           <h2 id="infoTitle" class="info-title">Loading...</h2>
           <div id="infoFile" class="info-file">games.json</div>
+          <div id="infoStats" class="info-stats"></div>
           <p id="infoDesc" class="info-desc">Syncing your game library...</p>
           <div id="infoControls" class="info-controls"></div>
           <button id="infoPlayBtn" class="info-prompt" type="button">
@@ -840,6 +885,7 @@
       <span><span class="kbd">↑</span><span class="kbd">↓</span> Game</span>
       <span><span class="kbd">Enter</span> Play</span>
       <span><span class="kbd">F</span> Favorite</span>
+      <span><span class="kbd">R</span> Random</span>
       <span><span class="kbd">/</span> Search</span>
       <span><span class="kbd">Esc</span> Cloak</span>
     </div>
@@ -906,6 +952,7 @@
     // =========================================================================
     const CACHE_KEY = "baraa_game_stash_cache_v3";
     const FAV_KEY = "baraa_game_stash_favorites_v1";
+    const STATS_KEY = "baraa_game_stash_stats_v1";
     const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 
     // Optional manual entries (preserved alongside games.json)
@@ -926,7 +973,7 @@
       },
       {
         id: "popular",
-        label: "Popular",
+        label: "All Games",
         emoji: "🔥",
         accent: "#a855f7",
         glow: "rgba(168, 85, 247, 0.55)",
@@ -987,6 +1034,7 @@
     const state = {
       games: [...CONFIGURED_PAGES],
       favorites: new Set(),
+      stats: {},
       catIndex: 1, // Start on Popular
       itemIndex: 0,
       isLoading: true,
@@ -1011,6 +1059,9 @@
     const categoriesTrack = document.getElementById("categoriesTrack");
     const itemsViewport = document.getElementById("itemsViewport");
     const itemsTrack = document.getElementById("itemsTrack");
+    const infoCoverEmoji = document.getElementById("infoCoverEmoji");
+    const infoStats = document.getElementById("infoStats");
+    const randomBtn = document.getElementById("randomBtn");
     const infoGenre = document.getElementById("infoGenre");
     const infoFavBtn = document.getElementById("infoFavBtn");
     const infoFavIcon = document.getElementById("infoFavIcon");
@@ -1079,7 +1130,7 @@
 
       const genreMap = {
         none: "None",
-        popular: "Popular",
+        popular: "All Games",
         arcade: "Arcade",
         puzzle: "Puzzle",
         racing: "Racing"
@@ -1100,6 +1151,44 @@
     // =========================================================================
     // 3. LOCALSTORAGE FAVORITES & CACHE
     // =========================================================================
+    function loadStats() {
+      try {
+        const raw = localStorage.getItem(STATS_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") state.stats = parsed;
+      } catch (_) {}
+    }
+
+    function saveStats() {
+      try {
+        localStorage.setItem(STATS_KEY, JSON.stringify(state.stats));
+      } catch (_) {}
+    }
+
+    function recordPlay(game) {
+      if (!game || !game.file) return;
+      const prev = state.stats[game.file] || { plays: 0, lastPlayed: 0 };
+      state.stats[game.file] = {
+        plays: (prev.plays || 0) + 1,
+        lastPlayed: Date.now()
+      };
+      saveStats();
+      renderAll();
+    }
+
+    function formatTimeAgo(ts) {
+      if (!ts) return "";
+      const sec = Math.max(1, Math.floor((Date.now() - ts) / 1000));
+      if (sec < 60) return "just now";
+      const min = Math.floor(sec / 60);
+      if (min < 60) return `${min}m ago`;
+      const hr = Math.floor(min / 60);
+      if (hr < 24) return `${hr}h ago`;
+      const days = Math.floor(hr / 24);
+      return `${days}d ago`;
+    }
+
     function loadFavorites() {
       try {
         const raw = localStorage.getItem(FAV_KEY);
@@ -1189,7 +1278,7 @@
             isAction: true,
             id: "waves",
             emoji: "🌊",
-            title: state.waveSpeed > 0 ? "Pause Background Waves" : "Resume Background Waves",
+            title: state.waveSpeed > 0 ? "Pause Waves & Sparkles" : "Resume Waves & Sparkles",
             file: "HTML5 Canvas",
             genre: "Display",
             description: "Toggle the animated PS3-style background wave motion.",
@@ -1244,9 +1333,9 @@
           popular: state.errorMsg
             ? "Could not load games.json here. Use ⚙️ Cloak/Settings → Scan Local Folder, or open this on gitterboybebo.github.io."
             : "No games found in games.json yet.",
-          arcade: "No arcade games tagged yet. All loaded games appear in 🔥 Popular.",
-          puzzle: "No puzzle games tagged yet. All loaded games appear in 🔥 Popular.",
-          racing: "No racing games tagged yet. All loaded games appear in 🔥 Popular."
+          arcade: "No arcade games tagged yet. All loaded games appear in 🔥 All Games.",
+          puzzle: "No puzzle games tagged yet. All loaded games appear in 🔥 All Games.",
+          racing: "No racing games tagged yet. All loaded games appear in 🔥 All Games."
         };
         return [{
           isPlaceholder: true,
@@ -1362,12 +1451,22 @@
 
     function renderInfoPanel(cat, item) {
       if (!item) return;
+      infoCoverEmoji.textContent = item.emoji || "🎮";
       infoGenre.textContent = `${cat.emoji} ${item.genre || cat.label}`;
       infoTitle.textContent = item.title;
       infoFile.textContent = item.file;
       infoDesc.textContent = item.description || item.file;
 
       const isGame = !item.isAction && !item.isPlaceholder;
+      const st = isGame ? state.stats[item.file] : null;
+      if (st && st.plays > 0) {
+        const ago = formatTimeAgo(st.lastPlayed);
+        infoStats.textContent = `🕹️ Played ${st.plays}×${ago ? ` • Last played ${ago}` : ""}`;
+        infoStats.classList.add("visible");
+      } else {
+        infoStats.textContent = "";
+        infoStats.classList.remove("visible");
+      }
       infoFavBtn.style.display = isGame ? "inline-flex" : "none";
       if (isGame) {
         const fav = state.favorites.has(item.file);
@@ -1434,6 +1533,7 @@
         return;
       }
 
+      recordPlay(game);
       state.activeGame = game;
       state.pausedGame = null;
       playerTitle.textContent = `${game.emoji} ${game.title}`;
@@ -1709,6 +1809,9 @@
       } else if (e.key === "f" || e.key === "F") {
         e.preventDefault();
         toggleFavorite(items[state.itemIndex]);
+      } else if (e.key === "r" || e.key === "R") {
+        e.preventDefault();
+        pickRandomGame();
       }
     });
 
@@ -1777,6 +1880,23 @@
       renderAll();
     }, { passive: false });
 
+    function pickRandomGame() {
+      if (state.games.length === 0) {
+        showToast("No games loaded yet to pick from.");
+        return;
+      }
+      state.catIndex = 1; // All Games
+      let nextIdx = Math.floor(Math.random() * state.games.length);
+      if (state.games.length > 1 && nextIdx === state.itemIndex) {
+        nextIdx = (nextIdx + 1) % state.games.length;
+      }
+      state.itemIndex = nextIdx;
+      renderAll();
+      showToast(`🎲 ${state.games[nextIdx].title}`);
+    }
+
+    randomBtn.addEventListener("click", pickRandomGame);
+
     infoPlayBtn.addEventListener("click", () => {
       const items = getItemsForCategory(CATEGORIES[state.catIndex].id);
       activateItem(items[state.itemIndex]);
@@ -1836,12 +1956,53 @@
     const canvas = document.getElementById("waveCanvas");
     const ctx = canvas.getContext("2d");
     let waveTime = 0;
+    const SPARKLE_COUNT = 42;
+    const sparkles = Array.from({ length: SPARKLE_COUNT }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.9 + Math.random() * 1.9,
+      vx: (Math.random() - 0.5) * 0.00022,
+      vy: -(0.00018 + Math.random() * 0.00035),
+      phase: Math.random() * Math.PI * 2,
+      twinkle: 0.02 + Math.random() * 0.03
+    }));
 
     function resizeCanvas() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = window.innerWidth * dpr;
       canvas.height = window.innerHeight * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawSparkles(accentColor) {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      for (let i = 0; i < sparkles.length; i++) {
+        const sp = sparkles[i];
+        if (state.waveSpeed > 0) {
+          sp.x += sp.vx * state.waveSpeed;
+          sp.y += sp.vy * state.waveSpeed;
+          sp.phase += sp.twinkle * state.waveSpeed;
+          if (sp.y < -0.02) {
+            sp.y = 1.02;
+            sp.x = Math.random();
+          }
+          if (sp.x < -0.02) sp.x = 1.02;
+          if (sp.x > 1.02) sp.x = -0.02;
+        }
+        const alpha = 0.18 + 0.42 * (0.5 + 0.5 * Math.sin(sp.phase));
+        const px = sp.x * w;
+        const py = sp.y * h;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "#ffffff";
+        ctx.shadowColor = accentColor;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(px, py, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
     }
 
     function drawWave(yOffset, amp, freq, speed, color, lineWidth) {
@@ -1885,6 +2046,7 @@
       drawWave(0.56, 36, 0.0032, 1.0, cat.waveA, 2);
       drawWave(0.66, 28, 0.0044, -0.8, cat.waveB, 1.5);
       drawWave(0.76, 22, 0.0026, 0.65, cat.waveA, 1);
+      drawSparkles(cat.accent);
 
       requestAnimationFrame(animateWaves);
     }
@@ -1893,6 +2055,7 @@
     // 11. INIT
     // =========================================================================
     loadFavorites();
+    loadStats();
     resizeCanvas();
     animateWaves();
     loadGames(false);
