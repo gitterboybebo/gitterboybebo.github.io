@@ -523,6 +523,109 @@
       transform: scale(0.95);
     }
 
+    .skins-section {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .skins-header {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #cbd5e1;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .skins-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .skin-mult {
+      font-size: 9px;
+      font-weight: 800;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .skin-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 7px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: #f8fafc;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .skin-card:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .skin-card:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .skin-card.equipped {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.16);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.25);
+    }
+
+    .skin-card:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .skin-swatch {
+      width: 24px;
+      height: 16px;
+      border-radius: 6px;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .skin-swatch-stripe {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 5px;
+      height: 4px;
+    }
+
+    .skin-name {
+      font-size: 9px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .skin-price {
+      font-size: 10px;
+      font-weight: 800;
+      color: #fde047;
+    }
+
+    .skin-card.equipped .skin-price {
+      color: #4ade80;
+    }
+
     .btn-row {
       display: flex;
       gap: 10px;
@@ -688,6 +791,14 @@
           </div>
         </div>
 
+        <div class="skins-section">
+          <div class="skins-header">
+            <span>🎨 Buggy Skins</span>
+            <span id="active-skin-label" style="color:#38bdf8; font-size:11px;">Classic Blue</span>
+          </div>
+          <div class="skins-grid" id="skins-grid"></div>
+        </div>
+
         <button class="btn-primary" id="start-btn" type="button">START DRIVING</button>
         <div class="controls-hint">
           Touch Pedals or <strong>◀ / ▶ Arrow Keys</strong>
@@ -821,9 +932,42 @@
         saveVal(UPGRADES_KEY, JSON.stringify(upgs));
       }
 
+      const skinsGrid = document.getElementById('skins-grid');
+      const activeSkinLabel = document.getElementById('active-skin-label');
+      const SKINS_KEY = 'hill_buggy_skins_v1';
+      const BUGGY_SKINS = [
+        { id: 'blue', name: 'Classic', price: 0, mult: 1, body: '#2563eb', outline: '#93c5fd', stripe: '#facc15', cage: '#e2e8f0', helmet: '#38bdf8', rim: '#cbd5e1', spring: '#f97316' },
+        { id: 'crimson', name: 'Crimson', price: 60, mult: 1.2, body: '#dc2626', outline: '#fca5a5', stripe: '#ffffff', cage: '#f1f5f9', helmet: '#fbbf24', rim: '#e2e8f0', spring: '#facc15' },
+        { id: 'toxic', name: 'Toxic', price: 120, mult: 1.4, body: '#16a34a', outline: '#86efac', stripe: '#a3e635', cage: '#1e293b', helmet: '#bef264', rim: '#84cc16', spring: '#22c55e' },
+        { id: 'gold', name: 'Gold', price: 200, mult: 1.6, body: '#eab308', outline: '#fef08a', stripe: '#0f172a', cage: '#fef9c3', helmet: '#f97316', rim: '#fde047', spring: '#fbbf24' },
+        { id: 'neon', name: 'Neon', price: 300, mult: 1.8, body: '#7c3aed', outline: '#c4b5fd', stripe: '#22d3ee', cage: '#38bdf8', helmet: '#f472b6', rim: '#22d3ee', spring: '#e879f9' },
+        { id: 'golden', name: 'Golden', price: 500, mult: 3, body: '#fbbf24', outline: '#fef9c3', stripe: '#b45309', cage: '#fef08a', helmet: '#ffffff', rim: '#fde047', spring: '#f59e0b' }
+      ];
+
+      function loadSkinsState() {
+        const defaults = { unlocked: ['blue'], equipped: 'blue' };
+        try {
+          const raw = JSON.parse(localStorage.getItem(SKINS_KEY));
+          if (!raw || typeof raw !== 'object') return defaults;
+          const unlocked = Array.isArray(raw.unlocked) ? raw.unlocked.filter((id) => BUGGY_SKINS.some((sk) => sk.id === id)) : ['blue'];
+          if (!unlocked.includes('blue')) unlocked.push('blue');
+          const equipped = unlocked.includes(raw.equipped) ? raw.equipped : 'blue';
+          return { unlocked, equipped };
+        } catch (e) {
+          return defaults;
+        }
+      }
+      function saveSkinsState(st) {
+        saveVal(SKINS_KEY, JSON.stringify(st));
+      }
+      function getActiveSkin() {
+        return BUGGY_SKINS.find((sk) => sk.id === skinsState.equipped) || BUGGY_SKINS[0];
+      }
+
       const UPGRADE_COSTS = [0, 50, 120, 220, 350]; // Cost to upgrade from Lv 1->2, 2->3, 3->4, 4->5
       let totalCoins = loadInt(COINS_KEY, 0);
       let upgrades = loadUpgrades();
+      let skinsState = loadSkinsState();
       let isDailyMode = false;
       let dailyBestDistance = loadInt(DAILY_BEST_KEY, 0);
 
@@ -1147,7 +1291,18 @@
       let emptyFuelTimer = 0;
       let roofHitTimer = 0;
       let airRotation = 0;
+      let coinRemainder = 0;
       let rafId = null;
+
+      function awardCoins(baseAmount) {
+        coinRemainder += baseAmount * getActiveSkin().mult;
+        const whole = Math.floor(coinRemainder + 1e-9);
+        coinRemainder = Math.max(0, coinRemainder - whole);
+        score += whole;
+        totalCoins += whole;
+        saveVal(COINS_KEY, totalCoins);
+        return whole;
+      }
       let lastTime = 0;
 
       // Camera
@@ -1206,13 +1361,14 @@
         emptyFuelTimer = 0;
         roofHitTimer = 0;
         airRotation = 0;
+        coinRemainder = 0;
         pickupRng = isDailyMode ? mulberry32(dailySeedVal ^ 0x9e3779b9) : Math.random;
 
         pickups = [];
         particles = [];
         popups = [];
         nextSpawnX = 460;
-        nextFuelX = 920;
+        nextFuelX = 8000;
 
         cam.x = buggy.x - viewW * 0.28;
         cam.y = buggy.y - viewH * 0.55;
@@ -1252,8 +1408,8 @@
             collected: false,
             bobPhase: pickupRng() * Math.PI * 2
           });
-          // Fuel cans spaced reliably so skilled driving reaches them
-          nextFuelX += 780 + pickupRng() * 260;
+          // Fuel cans spaced at 10x distance
+          nextFuelX += 7800 + pickupRng() * 2600;
         }
 
         // Prune far-behind pickups
@@ -1372,6 +1528,74 @@
             btn.textContent = '🪙 ' + cost;
             btn.disabled = totalCoins < cost;
           }
+        });
+
+        // Render Buggy Skins
+        const activeSkin = getActiveSkin();
+        activeSkinLabel.textContent = activeSkin.name + ' (' + activeSkin.mult + 'x Coins)';
+        skinsGrid.innerHTML = '';
+        BUGGY_SKINS.forEach((sk) => {
+          const isUnlocked = skinsState.unlocked.includes(sk.id);
+          const isEquipped = skinsState.equipped === sk.id;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'skin-card' + (isEquipped ? ' equipped' : '');
+          if (!isUnlocked && totalCoins < sk.price) {
+            card.disabled = true;
+          }
+
+          const swatch = document.createElement('div');
+          swatch.className = 'skin-swatch';
+          swatch.style.background = sk.body;
+          const stripe = document.createElement('div');
+          stripe.className = 'skin-swatch-stripe';
+          stripe.style.background = sk.stripe;
+          swatch.appendChild(stripe);
+
+          const nameEl = document.createElement('div');
+          nameEl.className = 'skin-name';
+          nameEl.textContent = sk.name;
+
+          const multEl = document.createElement('div');
+          multEl.className = 'skin-mult';
+          multEl.textContent = sk.mult + 'x Coins';
+
+          const priceEl = document.createElement('div');
+          priceEl.className = 'skin-price';
+          if (isEquipped) {
+            priceEl.textContent = 'USED';
+          } else if (isUnlocked) {
+            priceEl.textContent = 'EQUIP';
+          } else {
+            priceEl.textContent = '🪙' + sk.price;
+          }
+
+          card.appendChild(swatch);
+          card.appendChild(nameEl);
+          card.appendChild(multEl);
+          card.appendChild(priceEl);
+
+          card.addEventListener('click', () => {
+            Sound.init();
+            if (isUnlocked) {
+              skinsState.equipped = sk.id;
+              saveSkinsState(skinsState);
+              Sound.playCoin();
+              renderGarageUI();
+              render();
+            } else if (totalCoins >= sk.price) {
+              totalCoins -= sk.price;
+              skinsState.unlocked.push(sk.id);
+              skinsState.equipped = sk.id;
+              saveVal(COINS_KEY, totalCoins);
+              saveSkinsState(skinsState);
+              Sound.playStunt();
+              renderGarageUI();
+              render();
+            }
+          });
+
+          skinsGrid.appendChild(card);
         });
       }
 
@@ -1561,20 +1785,16 @@
             airRotation += buggy.angularVel * sdt;
             if (airRotation <= -Math.PI * 1.72) {
               airRotation += Math.PI * 2;
-              score += 10;
-              totalCoins += 10;
-              saveVal(COINS_KEY, totalCoins);
+              const stuntGain = awardCoins(10);
               Sound.playStunt();
               addParticles(buggy.x, buggy.y, '#38bdf8', 16, 1.2);
-              addPopup(buggy.x, buggy.y - 38, 'BACKFLIP! +10', '#38bdf8');
+              addPopup(buggy.x, buggy.y - 38, 'BACKFLIP! +' + stuntGain, '#38bdf8');
             } else if (airRotation >= Math.PI * 1.72) {
               airRotation -= Math.PI * 2;
-              score += 10;
-              totalCoins += 10;
-              saveVal(COINS_KEY, totalCoins);
+              const stuntGain = awardCoins(10);
               Sound.playStunt();
               addParticles(buggy.x, buggy.y, '#f472b6', 16, 1.2);
-              addPopup(buggy.x, buggy.y - 38, 'FRONTFLIP! +10', '#f472b6');
+              addPopup(buggy.x, buggy.y - 38, 'FRONTFLIP! +' + stuntGain, '#f472b6');
             }
           } else {
             airRotation = 0;
@@ -1672,11 +1892,13 @@
         }
         distanceMeters = Math.max(0, Math.floor((maxWorldX - 120) / 18));
 
-        // Fuel consumption (reduced by Fuel Tank upgrade)
-        const fuelMult = Math.max(0.48, 1 - fuelLvl * 0.12);
-        const baseDrain = 2.6 * fuelMult;
-        const pedalDrain = ((input.gas || input.brake) ? 2.1 : 0) * fuelMult;
-        fuel = Math.max(0, fuel - (baseDrain + pedalDrain) * dt);
+        // Fuel consumption: only drains while pressing forward (gas) on the ground
+        const isGrounded = buggy.rearGrounded || buggy.frontGrounded;
+        if (input.gas && isGrounded) {
+          const fuelMult = Math.max(0.48, 1 - fuelLvl * 0.12);
+          const groundGasDrain = 3.4 * fuelMult;
+          fuel = Math.max(0, fuel - groundGasDrain * dt);
+        }
 
         if (fuel <= 0) {
           if (Math.abs(buggy.vx) < 28) {
@@ -1705,12 +1927,10 @@
               addParticles(p.x, p.y, '#ef4444', 14, 1.1);
               addPopup(p.x, p.y - 20, '+FUEL!', '#4ade80');
             } else {
-              score += 1;
-              totalCoins += 1;
-              saveVal(COINS_KEY, totalCoins);
+              const coinGain = awardCoins(1);
               Sound.playCoin();
               addParticles(p.x, p.y, '#facc15', 10, 0.9);
-              addPopup(p.x, p.y - 18, '+1', '#fde047');
+              addPopup(p.x, p.y - 18, '+' + coinGain, '#fde047');
             }
           }
         }
@@ -1953,6 +2173,7 @@
       }
 
       function drawBuggy(ctx) {
+        const sk = getActiveSkin();
         ctx.save();
         ctx.translate(buggy.x, buggy.y);
         ctx.rotate(buggy.angle);
@@ -1973,7 +2194,7 @@
           ctx.stroke();
 
           // Spring coil accent
-          ctx.strokeStyle = '#f97316';
+          ctx.strokeStyle = sk.spring;
           ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.moveTo(w.lx * 0.85 - 4, w.len * 0.4);
@@ -1982,7 +2203,7 @@
         }
 
         // Roll Cage & Driver
-        ctx.strokeStyle = '#e2e8f0';
+        ctx.strokeStyle = sk.cage;
         ctx.lineWidth = 4;
         ctx.lineJoin = 'round';
         ctx.beginPath();
@@ -1993,7 +2214,7 @@
         ctx.stroke();
 
         // Driver Helmet
-        ctx.fillStyle = '#38bdf8';
+        ctx.fillStyle = sk.helmet;
         ctx.beginPath();
         ctx.arc(-2, -23, 9, 0, Math.PI * 2);
         ctx.fill();
@@ -2001,8 +2222,8 @@
         ctx.fillRect(0, -26, 8, 5); // Visor
 
         // Main Buggy Body
-        ctx.fillStyle = '#2563eb';
-        ctx.strokeStyle = '#93c5fd';
+        ctx.fillStyle = sk.body;
+        ctx.strokeStyle = sk.outline;
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(-42, 4);
@@ -2016,7 +2237,7 @@
         ctx.stroke();
 
         // Racing Stripe & Headlight
-        ctx.fillStyle = '#facc15';
+        ctx.fillStyle = sk.stripe;
         ctx.fillRect(-26, -6, 42, 5);
         ctx.fillStyle = '#fef08a';
         ctx.beginPath();
@@ -2044,7 +2265,7 @@
           ctx.stroke();
 
           // Rim
-          ctx.fillStyle = '#cbd5e1';
+          ctx.fillStyle = sk.rim;
           ctx.beginPath();
           ctx.arc(0, 0, buggy.wheelRadius * 0.52, 0, Math.PI * 2);
           ctx.fill();
