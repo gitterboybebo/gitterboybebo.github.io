@@ -532,6 +532,26 @@
       gap: 14px;
     }
 
+    .footer-refresh-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .footer-refresh-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
     .kbd {
       display: inline-block;
       padding: 1px 6px;
@@ -889,7 +909,10 @@
       <span><span class="kbd">/</span> Search</span>
       <span><span class="kbd">Esc</span> Cloak</span>
     </div>
-    <span id="statusText">Loading games.json...</span>
+    <div style="display:flex;align-items:center;gap:10px;pointer-events:auto;">
+      <span id="statusText">Loading games.json...</span>
+      <button id="refreshGamesBtn" class="footer-refresh-btn" type="button" title="Clear local game cache and re-fetch fresh versions">↻ Refresh Games</button>
+    </div>
   </footer>
 
   <!-- Hidden folder input for local folder scan in Settings -->
@@ -1004,6 +1027,8 @@
     const CACHE_KEY = "baraa_game_stash_cache_v3";
     const FAV_KEY = "baraa_game_stash_favorites_v1";
     const STATS_KEY = "baraa_game_stash_stats_v1";
+    const GAME_CACHE_NAME = "beboss-blockless-games-v1";
+    const GAME_LS_PREFIX = "beboss_game_html_v1:";
     const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 
     // Optional manual entries (preserved alongside games.json)
@@ -1091,6 +1116,9 @@
       isLoading: true,
       isScanned: false,
       isCached: false,
+      isPrefetching: false,
+      cachedCount: 0,
+      prefetchTotal: 0,
       errorMsg: "",
       cloaked: false,
       activeGame: null,
@@ -1125,6 +1153,7 @@
     const infoPlayBtn = document.getElementById("infoPlayBtn");
     const infoPlayText = document.getElementById("infoPlayText");
     const statusText = document.getElementById("statusText");
+    const refreshGamesBtn = document.getElementById("refreshGamesBtn");
     const clockTime = document.getElementById("clockTime");
     const clockDate = document.getElementById("clockDate");
     const searchBtn = document.getElementById("searchBtn");
@@ -1521,8 +1550,12 @@
         statusText.textContent = "Loading games.json...";
       } else if (state.isScanned) {
         statusText.textContent = `${state.games.length} local game(s) loaded`;
-      } else if (state.errorMsg) {
-        statusText.textContent = "Offline / Preview mode — use Scan Folder in ⚙️";
+      } else if (state.errorMsg && state.games.length === 0) {
+        statusText.textContent = "Offline / Preview mode";
+      } else if (state.isPrefetching) {
+        statusText.textContent = `⏳ Caching ${state.cachedCount}/${state.prefetchTotal} games...`;
+      } else if (state.prefetchTotal > 0 && state.cachedCount > 0) {
+        statusText.textContent = `⚡ ${state.cachedCount}/${state.prefetchTotal} games cached`;
       } else if (state.isCached) {
         statusText.textContent = `${state.games.length} game(s) • Cached`;
       } else {
@@ -1549,8 +1582,163 @@
       launchGame(item);
     }
 
+    function canUseNetworkCache() {
+      return (
+        window.location.protocol === "http:" ||
+        window.location.protocol === "https:"
+      );
+    }
+
+    function injectBaseHref(html, filePath) {
+      if (!canUseNetworkCache() || /<base\b/i.test(html)) return html;
+      try {
+        const resolved = new URL(encodeURI(filePath), window.location.href).href;
+        const baseTag = `<base href="${escapeHtml(resolved)}">`;
+        if (/<head\b[^>]*>/i.test(html)) {
+          return html.replace(/<head\b[^>]*>/i, (m) => `${m}${baseTag}`);
+        }
+        return `${baseTag}${html}`;
+      } catch (_) {
+        return html;
+      }
+    }
+
+    async function getCachedGameHtml(filePath) {
+      if (!filePath) return null;
+      // 1. Try Browser Cache API
+      if ("caches" in window) {
+        try {
+          const cache = await caches.open(GAME_CACHE_NAME);
+          const url = new URL(encodeURI(filePath), window.location.href).href;
+          const match = await cache.match(url);
+          if (match && match.ok) {
+            return await match.text();
+          }
+        } catch (_) {}
+      }
+      // 2. Fallback to localStorage
+      try {
+        return localStorage.getItem(`${GAME_LS_PREFIX}${filePath}`);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function saveGameHtmlToCache(filePath, html, responseToCache = null) {
+      if (!filePath || typeof html !== "string") return;
+      if ("caches" in window && canUseNetworkCache()) {
+        try {
+          const cache = await caches.open(GAME_CACHE_NAME);
+          const url = new URL(encodeURI(filePath), window.location.href).href;
+          const res = responseToCache
+            ? responseToCache.clone()
+            : new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+          await cache.put(url, res);
+          return;
+        } catch (_) {}
+      }
+      try {
+        localStorage.setItem(`${GAME_LS_PREFIX}${filePath}`, html);
+      } catch (_) {
+        // Ignore quota errors on large games
+      }
+    }
+
+    async function cacheSingleGame(game, force = false) {
+      if (!game || !game.file || game.blobUrl || !canUseNetworkCache()) return false;
+      try {
+        if (!force) {
+          const existing = await getCachedGameHtml(game.file);
+          if (existing !== null) return true;
+        }
+        const url = force ? `${encodeURI(game.file)}?t=${Date.now()}` : encodeURI(game.file);
+        const res = await fetch(url, { cache: force ? "no-store" : "default" });
+        if (!res.ok) return false;
+        const html = await res.text();
+        await saveGameHtmlToCache(game.file, html, force ? null : res);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function prefetchAllGames(games, force = false) {
+      const candidates = games.filter((g) => g && g.file && !g.blobUrl);
+      state.prefetchTotal = candidates.length;
+      state.cachedCount = 0;
+
+      if (candidates.length === 0 || !canUseNetworkCache()) {
+        state.isPrefetching = false;
+        renderStatus();
+        return;
+      }
+
+      state.isPrefetching = true;
+      renderStatus();
+
+      let cursor = 0;
+      const concurrency = Math.min(3, candidates.length);
+      async function worker() {
+        while (cursor < candidates.length) {
+          const idx = cursor++;
+          const ok = await cacheSingleGame(candidates[idx], force);
+          if (ok) {
+            state.cachedCount++;
+            renderStatus();
+          }
+        }
+      }
+
+      await Promise.all(Array.from({ length: concurrency }, worker));
+      state.isPrefetching = false;
+      renderStatus();
+    }
+
+    async function clearAllGameCaches() {
+      try { localStorage.removeItem(CACHE_KEY); } catch (_) {}
+      if ("caches" in window) {
+        try { await caches.delete(GAME_CACHE_NAME); } catch (_) {}
+      }
+      try {
+        const toDelete = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(GAME_LS_PREFIX)) toDelete.push(k);
+        }
+        toDelete.forEach((k) => localStorage.removeItem(k));
+      } catch (_) {}
+    }
+
+    async function refreshGamesAndCache() {
+      showToast("Clearing game cache & fetching latest files...");
+      await clearAllGameCaches();
+      await loadGames(true, true);
+    }
+
+    async function loadFrameForGame(game) {
+      if (!game) return;
+      if (game.blobUrl) {
+        playerFrame.removeAttribute("srcdoc");
+        playerFrame.src = game.blobUrl;
+        return;
+      }
+      const cachedHtml = await getCachedGameHtml(game.file);
+      if (cachedHtml !== null) {
+        playerFrame.removeAttribute("src");
+        playerFrame.srcdoc = injectBaseHref(cachedHtml, game.file);
+        return;
+      }
+      playerFrame.removeAttribute("srcdoc");
+      playerFrame.src = game.file;
+      cacheSingleGame(game, false).then((ok) => {
+        if (ok) {
+          state.cachedCount = Math.min(state.prefetchTotal, state.cachedCount + 1);
+          renderStatus();
+        }
+      });
+    }
+
     function launchGame(game) {
-      const targetSrc = game.blobUrl || game.file;
       const isBlobOrData =
         window.location.protocol === "about:" ||
         window.location.href.startsWith("data:") ||
@@ -1565,12 +1753,13 @@
       state.activeGame = game;
       state.pausedGame = null;
       playerTitle.textContent = `${game.emoji} ${game.title}`;
-      playerFrame.src = targetSrc;
       playerOverlay.classList.add("open");
+      loadFrameForGame(game);
     }
 
     function closePlayer() {
       playerOverlay.classList.remove("open");
+      playerFrame.removeAttribute("srcdoc");
       playerFrame.src = "about:blank";
       state.activeGame = null;
       state.pausedGame = null;
@@ -1585,6 +1774,7 @@
         cloakLabel.textContent = "Cloaked";
         if (state.activeGame) {
           state.pausedGame = state.activeGame;
+          playerFrame.removeAttribute("srcdoc");
           playerFrame.src = "about:blank"; // Mute & pause game
         }
         cloakScreen.classList.add("open");
@@ -1595,7 +1785,7 @@
         cloakLabel.textContent = "Cloak";
         cloakScreen.classList.remove("open");
         if (state.pausedGame) {
-          playerFrame.src = state.pausedGame.blobUrl || state.pausedGame.file;
+          loadFrameForGame(state.pausedGame);
           state.pausedGame = null;
         }
       }
@@ -1668,7 +1858,7 @@
     // =========================================================================
     // 8. GAMES.JSON & LOCAL FOLDER LOADER
     // =========================================================================
-    async function loadGames(forceRefresh = false) {
+    async function loadGames(forceRefresh = false, forcePrefetch = false) {
       state.isScanned = false;
       state.isCached = false;
       state.errorMsg = "";
@@ -1679,6 +1869,7 @@
         state.isCached = true;
         state.isLoading = false;
         renderAll();
+        prefetchAllGames(state.games, false);
         return;
       }
 
@@ -1713,6 +1904,9 @@
       } finally {
         state.isLoading = false;
         renderAll();
+        if (state.games.length > 0) {
+          prefetchAllGames(state.games, forcePrefetch);
+        }
       }
     }
 
@@ -1982,9 +2176,11 @@
     devOverlay.addEventListener("click", (e) => {
       if (e.target === devOverlay) closeDevMenu();
     });
+    refreshGamesBtn.addEventListener("click", refreshGamesAndCache);
+
     devRefreshBtn.addEventListener("click", () => {
       closeDevMenu();
-      loadGames(true);
+      refreshGamesAndCache();
     });
     devScanBtn.addEventListener("click", () => {
       closeDevMenu();
@@ -1996,10 +2192,8 @@
       showToast(state.waveSpeed > 0 ? "Waves & sparkles resumed" : "Waves & sparkles paused");
     });
     devClearCacheBtn.addEventListener("click", () => {
-      try { localStorage.removeItem(CACHE_KEY); } catch (_) {}
       closeDevMenu();
-      showToast("Cache cleared. Refreshing...");
-      loadGames(true);
+      refreshGamesAndCache();
     });
 
     cloakBtn.addEventListener("click", toggleCloak);
@@ -2009,7 +2203,7 @@
     backXmbBtn.addEventListener("click", closePlayer);
     restartBtn.addEventListener("click", () => {
       if (!state.activeGame) return;
-      playerFrame.src = state.activeGame.blobUrl || state.activeGame.file;
+      loadFrameForGame(state.activeGame);
       showToast("Game restarted");
     });
     fullscreenBtn.addEventListener("click", () => {

@@ -1,0 +1,3106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ore Forge</title><meta name="description" content="Tap to mine random ores and forge custom pickaxes using any combination and quantity of materials." /><meta name="emoji" content="⛏️" /><meta name="category" content="Popular" />
+  <style>
+    :root {
+      --bg-deep: #0b0e14;
+      --bg-panel: #131823;
+      --bg-card: #1a2130;
+      --bg-card-hover: #212a3d;
+      --border: #2a3449;
+      --border-bright: #3d4c6b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent-amber: #f59e0b;
+      --accent-ember: #ea580c;
+      --accent-cyan: #38bdf8;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --accent-gold: #fde047;
+      --accent-purple: #c084fc;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.4;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      touch-action: manipulation;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px;
+      background: rgba(19, 24, 35, 0.95);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent-ember), var(--accent-amber));
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .top-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-pill strong {
+      color: var(--accent-amber);
+    }
+
+    .stat-pill.coin-pill {
+      border-color: rgba(253, 224, 71, 0.35);
+      background: rgba(250, 204, 21, 0.08);
+    }
+
+    .stat-pill.coin-pill strong {
+      color: var(--accent-gold);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-bright);
+    }
+
+    .icon-btn.muted {
+      color: var(--text-dim);
+    }
+
+    /* Main Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.05fr) minmax(340px, 1fr);
+      gap: 16px;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+      .top-stats .hide-mobile {
+        display: none;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Right Panel Tabs */
+    .panel-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: var(--bg-deep);
+      padding: 5px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--text-main);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-bright);
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* Frenzy Buff Bar */
+    .frenzy-bar-wrap {
+      display: none;
+      margin-bottom: 10px;
+      background: rgba(234, 88, 12, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+    }
+
+    .frenzy-bar-wrap.active {
+      display: block;
+    }
+
+    .frenzy-bar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+      margin-bottom: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .frenzy-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(11, 14, 20, 0.75);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .frenzy-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent-ember), var(--accent-gold));
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+
+    /* Mining Stage */
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      min-height: 290px;
+      max-height: 460px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at 50% 45%, #1d2538 0%, #0d111a 78%);
+    }
+
+    #mineCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+    }
+
+    .stage-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-chip {
+      background: rgba(11, 14, 20, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(4px);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+    }
+
+    .stage-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      background: rgba(11, 14, 20, 0.7);
+      padding: 3px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Armory Rack */
+    .armory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .armory-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .armory-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      text-align: left;
+      transition: border-color 0.15s, transform 0.1s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      position: relative;
+    }
+
+    .armory-card.clickable {
+      cursor: pointer;
+    }
+
+    .armory-card.clickable:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-bright);
+    }
+
+    .armory-card.active {
+      border-color: var(--accent-amber);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25), inset 0 0 18px rgba(245, 158, 11, 0.06);
+    }
+
+    .armory-card.empty {
+      border-style: dashed;
+      opacity: 0.72;
+      align-items: center;
+      justify-content: center;
+      min-height: 118px;
+      text-align: center;
+    }
+
+    .armory-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .armory-title-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .armory-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-pick-canvas {
+      width: 42px;
+      height: 42px;
+      border-radius: 7px;
+      background: rgba(11, 14, 20, 0.65);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .armory-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.2;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .armory-badge {
+      flex-shrink: 0;
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--accent-amber);
+      color: #0b0e14;
+    }
+
+    .armory-parts {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .armory-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3px 6px;
+      font-size: 0.7rem;
+      font-variant-numeric: tabular-nums;
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+      color: var(--text-muted);
+    }
+
+    .armory-stats span strong {
+      color: var(--text-main);
+    }
+
+    .sell-pick-btn {
+      margin-top: 2px;
+      width: 100%;
+      padding: 5px 8px;
+      border-radius: 6px;
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      color: var(--accent-gold);
+      font-size: 0.7rem;
+      font-weight: 700;
+      transition: background 0.12s;
+    }
+
+    .sell-pick-btn:hover {
+      background: rgba(250, 204, 21, 0.22);
+    }
+
+    /* Inventory Filter Bar */
+    .inv-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .inv-search {
+      flex: 1;
+      min-width: 140px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .inv-search:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .filter-toggle-group {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-deep);
+      padding: 3px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .filter-pill {
+      padding: 4px 9px;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .filter-pill.active {
+      background: var(--bg-card);
+      color: var(--accent-cyan);
+      border: 1px solid var(--border-bright);
+    }
+
+    /* Inventory */
+    .ore-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 7px;
+      margin-bottom: 14px;
+      max-height: 230px;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-bright) transparent;
+    }
+
+    .ore-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s, transform 0.08s;
+    }
+
+    .ore-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-bright);
+    }
+
+    .ore-btn:active {
+      transform: scale(0.97);
+    }
+
+    .ore-btn.selected {
+      border-color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.09);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .ore-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .ore-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      transform: rotate(45deg);
+      flex-shrink: 0;
+      box-shadow: 0 0 6px currentColor;
+    }
+
+    .ore-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .ore-qty {
+      font-size: 0.95rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ore-affinity {
+      font-size: 0.64rem;
+      color: var(--text-muted);
+    }
+
+    /* Forge Slots */
+    .forge-slots {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .forge-slot {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .slot-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .slot-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: #0b0e14;
+      display: grid;
+      place-items: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .slot-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .slot-role {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .slot-contrib {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slot-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .qty-btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.12s, border-color 0.12s;
+    }
+
+    .qty-btn:hover:not(:disabled) {
+      background: var(--bg-card-hover);
+      border-color: var(--accent-cyan);
+    }
+
+    .qty-btn.clear-btn:hover:not(:disabled) {
+      border-color: var(--accent-red);
+      color: #fca5a5;
+    }
+
+    /* Live Stat Preview */
+    .preview-box {
+      background: linear-gradient(180deg, rgba(26, 33, 48, 0.9), rgba(15, 20, 30, 0.95));
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .preview-head span {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .preview-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .preview-metric {
+      background: rgba(11, 14, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 8px;
+    }
+
+    .preview-metric-label {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .preview-metric-val {
+      font-size: 0.95rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .delta {
+      font-size: 0.68rem;
+      font-weight: 700;
+      margin-left: 4px;
+    }
+
+    .delta.pos { color: var(--accent-green); }
+    .delta.neg { color: var(--accent-red); }
+
+    /* Forge Action */
+    .forge-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .target-slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .target-pills {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .target-pill {
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .target-pill.active {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+    }
+
+    .forge-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--accent-ember), var(--accent-amber));
+      color: #0b0e14;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      box-shadow: 0 4px 16px rgba(234, 88, 12, 0.35);
+      transition: transform 0.1s, filter 0.15s;
+    }
+
+    .forge-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .forge-btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .forge-note {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-align: center;
+      min-height: 16px;
+    }
+
+    /* Coin Shop */
+    .shop-balance-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(250, 204, 21, 0.08);
+      border: 1px solid rgba(250, 204, 21, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .shop-balance-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--accent-gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .shop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 16px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-bright) transparent;
+    }
+
+    .shop-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .shop-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .shop-item-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .shop-lvl-badge {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-cyan);
+    }
+
+    .shop-lvl-badge.purple {
+      background: rgba(192, 132, 252, 0.16);
+      color: var(--accent-purple);
+    }
+
+    .shop-item-desc {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .shop-buy-btn {
+      flex-shrink: 0;
+      min-width: 96px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #ca8a04, #eab308);
+      color: #0b0e14;
+      font-size: 0.8rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      transition: filter 0.12s, transform 0.08s;
+    }
+
+    .shop-buy-btn:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+
+    .shop-buy-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .shop-buy-btn.maxed {
+      background: var(--bg-panel);
+      color: var(--accent-green);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      opacity: 1;
+    }
+
+    /* Auto-Sell Filter Box */
+    .autosell-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    .autosell-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      max-height: 110px;
+      overflow-y: auto;
+    }
+
+    .autosell-chip {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-muted);
+    }
+
+    .autosell-chip.on {
+      border-color: var(--accent-gold);
+      background: rgba(250, 204, 21, 0.14);
+      color: var(--accent-gold);
+    }
+
+    .sell-ore-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 230px;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-bright) transparent;
+    }
+
+    .sell-ore-row {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sell-ore-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .sell-ore-price {
+      font-size: 0.72rem;
+      color: var(--accent-gold);
+      font-weight: 600;
+    }
+
+    .sell-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .sell-btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .sell-btn:hover:not(:disabled) {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    /* Drop Table Reference */
+    .drop-rates-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      max-height: 82px;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-bright) transparent;
+    }
+
+    .rate-chip {
+      font-size: 0.68rem;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 11, 0.78);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius);
+      padding: 18px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+    }
+
+    .modal-card p {
+      margin: 0 0 16px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-danger {
+      background: var(--accent-red);
+      color: #fff;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--bg-card);
+      border: 1px solid var(--accent-amber);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 60;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      max-width: 92vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">⛏️</div>
+      <div>
+        <h1>Ore Forge</h1>
+        <span class="brand-sub">Idle Mining &amp; Custom Pickaxe Crafting</span>
+      </div>
+    </div>
+
+    <div class="top-stats">
+      <div class="stat-pill coin-pill">🪙 Coins: <strong id="statCoins">0</strong></div>
+      <div class="stat-pill hide-mobile">Ores Mined: <strong id="statTotalMined">0</strong></div>
+      <div class="stat-pill hide-mobile">Strikes: <strong id="statTotalStrikes">0</strong></div>
+      <div class="stat-pill hide-mobile">Crits: <strong id="statTotalCrits">0</strong></div>
+    </div>
+
+    <div class="top-actions">
+      <button id="muteBtn" class="icon-btn" type="button" aria-label="Toggle Sound">🔊 Sound On</button>
+      <button id="resetBtn" class="icon-btn" type="button" aria-label="Reset Save">↺ Reset</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Column: Mining Stage & Armory Rack -->
+    <section class="panel" aria-label="Mining Stage">
+      <div class="panel-header">
+        <h2 class="panel-title">🪨 Ore Vein</h2>
+        <span class="hud-chip" id="equippedSummary">Power 1.0 · Luck 1.5% · Crit 1.0% · 0.25/s</span>
+      </div>
+
+      <!-- 2x Mining Frenzy Buff Timer Bar -->
+      <div class="frenzy-bar-wrap" id="frenzyBarWrap">
+        <div class="frenzy-bar-top">
+          <span>🔥 2x MINING FRENZY ACTIVE (2x Power &amp; Speed)</span>
+          <span id="frenzyTimerText">30.0s</span>
+        </div>
+        <div class="frenzy-track">
+          <div class="frenzy-fill" id="frenzyFill"></div>
+        </div>
+      </div>
+
+      <div class="stage-wrap">
+        <canvas id="mineCanvas"></canvas>
+        <div class="stage-hud">
+          <div class="hud-chip" id="hudAutoStatus">Auto-Mine: 0.25/s</div>
+          <div class="hud-chip" id="hudLastCrit" style="display:none; color:#fde047;">⚡ CRIT x3!</div>
+        </div>
+        <div class="stage-hint">Tap or click the vein rapidly to mine ores</div>
+      </div>
+
+      <div class="drop-rates-bar" id="dropRatesBar" aria-label="Current Drop Chances"></div>
+
+      <div class="panel-header" style="margin-top: 14px; margin-bottom: 6px;">
+        <h2 class="panel-title" id="armoryHeaderTitle">🛡️ Armory Rack (3 Slots)</h2>
+        <span style="font-size:0.72rem; color:var(--text-muted);">Tap to equip · Sell unused</span>
+      </div>
+      <div class="armory-grid" id="armoryGrid"></div>
+    </section>
+
+    <!-- Right Column: Tabbed Forge & Coin Shop -->
+    <section class="panel" aria-label="Forge and Coin Shop">
+      <div class="panel-tabs" role="tablist">
+        <button type="button" class="tab-btn active" id="tabForgeBtn" role="tab" aria-selected="true">🔥 Forge &amp; Ores</button>
+        <button type="button" class="tab-btn" id="tabShopBtn" role="tab" aria-selected="false">🪙 Coin Shop</button>
+      </div>
+
+      <!-- Tab 1: Forge & Inventory -->
+      <div class="tab-pane active" id="paneForge" role="tabpanel">
+        <div class="panel-header" style="margin-bottom: 8px;">
+          <h2 class="panel-title" id="invHeaderTitle">💎 Ore Inventory (127 Tiers)</h2>
+          <span style="font-size:0.72rem; color:var(--text-muted);">Select an ore to invest</span>
+        </div>
+
+        <div class="inv-controls">
+          <input type="search" id="oreSearchInput" class="inv-search" placeholder="Search 127 ores..." aria-label="Search ores" />
+          <div class="filter-toggle-group" role="group" aria-label="Inventory filter">
+            <button type="button" class="filter-pill active" id="filterAllBtn" data-filter="all">All Ores</button>
+            <button type="button" class="filter-pill" id="filterOwnedBtn" data-filter="owned">Owned Only</button>
+          </div>
+        </div>
+
+        <div class="ore-grid" id="oreGrid"></div>
+
+        <div class="panel-header" style="margin-bottom: 8px;">
+          <h2 class="panel-title">🔥 3-Slot Custom Forge</h2>
+          <span style="font-size:0.72rem; color:var(--accent-cyan);" id="activeOreLabel">Investing: Stone</span>
+        </div>
+
+        <div class="forge-slots" id="forgeSlots"></div>
+
+        <div class="preview-box" aria-label="Live Stat Preview">
+          <div class="preview-head">
+            <span>Live Stat Preview</span>
+            <span id="previewFormulaNote" style="font-size:0.68rem; text-transform:none; letter-spacing:0;">Base × EffQty^0.65 × Shop (Uncapped)</span>
+          </div>
+          <div class="preview-grid" id="previewGrid"></div>
+        </div>
+
+        <div class="forge-footer">
+          <div class="target-slot-row">
+            <span>Save forged pickaxe to Armory:</span>
+            <div class="target-pills" id="targetSlotPills"></div>
+          </div>
+          <button id="forgeBtn" class="forge-btn" type="button">⚒️ Forge Pickaxe</button>
+          <div class="forge-note" id="forgeNote"></div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Coin Shop -->
+      <div class="tab-pane" id="paneShop" role="tabpanel">
+        <div class="shop-balance-bar">
+          <div>
+            <div style="font-size:0.74rem; color:var(--text-muted); font-weight:600;">GOLD COINS BALANCE</div>
+            <div class="shop-balance-val" id="shopCoinsDisplay">🪙 0</div>
+          </div>
+          <div style="font-size:0.72rem; color:var(--text-muted); text-align:right;">
+            Sell excess ores below or<br/>salvage unused pickaxes
+          </div>
+        </div>
+
+        <div class="panel-header" style="margin-bottom: 8px;">
+          <h2 class="panel-title">⚡ Upgrades, Potions &amp; Geodes</h2>
+        </div>
+        <div class="shop-list" id="shopUpgradesList"></div>
+
+        <div class="autosell-box" id="autoSellSection" style="display:none;">
+          <div class="panel-header" style="margin-bottom: 4px;">
+            <h2 class="panel-title" style="font-size:0.8rem;">🤖 Auto-Sell Filter</h2>
+            <span style="font-size:0.68rem; color:var(--text-muted);">Tap ores to auto-convert drops into Coins</span>
+          </div>
+          <div class="autosell-chips" id="autoSellChips"></div>
+        </div>
+
+        <div class="panel-header" style="margin-bottom: 8px;">
+          <h2 class="panel-title">💰 Sell Excess Ores</h2>
+          <span style="font-size:0.72rem; color:var(--text-muted);">Unstaged ores only</span>
+        </div>
+        <div class="sell-ore-list" id="sellOresList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Reset Confirmation Modal -->
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-card">
+      <h2 id="resetModalTitle">Reset Game Progress?</h2>
+      <p>This will clear your ore inventory, Gold Coins, shop upgrades, forged pickaxes, and mining stats from this browser.</p>
+      <div class="modal-actions">
+        <button id="cancelResetBtn" class="icon-btn" type="button">Cancel</button>
+        <button id="confirmResetBtn" class="btn-danger" type="button">Reset Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'ore_forge_save_v1';
+
+      const ORES = [
+        { id: 'stone', name: 'Stone', color: '#8b95a5', highlight: '#cbd5e1', shadow: '#475569', weight: 1000000, headPower: 1.0, bindLuck: 1.5, bindCrit: 1.0, handleSpeed: 0.25, sellValue: 1, era: 'Core' },
+        { id: 'copper', name: 'Copper', color: '#d97742', highlight: '#fdba74', shadow: '#9a3412', weight: 460000, headPower: 1.5, bindLuck: 3.0, bindCrit: 2.0, handleSpeed: 0.40, sellValue: 3, era: 'Core' },
+        { id: 'iron', name: 'Iron', color: '#cbd5e1', highlight: '#f8fafc', shadow: '#64748b', weight: 210000, headPower: 2.1, bindLuck: 4.5, bindCrit: 2.8, handleSpeed: 0.55, sellValue: 7, era: 'Core' },
+        { id: 'gold', name: 'Gold', color: '#fbbf24', highlight: '#fef08a', shadow: '#b45309', weight: 95000, headPower: 2.8, bindLuck: 6.5, bindCrit: 4.0, handleSpeed: 0.70, sellValue: 15, era: 'Core' },
+        { id: 'ruby', name: 'Ruby', color: '#f43f5e', highlight: '#fda4af', shadow: '#9f1239', weight: 43000, headPower: 3.6, bindLuck: 8.5, bindCrit: 5.5, handleSpeed: 0.85, sellValue: 28, era: 'Core' },
+        { id: 'diamond', name: 'Diamond', color: '#38bdf8', highlight: '#bae6fd', shadow: '#0369a1', weight: 19500, headPower: 4.5, bindLuck: 11.0, bindCrit: 7.0, handleSpeed: 1.00, sellValue: 50, era: 'Core' },
+        { id: 'mythril', name: 'Mythril', color: '#a855f7', highlight: '#e9d5ff', shadow: '#6b21a8', weight: 8800, headPower: 5.6, bindLuck: 13.5, bindCrit: 8.2, handleSpeed: 1.15, sellValue: 85, era: 'Core' },
+        { id: 'titanium', name: 'Titanium', color: '#94a3b8', highlight: '#e2e8f0', shadow: '#334155', weight: 4000, headPower: 6.8, bindLuck: 16.0, bindCrit: 9.5, handleSpeed: 1.30, sellValue: 130, era: 'Core' },
+        { id: 'cobalt', name: 'Cobalt', color: '#2563eb', highlight: '#93c5fd', shadow: '#1e3a8a', weight: 1800, headPower: 8.0, bindLuck: 18.5, bindCrit: 10.8, handleSpeed: 1.48, sellValue: 190, era: 'Core' },
+        { id: 'emerald', name: 'Emerald', color: '#10b981', highlight: '#6ee7b7', shadow: '#065f46', weight: 820, headPower: 9.3, bindLuck: 21.0, bindCrit: 12.0, handleSpeed: 1.66, sellValue: 270, era: 'Core' },
+        { id: 'sapphire', name: 'Sapphire', color: '#0284c7', highlight: '#7dd3fc', shadow: '#0c4a6e', weight: 370, headPower: 10.7, bindLuck: 24.0, bindCrit: 13.5, handleSpeed: 1.85, sellValue: 370, era: 'Core' },
+        { id: 'amethyst', name: 'Amethyst', color: '#c084fc', highlight: '#f3e8ff', shadow: '#581c87', weight: 165, headPower: 12.2, bindLuck: 27.0, bindCrit: 15.0, handleSpeed: 2.05, sellValue: 490, era: 'Core' },
+        { id: 'obsidian', name: 'Obsidian', color: '#475569', highlight: '#94a3b8', shadow: '#0f172a', weight: 75, headPower: 13.8, bindLuck: 30.0, bindCrit: 16.5, handleSpeed: 2.28, sellValue: 640, era: 'Core' },
+        { id: 'platinum', name: 'Platinum', color: '#e2e8f0', highlight: '#ffffff', shadow: '#64748b', weight: 34, headPower: 15.5, bindLuck: 33.0, bindCrit: 18.0, handleSpeed: 2.52, sellValue: 820, era: 'Core' },
+        { id: 'uranium', name: 'Uranium', color: '#84cc16', highlight: '#d9f99d', shadow: '#3f6212', weight: 15, headPower: 17.4, bindLuck: 36.5, bindCrit: 19.5, handleSpeed: 2.78, sellValue: 1050, era: 'Core' },
+        { id: 'adamantite', name: 'Adamantite', color: '#dc2626', highlight: '#fca5a5', shadow: '#7f1d1d', weight: 6.8, headPower: 19.5, bindLuck: 40.0, bindCrit: 21.0, handleSpeed: 3.05, sellValue: 1320, era: 'Core' },
+        { id: 'orichalcum', name: 'Orichalcum', color: '#f97316', highlight: '#fed7aa', shadow: '#9a3412', weight: 3.1, headPower: 21.8, bindLuck: 44.0, bindCrit: 22.5, handleSpeed: 3.35, sellValue: 1650, era: 'Core' },
+        { id: 'dragonstone', name: 'Dragonstone', color: '#b91c1c', highlight: '#fda4af', shadow: '#450a0a', weight: 1.4, headPower: 24.3, bindLuck: 48.0, bindCrit: 24.0, handleSpeed: 3.68, sellValue: 2050, era: 'Core' },
+        { id: 'starlight', name: 'Starlight', color: '#fef08a', highlight: '#ffffff', shadow: '#a16207', weight: 0.63, headPower: 27.0, bindLuck: 52.0, bindCrit: 25.5, handleSpeed: 4.05, sellValue: 2500, era: 'Core' },
+        { id: 'voidite', name: 'Voidite', color: '#6366f1', highlight: '#c7d2fe', shadow: '#1e1b4b', weight: 0.28, headPower: 29.8, bindLuck: 56.5, bindCrit: 27.5, handleSpeed: 4.45, sellValue: 3000, era: 'Core' },
+        { id: 'aetherium', name: 'Aetherium', color: '#2dd4bf', highlight: '#ccfbf1', shadow: '#115e59', weight: 0.13, headPower: 32.8, bindLuck: 61.0, bindCrit: 29.0, handleSpeed: 4.90, sellValue: 3600, era: 'Core' },
+        { id: 'chronos', name: 'Chronos', color: '#eab308', highlight: '#fef9c3', shadow: '#713f12', weight: 0.058, headPower: 36.0, bindLuck: 66.0, bindCrit: 30.5, handleSpeed: 5.40, sellValue: 4300, era: 'Core' },
+        { id: 'celestial', name: 'Celestial', color: '#60a5fa', highlight: '#eff6ff', shadow: '#1e40af', weight: 0.026, headPower: 39.4, bindLuck: 71.0, bindCrit: 32.0, handleSpeed: 5.95, sellValue: 5100, era: 'Core' },
+        { id: 'solarite', name: 'Solarite', color: '#fb923c', highlight: '#ffedd5', shadow: '#7c2d12', weight: 0.012, headPower: 43.0, bindLuck: 76.0, bindCrit: 34.0, handleSpeed: 6.55, sellValue: 6000, era: 'Core' },
+        { id: 'lunarium', name: 'Lunarium', color: '#a5b4fc', highlight: '#eef2ff', shadow: '#312e81', weight: 0.0054, headPower: 46.8, bindLuck: 81.5, bindCrit: 35.5, handleSpeed: 7.20, sellValue: 7000, era: 'Core' },
+        { id: 'abyssal', name: 'Abyssal', color: '#be123c', highlight: '#fecdd3', shadow: '#4c0519', weight: 0.0024, headPower: 50.8, bindLuck: 87.0, bindCrit: 37.5, handleSpeed: 7.90, sellValue: 8200, era: 'Core' },
+        { id: 'omnium', name: 'Omnium', color: '#f0abfc', highlight: '#ffffff', shadow: '#701a75', weight: 0.0011, headPower: 55.0, bindLuck: 93.0, bindCrit: 40.0, handleSpeed: 8.65, sellValue: 10000, era: 'Core' }
+      ];
+
+      const ERA_TIERS = [
+        {
+          era: 'Quantum & Galactic',
+          names: [
+            'Neutrino', 'Tachyon', 'Dark Matter', 'Singularity', 'Pulsarite',
+            'Quasarite', 'Nebula Core', 'Nova Shard', 'Dyson Alloy', 'Antimatter',
+            'Magnetar', 'Photonite', 'Boson', 'Graviton', 'Void Plasma',
+            'Supernova', 'Hypernova', 'Eventide', 'Cosmic String', 'Galaxium'
+          ]
+        },
+        {
+          era: 'Elemental & Mythic',
+          names: [
+            'Phoenix Ash', 'Leviathan Scale', 'Titan Bone', 'Yggdrasil Sap', 'Ambrosia',
+            'Soulfire', 'Hellforged Iron', 'Frostbite Crystal', 'Tempest Quartz', 'Eldritch Dust',
+            'Basilisk Fang', 'Kraken Ink', 'Behemoth Horn', 'Valkyrie Steel', 'Banshee Wail',
+            'Netherite', 'Brimstone', 'Stormheart', 'Glacier Core', 'Mythos'
+          ]
+        },
+        {
+          era: 'Dimensional & Time',
+          names: [
+            'Riftstone', 'Paradoxite', 'Rift Glass', 'Infinity Shard', 'Eternity Core',
+            'Timeline Fragment', 'Mirrorstone', 'Astral Silk', 'Dreamweaver', 'Warp Crystal',
+            'Phase Metal', 'Wormhole Gem', 'Continuum', 'Temporal Gold', 'Echo Shard',
+            'Slipstream', 'Nexus Core', 'Folded Space', 'Epoch Stone', 'Aeon'
+          ]
+        },
+        {
+          era: 'Divine & Cosmic',
+          names: [
+            'Seraphim Gold', 'Archon Steel', 'Pantheon Marble', 'Genesis Spark', 'Crown of Stars',
+            'Eclipse Alloy', 'Zenith Gem', 'Horizon Crystal', 'Hyperion', 'Aphelion',
+            'Elysium', 'Valhalla Ore', 'Astral Crown', 'Solstice', 'Equinox',
+            'Radiance', 'Sacred Flame', 'Deity Shard', 'Olympian', 'Empyrean'
+          ]
+        },
+        {
+          era: 'Transcendent & Ultimate',
+          names: [
+            'Omega Core', 'Primeval Dust', 'Origin Shard', 'Paradox Core', 'Reality Matrix',
+            'Multiverse Thread', 'Source Code', 'Big Bang Ember', 'Absolute Zero', 'Finality',
+            'Transcendence', 'Singularity Prime', 'Nullspace', 'Axiom', 'Hyperion Prime',
+            'Aeterna', 'Genesis Core', 'Apex Infinite', 'The Unbroken', 'Omnipotence'
+          ]
+        }
+      ];
+
+      (function appendEndgameOres() {
+        let prevWeight = ORES[ORES.length - 1].weight;
+        let prevPower = ORES[ORES.length - 1].headPower;
+        let prevLuck = ORES[ORES.length - 1].bindLuck;
+        let prevCrit = ORES[ORES.length - 1].bindCrit;
+        let prevSpeed = ORES[ORES.length - 1].handleSpeed;
+        let prevSell = ORES[ORES.length - 1].sellValue;
+        let globalIdx = 0;
+
+        for (const group of ERA_TIERS) {
+          for (const name of group.names) {
+            globalIdx++;
+            const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+            const hue = (globalIdx * 29 + 18) % 360;
+            const sat = Math.min(96, 72 + Math.floor(globalIdx * 0.24));
+            const lit = Math.min(72, 54 + Math.floor(globalIdx * 0.18));
+
+            prevWeight = prevWeight * 0.62;
+            prevPower = prevPower * 1.12 + 3.5;
+            prevLuck = prevLuck * 1.07 + 3.0;
+            prevCrit = Math.min(65, prevCrit + 0.25);
+            prevSpeed = prevSpeed * 1.08 + 0.55;
+            prevSell = Math.round(prevSell * 1.18 + 250);
+
+            ORES.push({
+              id,
+              name,
+              era: group.era,
+              color: `hsl(${hue}, ${sat}%, ${lit}%)`,
+              highlight: `hsl(${hue}, ${Math.min(100, sat + 8)}%, ${Math.min(92, lit + 22)}%)`,
+              shadow: `hsl(${hue}, ${Math.max(40, sat - 15)}%, ${Math.max(16, lit - 26)}%)`,
+              weight: prevWeight,
+              headPower: Number(prevPower.toFixed(2)),
+              bindLuck: Number(prevLuck.toFixed(2)),
+              bindCrit: Number(prevCrit.toFixed(2)),
+              handleSpeed: Number(prevSpeed.toFixed(2)),
+              sellValue: prevSell
+            });
+          }
+        }
+      })();
+
+      const ORE_MAP = Object.fromEntries(ORES.map((o, idx) => [o.id, { ...o, tier: idx }]));
+
+      const SLOT_DEFS = [
+        { key: 'head', label: '1. Head Slot', role: 'Mining Power (Ores / strike)' },
+        { key: 'binding', label: '2. Binding Slot', role: 'Rare Ore Luck & Crit Chance' },
+        { key: 'handle', label: '3. Handle Slot', role: 'Auto-Mine Speed (Strikes / sec)' }
+      ];
+
+      function createStarterPickaxe() {
+        return {
+          name: 'Stone Starter',
+          head: { oreId: 'stone', qty: 1 },
+          binding: { oreId: 'stone', qty: 1 },
+          handle: { oreId: 'stone', qty: 1 }
+        };
+      }
+
+      function defaultState() {
+        return {
+          coins: 0,
+          inventory: Object.fromEntries(ORES.map(o => [o.id, 0])),
+          armory: [createStarterPickaxe(), null, null],
+          equippedIndex: 0,
+          targetArmorySlot: 1,
+          selectedOreId: 'stone',
+          invFilter: 'all',
+          invSearch: '',
+          activeTab: 'forge',
+          forgeDraft: {
+            head: { oreId: 'stone', qty: 0 },
+            binding: { oreId: 'stone', qty: 0 },
+            handle: { oreId: 'stone', qty: 0 }
+          },
+          shop: {
+            headSharpening: 0,
+            luckyPolish: 0,
+            lightweightGrip: 0,
+            oreRefinery: 0,
+            bulkForgeDiscount: 0,
+            critMultBoost: 0,
+            autoSellUnlocked: false
+          },
+          autoSellOres: {},
+          frenzyRemaining: 0,
+          stats: {
+            totalMined: 0,
+            totalStrikes: 0,
+            totalCrits: 0
+          },
+          muted: false
+        };
+      }
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const base = defaultState();
+          const merged = {
+            ...base,
+            ...parsed,
+            coins: Number.isFinite(parsed.coins) ? Math.max(0, Math.floor(parsed.coins)) : 0,
+            inventory: { ...base.inventory, ...(parsed.inventory || {}) },
+            shop: { ...base.shop, ...(parsed.shop || {}) },
+            autoSellOres: { ...(parsed.autoSellOres || {}) },
+            frenzyRemaining: Number.isFinite(parsed.frenzyRemaining) ? Math.max(0, parsed.frenzyRemaining) : 0,
+            stats: { ...base.stats, ...(parsed.stats || {}) },
+            forgeDraft: {
+              head: { ...base.forgeDraft.head, ...(parsed.forgeDraft?.head || {}) },
+              binding: { ...base.forgeDraft.binding, ...(parsed.forgeDraft?.binding || {}) },
+              handle: { ...base.forgeDraft.handle, ...(parsed.forgeDraft?.handle || {}) }
+            }
+          };
+          if (!Array.isArray(merged.armory) || merged.armory.length < 3 || merged.armory.length > 6) {
+            merged.armory = base.armory;
+          }
+          if (!merged.armory[merged.equippedIndex]) {
+            merged.equippedIndex = 0;
+            if (!merged.armory[0]) merged.armory[0] = createStarterPickaxe();
+          }
+          if (merged.targetArmorySlot >= merged.armory.length) {
+            merged.targetArmorySlot = 0;
+          }
+          return merged;
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota or sandbox restrictions
+        }
+      }
+
+      // --- Large Number Formatting ---
+      const NUM_SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Ud', 'Dd', 'Td'];
+
+      function fmtNum(n) {
+        if (!Number.isFinite(n)) return '0';
+        const abs = Math.abs(n);
+        if (abs < 1000) return Math.floor(n).toString();
+        const tier = Math.min(NUM_SUFFIXES.length - 1, Math.floor(Math.log10(abs) / 3));
+        const scaled = n / Math.pow(10, tier * 3);
+        const dec = scaled >= 100 ? 1 : scaled >= 10 ? 1 : 2;
+        return scaled.toFixed(dec).replace(/\.0+$/, '').replace(/(\.\d*?)0+$/, '$1') + NUM_SUFFIXES[tier];
+      }
+
+      function fmtStat(n, dec = 1) {
+        if (!Number.isFinite(n)) return '0';
+        if (Math.abs(n) >= 1000) return fmtNum(n);
+        return n.toFixed(dec);
+      }
+
+      // --- Math & Formulas ---
+      function getEffectiveQty(qty) {
+        if (qty <= 0) return 0;
+        const disc = Math.min(10, state.shop.bulkForgeDiscount || 0);
+        return qty / (1 - disc * 0.03);
+      }
+
+      function getCritMultiplier() {
+        return 3 + (state.shop.critMultBoost || 0);
+      }
+
+      function getOreSellValue(ore) {
+        const refLvl = state.shop.oreRefinery || 0;
+        return Math.max(1, Math.round(ore.sellValue * (1 + refLvl * 0.15)));
+      }
+
+      function calcPickaxeStats(pick, includeFrenzy = false) {
+        if (!pick) return { power: 0, luck: 0, crit: 0, speed: 0 };
+        const headOre = ORE_MAP[pick.head.oreId] || ORE_MAP.stone;
+        const bindOre = ORE_MAP[pick.binding.oreId] || ORE_MAP.stone;
+        const handleOre = ORE_MAP[pick.handle.oreId] || ORE_MAP.stone;
+
+        const powerMult = 1 + (state.shop.headSharpening || 0) * 0.10;
+        const luckMult = 1 + (state.shop.luckyPolish || 0) * 0.10;
+        const speedMult = 1 + (state.shop.lightweightGrip || 0) * 0.10;
+        const frenzyMult = includeFrenzy && state.frenzyRemaining > 0 ? 2 : 1;
+
+        const effHead = getEffectiveQty(pick.head.qty);
+        const effBind = getEffectiveQty(pick.binding.qty);
+        const effHandle = getEffectiveQty(pick.handle.qty);
+
+        const power = effHead > 0 ? headOre.headPower * Math.pow(effHead, 0.65) * powerMult * frenzyMult : 0;
+        const luck = effBind > 0 ? bindOre.bindLuck * Math.pow(effBind, 0.65) * luckMult : 0;
+        const rawCrit = effBind > 0 ? bindOre.bindCrit * Math.pow(effBind, 0.65) * luckMult : 0;
+        const crit = Math.min(75, rawCrit);
+        const speed = effHandle > 0 ? handleOre.handleSpeed * Math.pow(effHandle, 0.65) * speedMult * frenzyMult : 0;
+
+        return { power, luck, crit, speed };
+      }
+
+      function getPickaxeSellValue(pick) {
+        if (!pick) return 0;
+        const parts = [pick.head, pick.binding, pick.handle];
+        let total = 0;
+        for (const p of parts) {
+          const ore = ORE_MAP[p.oreId] || ORE_MAP.stone;
+          total += getOreSellValue(ore) * p.qty;
+        }
+        return Math.max(2, Math.floor(total * 0.65));
+      }
+
+      function getDropWeights(luckPercent) {
+        const effectiveLuck = 1 + Math.log10(1 + Math.max(0, luckPercent));
+        const weights = ORES.map((ore, idx) => {
+          return ore.weight * Math.pow(effectiveLuck, idx * 0.32);
+        });
+        const total = weights.reduce((a, b) => a + b, 0) || 1;
+        return weights.map(w => w / total);
+      }
+
+      function rollOre(probs) {
+        const r = Math.random();
+        let acc = 0;
+        for (let i = 0; i < ORES.length; i++) {
+          acc += probs[i];
+          if (r <= acc) return ORES[i];
+        }
+        return ORES[ORES.length - 1];
+      }
+
+      // --- Web Audio API Synthesizer ---
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (state.muted) return null;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playClink(isCrit) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = isCrit ? 'triangle' : 'sine';
+        const baseFreq = isCrit ? 1180 : 880 + Math.random() * 260;
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.03);
+        osc.frequency.exponentialRampToValueAtTime(320, now + 0.14);
+
+        gain.gain.setValueAtTime(isCrit ? 0.22 : 0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+
+        if (isCrit) {
+          const sub = ctx.createOscillator();
+          const subGain = ctx.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(150, now);
+          sub.frequency.exponentialRampToValueAtTime(42, now + 0.28);
+          subGain.gain.setValueAtTime(0.32, now);
+          subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          sub.connect(subGain);
+          subGain.connect(ctx.destination);
+          sub.start(now);
+          sub.stop(now + 0.32);
+        }
+      }
+
+      function playAnvilForge() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const freqs = [520, 785, 1180];
+        freqs.forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = i === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(f, now);
+          osc.frequency.exponentialRampToValueAtTime(f * 0.96, now + 0.55);
+          gain.gain.setValueAtTime(0.16 / (i + 1), now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.6);
+        });
+      }
+
+      function playCoinSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [987.77, 1318.51].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+          gain.gain.setValueAtTime(0.14, now + idx * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.06);
+          osc.stop(now + idx * 0.06 + 0.2);
+        });
+      }
+
+      // --- Canvas Mining Stage & Pickaxe Renderer ---
+      const mineCanvas = document.getElementById('mineCanvas');
+      const ctx = mineCanvas.getContext('2d');
+      let canvasW = 600;
+      let canvasH = 450;
+
+      const particles = [];
+      const popups = [];
+      const ambientDust = Array.from({ length: 22 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1 + Math.random() * 2,
+        speed: 0.015 + Math.random() * 0.03,
+        alpha: 0.15 + Math.random() * 0.35
+      }));
+
+      let rockShake = 0;
+      let rockFlash = 0;
+      let critFlash = 0;
+      let swingAngle = 0;
+      let swingVel = 0;
+
+      function resizeCanvas() {
+        const rect = mineCanvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvasW = Math.max(280, Math.floor(rect.width));
+        canvasH = Math.max(240, Math.floor(rect.height));
+        mineCanvas.width = Math.floor(canvasW * dpr);
+        mineCanvas.height = Math.floor(canvasH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawPickaxeShape(targetCtx, cx, cy, scale, angle, pick) {
+        const headOre = ORE_MAP[pick.head.oreId] || ORE_MAP.stone;
+        const bindOre = ORE_MAP[pick.binding.oreId] || ORE_MAP.stone;
+        const handleOre = ORE_MAP[pick.handle.oreId] || ORE_MAP.stone;
+
+        targetCtx.save();
+        targetCtx.translate(cx, cy);
+        targetCtx.rotate(angle);
+        targetCtx.scale(scale, scale);
+
+        targetCtx.fillStyle = handleOre.shadow;
+        targetCtx.beginPath();
+        targetCtx.roundRect(-5, -18, 10, 68, 4);
+        targetCtx.fill();
+
+        targetCtx.fillStyle = handleOre.color;
+        targetCtx.beginPath();
+        targetCtx.roundRect(-3.5, -16, 7, 64, 3);
+        targetCtx.fill();
+
+        targetCtx.fillStyle = handleOre.highlight;
+        targetCtx.fillRect(-1.5, -14, 2, 58);
+
+        targetCtx.fillStyle = bindOre.shadow;
+        targetCtx.beginPath();
+        targetCtx.roundRect(-6, 46, 12, 6, 3);
+        targetCtx.fill();
+
+        targetCtx.beginPath();
+        targetCtx.moveTo(-36, -12);
+        targetCtx.quadraticCurveTo(0, -30, 36, -12);
+        targetCtx.lineTo(30, -4);
+        targetCtx.quadraticCurveTo(0, -17, -30, -4);
+        targetCtx.closePath();
+        targetCtx.fillStyle = headOre.color;
+        targetCtx.fill();
+
+        targetCtx.beginPath();
+        targetCtx.moveTo(-33, -12);
+        targetCtx.quadraticCurveTo(0, -28, 33, -12);
+        targetCtx.quadraticCurveTo(0, -22, -33, -12);
+        targetCtx.fillStyle = headOre.highlight;
+        targetCtx.fill();
+
+        targetCtx.strokeStyle = headOre.shadow;
+        targetCtx.lineWidth = 2;
+        targetCtx.beginPath();
+        targetCtx.moveTo(-36, -12);
+        targetCtx.quadraticCurveTo(0, -30, 36, -12);
+        targetCtx.lineTo(30, -4);
+        targetCtx.quadraticCurveTo(0, -17, -30, -4);
+        targetCtx.closePath();
+        targetCtx.stroke();
+
+        targetCtx.fillStyle = bindOre.color;
+        targetCtx.strokeStyle = bindOre.shadow;
+        targetCtx.lineWidth = 1.6;
+        targetCtx.beginPath();
+        targetCtx.roundRect(-9, -22, 18, 16, 4);
+        targetCtx.fill();
+        targetCtx.stroke();
+
+        targetCtx.fillStyle = bindOre.highlight;
+        targetCtx.beginPath();
+        targetCtx.moveTo(0, -19);
+        targetCtx.lineTo(5, -14);
+        targetCtx.lineTo(0, -9);
+        targetCtx.lineTo(-5, -14);
+        targetCtx.closePath();
+        targetCtx.fill();
+
+        targetCtx.restore();
+      }
+
+      function renderMiniPickaxes() {
+        const canvases = document.querySelectorAll('.mini-pick-canvas');
+        canvases.forEach(c => {
+          const idx = Number(c.dataset.slot);
+          const pick = state.armory[idx];
+          if (!pick) return;
+          const mctx = c.getContext('2d');
+          mctx.clearRect(0, 0, c.width, c.height);
+          drawPickaxeShape(mctx, c.width / 2, c.height / 2 + 2, 0.44, -0.45, pick);
+        });
+      }
+
+      function drawOreVein(cx, cy, radius) {
+        ctx.save();
+        const sx = (Math.random() - 0.5) * rockShake * 10;
+        const sy = (Math.random() - 0.5) * rockShake * 10;
+        ctx.translate(cx + sx, cy + sy);
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        ctx.beginPath();
+        ctx.ellipse(0, radius * 0.88, radius * 1.05, radius * 0.24, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const pts = [
+          [-0.85, 0.35], [-0.92, -0.15], [-0.55, -0.72],
+          [0.05, -0.92], [0.65, -0.68], [0.95, -0.12],
+          [0.82, 0.45], [0.35, 0.78], [-0.38, 0.76]
+        ];
+
+        ctx.beginPath();
+        pts.forEach(([px, py], i) => {
+          const x = px * radius;
+          const y = py * radius;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+
+        const grad = ctx.createLinearGradient(-radius, -radius, radius, radius);
+        grad.addColorStop(0, '#475569');
+        grad.addColorStop(0.5, '#334155');
+        grad.addColorStop(1, '#1e293b');
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = state.frenzyRemaining > 0 ? '#f59e0b' : '#64748b';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-0.55 * radius, -0.72 * radius);
+        ctx.lineTo(0.05 * radius, -0.92 * radius);
+        ctx.lineTo(0.22 * radius, -0.18 * radius);
+        ctx.lineTo(-0.38 * radius, -0.1 * radius);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.fill();
+
+        const veins = [
+          { x: -0.38, y: -0.22, s: 1.0, ore: ORE_MAP.copper },
+          { x: 0.28, y: -0.35, s: 0.9, ore: ORE_MAP.gold },
+          { x: 0.42, y: 0.2, s: 1.05, ore: ORE_MAP.diamond },
+          { x: -0.12, y: 0.32, s: 0.85, ore: ORE_MAP.ruby },
+          { x: 0.02, y: -0.05, s: 0.75, ore: ORE_MAP.mythril }
+        ];
+
+        veins.forEach(v => {
+          ctx.save();
+          ctx.translate(v.x * radius, v.y * radius);
+          ctx.scale(v.s, v.s);
+          ctx.fillStyle = v.ore.color;
+          ctx.shadowColor = v.ore.color;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.moveTo(0, -14);
+          ctx.lineTo(11, -3);
+          ctx.lineTo(6, 12);
+          ctx.lineTo(-8, 10);
+          ctx.lineTo(-12, -2);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = v.ore.highlight;
+          ctx.shadowBlur = 0;
+          ctx.beginPath();
+          ctx.moveTo(0, -12);
+          ctx.lineTo(6, -3);
+          ctx.lineTo(0, 2);
+          ctx.lineTo(-6, -3);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        });
+
+        if (rockFlash > 0.01) {
+          ctx.fillStyle = critFlash > 0.01
+            ? `rgba(253, 224, 71, ${rockFlash * 0.45})`
+            : `rgba(255, 255, 255, ${rockFlash * 0.28})`;
+          ctx.beginPath();
+          pts.forEach(([px, py], i) => {
+            const x = px * radius;
+            const y = py * radius;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      // --- Mining Execution ---
+      function spawnOreVisuals(gained, originX, originY, isCrit) {
+        const entries = Object.entries(gained);
+        entries.forEach(([oreId, count]) => {
+          if (particles.length >= 60) return;
+          const ore = ORE_MAP[oreId];
+          const pCount = Math.min(6, Math.max(1, count), 60 - particles.length);
+          for (let i = 0; i < pCount; i++) {
+            const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
+            const spd = (isCrit ? 4.5 : 2.8) + Math.random() * 4.2;
+            particles.push({
+              x: originX,
+              y: originY,
+              vx: Math.cos(angle) * spd,
+              vy: Math.sin(angle) * spd - 1.5,
+              size: (isCrit ? 5.5 : 4) + Math.random() * 3.5,
+              color: ore.color,
+              highlight: ore.highlight,
+              life: 1.0,
+              decay: 0.02 + Math.random() * 0.015,
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 0.25
+            });
+          }
+        });
+
+        entries.slice(0, 3).forEach(([oreId, count], idx) => {
+          if (popups.length >= 15) popups.shift();
+          const ore = ORE_MAP[oreId];
+          popups.push({
+            x: originX + (Math.random() - 0.5) * 36,
+            y: originY - 18 - idx * 20,
+            vy: -1.35 - Math.random() * 0.5,
+            text: `${isCrit && idx === 0 ? '⚡CRIT! ' : ''}+${fmtNum(count)} ${ore.name}`,
+            color: isCrit ? '#fde047' : ore.highlight,
+            life: 1.0,
+            scale: isCrit ? 1.15 : 1.0
+          });
+        });
+      }
+
+      function grantOreDrop(ore, count, gainedMap) {
+        if (state.shop.autoSellUnlocked && state.autoSellOres[ore.id]) {
+          state.coins += getOreSellValue(ore) * count;
+        } else {
+          state.inventory[ore.id] = (state.inventory[ore.id] || 0) + count;
+        }
+        if (gainedMap) {
+          gainedMap[ore.id] = (gainedMap[ore.id] || 0) + count;
+        }
+      }
+
+      function performStrike(tapX, tapY, isAuto) {
+        const equipped = state.armory[state.equippedIndex] || createStarterPickaxe();
+        const stats = calcPickaxeStats(equipped, true);
+        const probs = getDropWeights(stats.luck);
+
+        const isCrit = Math.random() * 100 < stats.crit;
+        const mult = isCrit ? getCritMultiplier() : 1;
+
+        const baseDrops = Math.floor(stats.power) + (Math.random() < (stats.power % 1) ? 1 : 0);
+        const totalRolls = Math.max(1, baseDrops) * mult;
+
+        const gained = {};
+        for (let i = 0; i < totalRolls; i++) {
+          const ore = rollOre(probs);
+          grantOreDrop(ore, 1, gained);
+        }
+
+        state.stats.totalStrikes += 1;
+        state.stats.totalMined += totalRolls;
+        if (isCrit) state.stats.totalCrits += 1;
+
+        const cx = canvasW / 2;
+        const cy = canvasH * 0.54;
+        const originX = tapX !== undefined ? tapX : cx + (Math.random() - 0.5) * 40;
+        const originY = tapY !== undefined ? tapY : cy + (Math.random() - 0.5) * 30;
+
+        rockShake = isCrit ? 1.0 : 0.45;
+        rockFlash = 1.0;
+        if (isCrit) critFlash = 1.0;
+        swingAngle = -0.85;
+        swingVel = 0.22;
+
+        spawnOreVisuals(gained, originX, originY, isCrit);
+
+        const critBadge = document.getElementById('hudLastCrit');
+        if (isCrit) {
+          critBadge.textContent = `⚡ CRIT x${getCritMultiplier()}!`;
+          critBadge.style.display = 'inline-block';
+          clearTimeout(critBadge._t);
+          critBadge._t = setTimeout(() => { critBadge.style.display = 'none'; }, 900);
+        }
+
+        if (!isAuto || isCrit) {
+          playClink(isCrit);
+        }
+
+        saveState();
+        updateLiveValues();
+      }
+
+      mineCanvas.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const rect = mineCanvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        performStrike(x, y, false);
+      });
+
+      // --- Forge Logic ---
+      function getRemainingOre(oreId) {
+        const owned = state.inventory[oreId] || 0;
+        let usedInDraft = 0;
+        for (const s of SLOT_DEFS) {
+          const slot = state.forgeDraft[s.key];
+          if (slot.oreId === oreId) usedInDraft += slot.qty;
+        }
+        return Math.max(0, owned - usedInDraft);
+      }
+
+      function adjustSlot(slotKey, delta) {
+        const slot = state.forgeDraft[slotKey];
+        const targetOreId = state.selectedOreId;
+
+        if (delta === 'clear') {
+          slot.qty = 0;
+          saveState();
+          updateLiveValues();
+          return;
+        }
+
+        if (slot.oreId !== targetOreId) {
+          slot.oreId = targetOreId;
+          slot.qty = 0;
+        }
+
+        const avail = getRemainingOre(targetOreId);
+        if (avail <= 0) {
+          showToast(`No ${ORE_MAP[targetOreId].name} left in inventory!`);
+          return;
+        }
+
+        const add = delta === 'max' ? avail : Math.min(avail, delta);
+        slot.qty += add;
+        saveState();
+        updateLiveValues();
+      }
+
+      function forgePickaxe() {
+        const d = state.forgeDraft;
+        if (d.head.qty < 1 || d.binding.qty < 1 || d.handle.qty < 1) {
+          showToast('Invest at least 1 ore into all 3 slots!');
+          return;
+        }
+
+        const needed = {};
+        ['head', 'binding', 'handle'].forEach(k => {
+          const s = d[k];
+          needed[s.oreId] = (needed[s.oreId] || 0) + s.qty;
+        });
+
+        for (const [oreId, qty] of Object.entries(needed)) {
+          if ((state.inventory[oreId] || 0) < qty) {
+            showToast(`Not enough ${ORE_MAP[oreId].name}!`);
+            return;
+          }
+        }
+
+        for (const [oreId, qty] of Object.entries(needed)) {
+          state.inventory[oreId] -= qty;
+        }
+
+        const headName = ORE_MAP[d.head.oreId].name;
+        const bindName = ORE_MAP[d.binding.oreId].name;
+        const handleName = ORE_MAP[d.handle.oreId].name;
+
+        const newPick = {
+          name: `${headName} Pickaxe`,
+          head: { ...d.head },
+          binding: { ...d.binding },
+          handle: { ...d.handle }
+        };
+
+        const targetIdx = state.targetArmorySlot;
+        state.armory[targetIdx] = newPick;
+        state.equippedIndex = targetIdx;
+
+        state.forgeDraft = {
+          head: { oreId: state.selectedOreId, qty: 0 },
+          binding: { oreId: state.selectedOreId, qty: 0 },
+          handle: { oreId: state.selectedOreId, qty: 0 }
+        };
+
+        playAnvilForge();
+        showToast(`Forged ${headName}/${bindName}/${handleName} Pickaxe in Slot ${targetIdx + 1}!`);
+        saveState();
+        rebuildAllStructures();
+      }
+
+      // --- Coin Shop & Selling Logic ---
+      const UPGRADE_DEFS = [
+        {
+          key: 'headSharpening',
+          title: 'Head Sharpening',
+          desc: '+10% Mining Power per level',
+          maxLevel: 10,
+          baseCost: 50,
+          scale: 1.65
+        },
+        {
+          key: 'luckyPolish',
+          title: 'Lucky Polish',
+          desc: '+10% Rare Ore Luck & Crit Chance per level',
+          maxLevel: 10,
+          baseCost: 60,
+          scale: 1.65
+        },
+        {
+          key: 'lightweightGrip',
+          title: 'Lightweight Grip',
+          desc: '+10% Auto-Mine Speed per level',
+          maxLevel: 10,
+          baseCost: 55,
+          scale: 1.65
+        },
+        {
+          key: 'oreRefinery',
+          title: 'Ore Refinery / Smelter',
+          desc: '+15% Coin sell value for all ores per level',
+          maxLevel: Infinity,
+          baseCost: 100,
+          scale: 1.55
+        },
+        {
+          key: 'bulkForgeDiscount',
+          title: 'Bulk Forge Discount',
+          desc: '3% Forge ore discount per level (bonus effective qty)',
+          maxLevel: 10,
+          baseCost: 120,
+          scale: 1.65
+        },
+        {
+          key: 'critMultBoost',
+          title: 'Critical Multiplier Boost',
+          desc: '+1x Critical Strike ore burst multiplier per level',
+          maxLevel: Infinity,
+          baseCost: 150,
+          scale: 1.75
+        }
+      ];
+
+      const GEODE_TIERS = [
+        {
+          id: 'bronze',
+          title: 'Bronze Geode',
+          cost: 120,
+          desc: 'Mid-tier bundle (Copper through Mythril)',
+          minTier: 1,
+          maxTier: 6,
+          rolls: [4, 6]
+        },
+        {
+          id: 'gold',
+          title: 'Gold Geode',
+          cost: 1200,
+          desc: 'Rare bundle (Titanium through Adamantite)',
+          minTier: 7,
+          maxTier: 15,
+          rolls: [5, 7]
+        },
+        {
+          id: 'cosmic',
+          title: 'Cosmic Geode',
+          cost: 12000,
+          desc: 'Endgame bundle (Orichalcum through Quantum Era)',
+          minTier: 16,
+          maxTier: 36,
+          rolls: [5, 8]
+        }
+      ];
+
+      const AUTO_SELL_UNLOCK_COST = 300;
+      const FRENZY_COST = 250;
+
+      function getUpgradeCost(def, lvl) {
+        return Math.round(def.baseCost * Math.pow(def.scale, lvl));
+      }
+
+      function getExpandArmoryCost() {
+        const extra = state.armory.length - 3;
+        return Math.round(250 * Math.pow(2.5, extra));
+      }
+
+      function buyUpgrade(key) {
+        const def = UPGRADE_DEFS.find(u => u.key === key);
+        if (!def) return;
+        const lvl = state.shop[key] || 0;
+        if (lvl >= def.maxLevel) return;
+        const cost = getUpgradeCost(def, lvl);
+        if (state.coins < cost) {
+          showToast('Not enough Gold Coins!');
+          return;
+        }
+        state.coins -= cost;
+        state.shop[key] = lvl + 1;
+        playCoinSound();
+        showToast(`Upgraded ${def.title} to Lv ${lvl + 1}!`);
+        saveState();
+        rebuildAllStructures();
+      }
+
+      function buyArmoryExpansion() {
+        if (state.armory.length >= 6) return;
+        const cost = getExpandArmoryCost();
+        if (state.coins < cost) {
+          showToast('Not enough Gold Coins!');
+          return;
+        }
+        state.coins -= cost;
+        state.armory.push(null);
+        playAnvilForge();
+        showToast(`Expanded Armory Rack to ${state.armory.length} slots!`);
+        saveState();
+        rebuildAllStructures();
+      }
+
+      function buyAutoSellUnlock() {
+        if (state.shop.autoSellUnlocked) return;
+        if (state.coins < AUTO_SELL_UNLOCK_COST) {
+          showToast('Not enough Gold Coins!');
+          return;
+        }
+        state.coins -= AUTO_SELL_UNLOCK_COST;
+        state.shop.autoSellUnlocked = true;
+        playCoinSound();
+        showToast('Unlocked Auto-Sell Filter!');
+        saveState();
+        rebuildAllStructures();
+      }
+
+      function buyFrenzyPotion() {
+        if (state.coins < FRENZY_COST) {
+          showToast('Not enough Gold Coins!');
+          return;
+        }
+        state.coins -= FRENZY_COST;
+        state.frenzyRemaining = 30;
+        playAnvilForge();
+        showToast('🔥 2x Mining Frenzy activated for 30s!');
+        saveState();
+        updateLiveValues();
+      }
+
+      function buyGeode(tierId) {
+        const tier = GEODE_TIERS.find(g => g.id === tierId);
+        if (!tier) return;
+        if (state.coins < tier.cost) {
+          showToast('Not enough Gold Coins!');
+          return;
+        }
+        state.coins -= tier.cost;
+
+        const slice = ORES.slice(tier.minTier, tier.maxTier + 1);
+        const weights = slice.map((_, idx) => Math.pow(0.68, idx));
+        const totalW = weights.reduce((a, b) => a + b, 0);
+
+        const [minR, maxR] = tier.rolls;
+        const rolls = minR + Math.floor(Math.random() * (maxR - minR + 1));
+        const gained = {};
+
+        for (let i = 0; i < rolls; i++) {
+          let r = Math.random() * totalW;
+          let picked = slice[0];
+          for (let j = 0; j < slice.length; j++) {
+            r -= weights[j];
+            if (r <= 0) {
+              picked = slice[j];
+              break;
+            }
+          }
+          const amt = 1 + (Math.random() < 0.35 ? 1 : 0);
+          grantOreDrop(picked, amt, gained);
+          state.stats.totalMined += amt;
+        }
+
+        playAnvilForge();
+        spawnOreVisuals(gained, canvasW / 2, canvasH * 0.5, true);
+        const summary = Object.entries(gained)
+          .map(([id, n]) => `+${n} ${ORE_MAP[id].name}`)
+          .join(', ');
+        showToast(`${tier.title}: ${summary}`);
+        saveState();
+        updateLiveValues();
+      }
+
+      function sellOre(oreId, amount) {
+        const avail = getRemainingOre(oreId);
+        if (avail <= 0) return;
+        const sellQty = amount === 'all' ? avail : Math.min(avail, amount);
+        if (sellQty <= 0) return;
+
+        const ore = ORE_MAP[oreId];
+        const earned = sellQty * getOreSellValue(ore);
+        state.inventory[oreId] -= sellQty;
+        state.coins += earned;
+
+        playCoinSound();
+        showToast(`Sold ${sellQty} ${ore.name} for +${earned.toLocaleString()} 🪙`);
+        saveState();
+        updateLiveValues();
+      }
+
+      function sellPickaxe(slotIdx) {
+        if (slotIdx === state.equippedIndex) {
+          showToast('Cannot sell your currently equipped pickaxe!');
+          return;
+        }
+        const pick = state.armory[slotIdx];
+        if (!pick) return;
+
+        const value = getPickaxeSellValue(pick);
+        state.coins += value;
+        state.armory[slotIdx] = null;
+
+        playCoinSound();
+        showToast(`Sold ${pick.name} for +${value.toLocaleString()} 🪙`);
+        saveState();
+        rebuildAllStructures();
+      }
+
+      // =========================================================================
+      // ONE-TIME / STRUCTURAL DOM BUILDERS + DELEGATED EVENT LISTENERS
+      // (Never called during auto-mine ticks so clicks never drop!)
+      // =========================================================================
+
+      function buildDropRatesBar() {
+        const bar = document.getElementById('dropRatesBar');
+        bar.innerHTML = ORES.map(ore => `
+          <span class="rate-chip">
+            <span style="width:8px;height:8px;border-radius:2px;background:${ore.color};display:inline-block;"></span>
+            ${ore.name} <strong data-rate-ore="${ore.id}">0%</strong>
+          </span>
+        `).join('');
+      }
+
+      function buildInventoryGrid() {
+        const grid = document.getElementById('oreGrid');
+        grid.innerHTML = ORES.map((ore, idx) => `
+          <button type="button" class="ore-btn" data-ore="${ore.id}" data-ore-name="${ore.name.toLowerCase()}">
+            <div class="ore-head">
+              <span class="ore-name" title="Tier ${idx + 1}: ${ore.name}">${ore.name}</span>
+              <span class="ore-dot" style="background:${ore.color}; color:${ore.color};"></span>
+            </div>
+            <div class="ore-qty">
+              <span data-inv-rem="${ore.id}">0</span><span data-inv-tot="${ore.id}" style="font-size:0.68rem;color:var(--text-dim);font-weight:600;"></span>
+            </div>
+            <div class="ore-affinity" data-inv-aff="${ore.id}">T${idx + 1} · ${fmtNum(getOreSellValue(ore))}🪙</div>
+          </button>
+        `).join('');
+      }
+
+      function buildForgeSlots() {
+        const container = document.getElementById('forgeSlots');
+        container.innerHTML = SLOT_DEFS.map(def => `
+          <div class="forge-slot" data-forge-slot="${def.key}">
+            <div class="slot-top">
+              <div class="slot-info">
+                <div class="slot-swatch" data-slot-swatch="${def.key}">—</div>
+                <div>
+                  <div class="slot-label" data-slot-label="${def.key}">${def.label}</div>
+                  <div class="slot-role" data-slot-role="${def.key}">${def.role}</div>
+                </div>
+              </div>
+              <div class="slot-contrib" data-slot-contrib="${def.key}">Empty</div>
+            </div>
+            <div class="slot-controls">
+              <button type="button" class="qty-btn" data-slot="${def.key}" data-delta="1">+1</button>
+              <button type="button" class="qty-btn" data-slot="${def.key}" data-delta="5">+5</button>
+              <button type="button" class="qty-btn" data-slot="${def.key}" data-delta="10">+10</button>
+              <button type="button" class="qty-btn" data-slot="${def.key}" data-delta="max">MAX</button>
+              <button type="button" class="qty-btn clear-btn" data-slot="${def.key}" data-delta="clear">Clear</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function buildPreviewGrid() {
+        const labels = [
+          { key: 'power', label: 'Power' },
+          { key: 'luck', label: 'Luck %' },
+          { key: 'crit', label: 'Crit %' },
+          { key: 'speed', label: 'Auto/sec' }
+        ];
+        document.getElementById('previewGrid').innerHTML = labels.map(m => `
+          <div class="preview-metric">
+            <div class="preview-metric-label">${m.label}</div>
+            <div class="preview-metric-val">
+              <span data-prev-val="${m.key}">0.0</span><span class="delta" data-prev-delta="${m.key}"></span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function buildTargetSlotPills() {
+        const pills = document.getElementById('targetSlotPills');
+        pills.innerHTML = state.armory.map((pick, i) => `
+          <button type="button" class="target-pill ${state.targetArmorySlot === i ? 'active' : ''}" data-target="${i}">
+            Slot ${i + 1}${pick ? '' : ' (Empty)'}
+          </button>
+        `).join('');
+      }
+
+      function buildArmoryGrid() {
+        document.getElementById('armoryHeaderTitle').textContent = `🛡️ Armory Rack (${state.armory.length} Slots)`;
+        const grid = document.getElementById('armoryGrid');
+        grid.innerHTML = state.armory.map((pick, idx) => {
+          if (!pick) {
+            return `
+              <div class="armory-card empty clickable" role="button" tabindex="0" data-slot="${idx}">
+                <div style="font-size:0.8rem; font-weight:700;">Armory Slot ${idx + 1}</div>
+                <div style="font-size:0.7rem; color:var(--text-dim);">Empty — Forge a pickaxe to store here</div>
+              </div>
+            `;
+          }
+          const st = calcPickaxeStats(pick, false);
+          const isEq = state.equippedIndex === idx;
+          const hOre = ORE_MAP[pick.head.oreId];
+          const bOre = ORE_MAP[pick.binding.oreId];
+          const haOre = ORE_MAP[pick.handle.oreId];
+          const sellVal = getPickaxeSellValue(pick);
+
+          return `
+            <div class="armory-card clickable ${isEq ? 'active' : ''}" role="button" tabindex="0" data-slot="${idx}">
+              <div class="armory-top">
+                <canvas class="mini-pick-canvas" width="42" height="42" data-slot="${idx}"></canvas>
+                <div class="armory-title-wrap">
+                  <div class="armory-title-row">
+                    <div class="armory-title" title="${pick.name}">${pick.name}</div>
+                    ${isEq ? '<span class="armory-badge">Equipped</span>' : ''}
+                  </div>
+                  <div style="font-size:0.68rem;color:var(--text-muted);">Slot ${idx + 1}</div>
+                </div>
+              </div>
+              <div class="armory-parts">
+                <span>Head: <strong style="color:${hOre.highlight}">${hOre.name} ×${fmtNum(pick.head.qty)}</strong></span>
+                <span>Bind: <strong style="color:${bOre.highlight}">${bOre.name} ×${fmtNum(pick.binding.qty)}</strong></span>
+                <span>Handle: <strong style="color:${haOre.highlight}">${haOre.name} ×${fmtNum(pick.handle.qty)}</strong></span>
+              </div>
+              <div class="armory-stats">
+                <span>Pwr <strong>${fmtStat(st.power, 1)}</strong></span>
+                <span>Luck <strong>${fmtStat(st.luck, 1)}%</strong></span>
+                <span>Crit <strong>${st.crit.toFixed(1)}%</strong></span>
+                <span>Auto <strong>${fmtStat(st.speed, 2)}/s</strong></span>
+              </div>
+              ${!isEq ? `<button type="button" class="sell-pick-btn" data-sell-slot="${idx}">Sell Pickaxe (+${fmtNum(sellVal)} 🪙)</button>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        renderMiniPickaxes();
+      }
+
+      function buildShopUpgrades() {
+        const upgradesEl = document.getElementById('shopUpgradesList');
+        const upgradeHtml = UPGRADE_DEFS.map(def => {
+          const lvl = state.shop[def.key] || 0;
+          const isMax = lvl >= def.maxLevel;
+          const cost = getUpgradeCost(def, lvl);
+          const lvlText = def.maxLevel === Infinity ? `Lv ${lvl}` : `Lv ${lvl}/${def.maxLevel}`;
+          return `
+            <div class="shop-item">
+              <div class="shop-item-info">
+                <div class="shop-item-title">
+                  ${def.title}
+                  <span class="shop-lvl-badge">${lvlText}</span>
+                </div>
+                <div class="shop-item-desc">${def.desc}</div>
+              </div>
+              <button type="button" class="shop-buy-btn ${isMax ? 'maxed' : ''}" data-buy-upgrade="${def.key}" data-cost="${cost}" ${isMax ? 'data-maxed="1"' : ''}>
+                ${isMax ? 'MAXED' : `${fmtNum(cost)} 🪙`}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        const armoryCount = state.armory.length;
+        const armoryMaxed = armoryCount >= 6;
+        const armoryCost = getExpandArmoryCost();
+        const expandHtml = `
+          <div class="shop-item">
+            <div class="shop-item-info">
+              <div class="shop-item-title">
+                Expand Armory Rack
+                <span class="shop-lvl-badge">${armoryCount}/6 Slots</span>
+              </div>
+              <div class="shop-item-desc">+1 extra saved pickaxe slot (up to 6 max)</div>
+            </div>
+            <button type="button" class="shop-buy-btn ${armoryMaxed ? 'maxed' : ''}" data-action="expand-armory" data-cost="${armoryCost}" ${armoryMaxed ? 'data-maxed="1"' : ''}>
+              ${armoryMaxed ? 'MAXED' : `${fmtNum(armoryCost)} 🪙`}
+            </button>
+          </div>
+        `;
+
+        const autoSellUnlocked = !!state.shop.autoSellUnlocked;
+        const autoSellHtml = `
+          <div class="shop-item">
+            <div class="shop-item-info">
+              <div class="shop-item-title">
+                Auto-Sell Filter
+                <span class="shop-lvl-badge">${autoSellUnlocked ? 'Unlocked' : 'Utility'}</span>
+              </div>
+              <div class="shop-item-desc">Mark ores to automatically convert into Coins on drop</div>
+            </div>
+            <button type="button" class="shop-buy-btn ${autoSellUnlocked ? 'maxed' : ''}" data-action="unlock-autosell" data-cost="${AUTO_SELL_UNLOCK_COST}" ${autoSellUnlocked ? 'data-maxed="1"' : ''}>
+              ${autoSellUnlocked ? 'OWNED' : `${AUTO_SELL_UNLOCK_COST} 🪙`}
+            </button>
+          </div>
+        `;
+
+        const frenzyHtml = `
+          <div class="shop-item">
+            <div class="shop-item-info">
+              <div class="shop-item-title">
+                2x Mining Frenzy Potion
+                <span class="shop-lvl-badge purple">30s Buff</span>
+              </div>
+              <div class="shop-item-desc">Doubles all Mining Power &amp; Auto-Mine speed for 30 seconds</div>
+            </div>
+            <button type="button" class="shop-buy-btn" data-action="buy-frenzy" data-cost="${FRENZY_COST}">
+              ${FRENZY_COST} 🪙
+            </button>
+          </div>
+        `;
+
+        const geodeHtml = GEODE_TIERS.map(g => `
+          <div class="shop-item">
+            <div class="shop-item-info">
+              <div class="shop-item-title">
+                ${g.title}
+                <span class="shop-lvl-badge purple">Geode</span>
+              </div>
+              <div class="shop-item-desc">${g.desc}</div>
+            </div>
+            <button type="button" class="shop-buy-btn" data-buy-geode="${g.id}" data-cost="${g.cost}">
+              ${fmtNum(g.cost)} 🪙
+            </button>
+          </div>
+        `).join('');
+
+        upgradesEl.innerHTML = upgradeHtml + expandHtml + autoSellHtml + frenzyHtml + geodeHtml;
+      }
+
+      function buildAutoSellChips() {
+        const box = document.getElementById('autoSellSection');
+        if (!state.shop.autoSellUnlocked) {
+          box.style.display = 'none';
+          return;
+        }
+        box.style.display = 'block';
+        document.getElementById('autoSellChips').innerHTML = ORES.map(ore => {
+          const on = !!state.autoSellOres[ore.id];
+          return `
+            <button type="button" class="autosell-chip ${on ? 'on' : ''}" data-autosell-ore="${ore.id}">
+              <span style="width:8px;height:8px;border-radius:2px;background:${ore.color};display:inline-block;"></span>
+              ${ore.name} ${on ? '✓' : ''}
+            </button>
+          `;
+        }).join('');
+      }
+
+      function buildSellOresList() {
+        const sellEl = document.getElementById('sellOresList');
+        sellEl.innerHTML = ORES.map(ore => `
+          <div class="sell-ore-row">
+            <div class="sell-ore-meta">
+              <span class="ore-dot" style="background:${ore.color}; color:${ore.color};"></span>
+              <span>${ore.name} (<span data-sell-avail="${ore.id}">0</span>)</span>
+              <span class="sell-ore-price" data-sell-price="${ore.id}">${fmtNum(getOreSellValue(ore))} 🪙 ea</span>
+            </div>
+            <div class="sell-btns">
+              <button type="button" class="sell-btn" data-sell-ore="${ore.id}" data-amt="1">Sell 1</button>
+              <button type="button" class="sell-btn" data-sell-ore="${ore.id}" data-amt="10">Sell 10</button>
+              <button type="button" class="sell-btn" data-sell-ore="${ore.id}" data-amt="all">Sell All</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // =========================================================================
+      // LIGHTWEIGHT LIVE VALUE UPDATER (Safe on every auto-mine tick!)
+      // =========================================================================
+      function updateLiveValues() {
+        document.getElementById('statCoins').textContent = fmtNum(state.coins);
+        document.getElementById('statTotalMined').textContent = fmtNum(state.stats.totalMined);
+        document.getElementById('statTotalStrikes').textContent = fmtNum(state.stats.totalStrikes);
+        document.getElementById('statTotalCrits').textContent = fmtNum(state.stats.totalCrits);
+        document.getElementById('shopCoinsDisplay').textContent = `🪙 ${fmtNum(state.coins)}`;
+
+        const equipped = state.armory[state.equippedIndex] || createStarterPickaxe();
+        const stats = calcPickaxeStats(equipped, true);
+        document.getElementById('equippedSummary').textContent =
+          `Power ${fmtStat(stats.power, 1)} · Luck ${fmtStat(stats.luck, 1)}% · Crit ${stats.crit.toFixed(1)}% · ${fmtStat(stats.speed, 2)}/s`;
+        document.getElementById('hudAutoStatus').textContent = `Auto-Mine: ${fmtStat(stats.speed, 2)}/s`;
+
+        // Frenzy bar
+        const frenzyWrap = document.getElementById('frenzyBarWrap');
+        if (state.frenzyRemaining > 0) {
+          frenzyWrap.classList.add('active');
+          document.getElementById('frenzyTimerText').textContent = `${state.frenzyRemaining.toFixed(1)}s`;
+          document.getElementById('frenzyFill').style.width = `${Math.min(100, (state.frenzyRemaining / 30) * 100)}%`;
+        } else {
+          frenzyWrap.classList.remove('active');
+        }
+
+        const ownedOnly = state.invFilter === 'owned';
+        const searchQ = (state.invSearch || '').trim().toLowerCase();
+
+        // Drop rates (show ores with >= 0.001% or owned, respecting Owned Only toggle)
+        const probs = getDropWeights(stats.luck);
+        for (let i = 0; i < ORES.length; i++) {
+          const ore = ORES[i];
+          const el = document.querySelector(`[data-rate-ore="${ore.id}"]`);
+          if (el) {
+            const p = probs[i] * 100;
+            el.textContent = p >= 0.1 ? `${p.toFixed(1)}%` : p >= 0.001 ? `${p.toFixed(3)}%` : '<0.001%';
+            const chip = el.closest('.rate-chip');
+            if (chip) {
+              const showChip = ownedOnly ? ((state.inventory[ore.id] || 0) > 0 || p >= 0.05) : (p >= 0.001 || (state.inventory[ore.id] || 0) > 0);
+              chip.style.display = showChip ? '' : 'none';
+            }
+          }
+        }
+
+        // Inventory counts, filter visibility, & selected state
+        let visibleCount = 0;
+        for (const ore of ORES) {
+          const rem = getRemainingOre(ore.id);
+          const tot = state.inventory[ore.id] || 0;
+          const remEl = document.querySelector(`[data-inv-rem="${ore.id}"]`);
+          const totEl = document.querySelector(`[data-inv-tot="${ore.id}"]`);
+          const btnEl = document.querySelector(`.ore-btn[data-ore="${ore.id}"]`);
+          if (remEl) remEl.textContent = fmtNum(rem);
+          if (totEl) totEl.textContent = rem !== tot ? ` / ${fmtNum(tot)}` : '';
+          if (btnEl) {
+            btnEl.classList.toggle('selected', state.selectedOreId === ore.id);
+            const matchesFilter = !ownedOnly || tot > 0 || state.selectedOreId === ore.id;
+            const matchesSearch = !searchQ || ore.name.toLowerCase().includes(searchQ);
+            const show = matchesFilter && matchesSearch;
+            btnEl.style.display = show ? '' : 'none';
+            if (show) visibleCount++;
+          }
+
+          // Sell ore row counts & buttons
+          const sellAvailEl = document.querySelector(`[data-sell-avail="${ore.id}"]`);
+          if (sellAvailEl) sellAvailEl.textContent = fmtNum(rem);
+          document.querySelectorAll(`.sell-btn[data-sell-ore="${ore.id}"]`).forEach(b => {
+            b.disabled = rem < 1;
+          });
+        }
+
+        document.getElementById('filterAllBtn').classList.toggle('active', !ownedOnly);
+        document.getElementById('filterOwnedBtn').classList.toggle('active', ownedOnly);
+
+        // Forge slots text & button disabled states
+        const activeOre = ORE_MAP[state.selectedOreId];
+        const availActive = getRemainingOre(activeOre.id);
+        document.getElementById('activeOreLabel').textContent = `Investing: ${activeOre.name} (${fmtNum(availActive)} avail)`;
+
+        const powerMult = 1 + (state.shop.headSharpening || 0) * 0.10;
+        const luckMult = 1 + (state.shop.luckyPolish || 0) * 0.10;
+        const speedMult = 1 + (state.shop.lightweightGrip || 0) * 0.10;
+
+        for (const def of SLOT_DEFS) {
+          const slot = state.forgeDraft[def.key];
+          const slotOre = ORE_MAP[slot.oreId] || ORE_MAP.stone;
+          const swatch = document.querySelector(`[data-slot-swatch="${def.key}"]`);
+          const label = document.querySelector(`[data-slot-label="${def.key}"]`);
+          const contrib = document.querySelector(`[data-slot-contrib="${def.key}"]`);
+
+          if (swatch) {
+            swatch.style.background = slot.qty > 0 ? slotOre.color : '#0b0e14';
+            swatch.style.color = slot.qty > 0 ? '#0b0e14' : '#64748b';
+            swatch.textContent = slot.qty > 0 ? fmtNum(slot.qty) : '—';
+          }
+          if (label) {
+            label.textContent = `${def.label} ${slot.qty > 0 ? `(${slotOre.name} ×${fmtNum(slot.qty)})` : ''}`;
+          }
+          if (contrib) {
+            if (slot.qty > 0) {
+              const eff = getEffectiveQty(slot.qty);
+              const factor = Math.pow(eff, 0.65);
+              if (def.key === 'head') {
+                contrib.textContent = `+${fmtStat(slotOre.headPower * factor * powerMult, 1)} Power`;
+              } else if (def.key === 'binding') {
+                contrib.textContent = `+${fmtStat(slotOre.bindLuck * factor * luckMult, 1)}% Luck · +${Math.min(75, slotOre.bindCrit * factor * luckMult).toFixed(1)}% Crit`;
+              } else {
+                contrib.textContent = `+${fmtStat(slotOre.handleSpeed * factor * speedMult, 2)}/s Speed`;
+              }
+            } else {
+              contrib.textContent = 'Empty';
+            }
+          }
+
+          document.querySelectorAll(`.qty-btn[data-slot="${def.key}"]`).forEach(btn => {
+            const d = btn.dataset.delta;
+            if (d === 'clear') {
+              btn.disabled = slot.qty === 0;
+            } else {
+              btn.disabled = availActive < 1;
+            }
+          });
+        }
+
+        // Forge Live Stat Preview
+        const draftStats = calcPickaxeStats(state.forgeDraft, false);
+        const equippedBase = calcPickaxeStats(state.armory[state.equippedIndex], false);
+
+        const prevData = [
+          { key: 'power', val: fmtStat(draftStats.power, 1), diff: draftStats.power - equippedBase.power, suf: '', dec: 1 },
+          { key: 'luck', val: `${fmtStat(draftStats.luck, 1)}%`, diff: draftStats.luck - equippedBase.luck, suf: '%', dec: 1 },
+          { key: 'crit', val: `${draftStats.crit.toFixed(1)}%`, diff: draftStats.crit - equippedBase.crit, suf: '%', dec: 1 },
+          { key: 'speed', val: `${fmtStat(draftStats.speed, 2)}/s`, diff: draftStats.speed - equippedBase.speed, suf: '', dec: 2 }
+        ];
+        for (const p of prevData) {
+          const valEl = document.querySelector(`[data-prev-val="${p.key}"]`);
+          const delEl = document.querySelector(`[data-prev-delta="${p.key}"]`);
+          if (valEl) valEl.textContent = p.val;
+          if (delEl) {
+            if (Math.abs(p.diff) < 0.01) {
+              delEl.textContent = '';
+              delEl.className = 'delta';
+            } else {
+              const sign = p.diff > 0 ? '+' : '';
+              delEl.textContent = `${sign}${fmtStat(p.diff, p.dec)}${p.suf}`;
+              delEl.className = `delta ${p.diff > 0 ? 'pos' : 'neg'}`;
+            }
+          }
+        }
+
+        const ready = state.forgeDraft.head.qty > 0 && state.forgeDraft.binding.qty > 0 && state.forgeDraft.handle.qty > 0;
+        document.getElementById('forgeBtn').disabled = !ready;
+        document.getElementById('forgeNote').textContent = ready
+          ? `Ready to forge into Armory Slot ${state.targetArmorySlot + 1}`
+          : 'Place at least 1 ore in Head, Binding, and Handle slots to forge.';
+
+        document.querySelectorAll('.target-pill').forEach(p => {
+          p.classList.toggle('active', Number(p.dataset.target) === state.targetArmorySlot);
+        });
+
+        // Shop buy button affordability
+        document.querySelectorAll('.shop-buy-btn').forEach(btn => {
+          if (btn.dataset.maxed === '1') {
+            btn.disabled = true;
+          } else {
+            const cost = Number(btn.dataset.cost || 0);
+            btn.disabled = state.coins < cost;
+          }
+        });
+      }
+
+      function rebuildAllStructures() {
+        buildDropRatesBar();
+        buildInventoryGrid();
+        buildForgeSlots();
+        buildPreviewGrid();
+        buildTargetSlotPills();
+        buildArmoryGrid();
+        buildShopUpgrades();
+        buildAutoSellChips();
+        buildSellOresList();
+        const searchEl = document.getElementById('oreSearchInput');
+        if (searchEl) searchEl.value = state.invSearch || '';
+        applyActiveTab();
+        updateLiveValues();
+      }
+
+      // =========================================================================
+      // DELEGATED EVENT LISTENERS (Attached once to static parent containers)
+      // =========================================================================
+      document.getElementById('oreSearchInput').addEventListener('input', (e) => {
+        state.invSearch = e.target.value;
+        updateLiveValues();
+      });
+
+      document.getElementById('filterAllBtn').addEventListener('click', () => {
+        state.invFilter = 'all';
+        saveState();
+        updateLiveValues();
+      });
+
+      document.getElementById('filterOwnedBtn').addEventListener('click', () => {
+        state.invFilter = 'owned';
+        saveState();
+        updateLiveValues();
+      });
+
+      document.getElementById('oreGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('.ore-btn');
+        if (!btn) return;
+        state.selectedOreId = btn.dataset.ore;
+        saveState();
+        updateLiveValues();
+      });
+
+      document.getElementById('forgeSlots').addEventListener('click', (e) => {
+        const btn = e.target.closest('.qty-btn');
+        if (!btn || btn.disabled) return;
+        const d = btn.dataset.delta;
+        adjustSlot(btn.dataset.slot, d === 'max' || d === 'clear' ? d : Number(d));
+      });
+
+      document.getElementById('targetSlotPills').addEventListener('click', (e) => {
+        const p = e.target.closest('.target-pill');
+        if (!p) return;
+        state.targetArmorySlot = Number(p.dataset.target);
+        saveState();
+        updateLiveValues();
+      });
+
+      document.getElementById('armoryGrid').addEventListener('click', (e) => {
+        const sellBtn = e.target.closest('.sell-pick-btn');
+        if (sellBtn) {
+          sellPickaxe(Number(sellBtn.dataset.sellSlot));
+          return;
+        }
+        const card = e.target.closest('.armory-card');
+        if (!card) return;
+        const idx = Number(card.dataset.slot);
+        if (state.armory[idx]) {
+          state.equippedIndex = idx;
+          saveState();
+          buildArmoryGrid();
+          updateLiveValues();
+          showToast(`Equipped ${state.armory[idx].name} (Slot ${idx + 1})`);
+        } else {
+          state.targetArmorySlot = idx;
+          saveState();
+          updateLiveValues();
+          showToast(`Selected Armory Slot ${idx + 1} for forging`);
+        }
+      });
+
+      document.getElementById('shopUpgradesList').addEventListener('click', (e) => {
+        const btn = e.target.closest('.shop-buy-btn');
+        if (!btn || btn.disabled) return;
+        if (btn.dataset.buyUpgrade) {
+          buyUpgrade(btn.dataset.buyUpgrade);
+        } else if (btn.dataset.buyGeode) {
+          buyGeode(btn.dataset.buyGeode);
+        } else if (btn.dataset.action === 'expand-armory') {
+          buyArmoryExpansion();
+        } else if (btn.dataset.action === 'unlock-autosell') {
+          buyAutoSellUnlock();
+        } else if (btn.dataset.action === 'buy-frenzy') {
+          buyFrenzyPotion();
+        }
+      });
+
+      document.getElementById('autoSellChips').addEventListener('click', (e) => {
+        const chip = e.target.closest('.autosell-chip');
+        if (!chip) return;
+        const oreId = chip.dataset.autosellOre;
+        state.autoSellOres[oreId] = !state.autoSellOres[oreId];
+        saveState();
+        buildAutoSellChips();
+      });
+
+      document.getElementById('sellOresList').addEventListener('click', (e) => {
+        const btn = e.target.closest('.sell-btn');
+        if (!btn || btn.disabled) return;
+        const amt = btn.dataset.amt;
+        sellOre(btn.dataset.sellOre, amt === 'all' ? 'all' : Number(amt));
+      });
+
+      // --- Tab Switching ---
+      const tabForgeBtn = document.getElementById('tabForgeBtn');
+      const tabShopBtn = document.getElementById('tabShopBtn');
+      const paneForge = document.getElementById('paneForge');
+      const paneShop = document.getElementById('paneShop');
+
+      function applyActiveTab() {
+        const isShop = state.activeTab === 'shop';
+        tabForgeBtn.classList.toggle('active', !isShop);
+        tabShopBtn.classList.toggle('active', isShop);
+        tabForgeBtn.setAttribute('aria-selected', String(!isShop));
+        tabShopBtn.setAttribute('aria-selected', String(isShop));
+        paneForge.classList.toggle('active', !isShop);
+        paneShop.classList.toggle('active', isShop);
+      }
+
+      tabForgeBtn.addEventListener('click', () => {
+        state.activeTab = 'forge';
+        saveState();
+        applyActiveTab();
+      });
+
+      tabShopBtn.addEventListener('click', () => {
+        state.activeTab = 'shop';
+        saveState();
+        applyActiveTab();
+        updateLiveValues();
+      });
+
+      // --- Mute & Reset Controls ---
+      const muteBtn = document.getElementById('muteBtn');
+      function updateMuteBtn() {
+        muteBtn.textContent = state.muted ? '🔇 Muted' : '🔊 Sound On';
+        muteBtn.classList.toggle('muted', state.muted);
+      }
+      muteBtn.addEventListener('click', () => {
+        state.muted = !state.muted;
+        updateMuteBtn();
+        saveState();
+      });
+
+      const resetModal = document.getElementById('resetModal');
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        resetModal.classList.add('open');
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        resetModal.classList.remove('open');
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        state = defaultState();
+        saveState();
+        resetModal.classList.remove('open');
+        updateMuteBtn();
+        rebuildAllStructures();
+        showToast('Game progress reset!');
+      });
+
+      document.getElementById('forgeBtn').addEventListener('click', forgePickaxe);
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => toast.classList.remove('show'), 2400);
+      }
+
+      // --- Main Animation & Auto-Mine Loop ---
+      let lastTime = performance.now();
+      let autoAccum = 0;
+
+      function tick(now) {
+        const dt = Math.min(0.1, (now - lastTime) / 1000);
+        lastTime = now;
+
+        // Tick Frenzy Potion timer
+        if (state.frenzyRemaining > 0) {
+          state.frenzyRemaining = Math.max(0, state.frenzyRemaining - dt);
+          if (state.frenzyRemaining === 0) {
+            saveState();
+          }
+          updateLiveValues();
+        }
+
+        const equipped = state.armory[state.equippedIndex] || createStarterPickaxe();
+        const stats = calcPickaxeStats(equipped, true);
+        if (stats.speed > 0) {
+          autoAccum += stats.speed * dt;
+          if (autoAccum >= 1) {
+            const hits = Math.floor(autoAccum);
+            autoAccum -= hits;
+            const visualHits = Math.min(3, hits);
+            for (let i = 0; i < visualHits; i++) {
+              performStrike(undefined, undefined, true);
+            }
+            if (hits > visualHits) {
+              const extraHits = hits - visualHits;
+              const probs = getDropWeights(stats.luck);
+              let extraRolls = 0;
+              let extraCrits = 0;
+              const cMult = getCritMultiplier();
+              for (let h = 0; h < extraHits; h++) {
+                const isCrit = Math.random() * 100 < stats.crit;
+                if (isCrit) extraCrits++;
+                const baseDrops = Math.floor(stats.power) + (Math.random() < (stats.power % 1) ? 1 : 0);
+                extraRolls += Math.max(1, baseDrops) * (isCrit ? cMult : 1);
+              }
+              for (let r = 0; r < extraRolls; r++) {
+                const ore = rollOre(probs);
+                grantOreDrop(ore, 1, null);
+              }
+              state.stats.totalStrikes += extraHits;
+              state.stats.totalMined += extraRolls;
+              state.stats.totalCrits += extraCrits;
+              saveState();
+              updateLiveValues();
+            }
+          }
+        }
+
+        rockShake = Math.max(0, rockShake - dt * 3.8);
+        rockFlash = Math.max(0, rockFlash - dt * 5.2);
+        critFlash = Math.max(0, critFlash - dt * 3.0);
+
+        const restAngle = -0.35 + Math.sin(now * 0.0025) * 0.05;
+        swingVel += (restAngle - swingAngle) * 0.18;
+        swingVel *= 0.76;
+        swingAngle += swingVel;
+
+        ctx.clearRect(0, 0, canvasW, canvasH);
+
+        ambientDust.forEach(d => {
+          d.y -= d.speed * dt;
+          if (d.y < 0) {
+            d.y = 1;
+            d.x = Math.random();
+          }
+          ctx.fillStyle = state.frenzyRemaining > 0
+            ? `rgba(234, 88, 12, ${d.alpha * 1.4})`
+            : `rgba(245, 158, 11, ${d.alpha})`;
+          ctx.beginPath();
+          ctx.arc(d.x * canvasW, d.y * canvasH, d.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        const cx = canvasW / 2;
+        const cy = canvasH * 0.54;
+        const radius = Math.min(canvasW, canvasH) * 0.27;
+
+        drawOreVein(cx, cy, radius);
+
+        const pickScale = Math.min(canvasW, canvasH) / 310;
+        drawPickaxeShape(ctx, cx + radius * 0.78, cy - radius * 0.45, pickScale, swingAngle, equipped);
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22;
+          p.rot += p.vrot;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          ctx.fillStyle = p.highlight;
+          ctx.fillRect(-p.size / 4, -p.size / 4, p.size / 2, p.size / 2);
+          ctx.restore();
+        }
+
+        for (let i = popups.length - 1; i >= 0; i--) {
+          const pop = popups[i];
+          pop.y += pop.vy;
+          pop.life -= dt * 1.1;
+          if (pop.life <= 0) {
+            popups.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, pop.life * 1.4);
+          ctx.font = `800 ${Math.round(14 * pop.scale)}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = 'rgba(11, 14, 20, 0.9)';
+          ctx.strokeText(pop.text, pop.x, pop.y);
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      window.onload = () => {
+        resizeCanvas();
+        updateMuteBtn();
+        rebuildAllStructures();
+        requestAnimationFrame(tick);
+      };
+    })();
+  </script>
+</body>
+</html>
