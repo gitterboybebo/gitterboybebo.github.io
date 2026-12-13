@@ -98,6 +98,13 @@
     "category": "arcade"
   },
   {
+    "file": "ore_forge.html",
+    "title": "Ore Forge",
+    "description": "Tap to mine random ores and forge custom pickaxes using any combination and quantity of materials.",
+    "emoji": "⛏️",
+    "category": "popular"
+  },
+  {
     "file": "outrun_chase.html",
     "title": "Outrun Chase",
     "description": "Steer your getaway car across an open desert to make pursuing police cruisers crash into each other.",
