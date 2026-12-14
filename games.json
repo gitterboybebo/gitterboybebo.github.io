@@ -7,6 +7,13 @@
     "category": "puzzle"
   },
   {
+    "file": "circuit_loop_factory.html",
+    "title": "Circuit Loop Factory",
+    "description": "Route, split, paint, and fuse glowing geometric shapes on an automated conveyor grid to fulfill escalating order targets.",
+    "emoji": "⚡",
+    "category": "automation"
+  },
+  {
     "file": "color_switcher_one_tap_color_matching_reflex_game.html",
     "title": "Color Switcher - One-Tap Color Matching Reflex Game",
     "description": "Tap to bounce your ball through spinning multi-colored rings and match colors to climb endlessly in this free browser game.",
@@ -33,6 +40,13 @@
     "description": "A fast-paced neon arcade runner where you flip gravity to dodge spikes and blocks between the floor and ceiling.",
     "emoji": "⚡",
     "category": "arcade"
+  },
+  {
+    "file": "gravity_well.html",
+    "title": "Gravity Well",
+    "description": "Bend enemy trajectories with black holes and command orbiting weapon satellites to protect your star from deep-space swarms.",
+    "emoji": "🪐",
+    "category": "tower defense"
   },
   {
     "file": "helix_jump.html",
@@ -96,6 +110,13 @@
     "description": "Strategic 200-card MCU battle game with directional 6-type effectiveness, 1vAI and 1v1 local modes, and a full character codex.",
     "emoji": "🛡️",
     "category": "arcade"
+  },
+  {
+    "file": "neon_hex_grid_td.html",
+    "title": "Neon Hex-Grid TD",
+    "description": "Build glowing geometric mazes, merge elemental towers, and bend enemy paths across a reactive neon hex grid.",
+    "emoji": "⬡",
+    "category": "tower defense"
   },
   {
     "file": "ore_forge.html",
