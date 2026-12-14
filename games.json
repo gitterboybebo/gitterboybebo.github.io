@@ -140,6 +140,13 @@
     "category": "puzzle"
   },
   {
+    "file": "star_hangar_galaga_assault.html",
+    "title": "Star Hangar: Galaga Assault",
+    "description": "Blast formation swarms and dive-bombing aliens in nonstop arcade runs, then upgrade your ship and unlock new vessels in the hangar between runs.",
+    "emoji": "🚀",
+    "category": "shooter"
+  },
+  {
     "file": "word_search_swipe.html",
     "title": "Word Search Swipe",
     "description": "Swipe across letters horizontally, vertically, and diagonally to find hidden themed words.",
