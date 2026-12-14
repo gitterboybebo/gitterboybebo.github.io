@@ -354,12 +354,60 @@
       white-space: nowrap;
     }
 
+    /* Backpack Capacity Bar */
+    .backpack-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      margin-bottom: 10px;
+    }
+
+    .backpack-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .backpack-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(11, 14, 20, 0.8);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .backpack-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-green));
+      border-radius: 999px;
+      transition: width 0.15s ease, background 0.15s ease;
+    }
+
+    .backpack-fill.warn {
+      background: linear-gradient(90deg, var(--accent-amber), var(--accent-ember));
+    }
+
+    .backpack-fill.full {
+      background: var(--accent-red);
+    }
+
     /* Armory Rack */
     .armory-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       margin-top: 12px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-bright) transparent;
     }
 
     @media (max-width: 560px) {
@@ -490,6 +538,97 @@
 
     .sell-pick-btn:hover {
       background: rgba(250, 204, 21, 0.22);
+    }
+
+    /* Rarity Filter & Badges */
+    .rarity-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .rarity-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      transition: border-color 0.12s, background 0.12s, color 0.12s;
+    }
+
+    .rarity-pill.active {
+      border-color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--text-main);
+    }
+
+    .rarity-badge {
+      display: inline-block;
+      font-size: 0.58rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid currentColor;
+      margin-top: 2px;
+      width: fit-content;
+    }
+
+    .rarity-badge.transcendent {
+      box-shadow: 0 0 8px rgba(103, 232, 249, 0.45);
+    }
+
+    /* Rebirth Panel */
+    .rebirth-box {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.12), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(192, 132, 252, 0.4);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rebirth-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .rebirth-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--accent-purple);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .rebirth-desc {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .rebirth-btn {
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #9333ea, #38bdf8);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 3px 12px rgba(147, 51, 234, 0.35);
+    }
+
+    .rebirth-btn:hover:not(:disabled) {
+      filter: brightness(1.1);
     }
 
     /* Inventory Filter Bar */
@@ -1148,6 +1287,7 @@
 
     <div class="top-stats">
       <div class="stat-pill coin-pill">🪙 Coins: <strong id="statCoins">0</strong></div>
+      <div class="stat-pill" style="border-color:rgba(192,132,252,0.4);">🌀 Rebirth: <strong id="statRebirth" style="color:var(--accent-purple);">0</strong></div>
       <div class="stat-pill hide-mobile">Ores Mined: <strong id="statTotalMined">0</strong></div>
       <div class="stat-pill hide-mobile">Strikes: <strong id="statTotalStrikes">0</strong></div>
       <div class="stat-pill hide-mobile">Crits: <strong id="statTotalCrits">0</strong></div>
@@ -1210,6 +1350,16 @@
           <span style="font-size:0.72rem; color:var(--text-muted);">Select an ore to invest</span>
         </div>
 
+        <div class="backpack-wrap" aria-label="Ore Backpack Capacity">
+          <div class="backpack-top">
+            <span>🎒 Ore Backpack</span>
+            <span id="backpackText">Ores: 0 / 100</span>
+          </div>
+          <div class="backpack-track">
+            <div class="backpack-fill" id="backpackFill"></div>
+          </div>
+        </div>
+
         <div class="inv-controls">
           <input type="search" id="oreSearchInput" class="inv-search" placeholder="Search 127 ores..." aria-label="Search ores" />
           <div class="filter-toggle-group" role="group" aria-label="Inventory filter">
@@ -1217,6 +1367,8 @@
             <button type="button" class="filter-pill" id="filterOwnedBtn" data-filter="owned">Owned Only</button>
           </div>
         </div>
+
+        <div class="rarity-filter-bar" id="rarityFilterBar" role="group" aria-label="Filter by rarity"></div>
 
         <div class="ore-grid" id="oreGrid"></div>
 
@@ -1236,10 +1388,6 @@
         </div>
 
         <div class="forge-footer">
-          <div class="target-slot-row">
-            <span>Save forged pickaxe to Armory:</span>
-            <div class="target-pills" id="targetSlotPills"></div>
-          </div>
           <button id="forgeBtn" class="forge-btn" type="button">⚒️ Forge Pickaxe</button>
           <div class="forge-note" id="forgeNote"></div>
         </div>
@@ -1255,6 +1403,14 @@
           <div style="font-size:0.72rem; color:var(--text-muted); text-align:right;">
             Sell excess ores below or<br/>salvage unused pickaxes
           </div>
+        </div>
+
+        <div class="rebirth-box" id="rebirthBox">
+          <div class="rebirth-info">
+            <div class="rebirth-title">🌀 Rebirth <span id="rebirthLevelBadge" class="shop-lvl-badge purple">Lv 0</span></div>
+            <div class="rebirth-desc" id="rebirthDescText">Pool: 20 / 127 Ores · Bonus: +0% Power &amp; Coins</div>
+          </div>
+          <button type="button" class="rebirth-btn" id="rebirthActionBtn">Rebirth (5K 🪙)</button>
         </div>
 
         <div class="panel-header" style="margin-bottom: 8px;">
@@ -1291,6 +1447,18 @@
     </div>
   </div>
 
+  <!-- Rebirth Confirmation Modal -->
+  <div class="modal-backdrop" id="rebirthModal" role="dialog" aria-modal="true" aria-labelledby="rebirthModalTitle">
+    <div class="modal-card">
+      <h2 id="rebirthModalTitle">🌀 Trigger Rebirth?</h2>
+      <p id="rebirthModalBody">Rebirthing resets your Ores, Coins, Pickaxes, and Backpack level back to starter values, while permanently keeping your Rebirth Level, Unlocked Ore Pool, and Discovered Ore Encyclopedia.</p>
+      <div class="modal-actions">
+        <button id="cancelRebirthBtn" class="icon-btn" type="button">Cancel</button>
+        <button id="confirmRebirthBtn" class="rebirth-btn" type="button">Confirm Rebirth</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1299,34 +1467,34 @@
 
       const STORAGE_KEY = 'ore_forge_save_v1';
 
-      const ORES = [
-        { id: 'stone', name: 'Stone', color: '#8b95a5', highlight: '#cbd5e1', shadow: '#475569', weight: 1000000, headPower: 1.0, bindLuck: 1.5, bindCrit: 1.0, handleSpeed: 0.25, sellValue: 1, era: 'Core' },
-        { id: 'copper', name: 'Copper', color: '#d97742', highlight: '#fdba74', shadow: '#9a3412', weight: 460000, headPower: 1.5, bindLuck: 3.0, bindCrit: 2.0, handleSpeed: 0.40, sellValue: 3, era: 'Core' },
-        { id: 'iron', name: 'Iron', color: '#cbd5e1', highlight: '#f8fafc', shadow: '#64748b', weight: 210000, headPower: 2.1, bindLuck: 4.5, bindCrit: 2.8, handleSpeed: 0.55, sellValue: 7, era: 'Core' },
-        { id: 'gold', name: 'Gold', color: '#fbbf24', highlight: '#fef08a', shadow: '#b45309', weight: 95000, headPower: 2.8, bindLuck: 6.5, bindCrit: 4.0, handleSpeed: 0.70, sellValue: 15, era: 'Core' },
-        { id: 'ruby', name: 'Ruby', color: '#f43f5e', highlight: '#fda4af', shadow: '#9f1239', weight: 43000, headPower: 3.6, bindLuck: 8.5, bindCrit: 5.5, handleSpeed: 0.85, sellValue: 28, era: 'Core' },
-        { id: 'diamond', name: 'Diamond', color: '#38bdf8', highlight: '#bae6fd', shadow: '#0369a1', weight: 19500, headPower: 4.5, bindLuck: 11.0, bindCrit: 7.0, handleSpeed: 1.00, sellValue: 50, era: 'Core' },
-        { id: 'mythril', name: 'Mythril', color: '#a855f7', highlight: '#e9d5ff', shadow: '#6b21a8', weight: 8800, headPower: 5.6, bindLuck: 13.5, bindCrit: 8.2, handleSpeed: 1.15, sellValue: 85, era: 'Core' },
-        { id: 'titanium', name: 'Titanium', color: '#94a3b8', highlight: '#e2e8f0', shadow: '#334155', weight: 4000, headPower: 6.8, bindLuck: 16.0, bindCrit: 9.5, handleSpeed: 1.30, sellValue: 130, era: 'Core' },
-        { id: 'cobalt', name: 'Cobalt', color: '#2563eb', highlight: '#93c5fd', shadow: '#1e3a8a', weight: 1800, headPower: 8.0, bindLuck: 18.5, bindCrit: 10.8, handleSpeed: 1.48, sellValue: 190, era: 'Core' },
-        { id: 'emerald', name: 'Emerald', color: '#10b981', highlight: '#6ee7b7', shadow: '#065f46', weight: 820, headPower: 9.3, bindLuck: 21.0, bindCrit: 12.0, handleSpeed: 1.66, sellValue: 270, era: 'Core' },
-        { id: 'sapphire', name: 'Sapphire', color: '#0284c7', highlight: '#7dd3fc', shadow: '#0c4a6e', weight: 370, headPower: 10.7, bindLuck: 24.0, bindCrit: 13.5, handleSpeed: 1.85, sellValue: 370, era: 'Core' },
-        { id: 'amethyst', name: 'Amethyst', color: '#c084fc', highlight: '#f3e8ff', shadow: '#581c87', weight: 165, headPower: 12.2, bindLuck: 27.0, bindCrit: 15.0, handleSpeed: 2.05, sellValue: 490, era: 'Core' },
-        { id: 'obsidian', name: 'Obsidian', color: '#475569', highlight: '#94a3b8', shadow: '#0f172a', weight: 75, headPower: 13.8, bindLuck: 30.0, bindCrit: 16.5, handleSpeed: 2.28, sellValue: 640, era: 'Core' },
-        { id: 'platinum', name: 'Platinum', color: '#e2e8f0', highlight: '#ffffff', shadow: '#64748b', weight: 34, headPower: 15.5, bindLuck: 33.0, bindCrit: 18.0, handleSpeed: 2.52, sellValue: 820, era: 'Core' },
-        { id: 'uranium', name: 'Uranium', color: '#84cc16', highlight: '#d9f99d', shadow: '#3f6212', weight: 15, headPower: 17.4, bindLuck: 36.5, bindCrit: 19.5, handleSpeed: 2.78, sellValue: 1050, era: 'Core' },
-        { id: 'adamantite', name: 'Adamantite', color: '#dc2626', highlight: '#fca5a5', shadow: '#7f1d1d', weight: 6.8, headPower: 19.5, bindLuck: 40.0, bindCrit: 21.0, handleSpeed: 3.05, sellValue: 1320, era: 'Core' },
-        { id: 'orichalcum', name: 'Orichalcum', color: '#f97316', highlight: '#fed7aa', shadow: '#9a3412', weight: 3.1, headPower: 21.8, bindLuck: 44.0, bindCrit: 22.5, handleSpeed: 3.35, sellValue: 1650, era: 'Core' },
-        { id: 'dragonstone', name: 'Dragonstone', color: '#b91c1c', highlight: '#fda4af', shadow: '#450a0a', weight: 1.4, headPower: 24.3, bindLuck: 48.0, bindCrit: 24.0, handleSpeed: 3.68, sellValue: 2050, era: 'Core' },
-        { id: 'starlight', name: 'Starlight', color: '#fef08a', highlight: '#ffffff', shadow: '#a16207', weight: 0.63, headPower: 27.0, bindLuck: 52.0, bindCrit: 25.5, handleSpeed: 4.05, sellValue: 2500, era: 'Core' },
-        { id: 'voidite', name: 'Voidite', color: '#6366f1', highlight: '#c7d2fe', shadow: '#1e1b4b', weight: 0.28, headPower: 29.8, bindLuck: 56.5, bindCrit: 27.5, handleSpeed: 4.45, sellValue: 3000, era: 'Core' },
-        { id: 'aetherium', name: 'Aetherium', color: '#2dd4bf', highlight: '#ccfbf1', shadow: '#115e59', weight: 0.13, headPower: 32.8, bindLuck: 61.0, bindCrit: 29.0, handleSpeed: 4.90, sellValue: 3600, era: 'Core' },
-        { id: 'chronos', name: 'Chronos', color: '#eab308', highlight: '#fef9c3', shadow: '#713f12', weight: 0.058, headPower: 36.0, bindLuck: 66.0, bindCrit: 30.5, handleSpeed: 5.40, sellValue: 4300, era: 'Core' },
-        { id: 'celestial', name: 'Celestial', color: '#60a5fa', highlight: '#eff6ff', shadow: '#1e40af', weight: 0.026, headPower: 39.4, bindLuck: 71.0, bindCrit: 32.0, handleSpeed: 5.95, sellValue: 5100, era: 'Core' },
-        { id: 'solarite', name: 'Solarite', color: '#fb923c', highlight: '#ffedd5', shadow: '#7c2d12', weight: 0.012, headPower: 43.0, bindLuck: 76.0, bindCrit: 34.0, handleSpeed: 6.55, sellValue: 6000, era: 'Core' },
-        { id: 'lunarium', name: 'Lunarium', color: '#a5b4fc', highlight: '#eef2ff', shadow: '#312e81', weight: 0.0054, headPower: 46.8, bindLuck: 81.5, bindCrit: 35.5, handleSpeed: 7.20, sellValue: 7000, era: 'Core' },
-        { id: 'abyssal', name: 'Abyssal', color: '#be123c', highlight: '#fecdd3', shadow: '#4c0519', weight: 0.0024, headPower: 50.8, bindLuck: 87.0, bindCrit: 37.5, handleSpeed: 7.90, sellValue: 8200, era: 'Core' },
-        { id: 'omnium', name: 'Omnium', color: '#f0abfc', highlight: '#ffffff', shadow: '#701a75', weight: 0.0011, headPower: 55.0, bindLuck: 93.0, bindCrit: 40.0, handleSpeed: 8.65, sellValue: 10000, era: 'Core' }
+      const BASE_27_ORES = [
+        { id: 'stone', name: 'Stone', color: '#8b95a5', highlight: '#cbd5e1', shadow: '#475569', era: 'Core' },
+        { id: 'copper', name: 'Copper', color: '#d97742', highlight: '#fdba74', shadow: '#9a3412', era: 'Core' },
+        { id: 'iron', name: 'Iron', color: '#cbd5e1', highlight: '#f8fafc', shadow: '#64748b', era: 'Core' },
+        { id: 'gold', name: 'Gold', color: '#fbbf24', highlight: '#fef08a', shadow: '#b45309', era: 'Core' },
+        { id: 'ruby', name: 'Ruby', color: '#f43f5e', highlight: '#fda4af', shadow: '#9f1239', era: 'Core' },
+        { id: 'diamond', name: 'Diamond', color: '#38bdf8', highlight: '#bae6fd', shadow: '#0369a1', era: 'Core' },
+        { id: 'mythril', name: 'Mythril', color: '#a855f7', highlight: '#e9d5ff', shadow: '#6b21a8', era: 'Core' },
+        { id: 'titanium', name: 'Titanium', color: '#94a3b8', highlight: '#e2e8f0', shadow: '#334155', era: 'Core' },
+        { id: 'cobalt', name: 'Cobalt', color: '#2563eb', highlight: '#93c5fd', shadow: '#1e3a8a', era: 'Core' },
+        { id: 'emerald', name: 'Emerald', color: '#10b981', highlight: '#6ee7b7', shadow: '#065f46', era: 'Core' },
+        { id: 'sapphire', name: 'Sapphire', color: '#0284c7', highlight: '#7dd3fc', shadow: '#0c4a6e', era: 'Core' },
+        { id: 'amethyst', name: 'Amethyst', color: '#c084fc', highlight: '#f3e8ff', shadow: '#581c87', era: 'Core' },
+        { id: 'obsidian', name: 'Obsidian', color: '#475569', highlight: '#94a3b8', shadow: '#0f172a', era: 'Core' },
+        { id: 'platinum', name: 'Platinum', color: '#e2e8f0', highlight: '#ffffff', shadow: '#64748b', era: 'Core' },
+        { id: 'uranium', name: 'Uranium', color: '#84cc16', highlight: '#d9f99d', shadow: '#3f6212', era: 'Core' },
+        { id: 'adamantite', name: 'Adamantite', color: '#dc2626', highlight: '#fca5a5', shadow: '#7f1d1d', era: 'Core' },
+        { id: 'orichalcum', name: 'Orichalcum', color: '#f97316', highlight: '#fed7aa', shadow: '#9a3412', era: 'Core' },
+        { id: 'dragonstone', name: 'Dragonstone', color: '#b91c1c', highlight: '#fda4af', shadow: '#450a0a', era: 'Core' },
+        { id: 'starlight', name: 'Starlight', color: '#fef08a', highlight: '#ffffff', shadow: '#a16207', era: 'Core' },
+        { id: 'voidite', name: 'Voidite', color: '#6366f1', highlight: '#c7d2fe', shadow: '#1e1b4b', era: 'Core' },
+        { id: 'aetherium', name: 'Aetherium', color: '#2dd4bf', highlight: '#ccfbf1', shadow: '#115e59', era: 'Core' },
+        { id: 'chronos', name: 'Chronos', color: '#eab308', highlight: '#fef9c3', shadow: '#713f12', era: 'Core' },
+        { id: 'celestial', name: 'Celestial', color: '#60a5fa', highlight: '#eff6ff', shadow: '#1e40af', era: 'Core' },
+        { id: 'solarite', name: 'Solarite', color: '#fb923c', highlight: '#ffedd5', shadow: '#7c2d12', era: 'Core' },
+        { id: 'lunarium', name: 'Lunarium', color: '#a5b4fc', highlight: '#eef2ff', shadow: '#312e81', era: 'Core' },
+        { id: 'abyssal', name: 'Abyssal', color: '#be123c', highlight: '#fecdd3', shadow: '#4c0519', era: 'Core' },
+        { id: 'omnium', name: 'Omnium', color: '#f0abfc', highlight: '#ffffff', shadow: '#701a75', era: 'Core' }
       ];
 
       const ERA_TIERS = [
@@ -1377,46 +1545,54 @@
         }
       ];
 
-      (function appendEndgameOres() {
-        let prevWeight = ORES[ORES.length - 1].weight;
-        let prevPower = ORES[ORES.length - 1].headPower;
-        let prevLuck = ORES[ORES.length - 1].bindLuck;
-        let prevCrit = ORES[ORES.length - 1].bindCrit;
-        let prevSpeed = ORES[ORES.length - 1].handleSpeed;
-        let prevSell = ORES[ORES.length - 1].sellValue;
-        let globalIdx = 0;
-
+      const ORES = [];
+      (function buildAll127Ores() {
+        const rawList = [...BASE_27_ORES];
+        let endgameIdx = 0;
         for (const group of ERA_TIERS) {
           for (const name of group.names) {
-            globalIdx++;
+            endgameIdx++;
             const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-            const hue = (globalIdx * 29 + 18) % 360;
-            const sat = Math.min(96, 72 + Math.floor(globalIdx * 0.24));
-            const lit = Math.min(72, 54 + Math.floor(globalIdx * 0.18));
-
-            prevWeight = prevWeight * 0.62;
-            prevPower = prevPower * 1.12 + 3.5;
-            prevLuck = prevLuck * 1.07 + 3.0;
-            prevCrit = Math.min(65, prevCrit + 0.25);
-            prevSpeed = prevSpeed * 1.08 + 0.55;
-            prevSell = Math.round(prevSell * 1.18 + 250);
-
-            ORES.push({
+            const hue = (endgameIdx * 29 + 18) % 360;
+            const sat = Math.min(96, 72 + Math.floor(endgameIdx * 0.24));
+            const lit = Math.min(72, 54 + Math.floor(endgameIdx * 0.18));
+            rawList.push({
               id,
               name,
               era: group.era,
               color: `hsl(${hue}, ${sat}%, ${lit}%)`,
               highlight: `hsl(${hue}, ${Math.min(100, sat + 8)}%, ${Math.min(92, lit + 22)}%)`,
-              shadow: `hsl(${hue}, ${Math.max(40, sat - 15)}%, ${Math.max(16, lit - 26)}%)`,
-              weight: prevWeight,
-              headPower: Number(prevPower.toFixed(2)),
-              bindLuck: Number(prevLuck.toFixed(2)),
-              bindCrit: Number(prevCrit.toFixed(2)),
-              handleSpeed: Number(prevSpeed.toFixed(2)),
-              sellValue: prevSell
+              shadow: `hsl(${hue}, ${Math.max(40, sat - 15)}%, ${Math.max(16, lit - 26)}%)`
             });
           }
         }
+
+        rawList.forEach((base, idx) => {
+          const t = idx + 1;
+          let rarity = 'Common';
+          let rarityColor = '#94a3b8';
+          if (t >= 111) { rarity = 'Transcendent'; rarityColor = '#67e8f9'; }
+          else if (t >= 91) { rarity = 'Mythic'; rarityColor = '#f43f5e'; }
+          else if (t >= 71) { rarity = 'Legendary'; rarityColor = '#f59e0b'; }
+          else if (t >= 51) { rarity = 'Epic'; rarityColor = '#a855f7'; }
+          else if (t >= 31) { rarity = 'Rare'; rarityColor = '#38bdf8'; }
+          else if (t >= 16) { rarity = 'Uncommon'; rarityColor = '#22c55e'; }
+
+          const tierMult = Math.pow(1.35, idx);
+          const baseWeight = Math.pow(0.55, idx);
+          ORES.push({
+            ...base,
+            tier: idx,
+            rarity,
+            rarityColor,
+            weight: baseWeight,
+            headPower: 1.0 * tierMult,
+            bindLuck: 0.15 * tierMult,
+            bindCrit: Math.min(65, 1.0 + idx * 0.5),
+            handleSpeed: 0.25 * tierMult,
+            sellValue: Math.max(1, Math.round(1 * tierMult))
+          });
+        });
       })();
 
       const ORE_MAP = Object.fromEntries(ORES.map((o, idx) => [o.id, { ...o, tier: idx }]));
@@ -1440,12 +1616,15 @@
         return {
           coins: 0,
           inventory: Object.fromEntries(ORES.map(o => [o.id, 0])),
+          discovered: { stone: true },
           armory: [createStarterPickaxe(), null, null],
           equippedIndex: 0,
           targetArmorySlot: 1,
           selectedOreId: 'stone',
           invFilter: 'all',
+          rarityFilter: 'all',
           invSearch: '',
+          rebirthLevel: 0,
           activeTab: 'forge',
           forgeDraft: {
             head: { oreId: 'stone', qty: 0 },
@@ -1456,9 +1635,8 @@
             headSharpening: 0,
             luckyPolish: 0,
             lightweightGrip: 0,
-            oreRefinery: 0,
             bulkForgeDiscount: 0,
-            critMultBoost: 0,
+            backpackLevel: 0,
             autoSellUnlocked: false
           },
           autoSellOres: {},
@@ -1485,6 +1663,7 @@
             ...parsed,
             coins: Number.isFinite(parsed.coins) ? Math.max(0, Math.floor(parsed.coins)) : 0,
             inventory: { ...base.inventory, ...(parsed.inventory || {}) },
+            discovered: { stone: true, ...(parsed.discovered || {}) },
             shop: { ...base.shop, ...(parsed.shop || {}) },
             autoSellOres: { ...(parsed.autoSellOres || {}) },
             frenzyRemaining: Number.isFinite(parsed.frenzyRemaining) ? Math.max(0, parsed.frenzyRemaining) : 0,
@@ -1495,7 +1674,7 @@
               handle: { ...base.forgeDraft.handle, ...(parsed.forgeDraft?.handle || {}) }
             }
           };
-          if (!Array.isArray(merged.armory) || merged.armory.length < 3 || merged.armory.length > 6) {
+          if (!Array.isArray(merged.armory) || merged.armory.length < 3 || merged.armory.length > 20) {
             merged.armory = base.armory;
           }
           if (!merged.armory[merged.equippedIndex]) {
@@ -1504,6 +1683,16 @@
           }
           if (merged.targetArmorySlot >= merged.armory.length) {
             merged.targetArmorySlot = 0;
+          }
+          for (const o of ORES) {
+            if ((merged.inventory[o.id] || 0) > 0) merged.discovered[o.id] = true;
+          }
+          for (const p of merged.armory) {
+            if (p) {
+              merged.discovered[p.head.oreId] = true;
+              merged.discovered[p.binding.oreId] = true;
+              merged.discovered[p.handle.oreId] = true;
+            }
           }
           return merged;
         } catch (e) {
@@ -1546,12 +1735,52 @@
       }
 
       function getCritMultiplier() {
-        return 3 + (state.shop.critMultBoost || 0);
+        return 3;
+      }
+
+      const REBIRTH_CAPS = [20, 40, 60, 80, 100, 115, 127];
+
+      function getRebirthOreCap() {
+        const lvl = state.rebirthLevel || 0;
+        if (lvl >= REBIRTH_CAPS.length - 1) return ORES.length;
+        return REBIRTH_CAPS[lvl];
+      }
+
+      function getRebirthBonusMult() {
+        return 1 + (state.rebirthLevel || 0) * 0.25;
+      }
+
+      function getRebirthCost() {
+        const lvl = state.rebirthLevel || 0;
+        return Math.round(5000 * Math.pow(12, lvl));
       }
 
       function getOreSellValue(ore) {
-        const refLvl = state.shop.oreRefinery || 0;
-        return Math.max(1, Math.round(ore.sellValue * (1 + refLvl * 0.15)));
+        return Math.max(1, Math.round(ore.sellValue * getRebirthBonusMult()));
+      }
+
+      function getBackpackCapacity() {
+        const lvl = state.shop.backpackLevel || 0;
+        return Math.round(100 * Math.pow(2.2, lvl));
+      }
+
+      function getTotalInventoryOres() {
+        let total = 0;
+        for (const o of ORES) {
+          total += state.inventory[o.id] || 0;
+        }
+        return total;
+      }
+
+      function getHighestDiscoveredTier() {
+        let maxT = 0;
+        for (let i = ORES.length - 1; i >= 0; i--) {
+          if (state.discovered[ORES[i].id]) {
+            maxT = i;
+            break;
+          }
+        }
+        return maxT;
       }
 
       function calcPickaxeStats(pick, includeFrenzy = false) {
@@ -1569,7 +1798,7 @@
         const effBind = getEffectiveQty(pick.binding.qty);
         const effHandle = getEffectiveQty(pick.handle.qty);
 
-        const power = effHead > 0 ? headOre.headPower * Math.pow(effHead, 0.65) * powerMult * frenzyMult : 0;
+        const power = effHead > 0 ? headOre.headPower * Math.pow(effHead, 0.65) * powerMult * frenzyMult * getRebirthBonusMult() : 0;
         const luck = effBind > 0 ? bindOre.bindLuck * Math.pow(effBind, 0.65) * luckMult : 0;
         const rawCrit = effBind > 0 ? bindOre.bindCrit * Math.pow(effBind, 0.65) * luckMult : 0;
         const crit = Math.min(75, rawCrit);
@@ -1589,10 +1818,21 @@
         return Math.max(2, Math.floor(total * 0.65));
       }
 
+      function getEquippedPickaxeTier() {
+        const eq = state.armory[state.equippedIndex] || createStarterPickaxe();
+        const hT = (ORE_MAP[eq.head.oreId] || ORE_MAP.stone).tier;
+        const bT = (ORE_MAP[eq.binding.oreId] || ORE_MAP.stone).tier;
+        const haT = (ORE_MAP[eq.handle.oreId] || ORE_MAP.stone).tier;
+        return Math.max(hT, bT, haT);
+      }
+
       function getDropWeights(luckPercent) {
+        const pickTier = getEquippedPickaxeTier();
+        const maxReachTier = Math.min(getRebirthOreCap() - 1, pickTier + 4);
         const effectiveLuck = 1 + Math.log10(1 + Math.max(0, luckPercent));
         const weights = ORES.map((ore, idx) => {
-          return ore.weight * Math.pow(effectiveLuck, idx * 0.32);
+          if (idx > maxReachTier) return 0;
+          return ore.weight * Math.pow(effectiveLuck, idx * 0.25);
         });
         const total = weights.reduce((a, b) => a + b, 0) || 1;
         return weights.map(w => w / total);
@@ -1945,29 +2185,71 @@
           }
         });
 
-        entries.slice(0, 3).forEach(([oreId, count], idx) => {
-          if (popups.length >= 15) popups.shift();
+        entries.forEach(([oreId, count], idx) => {
           const ore = ORE_MAP[oreId];
+          const existing = popups.find(p => p.oreId === oreId && p.life > 0.15);
+          if (existing) {
+            existing.amount += count;
+            if (isCrit) existing.isCrit = true;
+            existing.text = `${existing.isCrit ? '⚡CRIT! ' : ''}+${fmtNum(existing.amount)} ${ore.name}`;
+            existing.color = existing.isCrit ? '#fde047' : ore.highlight;
+            existing.life = 1.0;
+            existing.scale = existing.isCrit ? 1.38 : 1.24;
+            return;
+          }
+          while (popups.length >= 8) popups.shift();
           popups.push({
-            x: originX + (Math.random() - 0.5) * 36,
-            y: originY - 18 - idx * 20,
-            vy: -1.35 - Math.random() * 0.5,
+            oreId,
+            amount: count,
+            isCrit: isCrit && idx === 0,
+            x: originX + (Math.random() - 0.5) * 44,
+            y: originY - 18 - (popups.length % 4) * 20,
+            vy: -1.15 - Math.random() * 0.35,
             text: `${isCrit && idx === 0 ? '⚡CRIT! ' : ''}+${fmtNum(count)} ${ore.name}`,
             color: isCrit ? '#fde047' : ore.highlight,
             life: 1.0,
-            scale: isCrit ? 1.15 : 1.0
+            scale: isCrit ? 1.25 : 1.08
           });
         });
       }
 
+      let lastFullToast = 0;
+
       function grantOreDrop(ore, count, gainedMap) {
         if (state.shop.autoSellUnlocked && state.autoSellOres[ore.id]) {
+          if (!state.discovered[ore.id]) {
+            state.discovered[ore.id] = true;
+            playCoinSound();
+            showToast(`✨ NEW ORE DISCOVERED: Tier ${ore.tier + 1} ${ore.name}!`);
+            buildAutoSellChips();
+            buildShopUpgrades();
+          }
           state.coins += getOreSellValue(ore) * count;
-        } else {
-          state.inventory[ore.id] = (state.inventory[ore.id] || 0) + count;
+          if (gainedMap) gainedMap[ore.id] = (gainedMap[ore.id] || 0) + count;
+          return;
         }
+
+        const space = Math.max(0, getBackpackCapacity() - getTotalInventoryOres());
+        if (space <= 0) {
+          const now = Date.now();
+          if (now - lastFullToast > 2500) {
+            lastFullToast = now;
+            showToast('🎒 BACKPACK FULL! Forge or sell ores!');
+          }
+          return;
+        }
+
+        const added = Math.min(count, space);
+        if (!state.discovered[ore.id]) {
+          state.discovered[ore.id] = true;
+          playCoinSound();
+          showToast(`✨ NEW ORE DISCOVERED: Tier ${ore.tier + 1} ${ore.name}!`);
+          if (state.shop.autoSellUnlocked) buildAutoSellChips();
+          buildShopUpgrades();
+        }
+        state.inventory[ore.id] = (state.inventory[ore.id] || 0) + added;
         if (gainedMap) {
-          gainedMap[ore.id] = (gainedMap[ore.id] || 0) + count;
+          gainedMap[ore.id] = (gainedMap[ore.id] || 0) + added;
         }
       }
 
@@ -2103,7 +2385,30 @@
           handle: { ...d.handle }
         };
 
-        const targetIdx = state.targetArmorySlot;
+        let targetIdx = state.armory.findIndex(p => !p);
+        let autoSoldMsg = '';
+
+        if (targetIdx === -1) {
+          // Armory is full: find weakest unequipped pickaxe by combined stats
+          let worstIdx = -1;
+          let worstScore = Infinity;
+          for (let i = 0; i < state.armory.length; i++) {
+            if (i === state.equippedIndex) continue;
+            const st = calcPickaxeStats(state.armory[i], false);
+            const score = st.power + st.luck + st.crit + st.speed;
+            if (score < worstScore) {
+              worstScore = score;
+              worstIdx = i;
+            }
+          }
+          if (worstIdx === -1) worstIdx = 0;
+          const oldPick = state.armory[worstIdx];
+          const salvage = getPickaxeSellValue(oldPick);
+          state.coins += salvage;
+          targetIdx = worstIdx;
+          autoSoldMsg = ` Auto-sold ${oldPick.name} (+${fmtNum(salvage)} 🪙)!`;
+        }
+
         state.armory[targetIdx] = newPick;
         state.equippedIndex = targetIdx;
 
@@ -2114,7 +2419,7 @@
         };
 
         playAnvilForge();
-        showToast(`Forged ${headName}/${bindName}/${handleName} Pickaxe in Slot ${targetIdx + 1}!`);
+        showToast(`Forged ${headName}/${bindName}/${handleName} in Slot ${targetIdx + 1}!${autoSoldMsg}`);
         saveState();
         rebuildAllStructures();
       }
@@ -2146,14 +2451,6 @@
           scale: 1.65
         },
         {
-          key: 'oreRefinery',
-          title: 'Ore Refinery / Smelter',
-          desc: '+15% Coin sell value for all ores per level',
-          maxLevel: Infinity,
-          baseCost: 100,
-          scale: 1.55
-        },
-        {
           key: 'bulkForgeDiscount',
           title: 'Bulk Forge Discount',
           desc: '3% Forge ore discount per level (bonus effective qty)',
@@ -2162,12 +2459,12 @@
           scale: 1.65
         },
         {
-          key: 'critMultBoost',
-          title: 'Critical Multiplier Boost',
-          desc: '+1x Critical Strike ore burst multiplier per level',
-          maxLevel: Infinity,
-          baseCost: 150,
-          scale: 1.75
+          key: 'backpackLevel',
+          title: 'Ore Backpack Capacity',
+          desc: '2.2x Max Ore Storage per level',
+          maxLevel: 20,
+          baseCost: 45,
+          scale: 2.40
         }
       ];
 
@@ -2175,31 +2472,39 @@
         {
           id: 'bronze',
           title: 'Bronze Geode',
-          cost: 120,
-          desc: 'Mid-tier bundle (Copper through Mythril)',
-          minTier: 1,
-          maxTier: 6,
+          baseCost: 500,
+          tierScale: 1.28,
+          desc: 'Bundle of ores near your current progression tier',
+          offsetMin: -2,
+          offsetMax: 0,
           rolls: [4, 6]
         },
         {
           id: 'gold',
           title: 'Gold Geode',
-          cost: 1200,
-          desc: 'Rare bundle (Titanium through Adamantite)',
-          minTier: 7,
-          maxTier: 15,
+          baseCost: 4500,
+          tierScale: 1.34,
+          desc: 'High-tier bundle at and slightly above your max tier',
+          offsetMin: 0,
+          offsetMax: 2,
           rolls: [5, 7]
         },
         {
           id: 'cosmic',
           title: 'Cosmic Geode',
-          cost: 12000,
-          desc: 'Endgame bundle (Orichalcum through Quantum Era)',
-          minTier: 16,
-          maxTier: 36,
+          baseCost: 25000,
+          tierScale: 1.38,
+          desc: 'Rare deep-tier bundle pushing beyond your max tier',
+          offsetMin: 1,
+          offsetMax: 3,
           rolls: [5, 8]
         }
       ];
+
+      function getGeodeCost(tier) {
+        const hi = getHighestDiscoveredTier();
+        return Math.max(tier.baseCost, Math.round(tier.baseCost * Math.pow(tier.tierScale, Math.max(0, hi - 2))));
+      }
 
       const AUTO_SELL_UNLOCK_COST = 300;
       const FRENZY_COST = 250;
@@ -2210,7 +2515,7 @@
 
       function getExpandArmoryCost() {
         const extra = state.armory.length - 3;
-        return Math.round(250 * Math.pow(2.5, extra));
+        return Math.round(250 * Math.pow(1.65, extra));
       }
 
       function buyUpgrade(key) {
@@ -2232,7 +2537,7 @@
       }
 
       function buyArmoryExpansion() {
-        if (state.armory.length >= 6) return;
+        if (state.armory.length >= 20) return;
         const cost = getExpandArmoryCost();
         if (state.coins < cost) {
           showToast('Not enough Gold Coins!');
@@ -2276,13 +2581,17 @@
       function buyGeode(tierId) {
         const tier = GEODE_TIERS.find(g => g.id === tierId);
         if (!tier) return;
-        if (state.coins < tier.cost) {
+        const cost = getGeodeCost(tier);
+        if (state.coins < cost) {
           showToast('Not enough Gold Coins!');
           return;
         }
-        state.coins -= tier.cost;
+        state.coins -= cost;
 
-        const slice = ORES.slice(tier.minTier, tier.maxTier + 1);
+        const hi = getHighestDiscoveredTier();
+        const minT = Math.max(1, Math.min(ORES.length - 1, hi + tier.offsetMin));
+        const maxT = Math.max(minT, Math.min(getRebirthOreCap() - 1, hi + tier.offsetMax));
+        const slice = ORES.slice(minT, maxT + 1);
         const weights = slice.map((_, idx) => Math.pow(0.68, idx));
         const totalW = weights.reduce((a, b) => a + b, 0);
 
@@ -2310,7 +2619,7 @@
         const summary = Object.entries(gained)
           .map(([id, n]) => `+${n} ${ORE_MAP[id].name}`)
           .join(', ');
-        showToast(`${tier.title}: ${summary}`);
+        showToast(summary ? `${tier.title}: ${summary}` : `${tier.title} opened (Backpack Full!)`);
         saveState();
         updateLiveValues();
       }
@@ -2358,17 +2667,36 @@
       function buildDropRatesBar() {
         const bar = document.getElementById('dropRatesBar');
         bar.innerHTML = ORES.map(ore => `
-          <span class="rate-chip">
+          <span class="rate-chip" style="border-color:${ore.rarityColor}44;">
             <span style="width:8px;height:8px;border-radius:2px;background:${ore.color};display:inline-block;"></span>
-            ${ore.name} <strong data-rate-ore="${ore.id}">0%</strong>
+            <span style="color:${ore.rarityColor};font-weight:700;">${ore.name}</span> <strong data-rate-ore="${ore.id}">0%</strong>
           </span>
+        `).join('');
+      }
+
+      const RARITY_LIST = [
+        { key: 'all', label: 'All', color: '#f1f5f9' },
+        { key: 'Common', label: 'Common', color: '#94a3b8' },
+        { key: 'Uncommon', label: 'Uncommon', color: '#22c55e' },
+        { key: 'Rare', label: 'Rare', color: '#38bdf8' },
+        { key: 'Epic', label: 'Epic', color: '#a855f7' },
+        { key: 'Legendary', label: 'Legendary', color: '#f59e0b' },
+        { key: 'Mythic', label: 'Mythic', color: '#f43f5e' },
+        { key: 'Transcendent', label: 'Transcendent', color: '#67e8f9' }
+      ];
+
+      function buildRarityFilterBar() {
+        document.getElementById('rarityFilterBar').innerHTML = RARITY_LIST.map(r => `
+          <button type="button" class="rarity-pill ${state.rarityFilter === r.key ? 'active' : ''}" data-rarity="${r.key}" style="${r.key !== 'all' ? `color:${r.color};` : ''}">
+            ${r.label}
+          </button>
         `).join('');
       }
 
       function buildInventoryGrid() {
         const grid = document.getElementById('oreGrid');
         grid.innerHTML = ORES.map((ore, idx) => `
-          <button type="button" class="ore-btn" data-ore="${ore.id}" data-ore-name="${ore.name.toLowerCase()}">
+          <button type="button" class="ore-btn" data-ore="${ore.id}" data-ore-name="${ore.name.toLowerCase()}" data-ore-rarity="${ore.rarity}">
             <div class="ore-head">
               <span class="ore-name" title="Tier ${idx + 1}: ${ore.name}">${ore.name}</span>
               <span class="ore-dot" style="background:${ore.color}; color:${ore.color};"></span>
@@ -2376,6 +2704,7 @@
             <div class="ore-qty">
               <span data-inv-rem="${ore.id}">0</span><span data-inv-tot="${ore.id}" style="font-size:0.68rem;color:var(--text-dim);font-weight:600;"></span>
             </div>
+            <span class="rarity-badge ${ore.rarity === 'Transcendent' ? 'transcendent' : ''}" style="color:${ore.rarityColor};">${ore.rarity}</span>
             <div class="ore-affinity" data-inv-aff="${ore.id}">T${idx + 1} · ${fmtNum(getOreSellValue(ore))}🪙</div>
           </button>
         `).join('');
@@ -2423,14 +2752,7 @@
         `).join('');
       }
 
-      function buildTargetSlotPills() {
-        const pills = document.getElementById('targetSlotPills');
-        pills.innerHTML = state.armory.map((pick, i) => `
-          <button type="button" class="target-pill ${state.targetArmorySlot === i ? 'active' : ''}" data-target="${i}">
-            Slot ${i + 1}${pick ? '' : ' (Empty)'}
-          </button>
-        `).join('');
-      }
+
 
       function buildArmoryGrid() {
         document.getElementById('armoryHeaderTitle').textContent = `🛡️ Armory Rack (${state.armory.length} Slots)`;
@@ -2506,16 +2828,16 @@
         }).join('');
 
         const armoryCount = state.armory.length;
-        const armoryMaxed = armoryCount >= 6;
+        const armoryMaxed = armoryCount >= 20;
         const armoryCost = getExpandArmoryCost();
         const expandHtml = `
           <div class="shop-item">
             <div class="shop-item-info">
               <div class="shop-item-title">
                 Expand Armory Rack
-                <span class="shop-lvl-badge">${armoryCount}/6 Slots</span>
+                <span class="shop-lvl-badge">${armoryCount}/20 Slots</span>
               </div>
-              <div class="shop-item-desc">+1 extra saved pickaxe slot (up to 6 max)</div>
+              <div class="shop-item-desc">+1 extra saved pickaxe slot (up to 20 max)</div>
             </div>
             <button type="button" class="shop-buy-btn ${armoryMaxed ? 'maxed' : ''}" data-action="expand-armory" data-cost="${armoryCost}" ${armoryMaxed ? 'data-maxed="1"' : ''}>
               ${armoryMaxed ? 'MAXED' : `${fmtNum(armoryCost)} 🪙`}
@@ -2554,20 +2876,23 @@
           </div>
         `;
 
-        const geodeHtml = GEODE_TIERS.map(g => `
-          <div class="shop-item">
-            <div class="shop-item-info">
-              <div class="shop-item-title">
-                ${g.title}
-                <span class="shop-lvl-badge purple">Geode</span>
+        const geodeHtml = GEODE_TIERS.map(g => {
+          const gCost = getGeodeCost(g);
+          return `
+            <div class="shop-item">
+              <div class="shop-item-info">
+                <div class="shop-item-title">
+                  ${g.title}
+                  <span class="shop-lvl-badge purple">Geode</span>
+                </div>
+                <div class="shop-item-desc">${g.desc}</div>
               </div>
-              <div class="shop-item-desc">${g.desc}</div>
+              <button type="button" class="shop-buy-btn" data-buy-geode="${g.id}" data-cost="${gCost}">
+                ${fmtNum(gCost)} 🪙
+              </button>
             </div>
-            <button type="button" class="shop-buy-btn" data-buy-geode="${g.id}" data-cost="${g.cost}">
-              ${fmtNum(g.cost)} 🪙
-            </button>
-          </div>
-        `).join('');
+          `;
+        }).join('');
 
         upgradesEl.innerHTML = upgradeHtml + expandHtml + autoSellHtml + frenzyHtml + geodeHtml;
       }
@@ -2579,7 +2904,7 @@
           return;
         }
         box.style.display = 'block';
-        document.getElementById('autoSellChips').innerHTML = ORES.map(ore => {
+        document.getElementById('autoSellChips').innerHTML = ORES.filter(o => state.discovered[o.id]).map(ore => {
           const on = !!state.autoSellOres[ore.id];
           return `
             <button type="button" class="autosell-chip ${on ? 'on' : ''}" data-autosell-ore="${ore.id}">
@@ -2593,7 +2918,7 @@
       function buildSellOresList() {
         const sellEl = document.getElementById('sellOresList');
         sellEl.innerHTML = ORES.map(ore => `
-          <div class="sell-ore-row">
+          <div class="sell-ore-row" data-sell-row="${ore.id}">
             <div class="sell-ore-meta">
               <span class="ore-dot" style="background:${ore.color}; color:${ore.color};"></span>
               <span>${ore.name} (<span data-sell-avail="${ore.id}">0</span>)</span>
@@ -2613,6 +2938,7 @@
       // =========================================================================
       function updateLiveValues() {
         document.getElementById('statCoins').textContent = fmtNum(state.coins);
+        document.getElementById('statRebirth').textContent = state.rebirthLevel || 0;
         document.getElementById('statTotalMined').textContent = fmtNum(state.stats.totalMined);
         document.getElementById('statTotalStrikes').textContent = fmtNum(state.stats.totalStrikes);
         document.getElementById('statTotalCrits').textContent = fmtNum(state.stats.totalCrits);
@@ -2637,7 +2963,7 @@
         const ownedOnly = state.invFilter === 'owned';
         const searchQ = (state.invSearch || '').trim().toLowerCase();
 
-        // Drop rates (show ores with >= 0.001% or owned, respecting Owned Only toggle)
+        // Drop rates: only show discovered ores that have > 0% drop chance
         const probs = getDropWeights(stats.luck);
         for (let i = 0; i < ORES.length; i++) {
           const ore = ORES[i];
@@ -2647,15 +2973,18 @@
             el.textContent = p >= 0.1 ? `${p.toFixed(1)}%` : p >= 0.001 ? `${p.toFixed(3)}%` : '<0.001%';
             const chip = el.closest('.rate-chip');
             if (chip) {
-              const showChip = ownedOnly ? ((state.inventory[ore.id] || 0) > 0 || p >= 0.05) : (p >= 0.001 || (state.inventory[ore.id] || 0) > 0);
+              const isDisc = !!state.discovered[ore.id];
+              const showChip = isDisc && p > 0 && (!ownedOnly || (state.inventory[ore.id] || 0) > 0);
               chip.style.display = showChip ? '' : 'none';
             }
           }
         }
 
-        // Inventory counts, filter visibility, & selected state
-        let visibleCount = 0;
+        // Inventory counts, Mystery Discovery hiding, filter visibility, & selected state
+        let discoveredCount = 0;
         for (const ore of ORES) {
+          const isDisc = !!state.discovered[ore.id];
+          if (isDisc) discoveredCount++;
           const rem = getRemainingOre(ore.id);
           const tot = state.inventory[ore.id] || 0;
           const remEl = document.querySelector(`[data-inv-rem="${ore.id}"]`);
@@ -2666,19 +2995,23 @@
           if (btnEl) {
             btnEl.classList.toggle('selected', state.selectedOreId === ore.id);
             const matchesFilter = !ownedOnly || tot > 0 || state.selectedOreId === ore.id;
+            const matchesRarity = state.rarityFilter === 'all' || ore.rarity === state.rarityFilter;
             const matchesSearch = !searchQ || ore.name.toLowerCase().includes(searchQ);
-            const show = matchesFilter && matchesSearch;
+            const show = isDisc && matchesFilter && matchesRarity && matchesSearch;
             btnEl.style.display = show ? '' : 'none';
-            if (show) visibleCount++;
           }
 
-          // Sell ore row counts & buttons
+          // Sell ore row visibility, counts & buttons (hide undiscovered)
+          const sellRow = document.querySelector(`[data-sell-row="${ore.id}"]`);
+          if (sellRow) sellRow.style.display = isDisc ? '' : 'none';
           const sellAvailEl = document.querySelector(`[data-sell-avail="${ore.id}"]`);
           if (sellAvailEl) sellAvailEl.textContent = fmtNum(rem);
           document.querySelectorAll(`.sell-btn[data-sell-ore="${ore.id}"]`).forEach(b => {
             b.disabled = rem < 1;
           });
         }
+
+        document.getElementById('invHeaderTitle').textContent = `💎 Discovered: ${discoveredCount} / ${ORES.length} Ores`;
 
         document.getElementById('filterAllBtn').classList.toggle('active', !ownedOnly);
         document.getElementById('filterOwnedBtn').classList.toggle('active', ownedOnly);
@@ -2759,15 +3092,41 @@
           }
         }
 
+        const totalOres = getTotalInventoryOres();
+        const capOres = getBackpackCapacity();
+        const bpPct = Math.min(100, (totalOres / Math.max(1, capOres)) * 100);
+        document.getElementById('backpackText').textContent = `Ores: ${fmtNum(totalOres)} / ${fmtNum(capOres)}`;
+        const bpFill = document.getElementById('backpackFill');
+        bpFill.style.width = `${bpPct}%`;
+        bpFill.className = 'backpack-fill' + (bpPct >= 100 ? ' full' : bpPct >= 80 ? ' warn' : '');
+
         const ready = state.forgeDraft.head.qty > 0 && state.forgeDraft.binding.qty > 0 && state.forgeDraft.handle.qty > 0;
         document.getElementById('forgeBtn').disabled = !ready;
-        document.getElementById('forgeNote').textContent = ready
-          ? `Ready to forge into Armory Slot ${state.targetArmorySlot + 1}`
-          : 'Place at least 1 ore in Head, Binding, and Handle slots to forge.';
+        const emptyIdx = state.armory.findIndex(p => !p);
+        document.getElementById('forgeNote').textContent = !ready
+          ? 'Place at least 1 ore in Head, Binding, and Handle slots to forge.'
+          : emptyIdx !== -1
+            ? `Auto-saves into empty Armory Slot ${emptyIdx + 1}`
+            : 'Armory full: will auto-sell weakest unequipped pickaxe!';
 
-        document.querySelectorAll('.target-pill').forEach(p => {
-          p.classList.toggle('active', Number(p.dataset.target) === state.targetArmorySlot);
+        // Rarity filter pills active state
+        document.querySelectorAll('.rarity-pill').forEach(p => {
+          p.classList.toggle('active', p.dataset.rarity === state.rarityFilter);
         });
+
+        // Rebirth panel state
+        const rLvl = state.rebirthLevel || 0;
+        const rCap = getRebirthOreCap();
+        const rNextCap = rLvl + 1 >= REBIRTH_CAPS.length - 1 ? ORES.length : REBIRTH_CAPS[rLvl + 1];
+        const rCost = getRebirthCost();
+        const rBonusPct = Math.round((getRebirthBonusMult() - 1) * 100);
+        document.getElementById('rebirthLevelBadge').textContent = `Lv ${rLvl}`;
+        document.getElementById('rebirthDescText').textContent = rCap < ORES.length
+          ? `Pool: ${rCap}/127 Ores (Next: ${rNextCap}) · Bonus: +${rBonusPct}% Power & Coins`
+          : `All 127 Ores Unlocked! · Bonus: +${rBonusPct}% Power & Coins`;
+        const rBtn = document.getElementById('rebirthActionBtn');
+        rBtn.textContent = `Rebirth (${fmtNum(rCost)} 🪙)`;
+        rBtn.disabled = state.coins < rCost;
 
         // Shop buy button affordability
         document.querySelectorAll('.shop-buy-btn').forEach(btn => {
@@ -2782,10 +3141,10 @@
 
       function rebuildAllStructures() {
         buildDropRatesBar();
+        buildRarityFilterBar();
         buildInventoryGrid();
         buildForgeSlots();
         buildPreviewGrid();
-        buildTargetSlotPills();
         buildArmoryGrid();
         buildShopUpgrades();
         buildAutoSellChips();
@@ -2816,6 +3175,50 @@
         updateLiveValues();
       });
 
+      document.getElementById('rarityFilterBar').addEventListener('click', (e) => {
+        const pill = e.target.closest('.rarity-pill');
+        if (!pill) return;
+        state.rarityFilter = pill.dataset.rarity;
+        saveState();
+        updateLiveValues();
+      });
+
+      const rebirthModal = document.getElementById('rebirthModal');
+      document.getElementById('rebirthActionBtn').addEventListener('click', () => {
+        if (state.coins < getRebirthCost()) return;
+        const nextLvl = (state.rebirthLevel || 0) + 1;
+        const nextCap = nextLvl >= REBIRTH_CAPS.length - 1 ? ORES.length : REBIRTH_CAPS[nextLvl];
+        document.getElementById('rebirthModalBody').textContent =
+          `Rebirth to Level ${nextLvl}? This resets Ores, Coins, Pickaxes, and Backpack level to starter values, while permanently unlocking up to Tier ${nextCap} ores, granting +${nextLvl * 25}% Power & Coins, and keeping your Discovered Encyclopedia.`;
+        rebirthModal.classList.add('open');
+      });
+
+      document.getElementById('cancelRebirthBtn').addEventListener('click', () => {
+        rebirthModal.classList.remove('open');
+      });
+
+      document.getElementById('confirmRebirthBtn').addEventListener('click', () => {
+        const cost = getRebirthCost();
+        if (state.coins < cost) return;
+        const keptDiscovered = { ...state.discovered };
+        const keptStats = { ...state.stats };
+        const keptMuted = state.muted;
+        const nextRebirth = (state.rebirthLevel || 0) + 1;
+
+        state = defaultState();
+        state.rebirthLevel = nextRebirth;
+        state.discovered = keptDiscovered;
+        state.stats = keptStats;
+        state.muted = keptMuted;
+        state.activeTab = 'shop';
+
+        saveState();
+        rebirthModal.classList.remove('open');
+        playAnvilForge();
+        rebuildAllStructures();
+        showToast(`🌀 Rebirth ${nextRebirth} complete! Unlocked up to Tier ${getRebirthOreCap()}!`);
+      });
+
       document.getElementById('oreGrid').addEventListener('click', (e) => {
         const btn = e.target.closest('.ore-btn');
         if (!btn) return;
@@ -2829,14 +3232,6 @@
         if (!btn || btn.disabled) return;
         const d = btn.dataset.delta;
         adjustSlot(btn.dataset.slot, d === 'max' || d === 'clear' ? d : Number(d));
-      });
-
-      document.getElementById('targetSlotPills').addEventListener('click', (e) => {
-        const p = e.target.closest('.target-pill');
-        if (!p) return;
-        state.targetArmorySlot = Number(p.dataset.target);
-        saveState();
-        updateLiveValues();
       });
 
       document.getElementById('armoryGrid').addEventListener('click', (e) => {
@@ -3073,7 +3468,8 @@
         for (let i = popups.length - 1; i >= 0; i--) {
           const pop = popups[i];
           pop.y += pop.vy;
-          pop.life -= dt * 1.1;
+          pop.life -= dt * 0.95;
+          pop.scale += (1.0 - pop.scale) * Math.min(1, dt * 10);
           if (pop.life <= 0) {
             popups.splice(i, 1);
             continue;
