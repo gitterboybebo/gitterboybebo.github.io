@@ -1036,6 +1036,13 @@
             <div style="font-size:12px;color:var(--text-muted);">Toggle animated canvas background</div>
           </div>
         </button>
+        <button id="devDeleteAllBtn" type="button" class="modal-row" style="border:1px solid rgba(239,68,68,0.35);background:rgba(239,68,68,0.12);">
+          <span style="font-size:20px;">🗑️</span>
+          <div>
+            <div style="font-weight:700;font-size:14px;color:#fca5a5;">Delete All Data</div>
+            <div style="font-size:12px;color:rgba(254,202,202,0.75);">Wipe favorites, play stats, and all local caches</div>
+          </div>
+        </button>
       </div>
     </div>
   </div>
@@ -1156,6 +1163,7 @@
     const devScanBtn = document.getElementById("devScanBtn");
     const devWavesBtn = document.getElementById("devWavesBtn");
     const devWavesTitle = document.getElementById("devWavesTitle");
+    const devDeleteAllBtn = document.getElementById("devDeleteAllBtn");
     const playerOverlay = document.getElementById("playerOverlay");
     const playerFrame = document.getElementById("playerFrame");
     const playerTitle = document.getElementById("playerTitle");
@@ -1211,10 +1219,11 @@
       const seen = new Set();
       const out = [];
       parts.forEach((p) => {
-        const key = p.toLowerCase();
+        const normalized = p.toLowerCase() === "popular" ? "Miscellaneous" : p;
+        const key = normalized.toLowerCase();
         if (!seen.has(key)) {
           seen.add(key);
-          out.push(formatTagLabel(p));
+          out.push(formatTagLabel(normalized));
         }
       });
       return out;
@@ -1758,7 +1767,6 @@
           </section>
         `);
       });
-
       discoveryContainer.innerHTML = shelvesHtml.join("");
 
       discoveryContainer.querySelectorAll("[data-launch]").forEach((btn) => {
@@ -2125,6 +2133,32 @@
       devWavesTitle.textContent = state.waveSpeed > 0 ? "Pause Waves & Sparkles" : "Resume Waves & Sparkles";
       showToast(state.waveSpeed > 0 ? "Waves & sparkles resumed" : "Waves & sparkles paused");
     });
+
+    async function deleteAllData() {
+      try { localStorage.clear(); } catch (_) {}
+      try { sessionStorage.clear(); } catch (_) {}
+      if ("caches" in window) {
+        try {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        } catch (_) {}
+      }
+      state.favorites = new Set();
+      state.stats = {};
+      state.cachedCount = 0;
+      state.prefetchTotal = 0;
+      state.isCached = false;
+      state.isPrefetching = false;
+      state.activeCategory = "all";
+      state.search = "";
+      searchInput.value = "";
+      clearSearchBtn.classList.remove("visible");
+      closeDevMenu();
+      renderAll();
+      showToast("All local data, favorites, stats, and caches deleted.");
+    }
+
+    devDeleteAllBtn.addEventListener("click", deleteAllData);
 
     document.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === "d" || e.key === "D")) {

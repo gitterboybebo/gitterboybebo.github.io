@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Gravity Well</title>
+  <meta name="description" content="Bend enemy trajectories with black holes and command orbiting weapon satellites to protect your star from deep-space swarms.">
+  <meta name="emoji" content="🪐">
+  <meta name="category" content="Tower Defense">
+  <style>
+    :root {
+      --bg: #050711;
+      --panel: rgba(11, 16, 33, 0.84);
+      --panel-border: rgba(96, 165, 250, 0.28);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+      --purple: #a855f7;
+      --danger: #f43f5e;
+      --emerald: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    #game-container {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 50%, #0d152d 0%, #050711 72%);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Top HUD */
+    .hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 10;
+      flex-wrap: wrap;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(8px);
+      border-radius: 10px;
+      padding: 6px 11px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .stat-val {
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-val.energy { color: var(--gold); }
+    .stat-val.hp { color: var(--accent); }
+    .stat-val.score { color: var(--emerald); }
+
+    .btn-ctrl {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-ctrl:hover {
+      border-color: var(--accent);
+      background: rgba(20, 30, 60, 0.92);
+    }
+
+    .btn-ctrl:active {
+      transform: scale(0.96);
+    }
+
+    .btn-ctrl.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.14);
+    }
+
+    /* Bottom Build Bar */
+    .hud-bottom {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(10px);
+      padding: 8px 10px;
+      border-radius: 16px;
+      z-index: 10;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+      max-width: calc(100vw - 20px);
+      overflow-x: auto;
+    }
+
+    .tool-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 78px;
+      padding: 7px 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .tool-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .tool-btn.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.18);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.28);
+    }
+
+    .tool-btn.cant-afford {
+      opacity: 0.48;
+    }
+
+    .tool-icon {
+      font-size: 18px;
+      line-height: 1.1;
+      margin-bottom: 2px;
+    }
+
+    .tool-name {
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .tool-cost {
+      font-size: 10px;
+      color: var(--gold);
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    /* Contextual Inspector Panel */
+    .inspector {
+      position: absolute;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(9, 13, 28, 0.94);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 15;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.65);
+      max-width: calc(100vw - 24px);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .inspector.visible {
+      display: flex;
+    }
+
+    .inspector-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      padding-right: 4px;
+    }
+
+    .insp-btn {
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(30, 41, 59, 0.85);
+      color: #fff;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .insp-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(51, 65, 85, 0.95);
+    }
+
+    .insp-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .insp-btn.mode-pull {
+      border-color: var(--purple);
+      color: #e9d5ff;
+      background: rgba(168, 85, 247, 0.22);
+    }
+
+    .insp-btn.mode-push {
+      border-color: var(--emerald);
+      color: #a7f3d0;
+      background: rgba(52, 211, 153, 0.2);
+    }
+
+    .insp-btn.sell {
+      border-color: rgba(244, 63, 94, 0.5);
+      color: #fda4af;
+    }
+
+    /* Hint Banner */
+    .hint-toast {
+      position: absolute;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #cbd5e1;
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      z-index: 12;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hint-toast.visible {
+      opacity: 1;
+    }
+
+    /* Modal Overlay */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(4, 6, 15, 0.82);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      padding: 20px;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(12, 18, 38, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 20px;
+      padding: 26px 24px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-emoji {
+      font-size: 42px;
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: linear-gradient(135deg, #fff 0%, #38bdf8 55%, #a855f7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .modal-desc {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .modal-tips {
+      text-align: left;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    .modal-tips div + div {
+      margin-top: 5px;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .m-stat {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .m-stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .m-stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      margin-top: 2px;
+    }
+
+    .new-record {
+      display: inline-block;
+      background: rgba(251, 191, 36, 0.2);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #7c3aed);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 6px 22px rgba(56, 189, 248, 0.35);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    @media (max-width: 600px) {
+      .stat-pill {
+        padding: 5px 8px;
+        font-size: 12px;
+      }
+      .tool-btn {
+        min-width: 68px;
+        padding: 6px 7px;
+      }
+      .hud-bottom {
+        bottom: 8px;
+        gap: 6px;
+        padding: 6px 8px;
+      }
+      .inspector {
+        bottom: 82px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="arena"></canvas>
+
+    <div class="hud-top">
+      <div class="hud-group">
+        <div class="stat-pill">
+          <span class="stat-label">Star</span>
+          <span class="stat-val hp" id="ui-hp">100%</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Energy</span>
+          <span class="stat-val energy" id="ui-energy">160</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Wave</span>
+          <span class="stat-val" id="ui-wave">1</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Score</span>
+          <span class="stat-val score" id="ui-score">0</span>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <button class="btn-ctrl" id="btn-wave" title="Call next wave early">+Wave</button>
+        <button class="btn-ctrl" id="btn-speed" title="Toggle simulation speed">1x</button>
+        <button class="btn-ctrl" id="btn-pause" title="Pause or resume">Pause</button>
+        <button class="btn-ctrl" id="btn-mute" title="Toggle audio">Audio: On</button>
+      </div>
+    </div>
+
+    <div class="hint-toast" id="hint-toast"></div>
+
+    <div class="inspector" id="inspector">
+      <span class="inspector-title" id="insp-title">Gravity Well</span>
+      <button class="insp-btn mode-pull" id="insp-mode">Mode: Pull</button>
+      <button class="insp-btn" id="insp-upgrade">Upgrade (60)</button>
+      <button class="insp-btn sell" id="insp-sell">Sell (+30)</button>
+      <button class="insp-btn" id="insp-close">Done</button>
+    </div>
+
+    <div class="hud-bottom" id="build-bar">
+      <button class="tool-btn selected" data-tool="well" id="tool-well">
+        <span class="tool-icon">🕳️</span>
+        <span class="tool-name">Gravity Well</span>
+        <span class="tool-cost">50⚡</span>
+      </button>
+      <button class="tool-btn" data-tool="railgun" id="tool-railgun">
+        <span class="tool-icon">🛰️</span>
+        <span class="tool-name">Railgun Sat</span>
+        <span class="tool-cost">75⚡</span>
+      </button>
+      <button class="tool-btn" data-tool="solar" id="tool-solar">
+        <span class="tool-icon">☀️</span>
+        <span class="tool-name">Solar Beam</span>
+        <span class="tool-cost">95⚡</span>
+      </button>
+      <button class="tool-btn" data-tool="mine" id="tool-mine">
+        <span class="tool-icon">💣</span>
+        <span class="tool-name">Mine Layer</span>
+        <span class="tool-cost">65⚡</span>
+      </button>
+      <button class="tool-btn" data-tool="select" id="tool-select">
+        <span class="tool-icon">✋</span>
+        <span class="tool-name">Adjust / Drag</span>
+        <span class="tool-cost">Move</span>
+      </button>
+    </div>
+
+    <div class="overlay" id="overlay-start">
+      <div class="modal-card">
+        <div class="modal-emoji">🪐</div>
+        <h1 class="modal-title">GRAVITY WELL</h1>
+        <p class="modal-desc">Bend enemy trajectories with black holes and command orbiting weapon satellites to protect your star from deep-space swarms.</p>
+        <div class="modal-tips">
+          <div>🕳️ <strong>Gravity Well:</strong> Place anywhere in space to curve, bunch, or fling light scouts off-screen. Tap a well to toggle <em>Pull / Repulsor</em> or upgrade mass.</div>
+          <div>🛰️ <strong>Orbital Satellites:</strong> Deploy Railguns, Solar Beams, and Mine Layers onto concentric rings—<strong>drag any satellite</strong> along its ring to reposition.</div>
+        </div>
+        <div class="modal-stats">
+          <div class="m-stat">
+            <div class="m-stat-label">Best Score</div>
+            <div class="m-stat-val" id="start-best-score">0</div>
+          </div>
+          <div class="m-stat">
+            <div class="m-stat-label">Best Wave</div>
+            <div class="m-stat-val" id="start-best-wave">1</div>
+          </div>
+        </div>
+        <button class="btn-primary" id="btn-start">LAUNCH DEFENSE</button>
+      </div>
+    </div>
+
+    <div class="overlay hidden" id="overlay-gameover">
+      <div class="modal-card">
+        <div class="modal-emoji">💥</div>
+        <h1 class="modal-title">STAR COLLAPSED</h1>
+        <div class="new-record hidden" id="gameover-record">NEW HIGH SCORE!</div>
+        <div class="modal-stats">
+          <div class="m-stat">
+            <div class="m-stat-label">Final Score</div>
+            <div class="m-stat-val" id="go-score">0</div>
+          </div>
+          <div class="m-stat">
+            <div class="m-stat-label">Wave Reached</div>
+            <div class="m-stat-val" id="go-wave">1</div>
+          </div>
+          <div class="m-stat">
+            <div class="m-stat-label">Best Score</div>
+            <div class="m-stat-val" id="go-best-score">0</div>
+          </div>
+          <div class="m-stat">
+            <div class="m-stat-label">Best Wave</div>
+            <div class="m-stat-val" id="go-best-wave">1</div>
+          </div>
+        </div>
+        <button class="btn-primary" id="btn-restart">PLAY AGAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const canvas = document.getElementById('arena');
+      const ctx = canvas.getContext('2d');
+
+      // Logical arena coordinates: centered at (0, 0), radius 430
+      const ARENA_R = 430;
+      const STAR_R = 30;
+      const SHIELD_R = 46;
+      const ORBIT_RADII = {
+        solar: 86,
+        railgun: 152,
+        mine: 228
+      };
+      const MAX_PARTICLES = 60;
+      const STORAGE_KEY = 'gravity_well_save_v1';
+
+      const COSTS = {
+        well: 50,
+        railgun: 75,
+        solar: 95,
+        mine: 65
+      };
+
+      // DOM elements
+      const uiHp = document.getElementById('ui-hp');
+      const uiEnergy = document.getElementById('ui-energy');
+      const uiWave = document.getElementById('ui-wave');
+      const uiScore = document.getElementById('ui-score');
+      const btnWave = document.getElementById('btn-wave');
+      const btnSpeed = document.getElementById('btn-speed');
+      const btnPause = document.getElementById('btn-pause');
+      const btnMute = document.getElementById('btn-mute');
+      const hintToast = document.getElementById('hint-toast');
+      const inspector = document.getElementById('inspector');
+      const inspTitle = document.getElementById('insp-title');
+      const inspMode = document.getElementById('insp-mode');
+      const inspUpgrade = document.getElementById('insp-upgrade');
+      const inspSell = document.getElementById('insp-sell');
+      const inspClose = document.getElementById('insp-close');
+      const overlayStart = document.getElementById('overlay-start');
+      const overlayGameover = document.getElementById('overlay-gameover');
+      const btnStart = document.getElementById('btn-start');
+      const btnRestart = document.getElementById('btn-restart');
+
+      // High score persistence
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              bestScore: Number(parsed.bestScore) || 0,
+              bestWave: Number(parsed.bestWave) || 1
+            };
+          }
+        } catch (e) {}
+        return { bestScore: 0, bestWave: 1 };
+      }
+
+      function saveHighScore(score, wave) {
+        try {
+          const prev = loadSave();
+          const next = {
+            bestScore: Math.max(prev.bestScore, score),
+            bestWave: Math.max(prev.bestWave, wave)
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+          return next;
+        } catch (e) {
+          return { bestScore: score, bestWave: wave };
+        }
+      }
+
+      // Web Audio Synthesizer
+      const AudioFX = {
+        ctx: null,
+        muted: false,
+        humOsc: null,
+        humGain: null,
+        init() {
+          if (this.ctx) {
+            if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+            return;
+          }
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+          // Subtle ambient space/star hum
+          const osc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.value = 54;
+          filter.type = 'lowpass';
+          filter.frequency.value = 130;
+          gain.gain.value = this.muted ? 0 : 0.025;
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          this.humOsc = osc;
+          this.humGain = gain;
+        },
+        setMuted(m) {
+          this.muted = m;
+          if (this.humGain && this.ctx) {
+            this.humGain.gain.setTargetAtTime(m ? 0 : 0.025, this.ctx.currentTime, 0.08);
+          }
+        },
+        tone(freq, endFreq, dur, type = 'sine', vol = 0.12) {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq !== freq) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+          }
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+        },
+        deploy() {
+          this.tone(240, 520, 0.16, 'triangle', 0.12);
+        },
+        toggleWell(isPull) {
+          this.tone(isPull ? 440 : 180, isPull ? 160 : 480, 0.2, 'sine', 0.12);
+        },
+        railgun() {
+          this.tone(680, 140, 0.11, 'sawtooth', 0.08);
+        },
+        explosion(heavy = false) {
+          this.tone(heavy ? 120 : 190, 32, heavy ? 0.34 : 0.2, 'sawtooth', heavy ? 0.15 : 0.09);
+        },
+        starHit() {
+          this.tone(150, 55, 0.28, 'square', 0.14);
+        },
+        beamTick() {
+          this.tone(320, 340, 0.05, 'sine', 0.025);
+        }
+      };
+
+      // Game State
+      let state = {
+        running: false,
+        paused: false,
+        gameOver: false,
+        speed: 1,
+        hp: 100,
+        maxHp: 100,
+        energy: 160,
+        score: 0,
+        wave: 1,
+        waveTimer: 2.0,
+        spawnQueue: [],
+        spawnCooldown: 0,
+        selectedTool: 'well',
+        selectedEntity: null,
+        draggingSat: null,
+        dragMoved: false,
+        pointer: { x: 0, y: 0, active: false, down: false },
+        time: 0,
+        starFlash: 0,
+        beamSoundCd: 0
+      };
+
+      let stars = [];
+      let wells = [];
+      let satellites = [];
+      let enemies = [];
+      let projectiles = [];
+      let mines = [];
+      let particles = [];
+      let beams = [];
+      let warpIndicators = [];
+      let floatTexts = [];
+
+      // Viewport transform
+      let view = {
+        w: 800,
+        h: 600,
+        cx: 400,
+        cy: 300,
+        scale: 1,
+        dpr: 1
+      };
+
+      function initStarfield() {
+        stars = [];
+        for (let i = 0; i < 140; i++) {
+          stars.push({
+            x: (Math.random() - 0.5) * 2.2 * ARENA_R,
+            y: (Math.random() - 0.5) * 2.2 * ARENA_R,
+            r: Math.random() * 1.6 + 0.4,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.8 + Math.random() * 1.8
+          });
+        }
+      }
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        view.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        view.w = Math.max(300, rect.width);
+        view.h = Math.max(300, rect.height);
+        canvas.width = Math.floor(view.w * view.dpr);
+        canvas.height = Math.floor(view.h * view.dpr);
+        view.cx = view.w * 0.5;
+        view.cy = view.h * 0.5;
+        const usableH = view.h - 140;
+        const usableW = view.w - 32;
+        view.scale = Math.min(usableW, usableH) / (ARENA_R * 2);
+        view.scale = Math.max(0.32, Math.min(view.scale, 1.55));
+      }
+
+      function screenToWorld(sx, sy) {
+        return {
+          x: (sx - view.cx) / view.scale,
+          y: (sy - view.cy) / view.scale
+        };
+      }
+
+      // Particle Pool (hard cap 60)
+      function spawnParticles(x, y, color, count, speedScale = 1) {
+        for (let i = 0; i < count; i++) {
+          if (particles.length >= MAX_PARTICLES) {
+            particles.shift();
+          }
+          const a = Math.random() * Math.PI * 2;
+          const sp = (35 + Math.random() * 120) * speedScale;
+          particles.push({
+            x, y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            life: 0.35 + Math.random() * 0.35,
+            maxLife: 0.7,
+            r: 1.5 + Math.random() * 2.4,
+            color
+          });
+        }
+      }
+
+      function addFloatText(x, y, text, color = '#fbbf24') {
+        if (floatTexts.length > 20) floatTexts.shift();
+        floatTexts.push({ x, y, text, color, life: 0.9 });
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        hintToast.textContent = msg;
+        hintToast.classList.add('visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => hintToast.classList.remove('visible'), 2200);
+      }
+
+      // Wave Generator
+      function buildWave(waveNum) {
+        const q = [];
+        const baseCount = 6 + Math.floor(waveNum * 2.6);
+        for (let i = 0; i < baseCount; i++) {
+          const roll = Math.random();
+          let type = 'scout';
+          if (waveNum >= 2 && roll > 0.58 && roll <= 0.85) type = 'meteor';
+          if (waveNum >= 3 && roll > 0.85) type = 'cruiser';
+          if (waveNum >= 5 && i % 7 === 0) type = 'cruiser';
+          q.push(type);
+        }
+        return q;
+      }
+
+      function spawnEnemy(type) {
+        const angle = Math.random() * Math.PI * 2;
+        const spawnR = ARENA_R + 12;
+        const x = Math.cos(angle) * spawnR;
+        const y = Math.sin(angle) * spawnR;
+
+        // Aim generally toward the star with slight angular offset
+        const toStar = Math.atan2(-y, -x);
+        const jitter = (Math.random() - 0.5) * 0.24;
+        const dir = toStar + jitter;
+
+        const waveScale = 1 + (state.wave - 1) * 0.14;
+        let hp, speed, mass, radius, color, reward, damage;
+        if (type === 'scout') {
+          hp = 22 * waveScale;
+          speed = 86 + Math.random() * 20;
+          mass = 0.75; // Easily bent & flung off-screen
+          radius = 8;
+          color = '#fb7185';
+          reward = 14;
+          damage = 10;
+        } else if (type === 'meteor') {
+          hp = 48 * waveScale;
+          speed = 56 + Math.random() * 14;
+          mass = 1.15;
+          radius = 12;
+          color = '#f59e0b';
+          reward = 18;
+          damage = 15;
+        } else {
+          // Cruiser
+          hp = 115 * waveScale;
+          speed = 42 + Math.random() * 8;
+          mass = 2.0; // Heavy warship
+          radius = 15;
+          color = '#e879f9';
+          reward = 32;
+          damage = 24;
+        }
+
+        warpIndicators.push({ x: Math.cos(angle) * (ARENA_R - 10), y: Math.sin(angle) * (ARENA_R - 10), life: 0.65, color });
+
+        enemies.push({
+          type, x, y,
+          vx: Math.cos(dir) * speed,
+          vy: Math.sin(dir) * speed,
+          hp, maxHp: hp,
+          mass, radius, color, reward, damage,
+          burnTimer: 0,
+          trail: []
+        });
+      }
+
+      // Gravity Acceleration Helper (used by both simulation and trajectory preview!)
+      function computeGravityAccel(px, py, massFactor, activeWells) {
+        let ax = 0;
+        let ay = 0;
+        for (let i = 0; i < activeWells.length; i++) {
+          const w = activeWells[i];
+          const dx = w.x - px;
+          const dy = w.y - py;
+          const distSq = dx * dx + dy * dy;
+          const maxR = w.radius;
+          if (distSq < maxR * maxR && distSq > 25) {
+            const dist = Math.sqrt(distSq);
+            const falloff = 1 - dist / maxR;
+            const sign = w.mode === 'pull' ? 1 : -1;
+            const strength = w.strength * (0.45 + falloff * 1.15) / Math.max(0.55, massFactor);
+            const force = (strength * 14000) / (distSq + 900);
+            ax += (dx / dist) * force * sign;
+            ay += (dy / dist) * force * sign;
+          }
+        }
+        return { ax, ay };
+      }
+
+      // Trajectory Preview Simulation
+      function drawTrajectoryPreview(wx, wy) {
+        const previewRadius = 115;
+        const previewStrength = 1.0;
+        const simWells = wells.concat([{
+          x: wx, y: wy, radius: previewRadius, strength: previewStrength, mode: 'pull'
+        }]);
+
+        // Show prospective Gravity Well placement ring
+        const canAfford = state.energy >= COSTS.well;
+        const valid = isValidWellPos(wx, wy);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(wx, wy, previewRadius, 0, Math.PI * 2);
+        ctx.strokeStyle = !valid ? 'rgba(244, 63, 94, 0.55)' : canAfford ? 'rgba(168, 85, 247, 0.5)' : 'rgba(148, 163, 184, 0.3)';
+        ctx.setLineDash([6, 6]);
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(wx, wy, 12, 0, Math.PI * 2);
+        ctx.fillStyle = !valid ? 'rgba(244, 63, 94, 0.35)' : 'rgba(168, 85, 247, 0.45)';
+        ctx.fill();
+
+        if (!valid) {
+          ctx.restore();
+          return;
+        }
+
+        // Simulate trajectories for up to 6 nearest enemies, or 4 sample incoming vectors if none near
+        let samples = [];
+        for (let i = 0; i < enemies.length; i++) {
+          const e = enemies[i];
+          const d = Math.hypot(e.x - wx, e.y - wy);
+          if (d < previewRadius + 160) {
+            samples.push({ x: e.x, y: e.y, vx: e.vx, vy: e.vy, mass: e.mass });
+          }
+        }
+        if (samples.length === 0) {
+          // Create 3 incoming test rays toward the star passing near (wx, wy)
+          const baseAng = Math.atan2(wy, wx);
+          for (let k = -1; k <= 1; k++) {
+            const a = baseAng + k * 0.22;
+            const sx = Math.cos(a) * (ARENA_R * 0.92);
+            const sy = Math.sin(a) * (ARENA_R * 0.92);
+            const toStar = Math.atan2(-sy, -sx);
+            samples.push({ x: sx, y: sy, vx: Math.cos(toStar) * 85, vy: Math.sin(toStar) * 85, mass: 0.85 });
+          }
+        }
+
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.6;
+        for (let s = 0; s < Math.min(samples.length, 6); s++) {
+          let px = samples[s].x;
+          let py = samples[s].y;
+          let vx = samples[s].vx;
+          let vy = samples[s].vy;
+          const mass = samples[s].mass;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          const stepDt = 0.08;
+          for (let step = 0; step < 34; step++) {
+            const acc = computeGravityAccel(px, py, mass, simWells);
+            vx += acc.ax * stepDt;
+            vy += acc.ay * stepDt;
+            const spd = Math.hypot(vx, vy);
+            if (spd > 240) {
+              vx = (vx / spd) * 240;
+              vy = (vy / spd) * 240;
+            }
+            px += vx * stepDt;
+            py += vy * stepDt;
+            ctx.lineTo(px, py);
+            if (Math.hypot(px, py) < STAR_R || Math.hypot(px, py) > ARENA_R + 30) break;
+          }
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)';
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function isValidWellPos(wx, wy) {
+        const d = Math.hypot(wx, wy);
+        if (d < SHIELD_R + 24 || d > ARENA_R - 18) return false;
+        for (let i = 0; i < wells.length; i++) {
+          if (Math.hypot(wells[i].x - wx, wells[i].y - wy) < 42) return false;
+        }
+        return true;
+      }
+
+      // Deploy & Inspect Logic
+      function selectTool(tool) {
+        state.selectedTool = tool;
+        document.querySelectorAll('.tool-btn').forEach(b => {
+          b.classList.toggle('selected', b.dataset.tool === tool);
+        });
+        if (tool !== 'select') closeInspector();
+      }
+
+      function openInspector(entity) {
+        state.selectedEntity = entity;
+        inspector.classList.add('visible');
+        updateInspectorUI();
+      }
+
+      function closeInspector() {
+        state.selectedEntity = null;
+        inspector.classList.remove('visible');
+      }
+
+      function updateInspectorUI() {
+        const ent = state.selectedEntity;
+        if (!ent) return;
+        if (ent.kind === 'well') {
+          inspTitle.textContent = `Gravity Well Lv.${ent.level}`;
+          inspMode.style.display = 'inline-block';
+          inspMode.textContent = ent.mode === 'pull' ? 'Mode: Pull' : 'Mode: Repulsor';
+          inspMode.className = 'insp-btn ' + (ent.mode === 'pull' ? 'mode-pull' : 'mode-push');
+          const upCost = ent.level < 3 ? 55 * ent.level : 0;
+          inspUpgrade.textContent = ent.level < 3 ? `Mass+ (${upCost}⚡)` : 'Max Mass';
+          inspUpgrade.disabled = ent.level >= 3 || state.energy < upCost;
+          inspSell.textContent = `Sell (+${Math.floor(ent.invested * 0.65)}⚡)`;
+        } else {
+          const names = { railgun: 'Railgun Sat', solar: 'Solar Beam', mine: 'Mine Layer' };
+          inspTitle.textContent = `${names[ent.type]} Lv.${ent.level}`;
+          inspMode.style.display = 'none';
+          const upCost = ent.level < 3 ? 65 * ent.level : 0;
+          inspUpgrade.textContent = ent.level < 3 ? `Upgrade (${upCost}⚡)` : 'Max Level';
+          inspUpgrade.disabled = ent.level >= 3 || state.energy < upCost;
+          inspSell.textContent = `Sell (+${Math.floor(ent.invested * 0.65)}⚡)`;
+        }
+      }
+
+      function placeWell(wx, wy) {
+        if (state.energy < COSTS.well) {
+          showToast('Not enough Energy!');
+          return;
+        }
+        if (!isValidWellPos(wx, wy)) {
+          showToast('Place Gravity Well in open space away from the Star');
+          return;
+        }
+        state.energy -= COSTS.well;
+        const w = {
+          kind: 'well',
+          x: wx,
+          y: wy,
+          radius: 115,
+          strength: 1.0,
+          mode: 'pull',
+          level: 1,
+          invested: COSTS.well,
+          spin: 0
+        };
+        wells.push(w);
+        AudioFX.deploy();
+        spawnParticles(wx, wy, '#a855f7', 10, 0.8);
+        updateHUD();
+      }
+
+      function placeSatellite(type, wx, wy) {
+        const cost = COSTS[type];
+        if (state.energy < cost) {
+          showToast('Not enough Energy!');
+          return;
+        }
+        const angle = Math.atan2(wy, wx);
+        const orbitR = ORBIT_RADII[type];
+        // Check angular spacing on same ring
+        for (let i = 0; i < satellites.length; i++) {
+          const s = satellites[i];
+          if (s.type === type) {
+            const diff = Math.abs(Math.atan2(Math.sin(s.angle - angle), Math.cos(s.angle - angle)));
+            if (diff < 0.34) {
+              showToast('Too close to another satellite on this ring');
+              return;
+            }
+          }
+        }
+        state.energy -= cost;
+        const sat = {
+          kind: 'sat',
+          type,
+          angle,
+          orbitR,
+          level: 1,
+          invested: cost,
+          cooldown: 0.2,
+          aimAngle: angle,
+          orbitSpeed: type === 'solar' ? 0.28 : type === 'railgun' ? 0.16 : 0.11
+        };
+        satellites.push(sat);
+        AudioFX.deploy();
+        const sx = Math.cos(angle) * orbitR;
+        const sy = Math.sin(angle) * orbitR;
+        spawnParticles(sx, sy, '#38bdf8', 10, 0.8);
+        updateHUD();
+      }
+
+      function findHitEntity(wx, wy) {
+        for (let i = satellites.length - 1; i >= 0; i--) {
+          const s = satellites[i];
+          const sx = Math.cos(s.angle) * s.orbitR;
+          const sy = Math.sin(s.angle) * s.orbitR;
+          if (Math.hypot(wx - sx, wy - sy) <= 22) return s;
+        }
+        for (let i = wells.length - 1; i >= 0; i--) {
+          const w = wells[i];
+          if (Math.hypot(wx - w.x, wy - w.y) <= 24) return w;
+        }
+        return null;
+      }
+
+      // Pointer Handling (Mouse + Touch unified)
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return screenToWorld(clientX - rect.left, clientY - rect.top);
+      }
+
+      function onPointerDown(e) {
+        if (!state.running || state.gameOver) return;
+        AudioFX.init();
+        const pos = getPointerPos(e);
+        state.pointer.x = pos.x;
+        state.pointer.y = pos.y;
+        state.pointer.active = true;
+        state.pointer.down = true;
+        state.dragMoved = false;
+
+        // Check if grabbing an existing satellite to drag along its orbital ring
+        const hit = findHitEntity(pos.x, pos.y);
+        if (hit && hit.kind === 'sat') {
+          state.draggingSat = hit;
+          return;
+        }
+        if (hit && hit.kind === 'well') {
+          openInspector(hit);
+          return;
+        }
+
+        // Otherwise deploy selected tool
+        if (state.selectedTool === 'well') {
+          placeWell(pos.x, pos.y);
+        } else if (state.selectedTool === 'railgun' || state.selectedTool === 'solar' || state.selectedTool === 'mine') {
+          placeSatellite(state.selectedTool, pos.x, pos.y);
+        } else {
+          closeInspector();
+        }
+      }
+
+      function onPointerMove(e) {
+        if (!state.running || state.gameOver) return;
+        const pos = getPointerPos(e);
+        state.pointer.x = pos.x;
+        state.pointer.y = pos.y;
+        state.pointer.active = true;
+
+        if (state.draggingSat && state.pointer.down) {
+          state.dragMoved = true;
+          state.draggingSat.angle = Math.atan2(pos.y, pos.x);
+        }
+      }
+
+      function onPointerUp() {
+        if (state.draggingSat && !state.dragMoved) {
+          openInspector(state.draggingSat);
+        }
+        state.draggingSat = null;
+        state.pointer.down = false;
+      }
+
+      canvas.addEventListener('mousedown', onPointerDown);
+      window.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', onPointerUp);
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 0) {
+          e.preventDefault();
+          onPointerDown(e);
+        }
+      }, { passive: false });
+
+      window.addEventListener('touchmove', (e) => {
+        if (state.pointer.down && e.touches.length > 0) {
+          onPointerMove(e);
+        }
+      }, { passive: false });
+
+      window.addEventListener('touchend', onPointerUp);
+      canvas.addEventListener('mouseleave', () => {
+        state.pointer.active = false;
+      });
+
+      // Inspector Controls
+      inspMode.addEventListener('click', () => {
+        const ent = state.selectedEntity;
+        if (!ent || ent.kind !== 'well') return;
+        ent.mode = ent.mode === 'pull' ? 'push' : 'pull';
+        AudioFX.toggleWell(ent.mode === 'pull');
+        spawnParticles(ent.x, ent.y, ent.mode === 'pull' ? '#a855f7' : '#34d399', 8, 0.7);
+        updateInspectorUI();
+      });
+
+      inspUpgrade.addEventListener('click', () => {
+        const ent = state.selectedEntity;
+        if (!ent || ent.level >= 3) return;
+        const cost = ent.kind === 'well' ? 55 * ent.level : 65 * ent.level;
+        if (state.energy < cost) return;
+        state.energy -= cost;
+        ent.invested += cost;
+        ent.level += 1;
+        if (ent.kind === 'well') {
+          ent.radius += 28;
+          ent.strength += 0.45;
+          spawnParticles(ent.x, ent.y, '#c084fc', 10, 0.8);
+        } else {
+          const sx = Math.cos(ent.angle) * ent.orbitR;
+          const sy = Math.sin(ent.angle) * ent.orbitR;
+          spawnParticles(sx, sy, '#38bdf8', 10, 0.8);
+        }
+        AudioFX.deploy();
+        updateInspectorUI();
+        updateHUD();
+      });
+
+      inspSell.addEventListener('click', () => {
+        const ent = state.selectedEntity;
+        if (!ent) return;
+        const refund = Math.floor(ent.invested * 0.65);
+        state.energy += refund;
+        if (ent.kind === 'well') {
+          wells = wells.filter(w => w !== ent);
+        } else {
+          satellites = satellites.filter(s => s !== ent);
+        }
+        closeInspector();
+        updateHUD();
+      });
+
+      inspClose.addEventListener('click', closeInspector);
+
+      // HUD Buttons
+      document.querySelectorAll('.tool-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectTool(btn.dataset.tool));
+      });
+
+      btnSpeed.addEventListener('click', () => {
+        state.speed = state.speed === 1 ? 2 : 1;
+        btnSpeed.textContent = state.speed + 'x';
+        btnSpeed.classList.toggle('active', state.speed === 2);
+      });
+
+      btnPause.addEventListener('click', () => {
+        if (!state.running || state.gameOver) return;
+        state.paused = !state.paused;
+        btnPause.textContent = state.paused ? 'Resume' : 'Pause';
+        btnPause.classList.toggle('active', state.paused);
+      });
+
+      btnMute.addEventListener('click', () => {
+        AudioFX.init();
+        const next = !AudioFX.muted;
+        AudioFX.setMuted(next);
+        btnMute.textContent = next ? 'Audio: Off' : 'Audio: On';
+        btnMute.classList.toggle('active', next);
+      });
+
+      btnWave.addEventListener('click', () => {
+        if (!state.running || state.gameOver || state.paused) return;
+        if (state.spawnQueue.length === 0 && state.waveTimer > 0.2) {
+          state.waveTimer = 0.05;
+          state.energy += 15;
+          addFloatText(0, -68, '+15⚡ Early Wave', '#38bdf8');
+          updateHUD();
+        }
+      });
+
+      function startGame() {
+        AudioFX.init();
+        state.running = true;
+        state.paused = false;
+        state.gameOver = false;
+        state.speed = 1;
+        state.hp = 100;
+        state.energy = 160;
+        state.score = 0;
+        state.wave = 1;
+        state.waveTimer = 1.4;
+        state.spawnQueue = [];
+        state.spawnCooldown = 0;
+        state.starFlash = 0;
+        wells = [];
+        satellites = [];
+        enemies = [];
+        projectiles = [];
+        mines = [];
+        particles = [];
+        beams = [];
+        warpIndicators = [];
+        floatTexts = [];
+        closeInspector();
+        selectTool('well');
+        btnSpeed.textContent = '1x';
+        btnSpeed.classList.remove('active');
+        btnPause.textContent = 'Pause';
+        btnPause.classList.remove('active');
+        overlayStart.classList.add('hidden');
+        overlayGameover.classList.add('hidden');
+        updateHUD();
+        showToast('Tap space to place Gravity Wells or rings to deploy Satellites');
+      }
+
+      btnStart.addEventListener('click', startGame);
+      btnRestart.addEventListener('click', startGame);
+
+      function triggerGameOver() {
+        state.gameOver = true;
+        state.running = false;
+        const prev = loadSave();
+        const isRecord = state.score > prev.bestScore;
+        const saved = saveHighScore(state.score, state.wave);
+
+        document.getElementById('go-score').textContent = state.score;
+        document.getElementById('go-wave').textContent = state.wave;
+        document.getElementById('go-best-score').textContent = saved.bestScore;
+        document.getElementById('go-best-wave').textContent = saved.bestWave;
+        document.getElementById('gameover-record').classList.toggle('hidden', !isRecord);
+        overlayGameover.classList.remove('hidden');
+      }
+
+      function updateHUD() {
+        uiHp.textContent = Math.max(0, Math.ceil(state.hp)) + '%';
+        uiEnergy.textContent = Math.floor(state.energy);
+        uiWave.textContent = state.wave;
+        uiScore.textContent = state.score;
+
+        document.getElementById('tool-well').classList.toggle('cant-afford', state.energy < COSTS.well);
+        document.getElementById('tool-railgun').classList.toggle('cant-afford', state.energy < COSTS.railgun);
+        document.getElementById('tool-solar').classList.toggle('cant-afford', state.energy < COSTS.solar);
+        document.getElementById('tool-mine').classList.toggle('cant-afford', state.energy < COSTS.mine);
+
+        if (state.selectedEntity) updateInspectorUI();
+      }
+
+      // Main Simulation Update
+      function update(dt) {
+        if (!state.running || state.paused || state.gameOver) return;
+        const simDt = dt * state.speed;
+        state.time += simDt;
+        if (state.starFlash > 0) state.starFlash = Math.max(0, state.starFlash - simDt * 3);
+        if (state.beamSoundCd > 0) state.beamSoundCd -= simDt;
+
+        // Passive energy trickle
+        state.energy += simDt * 2.4;
+
+        // Wave & Spawner
+        if (state.spawnQueue.length > 0) {
+          state.spawnCooldown -= simDt;
+          if (state.spawnCooldown <= 0) {
+            spawnEnemy(state.spawnQueue.shift());
+            state.spawnCooldown = Math.max(0.38, 1.15 - state.wave * 0.06);
+          }
+        } else if (enemies.length === 0) {
+          state.waveTimer -= simDt;
+          if (state.waveTimer <= 0) {
+            state.spawnQueue = buildWave(state.wave);
+            state.spawnCooldown = 0.2;
+            state.waveTimer = 3.2;
+            showToast(`Wave ${state.wave} incoming!`);
+          }
+        }
+
+        // Advance wave number when queue finishes and all enemies cleared
+        if (state.spawnQueue.length === 0 && enemies.length === 0 && state.waveTimer > 2.9 && state.time > 4) {
+          state.wave += 1;
+          state.energy += 25 + state.wave * 4;
+          addFloatText(0, -68, `Wave Clear! +${25 + state.wave * 4}⚡`, '#34d399');
+          updateHUD();
+        }
+
+        // Spin Gravity Wells
+        for (let i = 0; i < wells.length; i++) {
+          wells[i].spin += simDt * (wells[i].mode === 'pull' ? 2.4 : -2.4);
+        }
+
+        // Update Satellites
+        beams = [];
+        for (let i = 0; i < satellites.length; i++) {
+          const sat = satellites[i];
+          if (state.draggingSat !== sat) {
+            sat.angle += sat.orbitSpeed * simDt;
+          }
+          const sx = Math.cos(sat.angle) * sat.orbitR;
+          const sy = Math.sin(sat.angle) * sat.orbitR;
+          sat.cooldown -= simDt;
+
+          if (sat.type === 'railgun') {
+            // Find closest enemy within range
+            const range = 270 + sat.level * 30;
+            let best = null;
+            let bestD = range;
+            for (let j = 0; j < enemies.length; j++) {
+              const e = enemies[j];
+              const d = Math.hypot(e.x - sx, e.y - sy);
+              if (d < bestD) {
+                bestD = d;
+                best = e;
+              }
+            }
+            if (best) {
+              sat.aimAngle = Math.atan2(best.y - sy, best.x - sx);
+              if (sat.cooldown <= 0) {
+                const spd = 490;
+                projectiles.push({
+                  x: sx, y: sy,
+                  vx: Math.cos(sat.aimAngle) * spd,
+                  vy: Math.sin(sat.aimAngle) * spd,
+                  dmg: 22 + sat.level * 12,
+                  life: 1.1
+                });
+                sat.cooldown = Math.max(0.32, 0.72 - sat.level * 0.12);
+                AudioFX.railgun();
+              }
+            }
+          } else if (sat.type === 'solar') {
+            // Continuous thermal beam sweeping up to 2 bunched enemies
+            const range = 195 + sat.level * 24;
+            const targets = [];
+            for (let j = 0; j < enemies.length; j++) {
+              const e = enemies[j];
+              const d = Math.hypot(e.x - sx, e.y - sy);
+              if (d < range) targets.push({ e, d });
+            }
+            targets.sort((a, b) => a.d - b.d);
+            const maxTargets = sat.level >= 2 ? 2 : 1;
+            if (targets.length > 0) {
+              sat.aimAngle = Math.atan2(targets[0].e.y - sy, targets[0].e.x - sx);
+              const dps = 34 + sat.level * 18;
+              for (let k = 0; k < Math.min(maxTargets, targets.length); k++) {
+                const t = targets[k].e;
+                t.hp -= dps * simDt;
+                t.burnTimer = 0.25;
+                beams.push({ x1: sx, y1: sy, x2: t.x, y2: t.y, level: sat.level });
+              }
+              if (state.beamSoundCd <= 0) {
+                AudioFX.beamTick();
+                state.beamSoundCd = 0.12;
+              }
+            }
+          } else if (sat.type === 'mine') {
+            // Deploy proximity mines along outer orbital ring
+            const maxMines = 2 + sat.level;
+            const myMines = mines.filter(m => m.owner === sat).length;
+            if (sat.cooldown <= 0 && myMines < maxMines) {
+              mines.push({
+                owner: sat,
+                angle: sat.angle,
+                orbitR: sat.orbitR,
+                x: sx,
+                y: sy,
+                dmg: 46 + sat.level * 22,
+                blastR: 54 + sat.level * 10
+              });
+              sat.cooldown = Math.max(1.8, 3.2 - sat.level * 0.45);
+            }
+          }
+        }
+
+        // Update Mines
+        for (let i = mines.length - 1; i >= 0; i--) {
+          const m = mines[i];
+          m.angle += 0.04 * simDt;
+          m.x = Math.cos(m.angle) * m.orbitR;
+          m.y = Math.sin(m.angle) * m.orbitR;
+          let detonated = false;
+          for (let j = 0; j < enemies.length; j++) {
+            const e = enemies[j];
+            if (Math.hypot(e.x - m.x, e.y - m.y) <= e.radius + 12) {
+              detonated = true;
+              break;
+            }
+          }
+          if (detonated) {
+            for (let j = 0; j < enemies.length; j++) {
+              const e = enemies[j];
+              if (Math.hypot(e.x - m.x, e.y - m.y) <= m.blastR) {
+                e.hp -= m.dmg;
+              }
+            }
+            spawnParticles(m.x, m.y, '#f97316', 12, 1.15);
+            AudioFX.explosion(true);
+            mines.splice(i, 1);
+          }
+        }
+
+        // Update Projectiles
+        for (let i = projectiles.length - 1; i >= 0; i--) {
+          const p = projectiles[i];
+          p.x += p.vx * simDt;
+          p.y += p.vy * simDt;
+          p.life -= simDt;
+          let hit = false;
+          for (let j = 0; j < enemies.length; j++) {
+            const e = enemies[j];
+            if (Math.hypot(e.x - p.x, e.y - p.y) <= e.radius + 5) {
+              e.hp -= p.dmg;
+              spawnParticles(p.x, p.y, '#38bdf8', 5, 0.7);
+              hit = true;
+              break;
+            }
+          }
+          if (hit || p.life <= 0) {
+            projectiles.splice(i, 1);
+          }
+        }
+
+        // Update Enemies with Orbital Gravity Physics
+        for (let i = enemies.length - 1; i >= 0; i--) {
+          const e = enemies[i];
+          if (e.burnTimer > 0) e.burnTimer -= simDt;
+
+          const acc = computeGravityAccel(e.x, e.y, e.mass, wells);
+          e.vx += acc.ax * simDt;
+          e.vy += acc.ay * simDt;
+
+          // Cap max velocity so physics remains crisp
+          const spd = Math.hypot(e.vx, e.vy);
+          if (spd > 280) {
+            e.vx = (e.vx / spd) * 280;
+            e.vy = (e.vy / spd) * 280;
+          }
+
+          e.x += e.vx * simDt;
+          e.y += e.vy * simDt;
+
+          if (Math.random() < 0.45) {
+            e.trail.push({ x: e.x, y: e.y });
+            if (e.trail.length > 8) e.trail.shift();
+          }
+
+          const distFromStar = Math.hypot(e.x, e.y);
+
+          // Check Star collision
+          if (distFromStar <= STAR_R + e.radius) {
+            state.hp -= e.damage;
+            state.starFlash = 1;
+            AudioFX.starHit();
+            spawnParticles(e.x, e.y, '#f43f5e', 12, 1.0);
+            enemies.splice(i, 1);
+            if (state.hp <= 0) {
+              state.hp = 0;
+              updateHUD();
+              triggerGameOver();
+              return;
+            }
+            continue;
+          }
+
+          // Check flung off-screen (ejected from arena!)
+          if (distFromStar > ARENA_R + 75) {
+            state.score += e.reward + 10;
+            state.energy += Math.ceil(e.reward * 0.65);
+            addFloatText(e.x * 0.85, e.y * 0.85, 'EJECTED!', '#38bdf8');
+            enemies.splice(i, 1);
+            continue;
+          }
+
+          // Check destroyed
+          if (e.hp <= 0) {
+            state.score += e.reward;
+            state.energy += e.reward;
+            addFloatText(e.x, e.y - 10, `+${e.reward}⚡`, '#fbbf24');
+            spawnParticles(e.x, e.y, e.color, 10, 0.95);
+            AudioFX.explosion(e.type === 'cruiser');
+            enemies.splice(i, 1);
+          }
+        }
+
+        // Update Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.x += pt.vx * simDt;
+          pt.y += pt.vy * simDt;
+          pt.vx *= 0.96;
+          pt.vy *= 0.96;
+          pt.life -= simDt;
+          if (pt.life <= 0) particles.splice(i, 1);
+        }
+
+        // Update Warp Indicators & Float Texts
+        for (let i = warpIndicators.length - 1; i >= 0; i--) {
+          warpIndicators[i].life -= simDt;
+          if (warpIndicators[i].life <= 0) warpIndicators.splice(i, 1);
+        }
+        for (let i = floatTexts.length - 1; i >= 0; i--) {
+          floatTexts[i].y -= 22 * simDt;
+          floatTexts[i].life -= simDt;
+          if (floatTexts[i].life <= 0) floatTexts.splice(i, 1);
+        }
+
+        updateHUD();
+      }
+
+      // Render Arena
+      function draw() {
+        ctx.save();
+        ctx.scale(view.dpr, view.dpr);
+        ctx.clearRect(0, 0, view.w, view.h);
+
+        ctx.translate(view.cx, view.cy);
+        ctx.scale(view.scale, view.scale);
+
+        // Starfield
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(state.time * s.speed + s.phase));
+          ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Outer Arena Perimeter
+        ctx.beginPath();
+        ctx.arc(0, 0, ARENA_R, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Concentric Orbital Rings
+        const ringConfigs = [
+          { r: ORBIT_RADII.solar, color: 'rgba(251, 191, 36, 0.22)', active: state.selectedTool === 'solar' },
+          { r: ORBIT_RADII.railgun, color: 'rgba(56, 189, 248, 0.22)', active: state.selectedTool === 'railgun' },
+          { r: ORBIT_RADII.mine, color: 'rgba(249, 115, 22, 0.22)', active: state.selectedTool === 'mine' }
+        ];
+        for (let i = 0; i < ringConfigs.length; i++) {
+          const rc = ringConfigs[i];
+          ctx.beginPath();
+          ctx.arc(0, 0, rc.r, 0, Math.PI * 2);
+          ctx.setLineDash([5, 7]);
+          ctx.strokeStyle = rc.active ? rc.color.replace('0.22', '0.68') : rc.color;
+          ctx.lineWidth = rc.active ? 2 : 1.1;
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        // Warp Indicators
+        for (let i = 0; i < warpIndicators.length; i++) {
+          const wi = warpIndicators[i];
+          ctx.beginPath();
+          ctx.arc(wi.x, wi.y, 14 * (1 - wi.life * 0.5), 0, Math.PI * 2);
+          ctx.strokeStyle = wi.color;
+          ctx.globalAlpha = Math.max(0, wi.life);
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
+        // Gravity Wells
+        for (let i = 0; i < wells.length; i++) {
+          const w = wells[i];
+          const isPull = w.mode === 'pull';
+          const mainCol = isPull ? '168, 85, 247' : '52, 211, 153';
+          const isSel = state.selectedEntity === w;
+
+          // Field radius
+          const grad = ctx.createRadialGradient(w.x, w.y, 8, w.x, w.y, w.radius);
+          grad.addColorStop(0, `rgba(${mainCol}, 0.24)`);
+          grad.addColorStop(1, `rgba(${mainCol}, 0)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(w.x, w.y, w.radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(w.x, w.y, w.radius, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(${mainCol}, ${isSel ? 0.65 : 0.24})`;
+          ctx.lineWidth = isSel ? 2 : 1;
+          ctx.setLineDash([4, 6]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Swirling accretion arcs
+          ctx.save();
+          ctx.translate(w.x, w.y);
+          ctx.rotate(w.spin);
+          for (let k = 0; k < 3; k++) {
+            ctx.beginPath();
+            ctx.arc(0, 0, 15 + w.level * 2, k * (Math.PI * 2 / 3), k * (Math.PI * 2 / 3) + 1.1);
+            ctx.strokeStyle = `rgba(${mainCol}, 0.85)`;
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Singularity core
+          ctx.beginPath();
+          ctx.arc(w.x, w.y, 9 + w.level * 1.5, 0, Math.PI * 2);
+          ctx.fillStyle = isPull ? '#04030c' : '#064e3b';
+          ctx.fill();
+          ctx.strokeStyle = isPull ? '#c084fc' : '#34d399';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // Trajectory Preview when Gravity Well tool is active
+        if (state.running && !state.gameOver && state.selectedTool === 'well' && state.pointer.active && !state.draggingSat) {
+          drawTrajectoryPreview(state.pointer.x, state.pointer.y);
+        }
+
+        // Central Star & Shield Ring
+        const starGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, STAR_R + 24);
+        starGrad.addColorStop(0, '#ffffff');
+        starGrad.addColorStop(0.35, state.starFlash > 0 ? '#fb7185' : '#fde047');
+        starGrad.addColorStop(0.7, state.starFlash > 0 ? 'rgba(244,63,94,0.45)' : 'rgba(245,158,11,0.35)');
+        starGrad.addColorStop(1, 'rgba(245,158,11,0)');
+        ctx.fillStyle = starGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, STAR_R + 24, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, STAR_R, 0, Math.PI * 2);
+        ctx.fillStyle = state.starFlash > 0 ? '#fda4af' : '#fef08a';
+        ctx.fill();
+
+        // Shield HP Arc
+        const hpRatio = Math.max(0, state.hp / state.maxHp);
+        ctx.beginPath();
+        ctx.arc(0, 0, SHIELD_R, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, SHIELD_R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * hpRatio);
+        ctx.strokeStyle = hpRatio > 0.35 ? '#38bdf8' : '#f43f5e';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+        ctx.lineCap = 'butt';
+
+        // Solar Flare Beams
+        for (let i = 0; i < beams.length; i++) {
+          const b = beams[i];
+          ctx.beginPath();
+          ctx.moveTo(b.x1, b.y1);
+          ctx.lineTo(b.x2, b.y2);
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+          ctx.lineWidth = 6 + b.level * 1.5;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(b.x1, b.y1);
+          ctx.lineTo(b.x2, b.y2);
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // Proximity Mines
+        for (let i = 0; i < mines.length; i++) {
+          const m = mines[i];
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#fb923c';
+          ctx.fill();
+          ctx.strokeStyle = '#fef3c7';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+
+        // Satellites
+        for (let i = 0; i < satellites.length; i++) {
+          const s = satellites[i];
+          const sx = Math.cos(s.angle) * s.orbitR;
+          const sy = Math.sin(s.angle) * s.orbitR;
+          const isSel = state.selectedEntity === s || state.draggingSat === s;
+
+          ctx.save();
+          ctx.translate(sx, sy);
+          if (isSel) {
+            ctx.beginPath();
+            ctx.arc(0, 0, 17, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+          ctx.rotate(s.aimAngle);
+          if (s.type === 'railgun') {
+            ctx.fillStyle = '#0284c7';
+            ctx.strokeStyle = '#bae6fd';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(-9, -7, 18, 14, 4);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#e0f2fe';
+            ctx.fillRect(6, -2.5, 10, 5);
+          } else if (s.type === 'solar') {
+            ctx.fillStyle = '#d97706';
+            ctx.strokeStyle = '#fde68a';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(5, 0, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = '#ea580c';
+            ctx.strokeStyle = '#fed7aa';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(10, 0);
+            ctx.lineTo(-7, 8);
+            ctx.lineTo(-4, 0);
+            ctx.lineTo(-7, -8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Projectiles
+        for (let i = 0; i < projectiles.length; i++) {
+          const p = projectiles[i];
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035);
+          ctx.strokeStyle = '#7dd3fc';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+
+        // Enemies
+        for (let i = 0; i < enemies.length; i++) {
+          const e = enemies[i];
+          // Motion trail
+          if (e.trail.length > 1) {
+            ctx.beginPath();
+            ctx.moveTo(e.trail[0].x, e.trail[0].y);
+            for (let t = 1; t < e.trail.length; t++) {
+              ctx.lineTo(e.trail[t].x, e.trail[t].y);
+            }
+            ctx.strokeStyle = e.color;
+            ctx.globalAlpha = 0.25;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+
+          ctx.save();
+          ctx.translate(e.x, e.y);
+          const ang = Math.atan2(e.vy, e.vx);
+          ctx.rotate(ang);
+          ctx.fillStyle = e.burnTimer > 0 ? '#fef08a' : e.color;
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 1.2;
+
+          if (e.type === 'scout') {
+            ctx.beginPath();
+            ctx.moveTo(e.radius + 2, 0);
+            ctx.lineTo(-e.radius, e.radius * 0.72);
+            ctx.lineTo(-e.radius * 0.45, 0);
+            ctx.lineTo(-e.radius, -e.radius * 0.72);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else if (e.type === 'meteor') {
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const a = (k / 6) * Math.PI * 2;
+              const rr = e.radius * (k % 2 === 0 ? 1.05 : 0.78);
+              if (k === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+              else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(e.radius, 0);
+            ctx.lineTo(4, e.radius * 0.8);
+            ctx.lineTo(-e.radius, e.radius * 0.55);
+            ctx.lineTo(-e.radius, -e.radius * 0.55);
+            ctx.lineTo(4, -e.radius * 0.8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // HP bar if damaged
+          if (e.hp < e.maxHp) {
+            const bw = e.radius * 2;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+            ctx.fillRect(e.x - bw / 2, e.y - e.radius - 8, bw, 3.5);
+            ctx.fillStyle = '#34d399';
+            ctx.fillRect(e.x - bw / 2, e.y - e.radius - 8, bw * Math.max(0, e.hp / e.maxHp), 3.5);
+          }
+        }
+
+        // Particles (max 60)
+        for (let i = 0; i < particles.length; i++) {
+          const pt = particles[i];
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Floating Texts
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        for (let i = 0; i < floatTexts.length; i++) {
+          const ft = floatTexts[i];
+          ctx.globalAlpha = Math.max(0, ft.life);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.restore();
+      }
+
+      // Main Loop
+      let lastTs = 0;
+      let rafId = null;
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        update(dt);
+        draw();
+        rafId = requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('load', () => {
+        const saved = loadSave();
+        document.getElementById('start-best-score').textContent = saved.bestScore;
+        document.getElementById('start-best-wave').textContent = saved.bestWave;
+        initStarfield();
+        resizeCanvas();
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>
