@@ -7,6 +7,13 @@
     "category": "puzzle"
   },
   {
+    "file": "chronocraft_redstone_ruin.html",
+    "title": "ChronoCraft: Redstone & Ruin",
+    "description": "Budget 3 daily time slots to forage the surface, brave turn-based cave skirmishes, engineer Redstone automation, and survive the night before Phantoms descend.",
+    "emoji": "⏳",
+    "category": "survival"
+  },
+  {
     "file": "circuit_loop_factory.html",
     "title": "Circuit Loop Factory",
     "description": "Route, split, paint, and fuse glowing geometric shapes on an automated conveyor grid to fulfill escalating order targets.",
