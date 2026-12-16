@@ -1,0 +1,2542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ChronoCraft: Redstone &amp; Ruin</title>
+  <meta name="description" content="Budget 3 daily time slots to forage the surface, brave turn-based cave skirmishes, engineer Redstone automation, and survive the night before Phantoms descend.">
+  <meta name="emoji" content="⏳">
+  <meta name="category" content="Survival">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --surface-3: #28313e;
+      --border: #30363d;
+      --border-light: #444c56;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.16);
+      --redstone: #ef4444;
+      --redstone-dim: rgba(239, 68, 68, 0.16);
+      --diamond: #38bdf8;
+      --diamond-dim: rgba(56, 189, 248, 0.16);
+      --gold: #f59e0b;
+      --gold-dim: rgba(245, 158, 11, 0.16);
+      --ender: #a855f7;
+      --ender-dim: rgba(168, 85, 247, 0.18);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.4;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border-light);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      min-height: 44px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      user-select: none;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--surface-3);
+      border-color: #6e7681;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: #34d399;
+      color: #052e16;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #10b981, #34d399);
+      border-color: #6ee7b7;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #b91c1c, #ef4444);
+      border-color: #f87171;
+      color: #fff;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: linear-gradient(135deg, #dc2626, #f87171);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #b45309, #f59e0b);
+      border-color: #fbbf24;
+      color: #1c1002;
+    }
+    .btn-gold:hover:not(:disabled) {
+      background: linear-gradient(135deg, #d97706, #fbbf24);
+    }
+
+    .btn-diamond {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      border-color: #7dd3fc;
+      color: #082f49;
+    }
+    .btn-diamond:hover:not(:disabled) {
+      background: linear-gradient(135deg, #0ea5e9, #7dd3fc);
+    }
+
+    .btn-ender {
+      background: linear-gradient(135deg, #7e22ce, #a855f7);
+      border-color: #c084fc;
+      color: #fff;
+    }
+    .btn-ender:hover:not(:disabled) {
+      background: linear-gradient(135deg, #9333ea, #c084fc);
+    }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Dynamic Sky Banner */
+    .sky-banner {
+      position: relative;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      border: 1px solid var(--border-light);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: background 0.6s ease, border-color 0.4s ease;
+    }
+
+    .sky-morning {
+      background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 48%, #f59e0b 100%);
+    }
+    .sky-afternoon {
+      background: linear-gradient(135deg, #0c4a6e 0%, #0284c7 55%, #fbbf24 100%);
+    }
+    .sky-night {
+      background: linear-gradient(135deg, #090d16 0%, #1e1b4b 60%, #312e81 100%);
+    }
+    .sky-phantom {
+      background: linear-gradient(135deg, #090d16 0%, #3b0764 55%, #7f1d1d 100%);
+      border-color: var(--redstone);
+      animation: phantomPulse 2.4s infinite ease-in-out;
+    }
+
+    @keyframes phantomPulse {
+      0%, 100% { box-shadow: 0 0 12px rgba(239, 68, 68, 0.25); }
+      50% { box-shadow: 0 0 24px rgba(168, 85, 247, 0.5); }
+    }
+
+    .sky-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(13, 17, 23, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.45);
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      min-height: 36px;
+      padding: 6px 11px;
+      font-size: 0.82rem;
+      background: rgba(13, 17, 23, 0.68);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      backdrop-filter: blur(4px);
+    }
+    .pill-btn:hover:not(:disabled) {
+      background: rgba(13, 17, 23, 0.88);
+    }
+
+    /* Slot & Vital Meters */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hud-card {
+      background: rgba(13, 17, 23, 0.74);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      backdrop-filter: blur(4px);
+    }
+
+    .hud-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.74);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .hud-value {
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    .slot-pips {
+      display: flex;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .slot-pip {
+      flex: 1;
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.16);
+      transition: background 0.25s ease;
+    }
+    .slot-pip.active { background: var(--gold); box-shadow: 0 0 8px rgba(245, 158, 11, 0.7); }
+    .slot-pip.done { background: var(--emerald); }
+
+    /* Main Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Action Grid */
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .action-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .action-card:hover {
+      border-color: #6e7681;
+    }
+
+    .action-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .action-emoji {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--surface-3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .action-name {
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .action-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .action-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.74rem;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .tag.good { background: var(--emerald-dim); color: #6ee7b7; border-color: rgba(16,185,129,0.35); }
+    .tag.warn { background: var(--gold-dim); color: #fcd34d; border-color: rgba(245,158,11,0.35); }
+    .tag.danger { background: var(--redstone-dim); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
+    .tag.info { background: var(--diamond-dim); color: #7dd3fc; border-color: rgba(56,189,248,0.35); }
+    .tag.ender { background: var(--ender-dim); color: #d8b4fe; border-color: rgba(168,85,247,0.4); }
+
+    /* Sub-panels */
+    .view-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      min-height: 38px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      background: var(--surface-2);
+    }
+    .tab-btn.active {
+      background: var(--diamond-dim);
+      border-color: var(--diamond);
+      color: #7dd3fc;
+    }
+
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .row-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .row-info {
+      flex: 1;
+      min-width: 190px;
+    }
+    .row-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .row-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Combat Panel */
+    .combat-arena {
+      background: linear-gradient(180deg, #131822 0%, #1c1624 100%);
+      border: 1px solid var(--redstone);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .enemy-stage {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      flex-wrap: wrap;
+    }
+
+    .enemy-avatar {
+      font-size: 2.6rem;
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      background: var(--surface-3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-light);
+      flex-shrink: 0;
+    }
+
+    .intent-box {
+      background: var(--redstone-dim);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #fecaca;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .intent-box.stunned {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: #fde68a;
+    }
+
+    .combat-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .combat-btn {
+      min-height: 56px;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 10px 12px;
+      gap: 3px;
+      text-align: left;
+    }
+    .combat-btn-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.92rem;
+    }
+    .combat-btn-sub {
+      font-size: 0.74rem;
+      font-weight: 400;
+      opacity: 0.85;
+    }
+
+    .weapon-toggle {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .weapon-pill {
+      min-height: 30px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      border-radius: 999px;
+    }
+    .weapon-pill.active {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+      color: #6ee7b7;
+    }
+
+    /* Right Column: Inventory, Gear, Milestones, Log */
+    .side-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .inv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .inv-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+    }
+
+    .inv-name {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+    }
+
+    .inv-qty {
+      font-weight: 700;
+      color: var(--diamond);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gear-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .gear-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      font-size: 0.78rem;
+    }
+    .gear-chip strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .gear-chip span {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .log-entry {
+      font-size: 0.8rem;
+      background: var(--surface-2);
+      border-left: 3px solid var(--border-light);
+      padding: 6px 9px;
+      border-radius: 0 6px 6px 0;
+    }
+    .log-entry.loot { border-left-color: var(--emerald); }
+    .log-entry.combat { border-left-color: var(--redstone); }
+    .log-entry.redstone { border-left-color: var(--gold); }
+    .log-entry.ender { border-left-color: var(--ender); }
+
+    /* Floating RNG Loot Popups */
+    .toast-stack {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 900;
+      pointer-events: none;
+      max-width: 320px;
+    }
+
+    .loot-toast {
+      background: rgba(22, 27, 34, 0.96);
+      border: 1px solid var(--emerald);
+      color: var(--text);
+      padding: 9px 13px;
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.55);
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 0.22s ease forwards;
+    }
+    .loot-toast.warn { border-color: var(--gold); }
+    .loot-toast.danger { border-color: var(--redstone); }
+    .loot-toast.ender { border-color: var(--ender); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      max-width: 460px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .modal-body {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .hud-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 540px) {
+      .action-grid, .combat-buttons, .inv-grid, .gear-grid {
+        grid-template-columns: 1fr;
+      }
+      .app-shell {
+        padding: 8px;
+      }
+      .toast-stack {
+        left: 12px;
+        right: 12px;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Dynamic Sky & HUD -->
+    <header id="skyBanner" class="sky-banner sky-morning">
+      <div class="sky-top">
+        <div class="brand-block">
+          <div id="skyIcon" class="brand-icon">🌅</div>
+          <div>
+            <div class="brand-title">ChronoCraft: Redstone &amp; Ruin</div>
+            <div id="skyFlavor" class="brand-sub">Dawn breaks. Plan your 3 daily time slots wisely.</div>
+          </div>
+        </div>
+        <div class="top-controls">
+          <button id="quickEatBtn" class="pill-btn" title="Eat 1 Food (+6 HP, +4 Hunger)">🍖 Eat Food (<span id="topFoodCount">0</span>)</button>
+          <button id="muteBtn" class="pill-btn" aria-label="Toggle Sound">🔊 Sound On</button>
+          <button id="helpBtn" class="pill-btn">❓ Guide</button>
+          <button id="resetBtn" class="pill-btn">🔄 New Run</button>
+        </div>
+      </div>
+
+      <div class="hud-grid">
+        <div class="hud-card">
+          <div class="hud-label">
+            <span id="dayLabel">DAY 1</span>
+            <span id="slotLabel" style="color:#fcd34d;font-weight:700;">MORNING</span>
+          </div>
+          <div class="hud-value" id="endlessBadge">⏳ Slot <span id="slotNumText">1 / 3</span></div>
+          <div class="slot-pips">
+            <div id="pip0" class="slot-pip active"></div>
+            <div id="pip1" class="slot-pip"></div>
+            <div id="pip2" class="slot-pip"></div>
+          </div>
+        </div>
+
+        <div class="hud-card">
+          <div class="hud-label">
+            <span>❤️ HEALTH</span>
+            <span id="armorLabel">🛡️ 0 Def</span>
+          </div>
+          <div class="hud-value"><span id="hpText">20</span> / <span id="maxHpText">20</span></div>
+          <div class="meter-track">
+            <div id="hpBar" class="meter-fill" style="width:100%; background:#ef4444;"></div>
+          </div>
+        </div>
+
+        <div class="hud-card">
+          <div class="hud-label">
+            <span>🍗 HUNGER</span>
+            <span id="capLabel">🎒 Cap 60</span>
+          </div>
+          <div class="hud-value"><span id="hungerText">10</span> / 10</div>
+          <div class="meter-track">
+            <div id="hungerBar" class="meter-fill" style="width:100%; background:#f59e0b;"></div>
+          </div>
+        </div>
+
+        <div class="hud-card">
+          <div class="hud-label">
+            <span>👁️ INSOMNIA</span>
+            <span id="insomniaStatus">Rested</span>
+          </div>
+          <div class="hud-value"><span id="insomniaText">0</span> / 3+ Days</div>
+          <div class="meter-track">
+            <div id="insomniaBar" class="meter-fill" style="width:0%; background:#38bdf8;"></div>
+          </div>
+        </div>
+
+        <div class="hud-card">
+          <div class="hud-label">
+            <span>✨ XP LVL <span id="xpLevelText">1</span></span>
+            <span id="xpBonusLabel" style="color:#6ee7b7;">+0 Atk</span>
+          </div>
+          <div class="hud-value"><span id="xpText">0</span> / <span id="xpNextText">20</span> XP</div>
+          <div class="meter-track">
+            <div id="xpBar" class="meter-fill" style="width:0%; background:#10b981;"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Workspace -->
+    <main class="main-grid">
+      <!-- Left: Primary Interactive Stage -->
+      <section class="panel" id="primaryStage"></section>
+
+      <!-- Right: Inventory, Gear, Milestones, Log -->
+      <aside class="panel">
+        <div class="side-tabs">
+          <button class="tab-btn active" data-sidetab="inv">🎒 Inventory</button>
+          <button class="tab-btn" data-sidetab="gear">⚔️ Gear &amp; Enchants</button>
+          <button class="tab-btn" data-sidetab="goals">🏆 Milestones</button>
+          <button class="tab-btn" data-sidetab="log">📜 Log</button>
+        </div>
+        <div id="sideContent"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Floating Loot & Event Popups -->
+  <div id="toastStack" class="toast-stack"></div>
+
+  <!-- In-page Modal -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div id="modalTitle" class="modal-title">Title</div>
+      <div id="modalBody" class="modal-body">Body</div>
+      <div id="modalActions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    'use strict';
+
+    const SAVE_KEY = 'chronocraft_redstone_ruin_v1';
+
+    const SLOTS = ['Morning', 'Afternoon', 'Night'];
+
+    const RESOURCE_META = {
+      wood: { name: 'Wood Logs', icon: '🪵' },
+      cobble: { name: 'Cobblestone', icon: '🪨' },
+      flint: { name: 'Flint', icon: '🪨' },
+      wool: { name: 'Wool', icon: '🐑' },
+      feathers: { name: 'Feathers', icon: '🪶' },
+      food: { name: 'Food', icon: '🍖' },
+      leather: { name: 'Leather', icon: '🟫' },
+      paper: { name: 'Paper', icon: '📜' },
+      coal: { name: 'Coal', icon: '⚫' },
+      iron: { name: 'Iron', icon: '⛓️' },
+      gold: { name: 'Gold', icon: '🪙' },
+      redstone: { name: 'Redstone', icon: '🔴' },
+      diamond: { name: 'Diamond', icon: '💎' },
+      debris: { name: 'Ancient Debris', icon: '🟤' },
+      blaze: { name: 'Blaze Rod', icon: '🔥' },
+      pearl: { name: 'Ender Pearl', icon: '🟣' },
+      eye: { name: 'Eye of Ender', icon: '👁️' },
+      potion: { name: 'Healing Potion', icon: '🧪' },
+      tnt: { name: 'TNT', icon: '🧨' }
+    };
+
+    const TIERS = ['Wood', 'Stone', 'Iron', 'Diamond', 'Netherite'];
+    const ARMOR_TIERS = ['None', 'Leather', 'Iron', 'Diamond', 'Netherite'];
+    const SHIELD_TIERS = ['Wood', 'Iron', 'Diamond'];
+    const BED_NAMES = ['Straw Mat', 'Wool Bed', 'Oak Bed', 'Redstone Heated', 'Enchanted Bed'];
+
+    const BASE_UPGRADES = [
+      { id: 'walls', name: 'Perimeter Walls', icon: '🧱', max: 5, desc: 'Lowers night ambush & Phantom damage by 12% per level.' },
+      { id: 'torches', name: 'Torch Lighting', icon: '🔥', max: 5, desc: 'Reduces night ambush chance & boosts Stun Pulse damage.' },
+      { id: 'chests', name: 'Storage Chests', icon: '📦', max: 5, desc: 'Expands per-resource inventory cap (+40 to +120 per level).' },
+      { id: 'bed', name: 'Bed Tier', icon: '🛏️', max: 4, desc: 'Boosts Sleep HP healing and restores extra Hunger.' }
+    ];
+
+    const NORMAL_FARMS = [
+      { id: 'wheat', name: 'Wheat Field', icon: '🌾', cost: { wood: 6, cobble: 4 }, yieldText: '+4–7 Food per tend slot' },
+      { id: 'cow', name: 'Cow Pasture', icon: '🐄', cost: { wood: 10, food: 2 }, yieldText: '+3–5 Food & +2–4 Leather per tend slot' },
+      { id: 'grove', name: 'Tree Grove', icon: '🌲', cost: { wood: 8, flint: 2 }, yieldText: '+7–12 Wood Logs & +1–2 Food per tend slot' },
+      { id: 'cane', name: 'Sugar Cane', icon: '🎋', cost: { wood: 6, cobble: 6 }, yieldText: '+3–5 Paper per tend slot' }
+    ];
+
+    const REDSTONE_FARMS = [
+      { id: 'smelter', name: 'Auto-Smelter', icon: '🔥', slots: 2, cost: { cobble: 20, iron: 8, redstone: 10 }, yieldText: 'Every Morning: +3 Iron, +2 Coal, +4 XP' },
+      { id: 'golem', name: 'Iron Golem Farm', icon: '🤖', slots: 3, cost: { cobble: 24, iron: 16, redstone: 16 }, yieldText: 'Every Morning: +6 Iron' },
+      { id: 'mob', name: 'XP Mob Grinder', icon: '💀', slots: 3, cost: { cobble: 28, iron: 12, redstone: 18 }, yieldText: 'Every Morning: +12 XP, +3 Feathers, +2 Flint, +1 Ender Pearl (50%)' },
+      { id: 'villager', name: 'Villager Trading Hall', icon: '🧑‍🌾', slots: 4, cost: { wood: 24, iron: 14, redstone: 20, gold: 8 }, yieldText: 'Every Morning: +3 Food, +2 Paper, +1 Diamond (45%)' }
+    ];
+
+    const MINE_ZONES = [
+      { id: 'shallow', name: 'Shallow Caves', icon: '🕳️', minPick: 0, reqText: 'Wood Pickaxe+', desc: 'Coal, Iron, Cobblestone & Flint. Moderate Zombies & Skeletons.' },
+      { id: 'deepslate', name: 'Deep Slate', icon: '⛏️', minPick: 1, reqText: 'Stone Pickaxe+', desc: 'Rich Iron, Gold, Redstone & Diamonds. Beware Creepers!' },
+      { id: 'nether', name: 'The Nether', icon: '🌋', minPick: 2, reqPortal: 'nether', reqText: 'Iron Pickaxe + Nether Portal', desc: 'Gold, Ancient Debris & Blaze Rods. Fierce Blazes & Wither Skeletons.' },
+      { id: 'end', name: 'The End', icon: '🌌', minPick: 2, reqPortal: 'end', reqText: 'End Portal Unlocked (3 Eyes of Ender)', desc: 'Ender Pearls & the Ender Dragon boss fight!' }
+    ];
+
+    // ---------- Web Audio API Synth ----------
+    const AudioEngine = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      play(type) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const playTone = (freq, endFreq, dur, wave, vol, delay = 0) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, now + delay);
+          if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + delay + dur);
+          gain.gain.setValueAtTime(vol, now + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + delay);
+          osc.stop(now + delay + dur);
+        };
+
+        switch (type) {
+          case 'chop':
+            playTone(170, 75, 0.09, 'triangle', 0.18, 0);
+            playTone(130, 60, 0.08, 'square', 0.08, 0.04);
+            break;
+          case 'mine':
+            playTone(980, 520, 0.07, 'sine', 0.14, 0);
+            playTone(1240, 700, 0.06, 'triangle', 0.1, 0.06);
+            break;
+          case 'sword':
+            playTone(420, 120, 0.11, 'sawtooth', 0.14, 0);
+            break;
+          case 'shield':
+            playTone(300, 480, 0.12, 'square', 0.12, 0);
+            playTone(620, 410, 0.14, 'triangle', 0.1, 0.05);
+            break;
+          case 'redstone':
+            playTone(760, 920, 0.04, 'square', 0.09, 0);
+            playTone(920, 1180, 0.05, 'sine', 0.09, 0.045);
+            break;
+          case 'stun':
+            playTone(540, 880, 0.14, 'sine', 0.14, 0);
+            break;
+          case 'hurt':
+            playTone(160, 65, 0.18, 'sawtooth', 0.18, 0);
+            break;
+          case 'sleep':
+            playTone(392, 523, 0.18, 'sine', 0.1, 0);
+            playTone(523, 659, 0.24, 'sine', 0.1, 0.14);
+            break;
+          case 'victory':
+            [523, 659, 784, 1046].forEach((f, i) => playTone(f, f * 1.02, 0.22, 'triangle', 0.12, i * 0.11));
+            break;
+        }
+      }
+    };
+
+    // ---------- Default State ----------
+    function createInitialState() {
+      return {
+        day: 1,
+        slotIndex: 0, // 0: Morning, 1: Afternoon, 2: Night
+        hp: 20,
+        maxHp: 20,
+        hunger: 10,
+        insomnia: 0,
+        xp: 0,
+        level: 1,
+        muted: false,
+        dragonDefeated: false,
+        endlessMode: false,
+        portals: { nether: false, end: false },
+        inv: {
+          wood: 6, cobble: 4, flint: 1, wool: 0, feathers: 0,
+          food: 3, leather: 0, paper: 0, coal: 0, iron: 0,
+          gold: 0, redstone: 0, diamond: 0, debris: 0, blaze: 0,
+          pearl: 0, eye: 0, potion: 1, tnt: 1
+        },
+        gear: {
+          pickaxe: 0, // 0..4
+          axe: 0,     // 0..4
+          sword: 0,   // 0..4
+          armor: 0,   // 0..4
+          shield: 0   // 0..2
+        },
+        enchants: {
+          sharpness: 0, // 0..3
+          fortune: 0,   // 0..3
+          protection: 0,// 0..3
+          looting: 0    // 0..3
+        },
+        base: {
+          walls: 0,
+          torches: 0,
+          chests: 0,
+          bed: 0
+        },
+        farms: {
+          normal: { wheat: false, cow: false, grove: false, cane: false },
+          redstone: { smelter: 0, golem: 0, mob: 0, villager: 0 }
+        },
+        activeTab: 'hub',
+        sideTab: 'inv',
+        expedition: null,
+        combat: null,
+        log: [
+          { text: 'You awaken at your camp with basic wooden tools. Survive and forge your way to The End.', type: 'info' }
+        ]
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const base = createInitialState();
+          return Object.assign(base, parsed, {
+            inv: Object.assign(base.inv, parsed.inv || {}),
+            gear: Object.assign(base.gear, parsed.gear || {}),
+            enchants: Object.assign(base.enchants, parsed.enchants || {}),
+            base: Object.assign(base.base, parsed.base || {}),
+            portals: Object.assign(base.portals, parsed.portals || {}),
+            farms: {
+              normal: Object.assign(base.farms.normal, (parsed.farms && parsed.farms.normal) || {}),
+              redstone: Object.assign(base.farms.redstone, (parsed.farms && parsed.farms.redstone) || {})
+            }
+          });
+        }
+      } catch (e) {}
+      return createInitialState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // ---------- Helpers ----------
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function getInvCap() {
+      const caps = [60, 100, 160, 240, 350, 500];
+      return caps[state.base.chests] || 60;
+    }
+
+    function addResource(key, qty) {
+      if (qty <= 0) return 0;
+      const cap = getInvCap();
+      const cur = state.inv[key] || 0;
+      const next = Math.min(cap, cur + qty);
+      const added = next - cur;
+      state.inv[key] = next;
+      return added;
+    }
+
+    function canAfford(cost) {
+      for (const [k, v] of Object.entries(cost)) {
+        if ((state.inv[k] || 0) < v) return false;
+      }
+      return true;
+    }
+
+    function spendCost(cost) {
+      for (const [k, v] of Object.entries(cost)) {
+        state.inv[k] = Math.max(0, (state.inv[k] || 0) - v);
+      }
+    }
+
+    function formatCost(cost) {
+      return Object.entries(cost).map(([k, v]) => {
+        const meta = RESOURCE_META[k] || { name: k, icon: '' };
+        const have = state.inv[k] || 0;
+        const ok = have >= v;
+        return `<span style="color:${ok ? '#6ee7b7' : '#fca5a5'}">${meta.icon} ${v} ${meta.name}</span>`;
+      }).join(' · ');
+    }
+
+    function addLog(text, type = 'info') {
+      const prefix = `D${state.day} ${SLOTS[state.slotIndex][0]}: `;
+      state.log.unshift({ text: prefix + text, type });
+      if (state.log.length > 45) state.log.pop();
+    }
+
+    function showToast(text, tone = 'loot') {
+      const stack = document.getElementById('toastStack');
+      const el = document.createElement('div');
+      el.className = `loot-toast ${tone}`;
+      el.textContent = text;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function showModal(title, bodyHtml, buttons) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      const act = document.getElementById('modalActions');
+      act.innerHTML = '';
+      buttons.forEach(b => {
+        const btn = document.createElement('button');
+        btn.className = b.cls || '';
+        btn.textContent = b.label;
+        btn.addEventListener('click', () => {
+          closeModal();
+          if (b.onClick) b.onClick();
+        });
+        act.appendChild(btn);
+      });
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function getArmorDefense() {
+      return state.gear.armor * 2 + state.enchants.protection;
+    }
+
+    function getXpToNext(lvl) {
+      return 20 + (lvl - 1) * 15;
+    }
+
+    function getXpAttackBonus() {
+      return Math.floor(((state.level || 1) - 1) / 2);
+    }
+
+    function gainXp(amount) {
+      if (!amount || amount <= 0) return 0;
+      state.xp = (state.xp || 0) + amount;
+      let leveled = 0;
+      while (state.xp >= getXpToNext(state.level || 1)) {
+        state.xp -= getXpToNext(state.level || 1);
+        state.level = (state.level || 1) + 1;
+        state.maxHp += 2;
+        state.hp = Math.min(state.maxHp, state.hp + 2);
+        leveled += 1;
+      }
+      if (leveled > 0) {
+        AudioEngine.play('victory');
+        addLog(`LEVEL UP! Reached XP Level ${state.level} (+${leveled * 2} Max HP, +${getXpAttackBonus()} Atk).`, 'ender');
+        showToast(`✨ LEVEL UP! Lv ${state.level} (+2 Max HP)`, 'ender');
+      }
+      return leveled;
+    }
+
+    // ---------- Time Slot Advancement & Morning Automation ----------
+    function advanceSlot() {
+      if (state.slotIndex < 2) {
+        state.slotIndex += 1;
+        state.hunger = Math.max(0, state.hunger - 1);
+        if (state.hunger === 0) {
+          state.hp = Math.max(1, state.hp - 2);
+          showToast('⚠️ Starving! -2 HP (Eat Food)', 'danger');
+        }
+      } else {
+        state.slotIndex = 0;
+        state.day += 1;
+        state.insomnia += 1;
+        state.hunger = Math.max(0, state.hunger - 1);
+        addLog(`Pulled an all-nighter! Insomnia is now ${state.insomnia} day(s).`, 'combat');
+        showToast(`👁️ Sleepless Night! Insomnia: ${state.insomnia}`, state.insomnia >= 3 ? 'danger' : 'warn');
+        triggerMorningAutomation();
+      }
+      saveState();
+      render();
+    }
+
+    function sleepAction() {
+      if (state.slotIndex !== 2) return;
+      AudioEngine.play('sleep');
+      const bedBonus = [6, 10, 14, 18, 20][state.base.bed] || 6;
+      let healed = bedBonus;
+      if (state.inv.food >= 1) {
+        state.inv.food -= 1;
+        state.hunger = Math.min(10, state.hunger + 5 + state.base.bed);
+        state.hp = Math.min(state.maxHp, state.hp + healed);
+        addLog(`Slept in ${BED_NAMES[state.base.bed]}. Consumed 1 Food, restored +${healed} HP & reset Insomnia.`, 'loot');
+        showToast(`🛏️ Slept well! +${healed} HP, Insomnia 0`, 'loot');
+      } else {
+        healed = Math.floor(bedBonus / 2);
+        state.hunger = Math.max(0, state.hunger - 1);
+        state.hp = Math.min(state.maxHp, state.hp + healed);
+        addLog(`Slept hungry (0 Food). Restored +${healed} HP & reset Insomnia.`, 'warn');
+        showToast(`🛏️ Slept hungry: +${healed} HP, Insomnia 0`, 'warn');
+      }
+      state.insomnia = 0;
+      state.slotIndex = 0;
+      state.day += 1;
+      triggerMorningAutomation();
+      saveState();
+      render();
+    }
+
+    function triggerMorningAutomation() {
+      const gained = [];
+      if (state.farms.redstone.smelter >= 2) {
+        const i = addResource('iron', 3);
+        const c = addResource('coal', 2);
+        gainXp(4);
+        if (i) gained.push(`+${i} Iron`);
+        if (c) gained.push(`+${c} Coal`);
+        gained.push('+4 XP');
+      }
+      if (state.farms.redstone.golem >= 3) {
+        const i = addResource('iron', 6);
+        if (i) gained.push(`+${i} Iron`);
+      }
+      if (state.farms.redstone.mob >= 3) {
+        const f = addResource('feathers', 3);
+        const fl = addResource('flint', 2);
+        gainXp(12);
+        gained.push('+12 XP');
+        if (f) gained.push(`+${f} Feathers`);
+        if (fl) gained.push(`+${fl} Flint`);
+        if (Math.random() < 0.5) {
+          const p = addResource('pearl', 1);
+          if (p) gained.push(`+${p} Ender Pearl`);
+        }
+      }
+      if (state.farms.redstone.villager >= 4) {
+        const fd = addResource('food', 3);
+        const pa = addResource('paper', 2);
+        if (fd) gained.push(`+${fd} Food`);
+        if (pa) gained.push(`+${pa} Paper`);
+        if (Math.random() < 0.45) {
+          const d = addResource('diamond', 1);
+          if (d) gained.push(`+${d} Diamond`);
+        }
+      }
+      if (gained.length) {
+        AudioEngine.play('redstone');
+        addLog(`Redstone Automation yielded: ${gained.join(', ')}.`, 'redstone');
+        showToast(`🔴 Morning Automation: ${gained.join(', ')}`, 'warn');
+      }
+    }
+
+    // ---------- Phantom / Night Ambush Check ----------
+    function maybeTriggerNightAmbush(onClear) {
+      const isNight = state.slotIndex === 2;
+      if (isNight && state.insomnia >= 3) {
+        const torchMitigation = state.base.torches * 0.08;
+        const chance = Math.max(0.35, 0.85 - torchMitigation);
+        if (Math.random() < chance) {
+          startCombat('phantom', 'night', onClear);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // ---------- 1. Surface Grind ----------
+    function doSurfaceGrind() {
+      AudioEngine.play('chop');
+      const axeBonus = state.gear.axe;
+      const pickBonus = state.gear.pickaxe;
+      const fort = state.enchants.fortune;
+
+      const rolls = {
+        wood: randInt(3, 5) + axeBonus * 2 + fort,
+        cobble: randInt(2, 4) + pickBonus * 2 + fort,
+        flint: randInt(1, 2) + (Math.random() < 0.35 + fort * 0.1 ? 1 : 0),
+        wool: Math.random() < 0.65 ? randInt(1, 3) : 0,
+        feathers: Math.random() < 0.65 ? randInt(1, 3) : 0,
+        food: randInt(1, 3) + (Math.random() < 0.4 + fort * 0.1 ? 1 : 0),
+        iron: Math.random() < (0.28 + pickBonus * 0.08 + fort * 0.06) ? randInt(1, 2) : 0
+      };
+
+      const summary = [];
+      for (const [k, v] of Object.entries(rolls)) {
+        if (v > 0) {
+          const added = addResource(k, v);
+          if (added > 0) summary.push(`+${added} ${RESOURCE_META[k].name}`);
+        }
+      }
+      addLog(`Surface Grind: ${summary.join(', ')}.`, 'loot');
+      showToast(`🌲 ${summary.slice(0, 3).join(' · ')}`, 'loot');
+
+      const finish = () => {
+        advanceSlot();
+      };
+
+      if (maybeTriggerNightAmbush(finish)) return;
+
+      const risk = state.slotIndex === 2 ? 0.28 : 0.14;
+      if (Math.random() < risk) {
+        const enemy = Math.random() < 0.55 ? 'spider' : 'skeleton';
+        startCombat(enemy, 'surface', finish);
+        return;
+      }
+      finish();
+    }
+
+    // ---------- 2. Mining Expedition (3 Rooms) ----------
+    function startExpedition(zoneId) {
+      const zone = MINE_ZONES.find(z => z.id === zoneId);
+      if (!zone) return;
+      if (state.gear.pickaxe < zone.minPick) {
+        showToast(`Need ${TIERS[zone.minPick]} Pickaxe!`, 'danger');
+        return;
+      }
+      if (zone.reqPortal && !state.portals[zone.reqPortal]) {
+        showToast(`Unlock ${zone.name} Portal first!`, 'danger');
+        return;
+      }
+
+      state.expedition = {
+        zoneId,
+        room: 0,
+        loot: {},
+        packCharges: 3
+      };
+      state.activeTab = 'mine';
+      enterMineRoom();
+    }
+
+    function enterMineRoom() {
+      const exp = state.expedition;
+      if (!exp) return;
+      exp.room += 1;
+      AudioEngine.play('mine');
+
+      const mult = exp.room === 1 ? 1 : exp.room === 2 ? 2 : 3;
+      const pick = state.gear.pickaxe;
+      const fort = state.enchants.fortune;
+      const gearMult = 1 + pick * 0.25 + fort * 0.25;
+
+      const rollQty = (min, max) => Math.max(1, Math.round(randInt(min, max) * mult * gearMult));
+
+      const roomLoot = {};
+      if (exp.zoneId === 'shallow') {
+        roomLoot.cobble = rollQty(2, 4);
+        roomLoot.coal = rollQty(2, 4);
+        roomLoot.iron = rollQty(1, 3);
+        if (Math.random() < 0.45) roomLoot.flint = rollQty(1, 2);
+      } else if (exp.zoneId === 'deepslate') {
+        roomLoot.iron = rollQty(2, 4);
+        roomLoot.gold = rollQty(1, 3);
+        roomLoot.redstone = rollQty(2, 5);
+        if (Math.random() < 0.42 + fort * 0.1) roomLoot.diamond = Math.max(1, Math.round(randInt(1, 2) * (mult >= 2 ? 1.5 : 1) + fort * 0.5));
+      } else if (exp.zoneId === 'nether') {
+        roomLoot.gold = rollQty(2, 4);
+        roomLoot.coal = rollQty(2, 3);
+        roomLoot.blaze = Math.max(1, Math.round(randInt(1, 2) * (mult === 3 ? 2 : 1)));
+        if (Math.random() < 0.4 + fort * 0.1) roomLoot.debris = Math.max(1, Math.floor(mult / 2) + (Math.random() < 0.4 ? 1 : 0));
+      } else if (exp.zoneId === 'end') {
+        roomLoot.pearl = Math.max(1, Math.round(randInt(1, 3) * mult * (1 + fort * 0.2)));
+        if (Math.random() < 0.45) roomLoot.diamond = Math.max(1, mult);
+      }
+
+      const mineXp = 2 + exp.room * 2;
+      gainXp(mineXp);
+      const popupList = [];
+      for (const [k, v] of Object.entries(roomLoot)) {
+        exp.loot[k] = (exp.loot[k] || 0) + v;
+        popupList.push(`+${v} ${RESOURCE_META[k].name}`);
+      }
+      popupList.push(`+${mineXp} XP`);
+      showToast(`⛏️ Room ${exp.room} (${mult}x): ${popupList.slice(0, 3).join(', ')}`, 'loot');
+
+      const encChances = [0.48, 0.72, 0.92];
+      const chance = exp.zoneId === 'end' && exp.room === 3 && !state.dragonDefeated ? 1.0 : encChances[exp.room - 1];
+      if (Math.random() < chance) {
+        let pool = ['zombie', 'skeleton'];
+        if (exp.zoneId === 'deepslate') pool = ['creeper', 'skeleton', 'zombie'];
+        else if (exp.zoneId === 'nether') pool = ['blaze', 'wither', 'piglin'];
+        else if (exp.zoneId === 'end') {
+          if (exp.room === 3 && !state.dragonDefeated) pool = ['dragon'];
+          else pool = ['enderman', 'dragon'];
+        }
+        const enemyId = pool[randInt(0, pool.length - 1)];
+        startCombat(enemyId, 'mine', () => {
+          saveState();
+          render();
+        });
+        return;
+      }
+
+      saveState();
+      render();
+    }
+
+    function cashOutExpedition(ratio = 1) {
+      const exp = state.expedition;
+      if (!exp) return;
+      const banked = [];
+      for (const [k, v] of Object.entries(exp.loot)) {
+        const qty = Math.floor(v * ratio);
+        if (qty > 0) {
+          const added = addResource(k, qty);
+          if (added > 0) banked.push(`+${added} ${RESOURCE_META[k].name}`);
+        }
+      }
+      addLog(`Cashed out of ${MINE_ZONES.find(z => z.id === exp.zoneId).name} (Room ${exp.room}): ${banked.join(', ') || 'Nothing'}.`, 'loot');
+      showToast(`🎒 Banked: ${banked.slice(0, 3).join(', ') || 'No loot'}`, 'loot');
+      state.expedition = null;
+      state.activeTab = 'hub';
+      advanceSlot();
+    }
+
+    // ---------- 3. Turn-Based Combat ----------
+    const ENEMIES = {
+      spider:   { name: 'Cave Spider', icon: '🕷️', hp: 14, atk: 4, xp: 8, flying: false, loot: { feathers: 1, food: 1 } },
+      skeleton: { name: 'Skeleton', icon: '💀', hp: 18, atk: 6, xp: 10, flying: false, ranged: true, loot: { flint: 2, feathers: 2 } },
+      zombie:   { name: 'Rotting Zombie', icon: '🧟', hp: 20, atk: 5, xp: 10, flying: false, loot: { iron: 1, food: 1 } },
+      creeper:  { name: 'Creeper', icon: '🟩', hp: 18, atk: 12, xp: 14, flying: false, charger: true, loot: { tnt: 1, redstone: 2 } },
+      phantom:  { name: 'Phantom', icon: '🦇', hp: 22, atk: 8, xp: 16, flying: true, loot: { feathers: 3, leather: 1 } },
+      blaze:    { name: 'Blaze', icon: '🔥', hp: 26, atk: 9, xp: 20, flying: true, charger: true, loot: { blaze: 2, coal: 2 } },
+      wither:   { name: 'Wither Skeleton', icon: '🏴', hp: 28, atk: 9, xp: 22, flying: false, loot: { coal: 3, iron: 2 } },
+      piglin:   { name: 'Piglin Brute', icon: '🐗', hp: 30, atk: 10, xp: 24, flying: false, loot: { gold: 3, debris: 1 } },
+      enderman: { name: 'Enderman', icon: '👾', hp: 34, atk: 10, xp: 26, flying: false, loot: { pearl: 2 } },
+      dragon:   { name: 'Ender Dragon', icon: '🐉', hp: 85, atk: 14, xp: 100, flying: true, charger: true, boss: true, loot: { diamond: 6, pearl: 5, debris: 2 } }
+    };
+
+    function startCombat(enemyId, context, onWin) {
+      const tpl = ENEMIES[enemyId];
+      const endlessScale = state.endlessMode ? 1 + Math.max(0, state.day - 10) * 0.04 : 1;
+      const maxHp = Math.round(tpl.hp * endlessScale);
+      state.combat = {
+        enemyId,
+        name: tpl.name,
+        icon: tpl.icon,
+        hp: maxHp,
+        maxHp,
+        atk: Math.round(tpl.atk * endlessScale),
+        flying: !!tpl.flying,
+        ranged: !!tpl.ranged,
+        charger: !!tpl.charger,
+        boss: !!tpl.boss,
+        grounded: false,
+        stunned: false,
+        charging: false,
+        weaponMode: 'sword',
+        axeCd: 0,
+        shieldCd: 0,
+        stunCd: 0,
+        packCharges: state.expedition ? state.expedition.packCharges : 2,
+        context,
+        turn: 1,
+        intent: pickIntent(tpl, false)
+      };
+      window._combatWinCallback = onWin;
+      addLog(`Encountered ${tpl.name}!`, 'combat');
+      render();
+    }
+
+    function pickIntent(tpl, charging) {
+      if (tpl.charger) {
+        if (charging) return { label: `${tpl.name} Unleashing Charge!`, mult: 1.5, type: 'blast' };
+        if (Math.random() < 0.45) return { label: `${tpl.name} Hissing / Charging!`, mult: 0, type: 'charge' };
+      }
+      if (tpl.ranged) return { label: 'Skeleton Aiming Arrow!', mult: 1.0, type: 'arrow' };
+      if (tpl.flying) return { label: `${tpl.name} Swooping!`, mult: 1.15, type: 'swoop' };
+      return { label: `${tpl.name} Lunging!`, mult: 1.0, type: 'melee' };
+    }
+
+    function combatAction(action, subItem) {
+      const c = state.combat;
+      if (!c) return;
+      const tpl = ENEMIES[c.enemyId];
+      let shieldActive = false;
+
+      if (action === 'strike') {
+        AudioEngine.play('sword');
+        const useAxe = c.weaponMode === 'axe' && c.axeCd === 0;
+        const tier = useAxe ? state.gear.axe : state.gear.sword;
+        let dmg = (useAxe ? 7 : 5) + tier * 2 + state.enchants.sharpness * 2 + getXpAttackBonus();
+        if (c.flying && !c.grounded) dmg = Math.max(2, Math.floor(dmg * 0.7));
+        if (c.grounded) dmg = Math.round(dmg * 1.25);
+        c.hp = Math.max(0, c.hp - dmg);
+        if (useAxe) c.axeCd = 2;
+        showToast(`⚔️ ${useAxe ? 'Axe Cleave' : 'Sword Strike'}: ${dmg} dmg!`, 'loot');
+      } else if (action === 'shield') {
+        if (c.shieldCd > 0) return;
+        AudioEngine.play('shield');
+        shieldActive = true;
+        c.shieldCd = 3;
+        showToast('🛡️ Shield Raised! (-75% dmg + Arrow Reflect)', 'info');
+      } else if (action === 'stun') {
+        if (c.stunCd > 0) return;
+        AudioEngine.play('stun');
+        c.stunCd = 3;
+        c.stunned = true;
+        c.charging = false;
+        if (c.flying) c.grounded = true;
+        const pulseDmg = 2 + state.base.torches;
+        c.hp = Math.max(0, c.hp - pulseDmg);
+        showToast(`🔥 Stun Pulse! Interrupted & ${pulseDmg} dmg!`, 'warn');
+      } else if (action === 'pack') {
+        if (c.packCharges <= 0) return;
+        if (subItem === 'food' && state.inv.food > 0) {
+          state.inv.food -= 1;
+          c.packCharges -= 1;
+          state.hp = Math.min(state.maxHp, state.hp + 7);
+          state.hunger = Math.min(10, state.hunger + 4);
+          showToast('🍖 Ate Food: +7 HP!', 'loot');
+        } else if (subItem === 'potion' && state.inv.potion > 0) {
+          state.inv.potion -= 1;
+          c.packCharges -= 1;
+          state.hp = Math.min(state.maxHp, state.hp + 14);
+          showToast('🧪 Healing Potion: +14 HP!', 'loot');
+        } else if (subItem === 'tnt' && state.inv.tnt > 0) {
+          state.inv.tnt -= 1;
+          c.packCharges -= 1;
+          const burst = 16 + state.enchants.sharpness * 2;
+          c.hp = Math.max(0, c.hp - burst);
+          AudioEngine.play('hurt');
+          showToast(`🧨 TNT Blast! ${burst} AoE dmg!`, 'warn');
+        } else if (subItem === 'pearl' && state.inv.pearl > 0) {
+          state.inv.pearl -= 1;
+          c.packCharges -= 1;
+          if (state.expedition) state.expedition.packCharges = c.packCharges;
+          state.combat = null;
+          addLog('Used Ender Pearl to escape combat with 75% loot!', 'ender');
+          showToast('🟣 Ender Pearl Escape! Kept 75% loot', 'ender');
+          if (state.expedition) {
+            cashOutExpedition(0.75);
+          } else {
+            advanceSlot();
+          }
+          return;
+        } else {
+          showToast('None in inventory!', 'danger');
+          return;
+        }
+      }
+
+      if (state.expedition) state.expedition.packCharges = c.packCharges;
+
+      if (c.hp <= 0) {
+        handleCombatWin();
+        return;
+      }
+
+      if (c.stunned) {
+        c.stunned = false;
+        addLog(`${c.name} was stunned and couldn't attack!`, 'info');
+      } else if (c.intent.type === 'charge') {
+        c.charging = true;
+        addLog(`${c.name} is charging a massive attack!`, 'combat');
+      } else {
+        let raw = Math.round(c.atk * c.intent.mult);
+        const wallMit = state.slotIndex === 2 ? state.base.walls * 0.12 : 0;
+        const armorMit = Math.min(0.65, getArmorDefense() * 0.055);
+        let dmg = Math.max(1, Math.round(raw * (1 - armorMit) * (1 - wallMit)));
+
+        if (shieldActive) {
+          const shieldScale = [0.25, 0.22, 0.18][state.gear.shield] || 0.25;
+          dmg = Math.max(0, Math.floor(dmg * shieldScale));
+          if (c.intent.type === 'arrow') {
+            const refl = 4 + state.gear.shield * 2;
+            c.hp = Math.max(0, c.hp - refl);
+            showToast(`🏹 Reflected arrow for ${refl} dmg!`, 'info');
+            if (c.hp <= 0) {
+              handleCombatWin();
+              return;
+            }
+          }
+        }
+
+        state.hp = Math.max(0, state.hp - dmg);
+        if (dmg > 0) AudioEngine.play('hurt');
+        addLog(`${c.name} dealt ${dmg} dmg${shieldActive ? ' (Blocked!)' : ''}.`, 'combat');
+
+        if (state.hp <= 0) {
+          handleCombatDefeat();
+          return;
+        }
+      }
+
+      c.turn += 1;
+      if (c.axeCd > 0) c.axeCd -= 1;
+      if (c.shieldCd > 0) c.shieldCd -= 1;
+      if (c.stunCd > 0) c.stunCd -= 1;
+      c.intent = pickIntent(tpl, c.charging);
+      c.charging = false;
+
+      saveState();
+      render();
+    }
+
+    function handleCombatWin() {
+      const c = state.combat;
+      const tpl = ENEMIES[c.enemyId];
+      const looting = state.enchants.looting;
+      const xpEarned = Math.round((tpl.xp || 10) * (1 + looting * 0.25));
+      gainXp(xpEarned);
+      const drops = [`+${xpEarned} XP`];
+      for (const [k, v] of Object.entries(tpl.loot)) {
+        const qty = v + (looting > 0 && Math.random() < 0.35 * looting ? 1 : 0);
+        if (state.expedition) {
+          state.expedition.loot[k] = (state.expedition.loot[k] || 0) + qty;
+          drops.push(`+${qty} ${RESOURCE_META[k].name}`);
+        } else {
+          const added = addResource(k, qty);
+          if (added > 0) drops.push(`+${added} ${RESOURCE_META[k].name}`);
+        }
+      }
+
+      if (c.boss && !state.dragonDefeated) {
+        state.dragonDefeated = true;
+        state.endlessMode = true;
+        AudioEngine.play('victory');
+        addLog('VICTORY! You slayed the Ender Dragon! Endless Survival Mode unlocked!', 'ender');
+        showModal(
+          '🐉 Ender Dragon Defeated!',
+          `<p>You conquered The End, shattered the obsidian skies, and claimed the Dragon's hoard!</p>
+           <p><strong>Endless Survival Mode</strong> is now unlocked—push your Redstone empire and survival streak as far as you can.</p>`,
+          [{ label: 'Continue into Endless Mode', cls: 'btn-ender' }]
+        );
+      } else {
+        AudioEngine.play('redstone');
+        showToast(`🏆 Defeated ${c.name}! ${drops.join(', ')}`, 'loot');
+        addLog(`Defeated ${c.name}: ${drops.join(', ')}.`, 'loot');
+      }
+
+      const cb = window._combatWinCallback;
+      window._combatWinCallback = null;
+      state.combat = null;
+      saveState();
+      if (cb) cb();
+      else render();
+    }
+
+    function handleCombatDefeat() {
+      const c = state.combat;
+      state.combat = null;
+      window._combatWinCallback = null;
+      state.expedition = null;
+      state.hp = 6;
+      state.activeTab = 'hub';
+      addLog(`Knocked out by ${c.name}! Dragged back to Base with 6 HP (lost unbanked loot).`, 'combat');
+      showToast('💀 Defeated! Returned to Base with 6 HP', 'danger');
+      advanceSlot();
+    }
+
+    // ---------- 4. Base Upgrades ----------
+    function upgradeBase(id) {
+      const up = BASE_UPGRADES.find(u => u.id === id);
+      const lvl = state.base[id];
+      if (!up || lvl >= up.max) return;
+      const cost = {
+        cobble: 8 + lvl * 8,
+        wood: 6 + lvl * 6,
+        iron: lvl >= 1 ? lvl * 4 : 0,
+        wool: id === 'bed' ? 3 + lvl * 2 : 0,
+        redstone: lvl >= 2 ? lvl * 4 : 0
+      };
+      Object.keys(cost).forEach(k => { if (!cost[k]) delete cost[k]; });
+      if (!canAfford(cost)) {
+        showToast('Not enough resources!', 'danger');
+        return;
+      }
+      spendCost(cost);
+      state.base[id] += 1;
+      AudioEngine.play('redstone');
+      addLog(`Upgraded ${up.name} to Lv ${state.base[id]}!`, 'redstone');
+      showToast(`🏰 ${up.name} Lv ${state.base[id]}!`, 'loot');
+      advanceSlot();
+    }
+
+    // ---------- 5. Farms (Normal + Redstone) ----------
+    function buildOrTendNormalFarm(id) {
+      const f = NORMAL_FARMS.find(x => x.id === id);
+      if (!f) return;
+      if (!state.farms.normal[id]) {
+        if (!canAfford(f.cost)) {
+          showToast('Not enough resources to build!', 'danger');
+          return;
+        }
+        spendCost(f.cost);
+        state.farms.normal[id] = true;
+        AudioEngine.play('chop');
+        addLog(`Built ${f.name}!`, 'loot');
+        showToast(`🌾 Built ${f.name}!`, 'loot');
+        advanceSlot();
+        return;
+      }
+      AudioEngine.play('chop');
+      const out = [];
+      if (id === 'wheat') {
+        const q = addResource('food', randInt(4, 7));
+        if (q) out.push(`+${q} Food`);
+      } else if (id === 'cow') {
+        const q1 = addResource('food', randInt(3, 5));
+        const q2 = addResource('leather', randInt(2, 4));
+        if (q1) out.push(`+${q1} Food`);
+        if (q2) out.push(`+${q2} Leather`);
+      } else if (id === 'grove') {
+        const q1 = addResource('wood', randInt(7, 12));
+        const q2 = addResource('food', randInt(1, 2));
+        if (q1) out.push(`+${q1} Wood`);
+        if (q2) out.push(`+${q2} Food`);
+      } else if (id === 'cane') {
+        const q = addResource('paper', randInt(3, 5));
+        if (q) out.push(`+${q} Paper`);
+      }
+      addLog(`Tended ${f.name}: ${out.join(', ')}.`, 'loot');
+      showToast(`🌿 ${out.join(' · ')}`, 'loot');
+      advanceSlot();
+    }
+
+    function buildRedstoneFarm(id) {
+      const f = REDSTONE_FARMS.find(x => x.id === id);
+      if (!f) return;
+      const cur = state.farms.redstone[id];
+      if (cur >= f.slots) return;
+
+      if (cur === 0) {
+        if (!canAfford(f.cost)) {
+          showToast('Not enough resources to start construction!', 'danger');
+          return;
+        }
+        spendCost(f.cost);
+      }
+      state.farms.redstone[id] += 1;
+      AudioEngine.play('redstone');
+      if (state.farms.redstone[id] >= f.slots) {
+        addLog(`Completed ${f.name}! It now runs automatically every morning.`, 'redstone');
+        showToast(`🔴 ${f.name} Online!`, 'warn');
+      } else {
+        addLog(`Worked on ${f.name} (${state.farms.redstone[id]}/${f.slots} slots).`, 'redstone');
+        showToast(`🔧 ${f.name}: ${state.farms.redstone[id]}/${f.slots}`, 'info');
+      }
+      advanceSlot();
+    }
+
+    // ---------- 6. Craft, Smelt & Enchant ----------
+    function upgradeGear(slot) {
+      const cur = state.gear[slot];
+      const max = slot === 'shield' ? 2 : 4;
+      if (cur >= max) return;
+
+      let cost = {};
+      if (slot === 'shield') {
+        cost = cur === 0 ? { wood: 8, iron: 2 } : { iron: 8, diamond: 3 };
+      } else if (slot === 'armor') {
+        const table = [
+          { leather: 6 },
+          { iron: 10 },
+          { diamond: 8 },
+          { diamond: 4, debris: 4 }
+        ];
+        cost = table[cur];
+      } else {
+        const table = [
+          { cobble: 6, wood: 3 },
+          { iron: 6, wood: 3 },
+          { diamond: 5, wood: 2 },
+          { diamond: 2, debris: 3 }
+        ];
+        cost = table[cur];
+      }
+
+      if (!canAfford(cost)) {
+        showToast('Missing crafting materials!', 'danger');
+        return;
+      }
+      spendCost(cost);
+      state.gear[slot] += 1;
+      AudioEngine.play('redstone');
+      const label = slot === 'armor' ? ARMOR_TIERS[state.gear[slot]] : slot === 'shield' ? SHIELD_TIERS[state.gear[slot]] : TIERS[state.gear[slot]];
+      addLog(`Crafted ${label} ${slot.toUpperCase()}!`, 'loot');
+      showToast(`⚒️ Crafted ${label} ${slot}!`, 'loot');
+      saveState();
+      render();
+    }
+
+    function craftItem(itemKey) {
+      const recipes = {
+        potion: { cost: { food: 2, redstone: 2 }, qty: 1 },
+        tnt:    { cost: { coal: 2, redstone: 2, flint: 1 }, qty: 1 },
+        eye:    { cost: { blaze: 1, pearl: 1 }, qty: 1 }
+      };
+      const r = recipes[itemKey];
+      if (!r || !canAfford(r.cost)) {
+        showToast('Missing ingredients!', 'danger');
+        return;
+      }
+      spendCost(r.cost);
+      addResource(itemKey, r.qty);
+      AudioEngine.play('redstone');
+      addLog(`Crafted +${r.qty} ${RESOURCE_META[itemKey].name}.`, 'loot');
+      showToast(`✨ +${r.qty} ${RESOURCE_META[itemKey].name}`, 'loot');
+      saveState();
+      render();
+    }
+
+    function unlockPortal(which) {
+      if (which === 'nether') {
+        const cost = { cobble: 16, flint: 2, iron: 4 };
+        if (!canAfford(cost)) { showToast('Need 16 Cobble, 2 Flint, 4 Iron!', 'danger'); return; }
+        spendCost(cost);
+        state.portals.nether = true;
+        AudioEngine.play('victory');
+        addLog('Lit the Nether Portal! The Nether is now open in Mining.', 'ender');
+        showToast('🌋 Nether Portal Lit!', 'warn');
+      } else if (which === 'end') {
+        const cost = { eye: 3 };
+        if (!canAfford(cost)) { showToast('Need 3 Eyes of Ender!', 'danger'); return; }
+        spendCost(cost);
+        state.portals.end = true;
+        AudioEngine.play('victory');
+        addLog('Activated The End Portal! Confront the Ender Dragon in Mining -> The End!', 'ender');
+        showToast('🌌 End Portal Activated!', 'ender');
+      }
+      saveState();
+      render();
+    }
+
+    function useXpPerk(perk) {
+      if (perk === 'mend') {
+        if ((state.xp || 0) < 15) { showToast('Need 15 XP!', 'danger'); return; }
+        state.xp -= 15;
+        state.hp = Math.min(state.maxHp, state.hp + 10);
+        state.hunger = Math.min(10, state.hunger + 4);
+        AudioEngine.play('sleep');
+        addLog('Spent 15 XP on Vitality Mend (+10 HP, +4 Hunger).', 'ender');
+        showToast('✨ Vitality Mend: +10 HP, +4 Hunger!', 'loot');
+      } else if (perk === 'synth') {
+        if ((state.xp || 0) < 25) { showToast('Need 25 XP!', 'danger'); return; }
+        state.xp -= 25;
+        const d = addResource('diamond', 1);
+        const r = addResource('redstone', 4);
+        AudioEngine.play('victory');
+        addLog(`Spent 25 XP on Arcane Synthesis (+${d} Diamond, +${r} Redstone).`, 'ender');
+        showToast(`✨ Synthesized +${d} Diamond & +${r} Redstone!`, 'ender');
+      }
+      saveState();
+      render();
+    }
+
+    function enchantUpgrade(ench) {
+      const cur = state.enchants[ench];
+      if (cur >= 3) return;
+      const cost = {
+        paper: 3 + cur * 3,
+        diamond: 2 + cur * 2,
+        redstone: 4 + cur * 3
+      };
+      if (!canAfford(cost)) {
+        showToast('Need more Paper, Diamonds & Redstone!', 'danger');
+        return;
+      }
+      spendCost(cost);
+      state.enchants[ench] += 1;
+      AudioEngine.play('victory');
+      addLog(`Enchanted ${ench.toUpperCase()} Lv ${state.enchants[ench]}!`, 'ender');
+      showToast(`✨ ${ench} Lv ${state.enchants[ench]}!`, 'ender');
+      saveState();
+      render();
+    }
+
+    // ---------- Rendering ----------
+    function render() {
+      renderHud();
+      renderPrimaryStage();
+      renderSidePanel();
+    }
+
+    function renderHud() {
+      const banner = document.getElementById('skyBanner');
+      const slot = SLOTS[state.slotIndex];
+      const phantomDanger = state.slotIndex === 2 && state.insomnia >= 3;
+
+      banner.className = 'sky-banner ' + (
+        phantomDanger ? 'sky-phantom' :
+        state.slotIndex === 0 ? 'sky-morning' :
+        state.slotIndex === 1 ? 'sky-afternoon' : 'sky-night'
+      );
+
+      document.getElementById('skyIcon').textContent = phantomDanger ? '🦇' : state.slotIndex === 0 ? '🌅' : state.slotIndex === 1 ? '☀️' : '🌙';
+      document.getElementById('skyFlavor').textContent = phantomDanger
+        ? 'PHANTOM ALERT! 3+ sleepless days — night actions risk swooping ambushes!'
+        : state.slotIndex === 0 ? 'Morning light: fresh energy & Redstone automation yields.'
+        : state.slotIndex === 1 ? 'Afternoon: prime time for deep mining or base expansion.'
+        : 'Night falls: sleep to reset Insomnia or risk a night slot.';
+
+      document.getElementById('dayLabel').textContent = (state.endlessMode ? 'ENDLESS DAY ' : 'DAY ') + state.day;
+      document.getElementById('slotLabel').textContent = slot.toUpperCase();
+      document.getElementById('slotNumText').textContent = `${state.slotIndex + 1} / 3`;
+
+      for (let i = 0; i < 3; i++) {
+        const pip = document.getElementById(`pip${i}`);
+        pip.className = 'slot-pip' + (i < state.slotIndex ? ' done' : i === state.slotIndex ? ' active' : '');
+      }
+
+      document.getElementById('hpText').textContent = state.hp;
+      document.getElementById('maxHpText').textContent = state.maxHp;
+      document.getElementById('hpBar').style.width = `${Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100))}%`;
+      document.getElementById('armorLabel').textContent = `🛡️ ${getArmorDefense()} Def`;
+
+      document.getElementById('hungerText').textContent = state.hunger;
+      document.getElementById('hungerBar').style.width = `${Math.max(0, Math.min(100, (state.hunger / 10) * 100))}%`;
+      document.getElementById('capLabel').textContent = `🎒 Cap ${getInvCap()}`;
+
+      document.getElementById('insomniaText').textContent = state.insomnia;
+      document.getElementById('insomniaBar').style.width = `${Math.min(100, (state.insomnia / 3) * 100)}%`;
+      document.getElementById('insomniaBar').style.background = state.insomnia >= 3 ? '#ef4444' : state.insomnia === 2 ? '#f59e0b' : '#38bdf8';
+      document.getElementById('insomniaStatus').textContent = state.insomnia >= 3 ? 'PHANTOMS!' : state.insomnia === 2 ? 'Tired' : state.insomnia === 1 ? 'Awake' : 'Rested';
+
+      const lvl = state.level || 1;
+      const curXp = state.xp || 0;
+      const nextXp = getXpToNext(lvl);
+      document.getElementById('xpLevelText').textContent = lvl;
+      document.getElementById('xpText').textContent = curXp;
+      document.getElementById('xpNextText').textContent = nextXp;
+      document.getElementById('xpBar').style.width = `${Math.min(100, (curXp / nextXp) * 100)}%`;
+      document.getElementById('xpBonusLabel').textContent = `+${getXpAttackBonus()} Atk · +${(lvl - 1) * 2} HP`;
+
+      document.getElementById('topFoodCount').textContent = state.inv.food || 0;
+      document.getElementById('quickEatBtn').disabled = (state.inv.food || 0) <= 0 || !!state.combat;
+      document.getElementById('muteBtn').textContent = AudioEngine.muted ? '🔇 Muted' : '🔊 Sound On';
+    }
+
+    function renderPrimaryStage() {
+      const el = document.getElementById('primaryStage');
+
+      if (state.combat) {
+        renderCombatStage(el);
+        return;
+      }
+
+      if (state.expedition) {
+        renderExpeditionStage(el);
+        return;
+      }
+
+      const tabsHtml = `
+        <div class="view-bar">
+          <button class="tab-btn ${state.activeTab === 'hub' ? 'active' : ''}" data-tab="hub">⏳ Daily Actions</button>
+          <button class="tab-btn ${state.activeTab === 'mine' ? 'active' : ''}" data-tab="mine">⛏️ Mining</button>
+          <button class="tab-btn ${state.activeTab === 'base' ? 'active' : ''}" data-tab="base">🏰 Base</button>
+          <button class="tab-btn ${state.activeTab === 'farms' ? 'active' : ''}" data-tab="farms">🔴 Farms</button>
+          <button class="tab-btn ${state.activeTab === 'craft' ? 'active' : ''}" data-tab="craft">⚒️ Craft &amp; Enchant</button>
+        </div>
+      `;
+
+      let bodyHtml = '';
+      if (state.activeTab === 'hub') {
+        const isNight = state.slotIndex === 2;
+        bodyHtml = `
+          <div class="action-grid">
+            <div class="action-card">
+              <div>
+                <div class="action-head">
+                  <div class="action-emoji">🌲</div>
+                  <div>
+                    <div class="action-name">Surface Grind</div>
+                    <div class="action-desc">Forest, Plains &amp; Quarry Outskirts. Wood, Cobble, Flint, Wool, Feathers, Food &amp; Surface Iron.</div>
+                  </div>
+                </div>
+                <div class="action-meta" style="margin-top:8px;">
+                  <span class="tag good">Low Risk</span>
+                  <span class="tag info">Axe/Pick Scaled</span>
+                </div>
+              </div>
+              <button class="btn-primary" id="actSurface">Forage Surface (1 Slot)</button>
+            </div>
+
+            <div class="action-card">
+              <div>
+                <div class="action-head">
+                  <div class="action-emoji">⛏️</div>
+                  <div>
+                    <div class="action-name">Go Mining</div>
+                    <div class="action-desc">3-Room push-your-luck delves for Coal, Iron, Gold, Redstone, Diamonds &amp; more.</div>
+                  </div>
+                </div>
+                <div class="action-meta" style="margin-top:8px;">
+                  <span class="tag warn">2x–3x Room Multipliers</span>
+                  <span class="tag danger">Combat Risk</span>
+                </div>
+              </div>
+              <button class="btn-diamond" data-tab="mine">Choose Mine Zone</button>
+            </div>
+
+            <div class="action-card">
+              <div>
+                <div class="action-head">
+                  <div class="action-emoji">🏰</div>
+                  <div>
+                    <div class="action-name">Work on Base</div>
+                    <div class="action-desc">Upgrade Walls, Torches, Storage Chests &amp; Bed Tier for stronger defense &amp; healing.</div>
+                  </div>
+                </div>
+                <div class="action-meta" style="margin-top:8px;">
+                  <span class="tag info">Walls Lv ${state.base.walls} · Bed Lv ${state.base.bed}</span>
+                </div>
+              </div>
+              <button data-tab="base">Fortify Base</button>
+            </div>
+
+            <div class="action-card">
+              <div>
+                <div class="action-head">
+                  <div class="action-emoji">🔴</div>
+                  <div>
+                    <div class="action-name">Build &amp; Tend Farms</div>
+                    <div class="action-desc">Tend Wheat/Cows/Trees or engineer Redstone Automation for passive morning yields.</div>
+                  </div>
+                </div>
+                <div class="action-meta" style="margin-top:8px;">
+                  <span class="tag warn">Redstone Automation</span>
+                </div>
+              </div>
+              <button class="btn-gold" data-tab="farms">Manage Farms</button>
+            </div>
+
+            <div class="action-card">
+              <div>
+                <div class="action-head">
+                  <div class="action-emoji">⚒️</div>
+                  <div>
+                    <div class="action-name">Craft, Smelt &amp; Enchant</div>
+                    <div class="action-desc">Upgrade Tools, Armor, Portals &amp; Enchantments (free action — no time slot spent!).</div>
+                  </div>
+                </div>
+                <div class="action-meta" style="margin-top:8px;">
+                  <span class="tag good">0 Slots Cost</span>
+                  <span class="tag ender">Eyes of Ender: ${state.inv.eye || 0}/3</span>
+                </div>
+              </div>
+              <button data-tab="craft">Open Workbench</button>
+            </div>
+
+            <div class="action-card" style="${isNight ? 'border-color:var(--emerald);' : ''}">
+              <div>
+                <div class="action-head">
+                  <div class="action-emoji">🛏️</div>
+                  <div>
+                    <div class="action-name">Sleep (${BED_NAMES[state.base.bed]})</div>
+                    <div class="action-desc">Available at Night. Consumes 1 Food, restores HP &amp; resets Insomnia to 0.</div>
+                  </div>
+                </div>
+                <div class="action-meta" style="margin-top:8px;">
+                  <span class="tag ${isNight ? 'good' : ''}">${isNight ? 'Ready Now!' : 'Wait for Night Slot'}</span>
+                </div>
+              </div>
+              <button class="btn-primary" id="actSleep" ${isNight ? '' : 'disabled'}>${isNight ? 'Sleep Until Morning' : 'Night Only'}</button>
+            </div>
+          </div>
+        `;
+      } else if (state.activeTab === 'mine') {
+        bodyHtml = `
+          <div class="list-stack">
+            ${MINE_ZONES.map(z => {
+              const pickOk = state.gear.pickaxe >= z.minPick;
+              const portalOk = !z.reqPortal || state.portals[z.reqPortal];
+              const unlocked = pickOk && portalOk;
+              return `
+                <div class="row-card">
+                  <div class="row-info">
+                    <div class="row-title">${z.icon} ${z.name} <span class="tag ${unlocked ? 'good' : 'danger'}">${z.reqText}</span></div>
+                    <div class="row-sub">${z.desc}</div>
+                  </div>
+                  <button class="${unlocked ? 'btn-diamond' : ''}" data-mine="${z.id}" ${unlocked ? '' : 'disabled'}>Enter (1 Slot)</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (state.activeTab === 'base') {
+        bodyHtml = `
+          <div class="list-stack">
+            ${BASE_UPGRADES.map(u => {
+              const lvl = state.base[u.id];
+              const maxed = lvl >= u.max;
+              const cost = {
+                cobble: 8 + lvl * 8,
+                wood: 6 + lvl * 6,
+                iron: lvl >= 1 ? lvl * 4 : 0,
+                wool: u.id === 'bed' ? 3 + lvl * 2 : 0,
+                redstone: lvl >= 2 ? lvl * 4 : 0
+              };
+              Object.keys(cost).forEach(k => { if (!cost[k]) delete cost[k]; });
+              return `
+                <div class="row-card">
+                  <div class="row-info">
+                    <div class="row-title">${u.icon} ${u.name} <span class="tag info">Lv ${lvl} / ${u.max}</span></div>
+                    <div class="row-sub">${u.desc}</div>
+                    ${maxed ? '' : `<div class="row-sub" style="margin-top:4px;">Cost: ${formatCost(cost)}</div>`}
+                  </div>
+                  <button class="btn-primary" data-base="${u.id}" ${maxed || !canAfford(cost) ? 'disabled' : ''}>${maxed ? 'Maxed' : 'Upgrade (1 Slot)'}</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (state.activeTab === 'farms') {
+        bodyHtml = `
+          <h4 style="margin:0 0 8px;color:#6ee7b7;">🌾 Normal Farms (1 Slot to Tend)</h4>
+          <div class="list-stack" style="margin-bottom:14px;">
+            ${NORMAL_FARMS.map(f => {
+              const built = state.farms.normal[f.id];
+              return `
+                <div class="row-card">
+                  <div class="row-info">
+                    <div class="row-title">${f.icon} ${f.name} <span class="tag ${built ? 'good' : ''}">${built ? 'Built' : 'Unbuilt'}</span></div>
+                    <div class="row-sub">${f.yieldText}</div>
+                    ${built ? '' : `<div class="row-sub" style="margin-top:4px;">Build Cost: ${formatCost(f.cost)}</div>`}
+                  </div>
+                  <button class="${built ? 'btn-primary' : ''}" data-nfarm="${f.id}" ${!built && !canAfford(f.cost) ? 'disabled' : ''}>${built ? 'Tend (1 Slot)' : 'Build (1 Slot)'}</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <h4 style="margin:0 0 8px;color:#fca5a5;">🔴 Redstone Automation (Passive Every Morning)</h4>
+          <div class="list-stack">
+            ${REDSTONE_FARMS.map(f => {
+              const prog = state.farms.redstone[f.id];
+              const done = prog >= f.slots;
+              const needPay = prog === 0;
+              return `
+                <div class="row-card">
+                  <div class="row-info">
+                    <div class="row-title">${f.icon} ${f.name} <span class="tag ${done ? 'good' : 'warn'}">${done ? 'Active' : `${prog} / ${f.slots} Slots`}</span></div>
+                    <div class="row-sub">${f.yieldText}</div>
+                    ${prog === 0 ? `<div class="row-sub" style="margin-top:4px;">Start Cost: ${formatCost(f.cost)}</div>` : ''}
+                  </div>
+                  <button class="btn-gold" data-rfarm="${f.id}" ${done || (needPay && !canAfford(f.cost)) ? 'disabled' : ''}>${done ? 'Automated' : prog === 0 ? 'Start Build (1 Slot)' : 'Continue (1 Slot)'}</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else if (state.activeTab === 'craft') {
+        const gearRows = [
+          { key: 'pickaxe', name: 'Pickaxe', icon: '⛏️', max: 4, names: TIERS, costs: [{ cobble: 6, wood: 3 }, { iron: 6, wood: 3 }, { diamond: 5, wood: 2 }, { diamond: 2, debris: 3 }] },
+          { key: 'axe', name: 'Axe', icon: '🪓', max: 4, names: TIERS, costs: [{ cobble: 6, wood: 3 }, { iron: 6, wood: 3 }, { diamond: 5, wood: 2 }, { diamond: 2, debris: 3 }] },
+          { key: 'sword', name: 'Sword', icon: '⚔️', max: 4, names: TIERS, costs: [{ cobble: 6, wood: 3 }, { iron: 6, wood: 3 }, { diamond: 5, wood: 2 }, { diamond: 2, debris: 3 }] },
+          { key: 'armor', name: 'Armor', icon: '🦺', max: 4, names: ARMOR_TIERS, costs: [{ leather: 6 }, { iron: 10 }, { diamond: 8 }, { diamond: 4, debris: 4 }] },
+          { key: 'shield', name: 'Shield', icon: '🛡️', max: 2, names: SHIELD_TIERS, costs: [{ wood: 8, iron: 2 }, { iron: 8, diamond: 3 }] }
+        ];
+
+        const enchRows = [
+          { key: 'sharpness', name: 'Sharpness', desc: '+2 Weapon Damage per level' },
+          { key: 'fortune', name: 'Fortune', desc: '+20–25% Surface & Mining yields per level' },
+          { key: 'protection', name: 'Protection', desc: '+1 Armor Defense per level' },
+          { key: 'looting', name: 'Looting', desc: '+35% Bonus Combat Drops per level' }
+        ];
+
+        bodyHtml = `
+          <h4 style="margin:0 0 8px;color:#7dd3fc;">⚒️ Gear Upgrades</h4>
+          <div class="list-stack" style="margin-bottom:14px;">
+            ${gearRows.map(g => {
+              const cur = state.gear[g.key];
+              const maxed = cur >= g.max;
+              const cost = maxed ? null : g.costs[cur];
+              return `
+                <div class="row-card">
+                  <div class="row-info">
+                    <div class="row-title">${g.icon} ${g.name} <span class="tag info">${g.names[cur]}</span></div>
+                    ${maxed ? '<div class="row-sub">Maximum Tier Reached</div>' : `<div class="row-sub">Next (${g.names[cur + 1]}): ${formatCost(cost)}</div>`}
+                  </div>
+                  <button class="btn-primary" data-gear="${g.key}" ${maxed || !canAfford(cost) ? 'disabled' : ''}>${maxed ? 'Maxed' : 'Craft'}</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <h4 style="margin:0 0 8px;color:#fcd34d;">🧪 Supplies &amp; Portals</h4>
+          <div class="list-stack" style="margin-bottom:14px;">
+            <div class="row-card">
+              <div class="row-info">
+                <div class="row-title">🧪 Healing Potion (Have: ${state.inv.potion || 0})</div>
+                <div class="row-sub">Heals +14 HP in combat. Cost: ${formatCost({ food: 2, redstone: 2 })}</div>
+              </div>
+              <button data-craft="potion" ${!canAfford({ food: 2, redstone: 2 }) ? 'disabled' : ''}>Craft</button>
+            </div>
+            <div class="row-card">
+              <div class="row-info">
+                <div class="row-title">🧨 TNT (Have: ${state.inv.tnt || 0})</div>
+                <div class="row-sub">16+ AoE burst damage in combat. Cost: ${formatCost({ coal: 2, redstone: 2, flint: 1 })}</div>
+              </div>
+              <button data-craft="tnt" ${!canAfford({ coal: 2, redstone: 2, flint: 1 }) ? 'disabled' : ''}>Craft</button>
+            </div>
+            <div class="row-card">
+              <div class="row-info">
+                <div class="row-title">👁️ Eye of Ender (Have: ${state.inv.eye || 0})</div>
+                <div class="row-sub">Needed to open The End Portal (3 Eyes). Cost: ${formatCost({ blaze: 1, pearl: 1 })}</div>
+              </div>
+              <button class="btn-ender" data-craft="eye" ${!canAfford({ blaze: 1, pearl: 1 }) ? 'disabled' : ''}>Craft</button>
+            </div>
+            ${!state.portals.nether ? `
+              <div class="row-card">
+                <div class="row-info">
+                  <div class="row-title">🌋 Light Nether Portal</div>
+                  <div class="row-sub">Unlocks The Nether in Mining. Cost: ${formatCost({ cobble: 16, flint: 2, iron: 4 })}</div>
+                </div>
+                <button class="btn-gold" data-portal="nether" ${!canAfford({ cobble: 16, flint: 2, iron: 4 }) ? 'disabled' : ''}>Unlock</button>
+              </div>
+            ` : ''}
+            ${!state.portals.end ? `
+              <div class="row-card">
+                <div class="row-info">
+                  <div class="row-title">🌌 Activate End Portal</div>
+                  <div class="row-sub">Unlocks The End &amp; Ender Dragon! Cost: ${formatCost({ eye: 3 })}</div>
+                </div>
+                <button class="btn-ender" data-portal="end" ${!canAfford({ eye: 3 }) ? 'disabled' : ''}>Activate</button>
+              </div>
+            ` : ''}
+          </div>
+
+          <h4 style="margin:0 0 8px;color:#6ee7b7;">✨ XP Infusions (Spend Raw XP — Keeps Level!)</h4>
+          <div class="list-stack" style="margin-bottom:14px;">
+            <div class="row-card">
+              <div class="row-info">
+                <div class="row-title">💚 Vitality Mend <span class="tag good">15 XP</span></div>
+                <div class="row-sub">Channel XP to restore +10 HP &amp; +4 Hunger anytime (0 slots).</div>
+              </div>
+              <button class="btn-primary" data-xpperk="mend" ${(state.xp || 0) < 15 ? 'disabled' : ''}>Channel (15 XP)</button>
+            </div>
+            <div class="row-card">
+              <div class="row-info">
+                <div class="row-title">💎 Arcane Synthesis <span class="tag ender">25 XP</span></div>
+                <div class="row-sub">Transmute XP into +1 Diamond &amp; +4 Redstone (0 slots).</div>
+              </div>
+              <button class="btn-ender" data-xpperk="synth" ${(state.xp || 0) < 25 ? 'disabled' : ''}>Transmute (25 XP)</button>
+            </div>
+          </div>
+
+          <h4 style="margin:0 0 8px;color:#d8b4fe;">✨ Enchanting Table</h4>
+          <div class="list-stack">
+            ${enchRows.map(e => {
+              const cur = state.enchants[e.key];
+              const maxed = cur >= 3;
+              const cost = { paper: 3 + cur * 3, diamond: 2 + cur * 2, redstone: 4 + cur * 3 };
+              return `
+                <div class="row-card">
+                  <div class="row-info">
+                    <div class="row-title">📖 ${e.name} <span class="tag ender">Lv ${cur} / 3</span></div>
+                    <div class="row-sub">${e.desc}</div>
+                    ${maxed ? '' : `<div class="row-sub" style="margin-top:3px;">Cost: ${formatCost(cost)}</div>`}
+                  </div>
+                  <button class="btn-ender" data-ench="${e.key}" ${maxed || !canAfford(cost) ? 'disabled' : ''}>${maxed ? 'Max' : 'Enchant'}</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      el.innerHTML = tabsHtml + bodyHtml;
+
+      el.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          renderPrimaryStage();
+        });
+      });
+      const surf = el.querySelector('#actSurface');
+      if (surf) surf.addEventListener('click', doSurfaceGrind);
+      const slp = el.querySelector('#actSleep');
+      if (slp) slp.addEventListener('click', sleepAction);
+
+      el.querySelectorAll('[data-mine]').forEach(b => b.addEventListener('click', () => startExpedition(b.dataset.mine)));
+      el.querySelectorAll('[data-base]').forEach(b => b.addEventListener('click', () => upgradeBase(b.dataset.base)));
+      el.querySelectorAll('[data-nfarm]').forEach(b => b.addEventListener('click', () => buildOrTendNormalFarm(b.dataset.nfarm)));
+      el.querySelectorAll('[data-rfarm]').forEach(b => b.addEventListener('click', () => buildRedstoneFarm(b.dataset.rfarm)));
+      el.querySelectorAll('[data-gear]').forEach(b => b.addEventListener('click', () => upgradeGear(b.dataset.gear)));
+      el.querySelectorAll('[data-craft]').forEach(b => b.addEventListener('click', () => craftItem(b.dataset.craft)));
+      el.querySelectorAll('[data-portal]').forEach(b => b.addEventListener('click', () => unlockPortal(b.dataset.portal)));
+      el.querySelectorAll('[data-ench]').forEach(b => b.addEventListener('click', () => enchantUpgrade(b.dataset.ench)));
+      el.querySelectorAll('[data-xpperk]').forEach(b => b.addEventListener('click', () => useXpPerk(b.dataset.xpperk)));
+    }
+
+    function renderExpeditionStage(el) {
+      const exp = state.expedition;
+      const zone = MINE_ZONES.find(z => z.id === exp.zoneId);
+      const lootTags = Object.entries(exp.loot).map(([k, v]) => `<span class="tag good">${RESOURCE_META[k].icon} ${v} ${RESOURCE_META[k].name}</span>`).join('');
+      const canPush = exp.room < 3;
+      const nextMult = exp.room === 1 ? '2x' : '3x';
+
+      el.innerHTML = `
+        <div class="panel-header">
+          <div class="panel-title">${zone.icon} ${zone.name} — Room ${exp.room} / 3</div>
+          <span class="tag info">Pack Charges: ${exp.packCharges}</span>
+        </div>
+        <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 10px;">
+          Unbanked Expedition Haul (if defeated, unbanked loot is lost!):
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;">
+          ${lootTags || '<span class="tag">Empty</span>'}
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn-primary" id="expCashOut" style="flex:1;">🎒 Cash Out Safely (Keep 100%)</button>
+          ${canPush ? `<button class="btn-danger" id="expPush" style="flex:1;">⬇️ Push to Room ${exp.room + 1} (${nextMult} Ore!)</button>` : ''}
+        </div>
+      `;
+
+      el.querySelector('#expCashOut').addEventListener('click', () => cashOutExpedition(1));
+      const pushBtn = el.querySelector('#expPush');
+      if (pushBtn) pushBtn.addEventListener('click', enterMineRoom);
+    }
+
+    function renderCombatStage(el) {
+      const c = state.combat;
+      const hpPct = Math.max(0, Math.min(100, (c.hp / c.maxHp) * 100));
+      const useAxe = c.weaponMode === 'axe' && c.axeCd === 0;
+      const strikeTier = useAxe ? TIERS[state.gear.axe] : TIERS[state.gear.sword];
+
+      el.innerHTML = `
+        <div class="combat-arena">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong style="color:#fca5a5;">⚔️ TURN ${c.turn} COMBAT</strong>
+            <span class="tag ${c.grounded ? 'good' : c.flying ? 'warn' : ''}">${c.grounded ? 'Grounded!' : c.flying ? 'Flying (Stun to Ground)' : 'On Ground'}</span>
+          </div>
+
+          <div class="enemy-stage">
+            <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:200px;">
+              <div class="enemy-avatar">${c.icon}</div>
+              <div style="flex:1;">
+                <div style="font-weight:800;font-size:1.05rem;">${c.name}</div>
+                <div style="font-size:0.82rem;color:var(--text-muted);">HP: ${c.hp} / ${c.maxHp}</div>
+                <div class="meter-track"><div class="meter-fill" style="width:${hpPct}%;background:#ef4444;"></div></div>
+              </div>
+            </div>
+            <div class="intent-box ${c.stunned ? 'stunned' : ''}">
+              <span>⚠️</span>
+              <span>${c.stunned ? 'STUNNED (Skips Turn)' : c.intent.label}</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="weapon-toggle">
+              <button class="weapon-pill ${c.weaponMode === 'sword' ? 'active' : ''}" id="modeSword">⚔️ Sword (${TIERS[state.gear.sword]})</button>
+              <button class="weapon-pill ${c.weaponMode === 'axe' ? 'active' : ''}" id="modeAxe" ${c.axeCd > 0 ? 'disabled' : ''}>🪓 Axe (${TIERS[state.gear.axe]}) ${c.axeCd > 0 ? `[CD ${c.axeCd}]` : '[Ready]'}</button>
+            </div>
+            <div class="combat-buttons">
+              <button class="combat-btn btn-danger" id="btnStrike">
+                <div class="combat-btn-top"><span>${useAxe ? '🪓 Axe Cleave' : '⚔️ Sword Strike'}</span><span>${strikeTier}</span></div>
+                <div class="combat-btn-sub">${useAxe ? 'Heavy armor-breaking hit (1-turn CD)' : 'Reliable strike every turn'}</div>
+              </button>
+
+              <button class="combat-btn btn-diamond" id="btnShield" ${c.shieldCd > 0 ? 'disabled' : ''}>
+                <div class="combat-btn-top"><span>🛡️ Raise Shield</span><span>${c.shieldCd > 0 ? `CD ${c.shieldCd}` : 'Ready'}</span></div>
+                <div class="combat-btn-sub">-75% dmg &amp; reflects arrows / blasts</div>
+              </button>
+
+              <button class="combat-btn btn-gold" id="btnStun" ${c.stunCd > 0 ? 'disabled' : ''}>
+                <div class="combat-btn-top"><span>🔥 Torch / Stun Pulse</span><span>${c.stunCd > 0 ? `CD ${c.stunCd}` : 'Ready'}</span></div>
+                <div class="combat-btn-sub">Interrupts charges &amp; grounds Phantoms</div>
+              </button>
+
+              <button class="combat-btn btn-ender" id="btnPack" ${c.packCharges <= 0 ? 'disabled' : ''}>
+                <div class="combat-btn-top"><span>🎒 Pack Item</span><span>${c.packCharges} left</span></div>
+                <div class="combat-btn-sub">Food/Potion, TNT burst, or Ender Pearl</div>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      el.querySelector('#modeSword').addEventListener('click', () => { c.weaponMode = 'sword'; renderCombatStage(el); });
+      el.querySelector('#modeAxe').addEventListener('click', () => { if (c.axeCd === 0) { c.weaponMode = 'axe'; renderCombatStage(el); } });
+      el.querySelector('#btnStrike').addEventListener('click', () => combatAction('strike'));
+      el.querySelector('#btnShield').addEventListener('click', () => combatAction('shield'));
+      el.querySelector('#btnStun').addEventListener('click', () => combatAction('stun'));
+      el.querySelector('#btnPack').addEventListener('click', () => {
+        showModal(
+          '🎒 Use Pack Item',
+          `<p>Choose a packed consumable (${c.packCharges} charge(s) left this trip):</p>`,
+          [
+            { label: `🍖 Food (+7 HP) [${state.inv.food || 0}]`, cls: 'btn-primary', onClick: () => combatAction('pack', 'food') },
+            { label: `🧪 Potion (+14 HP) [${state.inv.potion || 0}]`, cls: 'btn-primary', onClick: () => combatAction('pack', 'potion') },
+            { label: `🧨 TNT (16+ Dmg) [${state.inv.tnt || 0}]`, cls: 'btn-danger', onClick: () => combatAction('pack', 'tnt') },
+            { label: `🟣 Ender Pearl (Escape 75%) [${state.inv.pearl || 0}]`, cls: 'btn-ender', onClick: () => combatAction('pack', 'pearl') },
+            { label: 'Cancel' }
+          ]
+        );
+      });
+    }
+
+    function renderSidePanel() {
+      document.querySelectorAll('[data-sidetab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.sidetab === state.sideTab);
+      });
+      const el = document.getElementById('sideContent');
+
+      if (state.sideTab === 'inv') {
+        const items = Object.entries(RESOURCE_META).map(([k, meta]) => `
+          <div class="inv-item">
+            <span class="inv-name">${meta.icon} ${meta.name}</span>
+            <span class="inv-qty">${state.inv[k] || 0}</span>
+          </div>
+        `).join('');
+        el.innerHTML = `<div class="inv-grid">${items}</div>`;
+      } else if (state.sideTab === 'gear') {
+        el.innerHTML = `
+          <div class="gear-grid">
+            <div class="gear-chip"><strong>⛏️ Pickaxe</strong><span>${TIERS[state.gear.pickaxe]}</span></div>
+            <div class="gear-chip"><strong>🪓 Axe</strong><span>${TIERS[state.gear.axe]}</span></div>
+            <div class="gear-chip"><strong>⚔️ Sword</strong><span>${TIERS[state.gear.sword]}</span></div>
+            <div class="gear-chip"><strong>🦺 Armor</strong><span>${ARMOR_TIERS[state.gear.armor]} (${getArmorDefense()} Def)</span></div>
+            <div class="gear-chip"><strong>🛡️ Shield</strong><span>${SHIELD_TIERS[state.gear.shield]}</span></div>
+            <div class="gear-chip"><strong>🛏️ Bed</strong><span>${BED_NAMES[state.base.bed]}</span></div>
+          </div>
+          <h4 style="margin:12px 0 6px;font-size:0.86rem;color:#d8b4fe;">✨ Active Enchantments</h4>
+          <div class="gear-grid">
+            <div class="gear-chip"><strong>Sharpness</strong><span>Lv ${state.enchants.sharpness}</span></div>
+            <div class="gear-chip"><strong>Fortune</strong><span>Lv ${state.enchants.fortune}</span></div>
+            <div class="gear-chip"><strong>Protection</strong><span>Lv ${state.enchants.protection}</span></div>
+            <div class="gear-chip"><strong>Looting</strong><span>Lv ${state.enchants.looting}</span></div>
+            <div class="gear-chip"><strong>XP Level ${state.level || 1}</strong><span>+${((state.level || 1) - 1) * 2} Max HP · +${getXpAttackBonus()} Atk</span></div>
+          </div>
+        `;
+      } else if (state.sideTab === 'goals') {
+        const milestones = [
+          { done: state.gear.pickaxe >= 2 && state.gear.sword >= 2, text: 'Forge Iron Pickaxe & Sword' },
+          { done: Object.values(state.farms.redstone).some((v, i) => v >= REDSTONE_FARMS[i].slots), text: 'Complete 1 Redstone Automation Farm' },
+          { done: state.portals.nether, text: 'Light The Nether Portal' },
+          { done: state.portals.end || (state.inv.eye || 0) >= 3, text: 'Craft 3 Eyes of Ender & Open The End' },
+          { done: state.dragonDefeated, text: 'Defeat the Ender Dragon (Endless Mode)' }
+        ];
+        el.innerHTML = `
+          <div class="list-stack">
+            ${milestones.map(m => `
+              <div class="row-card" style="padding:8px 10px;">
+                <span style="font-size:0.86rem;font-weight:600;color:${m.done ? '#6ee7b7' : 'var(--text)'};">
+                  ${m.done ? '✅' : '⬜'} ${m.text}
+                </span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        el.innerHTML = `
+          <div class="log-list">
+            ${state.log.map(l => `<div class="log-entry ${l.type}">${l.text}</div>`).join('')}
+          </div>
+        `;
+      }
+    }
+
+    // ---------- Top Bar Listeners ----------
+    document.querySelectorAll('[data-sidetab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.sideTab = btn.dataset.sidetab;
+        renderSidePanel();
+      });
+    });
+
+    document.getElementById('quickEatBtn').addEventListener('click', () => {
+      if ((state.inv.food || 0) <= 0 || state.combat) return;
+      state.inv.food -= 1;
+      state.hp = Math.min(state.maxHp, state.hp + 6);
+      state.hunger = Math.min(10, state.hunger + 4);
+      AudioEngine.play('sleep');
+      showToast('🍖 Ate 1 Food: +6 HP, +4 Hunger', 'loot');
+      saveState();
+      render();
+    });
+
+    document.getElementById('muteBtn').addEventListener('click', () => {
+      AudioEngine.muted = !AudioEngine.muted;
+      state.muted = AudioEngine.muted;
+      saveState();
+      renderHud();
+    });
+
+    document.getElementById('helpBtn').addEventListener('click', () => {
+      showModal(
+        '⏳ ChronoCraft Guide',
+        `<p><strong>3 Slots/Day:</strong> Morning, Afternoon, and Night. Most actions spend 1 slot; Crafting &amp; Enchanting are free.</p>
+         <p><strong>Sleep &amp; Phantoms:</strong> Sleep at Night to restore HP and reset Insomnia. At 3+ sleepless days, Phantoms ambush night actions!</p>
+         <p><strong>Redstone Automation:</strong> Multi-slot builds that produce free resources every Morning.</p>
+         <p><strong>Victory:</strong> Light the Nether Portal, gather Blaze Rods &amp; Ender Pearls, craft 3 Eyes of Ender, and slay the Ender Dragon.</p>`,
+        [{ label: 'Got It', cls: 'btn-primary' }]
+      );
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      showModal(
+        '🔄 Start a New Run?',
+        '<p>This will erase your current saved progress and start fresh on Day 1.</p>',
+        [
+          { label: 'Cancel' },
+          {
+            label: 'Reset Save',
+            cls: 'btn-danger',
+            onClick: () => {
+              state = createInitialState();
+              saveState();
+              render();
+              showToast('New run started!', 'info');
+            }
+          }
+        ]
+      );
+    });
+
+    AudioEngine.muted = !!state.muted;
+    window.onload = () => {
+      render();
+    };
+  })();
+  </script>
+</body>
+</html>
