@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Potion Merge Cauldron</title>
+  <meta name="description" content="Drag and merge botanical ingredients on an alchemist grid to brew rare elixirs, fulfill guild orders, and expand your magical workshop.">
+  <meta name="emoji" content="🧪">
+  <meta name="category" content="Merge">
+  <style>
+    :root {
+      --bg-deep: #120f1d;
+      --bg-panel: #1c172b;
+      --bg-card: #251f38;
+      --bg-tile: #2c2542;
+      --bg-tile-hover: #362e50;
+      --bg-locked: #171324;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(245, 185, 66, 0.45);
+      --gold: #f5b942;
+      --gold-bright: #ffd670;
+      --emerald: #34d399;
+      --cyan: #38bdf8;
+      --violet: #a78bfa;
+      --rose: #fb7185;
+      --text-main: #f3effa;
+      --text-muted: #a69ec0;
+      --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.38);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      background: radial-gradient(circle at 50% 0%, #241b3d 0%, var(--bg-deep) 70%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      min-height: 100%;
+      padding: 10px 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 8px 12px;
+      box-shadow: var(--shadow-card);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b2d63, #231a3d);
+      border: 1px solid var(--border-gold);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .brand-info h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      line-height: 1.15;
+    }
+
+    .xp-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .level-pill {
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(167, 139, 250, 0.2);
+      color: var(--violet);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      padding: 1px 6px;
+      border-radius: 99px;
+    }
+
+    .xp-track {
+      width: 68px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--violet), var(--cyan));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .stats-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .coin-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(245, 185, 66, 0.14);
+      border: 1px solid rgba(245, 185, 66, 0.38);
+      color: var(--gold-bright);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 5px 10px;
+      border-radius: 99px;
+    }
+
+    .icon-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: var(--radius-md);
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-tile-hover);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.accent {
+      border-color: var(--border-gold);
+      color: var(--gold-bright);
+    }
+
+    .icon-btn.muted {
+      color: var(--text-muted);
+      opacity: 0.78;
+    }
+
+    /* Order Board */
+    .orders-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    .orders-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .order-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      min-width: 0;
+    }
+
+    .order-card.ready {
+      border-color: rgba(52, 211, 153, 0.65);
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.18);
+    }
+
+    .order-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .order-customer {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .order-reward {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      background: rgba(245, 185, 66, 0.12);
+      padding: 2px 5px;
+      border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .order-reqs {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .req-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 6px;
+      padding: 3px 5px;
+      font-size: 11px;
+    }
+
+    .req-row.met {
+      background: rgba(52, 211, 153, 0.12);
+      color: #a7f3d0;
+    }
+
+    .req-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .req-name {
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+    }
+
+    .req-count {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .req-row.met .req-count {
+      color: var(--emerald);
+    }
+
+    .deliver-btn {
+      width: 100%;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: not-allowed;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .deliver-btn.ready {
+      cursor: pointer;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+      animation: pulseGlow 1.8s infinite ease-in-out;
+    }
+
+    .deliver-btn.ready:hover {
+      filter: brightness(1.08);
+    }
+
+    .deliver-btn.ready:active {
+      transform: scale(0.96);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 8px rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 16px rgba(52, 211, 153, 0.7); }
+    }
+
+    /* 5x5 Alchemist Board */
+    .board-wrapper {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 10px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    .cell {
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-md);
+      background: var(--bg-tile);
+      border: 1.5px solid rgba(255, 255, 255, 0.07);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+      touch-action: none;
+    }
+
+    .cell.locked {
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--bg-locked),
+        var(--bg-locked) 6px,
+        #1c172d 6px,
+        #1c172d 12px
+      );
+      border: 1.5px dashed rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+    }
+
+    .cell.locked:hover {
+      border-color: var(--border-gold);
+    }
+
+    .lock-overlay {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .lock-cost {
+      color: var(--gold);
+      font-size: 9px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 1px 5px;
+      border-radius: 99px;
+    }
+
+    .cell.selected {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 2px rgba(255, 214, 112, 0.35);
+    }
+
+    .cell.drop-merge {
+      border-color: var(--emerald);
+      background: rgba(52, 211, 153, 0.16);
+      transform: scale(1.04);
+    }
+
+    .cell.drop-swap {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .cell.drop-move {
+      border-color: rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .tile-card {
+      width: 100%;
+      height: 100%;
+      border-radius: calc(var(--radius-md) - 1px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      cursor: grab;
+      position: relative;
+      touch-action: none;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    .tile-card:active {
+      cursor: grabbing;
+    }
+
+    .tile-card.dragging-source {
+      opacity: 0.25;
+      transform: scale(0.92);
+    }
+
+    .tile-card.pop-in {
+      animation: popIn 0.26s cubic-bezier(0.22, 1.3, 0.36, 1);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.45); opacity: 0.3; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .tile-svg {
+      width: 62%;
+      height: 62%;
+      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.4));
+      pointer-events: none;
+    }
+
+    .tier-badge {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 5px;
+      background: rgba(15, 12, 24, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      line-height: 1.15;
+      pointer-events: none;
+    }
+
+    .tile-name {
+      font-size: 9px;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.05;
+      color: var(--text-main);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+      pointer-events: none;
+    }
+
+    .max-star {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      font-size: 9px;
+      color: var(--gold-bright);
+      pointer-events: none;
+    }
+
+    /* Floating Drag Ghost */
+    .drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 999;
+      border-radius: var(--radius-md);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55);
+      transform: translate(-50%, -50%) scale(1.1);
+      display: none;
+    }
+
+    /* Generator Dock */
+    .generators-dock {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .gen-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gen-card:hover {
+      background: var(--bg-card);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .gen-card:active {
+      transform: scale(0.97);
+    }
+
+    .gen-card.empty {
+      opacity: 0.72;
+    }
+
+    .gen-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .gen-icon-box.herbal {
+      background: radial-gradient(circle, rgba(52, 211, 153, 0.25), rgba(16, 185, 129, 0.08));
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+
+    .gen-icon-box.crystal {
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.25), rgba(139, 92, 246, 0.08));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .gen-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .gen-title {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .gen-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin: 2px 0 5px;
+    }
+
+    .pips-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pip {
+      height: 7px;
+      flex: 1;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .pip.filled.herbal {
+      background: linear-gradient(90deg, #10b981, #34d399);
+      box-shadow: 0 0 6px rgba(52, 211, 153, 0.4);
+    }
+
+    .pip.filled.crystal {
+      background: linear-gradient(90deg, #38bdf8, #a78bfa);
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.4);
+    }
+
+    .gen-recharge-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      background: var(--gold);
+      width: 0%;
+      transition: width 0.12s linear;
+    }
+
+    /* Particle Canvas Overlay */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 950;
+    }
+
+    /* Toast */
+    .toast-box {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      background: rgba(24, 19, 39, 0.95);
+      border: 1px solid var(--border-gold);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 1000;
+      white-space: nowrap;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 6, 14, 0.76);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      background: var(--bg-panel);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 500px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-head h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: var(--text-main);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .shop-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .shop-info h3 {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .shop-info p {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .buy-btn {
+      background: linear-gradient(135deg, var(--gold), #d97706);
+      color: #1a1204;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .buy-btn:disabled {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .chain-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .recipe-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .recipe-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .recipe-card.mystery {
+      opacity: 0.55;
+    }
+
+    .recipe-card.mystery svg {
+      filter: brightness(0) invert(0.3);
+    }
+
+    .recipe-title {
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .recipe-tier {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .hint-footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+
+    @media (max-width: 520px) {
+      .app-shell {
+        padding: 8px 8px 14px;
+        gap: 8px;
+      }
+      .orders-grid {
+        gap: 6px;
+      }
+      .order-card {
+        padding: 6px;
+      }
+      .board-grid {
+        gap: 5px;
+      }
+      .tile-name {
+        font-size: 8px;
+      }
+      .generators-dock {
+        gap: 8px;
+      }
+      .gen-card {
+        padding: 8px 9px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx-canvas"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🧪</div>
+        <div class="brand-info">
+          <h1>Potion Merge Cauldron</h1>
+          <div class="xp-row">
+            <span class="level-pill" id="level-badge">Alchemist Lv.1</span>
+            <div class="xp-track" title="Alchemist XP">
+              <div class="xp-fill" id="xp-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-actions">
+        <div class="coin-badge" title="Gold Coins">
+          <span>🪙</span>
+          <span id="coin-count">50</span>
+        </div>
+        <button class="icon-btn accent" id="btn-shop" type="button">🛒 Shop</button>
+        <button class="icon-btn" id="btn-recipes" type="button">📖 Book</button>
+        <button class="icon-btn" id="btn-mute" type="button" title="Toggle Sound">🔊</button>
+      </div>
+    </header>
+
+    <!-- Customer Orders Strip -->
+    <section class="orders-section" aria-label="Guild Orders">
+      <div class="section-label">
+        <span>Guild Orders</span>
+        <span id="discovery-counter">Discovered: 0 / 11</span>
+      </div>
+      <div class="orders-grid" id="orders-grid"></div>
+    </section>
+
+    <!-- 5x5 Alchemist Grid -->
+    <main class="board-wrapper">
+      <div class="board-grid" id="board-grid" role="grid" aria-label="5 by 5 Alchemist Grid"></div>
+    </main>
+
+    <!-- Generator Dock -->
+    <section class="generators-dock" aria-label="Ingredient Generators">
+      <div class="gen-card" id="gen-herbal" role="button" tabindex="0">
+        <div class="gen-icon-box herbal" id="gen-herbal-icon"></div>
+        <div class="gen-meta">
+          <div class="gen-title">
+            <span>Herb Mortar</span>
+            <span id="gen-herbal-count" style="font-size:11px;color:#34d399;">5/5</span>
+          </div>
+          <div class="gen-sub">Tap to spawn Moonleaf</div>
+          <div class="pips-row" id="gen-herbal-pips"></div>
+        </div>
+        <div class="gen-recharge-bar" id="gen-herbal-bar"></div>
+      </div>
+
+      <div class="gen-card" id="gen-crystal" role="button" tabindex="0">
+        <div class="gen-icon-box crystal" id="gen-crystal-icon"></div>
+        <div class="gen-meta">
+          <div class="gen-title">
+            <span>Crystal Geode</span>
+            <span id="gen-crystal-count" style="font-size:11px;color:#38bdf8;">5/5</span>
+          </div>
+          <div class="gen-sub">Tap to spawn Quartz</div>
+          <div class="pips-row" id="gen-crystal-pips"></div>
+        </div>
+        <div class="gen-recharge-bar" id="gen-crystal-bar"></div>
+      </div>
+    </section>
+
+    <div class="hint-footer">
+      Drag &amp; drop or tap two tiles to merge matching items or swap positions.
+    </div>
+  </div>
+
+  <!-- Floating Drag Ghost -->
+  <div class="drag-ghost" id="drag-ghost"></div>
+
+  <!-- Toast -->
+  <div class="toast-box" id="toast-box"></div>
+
+  <!-- Workshop Shop Modal -->
+  <div class="modal-backdrop" id="modal-shop" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 id="shop-title">🛒 Workshop Upgrades</h2>
+        <button class="close-btn" id="close-shop" type="button" aria-label="Close Shop">✕</button>
+      </div>
+      <div class="modal-body" id="shop-body"></div>
+    </div>
+  </div>
+
+  <!-- Recipe Book Modal -->
+  <div class="modal-backdrop" id="modal-recipes" role="dialog" aria-modal="true" aria-labelledby="recipes-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 id="recipes-title">📖 Alchemist Recipe Book</h2>
+        <button class="close-btn" id="close-recipes" type="button" aria-label="Close Recipe Book">✕</button>
+      </div>
+      <div class="modal-body" id="recipes-body"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'potion_merge_cauldron_v1';
+      const GRID_SIZE = 25; // 5x5
+
+      // Starter 3x3 center indices (rows 1..3, cols 1..3)
+      const STARTER_UNLOCKED = [
+        6, 7, 8,
+        11, 12, 13,
+        16, 17, 18
+      ];
+
+      // Spiral unlock order for outer 16 tiles
+      const UNLOCK_ORDER = [
+        2, 10, 14, 22,
+        1, 3, 5, 9, 15, 19, 21, 23,
+        0, 4, 20, 24
+      ];
+
+      const CHAINS = {
+        herbal: [
+          { id: 'h1', chain: 'herbal', tier: 1, name: 'Moonleaf', bg: 'linear-gradient(145deg, #1b3b2b, #12261c)', border: '#34d399', color: '#6ee7b7' },
+          { id: 'h2', chain: 'herbal', tier: 2, name: 'Crushed Herb', bg: 'linear-gradient(145deg, #244723, #172e16)', border: '#84cc16', color: '#bef264' },
+          { id: 'h3', chain: 'herbal', tier: 3, name: 'Glow Extract', bg: 'linear-gradient(145deg, #134e4a, #0c3330)', border: '#2dd4bf', color: '#5eead4' },
+          { id: 'h4', chain: 'herbal', tier: 4, name: 'Vitality Tonic', bg: 'linear-gradient(145deg, #5c1d2e, #3b101c)', border: '#fb7185', color: '#fda4af' },
+          { id: 'h5', chain: 'herbal', tier: 5, name: 'Phoenix Elixir', bg: 'linear-gradient(145deg, #6b2c12, #451a08)', border: '#fb923c', color: '#fdba74' },
+          { id: 'h6', chain: 'herbal', tier: 6, name: "Philosopher's Stone", bg: 'linear-gradient(145deg, #63460e, #3d2a06)', border: '#fbbf24', color: '#fde68a' }
+        ],
+        crystal: [
+          { id: 'c1', chain: 'crystal', tier: 1, name: 'Quartz Shard', bg: 'linear-gradient(145deg, #1e3a5f, #13253d)', border: '#38bdf8', color: '#7dd3fc' },
+          { id: 'c2', chain: 'crystal', tier: 2, name: 'Mana Dust', bg: 'linear-gradient(145deg, #1e40af, #172554)', border: '#60a5fa', color: '#93c5fd' },
+          { id: 'c3', chain: 'crystal', tier: 3, name: 'Arcane Vial', bg: 'linear-gradient(145deg, #4c1d95, #2e1065)', border: '#a78bfa', color: '#c4b5fd' },
+          { id: 'c4', chain: 'crystal', tier: 4, name: 'Starlight Serum', bg: 'linear-gradient(145deg, #701a75, #4a044e)', border: '#e879f9', color: '#f5d0fe' },
+          { id: 'c5', chain: 'crystal', tier: 5, name: 'Void Catalyst', bg: 'linear-gradient(145deg, #311042, #180624)', border: '#c084fc', color: '#e9d5ff' }
+        ]
+      };
+
+      const ALL_ITEMS = [...CHAINS.herbal, ...CHAINS.crystal];
+      const ITEM_MAP = {};
+      ALL_ITEMS.forEach(item => { ITEM_MAP[item.id] = item; });
+
+      const CUSTOMERS = [
+        'Archmage Lyra',
+        'Apothecary Pip',
+        'Guild Warden',
+        'Starweaver Sol',
+        'Herbalist Moss',
+        'Enchanter Vex'
+      ];
+
+      // Custom SVG Icons
+      function getItemSVG(id) {
+        switch (id) {
+          case 'h1': // Moonleaf
+            return `<svg viewBox="0 0 64 64" class="tile-svg"><path d="M14 48 C14 24, 30 12, 52 12 C50 34, 38 50, 14 48 Z" fill="#34d399" stroke="#a7f3d0" stroke-width="2.5"/><path d="M14 48 Q32 32 48 16" stroke="#065f46" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="24" cy="24" r="3" fill="#fde68a"/></svg>`;
+          case 'h2': // Crushed Herb
+            return `<svg viewBox="0 0 64 64" class="tile-svg"><path d="M14 34 H50 C50 48 40 54 32 54 C24 54 14 48 14 34 Z" fill="#6b7280" stroke="#d1d5db" stroke-width="2.5"/><ellipse cx="32" cy="34" rx="18" ry="5" fill="#4b5563"/><path d="M22 33 C25 22, 39 22, 42 33 Z" fill="#84cc16"/><path d="M36 14 L46 28" stroke="#d97706" stroke-width="5" stroke-linecap="round"/></svg>`;
+          case 'h3': // Glow Extract
+            return `<svg viewBox="0 0 64 64" class="tile-svg"><rect x="26" y="10" width="12" height="7" rx="2" fill="#d97706"/><path d="M27 17 H37 L48 42 C50 48 45 54 32 54 C19 54 14 48 16 42 Z" fill="#0f766e" stroke="#5eead4" stroke-width="2.5"/><path d="M19 42 H45 C47 47 43 51 32 51 C21 51 17 47 19 42 Z" fill="#2dd4bf"/><circle cx="28" cy="45" r="2.5" fill="#ccfbf1"/><circle cx="37" cy="41" r="2" fill="#ccfbf1"/></svg>`;
+          case 'h4': // Vitality Tonic
+            return `<svg viewBox="0 0 64 64" class="tile-svg"><rect x="27" y="10" width="10" height="7" rx="2" fill="#f59e0b"/><circle cx="32" cy="38" r="17" fill="#881337" stroke="#fda4af" stroke-width="2.5"/><path d="M17 38 A15 15 0 0 0 47 38 Z" fill="#fb7185"/><path d="M32 29 V45 M24 37 H40" stroke="#fff1f2" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+          case 'h5': // Phoenix Elixir
+            return `<svg viewBox="0 0 64 64" class="tile-svg"><rect x="26" y="9" width="12" height="7" rx="2" fill="#fbbf24"/><path d="M27 16 H37 L45 34 C49 44 43 54 32 54 C21 54 15 44 19 34 Z" fill="#9a3412" stroke="#fdba74" stroke-width="2.5"/><path d="M32 25 C38 33, 41 42, 32 49 C23 42, 26 33, 32 25 Z" fill="#fb923c"/><path d="M32 32 C35 37, 36 42, 32 46 C28 42, 29 37, 32 32 Z" fill="#fde047"/></svg>`;
+          case 'h6': // Philosopher's Stone
+            return `<svg viewBox="0 0 64 64" class="tile-svg"><polygon points="32,8 52,24 44,52 20,52 12,24" fill="#dc2626" stroke="#fde68a" stroke-width="3"/><polygon points="32,14 44,26 39,46 25,46 20,26" fill="#f59e0b" opacity="0.65"/><circle cx="32" cy="32" r="6" fill="#fef08a"/></svg>`;
+          case 'c1': // Quartz Shard
+            return `<svg viewBox="0 0 64 64" class="tile-svg"><polygon points="32,10 46,28 40,52 24,52 18,28" fill="#0284c7" stroke="#bae6fd" stroke-width="2.5"/><polygon points="32,10 46,28 32,34" fill="#7dd3fc" opacity="0.7"/><polygon points="32,34 40,52 24,52" fill="#0369a1"/></svg>`;
+          case 'c2': // Mana Dust
+            return `<svg viewBox="0 0 64 64" class="tile-svg"><path d="M14 48 C20 34, 44 34, 50 48 Z" fill="#3b82f6" stroke="#93c5fd" stroke-width="2"/><circle cx="24" cy="28" r="3" fill="#bfdbfe"/><circle cx="34" cy="20" r="4" fill="#60a5fa"/><circle cx="42" cy="30" r="2.5" fill="#dbeafe"/><circle cx="31" cy="33" r="2" fill="#ffffff"/></svg>`;
+          case 'c3': // Arcane Vial
+            return `<svg viewBox="0 0 64 64" class="tile-svg"><rect x="27" y="10" width="10" height="7" rx="2" fill="#c084fc"/><rect x="22" y="17" width="20" height="36" rx="10" fill="#4c1d95" stroke="#c4b5fd" stroke-width="2.5"/><rect x="24" y="32" width="16" height="19" rx="8" fill="#8b5cf6"/><path d="M32 23 L34 28 L39 30 L34 32 L32 37 L30 32 L25 30 L30 28 Z" fill="#fde68a"/></svg>`;
+          case 'c4': // Starlight Serum
+            return `<svg viewBox="0 0 64 64" class="tile-svg"><rect x="27" y="9" width="10" height="7" rx="2" fill="#f0abfc"/><polygon points="32,16 50,34 32,54 14,34" fill="#701a75" stroke="#f5d0fe" stroke-width="2.5"/><polygon points="32,23 42,34 32,46 22,34" fill="#e879f9"/><circle cx="32" cy="34" r="4" fill="#ffffff"/></svg>`;
+          case 'c5': // Void Catalyst
+            return `<svg viewBox="0 0 64 64" class="tile-svg"><circle cx="32" cy="34" r="18" fill="#1e0b36" stroke="#c084fc" stroke-width="2.5"/><ellipse cx="32" cy="34" rx="24" ry="8" transform="rotate(-22 32 34)" fill="none" stroke="#e9d5ff" stroke-width="2.5"/><circle cx="32" cy="34" r="8" fill="#9333ea"/><circle cx="32" cy="34" r="3.5" fill="#ffffff"/></svg>`;
+          default:
+            return '';
+        }
+      }
+
+      // Web Audio Synthesizer (zero external files)
+      const AudioFX = {
+        ctx: null,
+        init() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+        playTone(freq, type, duration, gainVal = 0.12, slideTo = null) {
+          if (state.muted) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+          }
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        },
+        pop() {
+          this.playTone(340, 'sine', 0.09, 0.12, 520);
+        },
+        swap() {
+          this.playTone(260, 'triangle', 0.08, 0.09, 320);
+        },
+        merge(tier) {
+          const base = 360 + tier * 65;
+          this.playTone(base, 'sine', 0.18, 0.14, base * 1.25);
+          setTimeout(() => this.playTone(base * 1.5, 'triangle', 0.22, 0.1), 55);
+        },
+        coin() {
+          this.playTone(987, 'sine', 0.1, 0.12);
+          setTimeout(() => this.playTone(1318, 'sine', 0.22, 0.12), 70);
+        },
+        unlock() {
+          this.playTone(440, 'triangle', 0.14, 0.12);
+          setTimeout(() => this.playTone(554, 'triangle', 0.14, 0.12), 80);
+          setTimeout(() => this.playTone(659, 'triangle', 0.24, 0.14), 160);
+        }
+      };
+
+      // Capped Particle System for smooth Chromebook performance
+      const fxCanvas = document.getElementById('fx-canvas');
+      const fxCtx = fxCanvas.getContext('2d');
+      let particles = [];
+      const MAX_PARTICLES = 42;
+      let animFrameId = null;
+
+      function resizeFxCanvas() {
+        fxCanvas.width = window.innerWidth;
+        fxCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeFxCanvas);
+      resizeFxCanvas();
+
+      function spawnBurst(x, y, color, count = 14) {
+        const allowed = Math.min(count, MAX_PARTICLES - particles.length);
+        for (let i = 0; i < allowed; i++) {
+          const angle = (Math.PI * 2 * i) / Math.max(1, allowed) + (Math.random() - 0.5) * 0.5;
+          const speed = 1.6 + Math.random() * 2.8;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.8,
+            r: 2.5 + Math.random() * 3,
+            color,
+            life: 1,
+            decay: 0.032 + Math.random() * 0.02
+          });
+        }
+        if (!animFrameId && particles.length > 0) {
+          animFrameId = requestAnimationFrame(tickParticles);
+        }
+      }
+
+      function tickParticles() {
+        fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.08;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          fxCtx.globalAlpha = p.life;
+          fxCtx.fillStyle = p.color;
+          fxCtx.beginPath();
+          fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          fxCtx.fill();
+        }
+        fxCtx.globalAlpha = 1;
+        if (particles.length > 0) {
+          animFrameId = requestAnimationFrame(tickParticles);
+        } else {
+          animFrameId = null;
+        }
+      }
+
+      // Game State
+      function createDefaultState() {
+        const unlocked = Array(GRID_SIZE).fill(false);
+        STARTER_UNLOCKED.forEach(idx => { unlocked[idx] = true; });
+        const board = Array(GRID_SIZE).fill(null);
+        // Seed starter items so board feels alive immediately
+        board[11] = 'h1';
+        board[13] = 'h1';
+        board[7] = 'c1';
+
+        return {
+          coins: 50,
+          xp: 0,
+          level: 1,
+          muted: false,
+          unlocked,
+          board,
+          discovered: ['h1', 'c1'],
+          upgrades: {
+            speedLevel: 0,    // 0..5
+            dropTierLevel: 0  // 0..5
+          },
+          generators: {
+            herbal: { energy: 5, maxEnergy: 5, progress: 0 },
+            crystal: { energy: 5, maxEnergy: 5, progress: 0 }
+          },
+          orders: []
+        };
+      }
+
+      let state = loadState();
+      if (!state.orders || state.orders.length < 3) {
+        state.orders = [generateOrder(1), generateOrder(2), generateOrder(3)];
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          return {
+            ...def,
+            ...parsed,
+            upgrades: { ...def.upgrades, ...(parsed.upgrades || {}) },
+            generators: {
+              herbal: { ...def.generators.herbal, ...(parsed.generators?.herbal || {}) },
+              crystal: { ...def.generators.crystal, ...(parsed.generators?.crystal || {}) }
+            }
+          };
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota / sandbox restrictions
+        }
+      }
+
+      function xpForNextLevel(lvl) {
+        return lvl * 60;
+      }
+
+      function addXP(amount) {
+        state.xp += amount;
+        while (state.xp >= xpForNextLevel(state.level)) {
+          state.xp -= xpForNextLevel(state.level);
+          state.level += 1;
+          showToast(`✨ Level Up! Alchemist Lv.${state.level}`);
+          AudioFX.unlock();
+        }
+      }
+
+      function getNextLockedIndex() {
+        for (const idx of UNLOCK_ORDER) {
+          if (!state.unlocked[idx]) return idx;
+        }
+        return -1;
+      }
+
+      function getUnlockedCount() {
+        return state.unlocked.filter(Boolean).length;
+      }
+
+      function getTileUnlockCost() {
+        const extraUnlocked = Math.max(0, getUnlockedCount() - 9);
+        return 25 + extraUnlocked * 15;
+      }
+
+      function getRechargeMs() {
+        // 3600ms down to 1600ms
+        return Math.max(1500, 3600 - state.upgrades.speedLevel * 400);
+      }
+
+      function getLv2Chance() {
+        return state.upgrades.dropTierLevel * 0.1; // 0%..50%
+      }
+
+      function generateOrder(slotSeed = 0) {
+        const maxTierHerbal = Math.min(6, Math.max(2, state.level + 1));
+        const maxTierCrystal = Math.min(5, Math.max(2, state.level + 1));
+
+        const pickItem = () => {
+          const useHerbal = Math.random() < 0.55;
+          if (useHerbal) {
+            const maxT = Math.min(maxTierHerbal, 4 + Math.floor(state.level / 2));
+            const t = 1 + Math.floor(Math.random() * maxT);
+            return CHAINS.herbal[Math.min(t, CHAINS.herbal.length) - 1].id;
+          } else {
+            const maxT = Math.min(maxTierCrystal, 4 + Math.floor(state.level / 2));
+            const t = 1 + Math.floor(Math.random() * maxT);
+            return CHAINS.crystal[Math.min(t, CHAINS.crystal.length) - 1].id;
+          }
+        };
+
+        const reqs = [];
+        const firstId = slotSeed === 1 && state.level === 1 ? 'h2' : pickItem();
+        const firstQty = ITEM_MAP[firstId].tier <= 2 ? (Math.random() < 0.5 ? 2 : 1) : 1;
+        reqs.push({ itemId: firstId, qty: firstQty });
+
+        if (Math.random() < 0.65 || state.level >= 2) {
+          let secondId = pickItem();
+          if (secondId === firstId) {
+            secondId = firstId.startsWith('h') ? 'c1' : 'h1';
+          }
+          const secondQty = ITEM_MAP[secondId].tier === 1 ? (Math.random() < 0.4 ? 2 : 1) : 1;
+          reqs.push({ itemId: secondId, qty: secondQty });
+        }
+
+        let coinReward = 0;
+        let xpReward = 0;
+        reqs.forEach(r => {
+          const t = ITEM_MAP[r.itemId].tier;
+          coinReward += Math.round((8 * Math.pow(1.85, t - 1)) * r.qty);
+          xpReward += Math.round((7 * t) * r.qty);
+        });
+
+        return {
+          id: 'ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          customer: CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)],
+          reqs,
+          coins: coinReward,
+          xp: xpReward
+        };
+      }
+
+      // Count items currently on board
+      function getBoardCounts() {
+        const counts = {};
+        state.board.forEach(id => {
+          if (id) counts[id] = (counts[id] || 0) + 1;
+        });
+        return counts;
+      }
+
+      function isOrderReady(order, counts) {
+        return order.reqs.every(r => (counts[r.itemId] || 0) >= r.qty);
+      }
+
+      // Toast helper
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast-box');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      // Mark discovered
+      function markDiscovered(itemId) {
+        if (!state.discovered.includes(itemId)) {
+          state.discovered.push(itemId);
+          const item = ITEM_MAP[itemId];
+          showToast(`✨ Discovered: ${item.name} (Lv.${item.tier})!`);
+        }
+      }
+
+      // Actions
+      let selectedIndex = null;
+      let lastPopIndex = -1;
+
+      function spawnFromGenerator(chainKey, eventEl) {
+        const gen = state.generators[chainKey];
+        if (gen.energy <= 0) {
+          showToast('Recharging energy...');
+          return;
+        }
+        const emptyIndices = [];
+        for (let i = 0; i < GRID_SIZE; i++) {
+          if (state.unlocked[i] && !state.board[i]) emptyIndices.push(i);
+        }
+        if (emptyIndices.length === 0) {
+          showToast('Board is full! Merge or deliver orders.');
+          return;
+        }
+
+        const targetIdx = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+        const spawnLv2 = Math.random() < getLv2Chance();
+        const itemId = chainKey === 'herbal' ? (spawnLv2 ? 'h2' : 'h1') : (spawnLv2 ? 'c2' : 'c1');
+
+        gen.energy -= 1;
+        state.board[targetIdx] = itemId;
+        lastPopIndex = targetIdx;
+        markDiscovered(itemId);
+        AudioFX.pop();
+
+        const rect = eventEl.getBoundingClientRect();
+        spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, chainKey === 'herbal' ? '#34d399' : '#38bdf8', 8);
+
+        saveState();
+        renderAll();
+      }
+
+      function handleTileInteraction(fromIdx, toIdx) {
+        if (fromIdx === toIdx) return;
+        if (!state.unlocked[toIdx]) {
+          showToast('Tile is locked! Unlock it in the Shop or tap it.');
+          return;
+        }
+        const fromItem = state.board[fromIdx];
+        const toItem = state.board[toIdx];
+        if (!fromItem) return;
+
+        // Empty target -> move
+        if (!toItem) {
+          state.board[toIdx] = fromItem;
+          state.board[fromIdx] = null;
+          AudioFX.swap();
+          saveState();
+          renderAll();
+          return;
+        }
+
+        // Identical -> merge if not max tier
+        if (fromItem === toItem) {
+          const itemObj = ITEM_MAP[fromItem];
+          const chainArr = CHAINS[itemObj.chain];
+          if (itemObj.tier < chainArr.length) {
+            const nextItem = chainArr[itemObj.tier]; // 0-indexed next tier
+            state.board[toIdx] = nextItem.id;
+            state.board[fromIdx] = null;
+            lastPopIndex = toIdx;
+            markDiscovered(nextItem.id);
+            AudioFX.merge(nextItem.tier);
+
+            const targetCell = document.querySelector(`.cell[data-index="${toIdx}"]`);
+            if (targetCell) {
+              const r = targetCell.getBoundingClientRect();
+              spawnBurst(r.left + r.width / 2, r.top + r.height / 2, nextItem.color, 16);
+            }
+            saveState();
+            renderAll();
+            return;
+          }
+        }
+
+        // Different or max tier -> swap cleanly
+        state.board[toIdx] = fromItem;
+        state.board[fromIdx] = toItem;
+        AudioFX.swap();
+        saveState();
+        renderAll();
+      }
+
+      function deliverOrder(orderIndex, btnEl) {
+        const order = state.orders[orderIndex];
+        const counts = getBoardCounts();
+        if (!order || !isOrderReady(order, counts)) return;
+
+        // Remove required items from board
+        order.reqs.forEach(req => {
+          let remaining = req.qty;
+          for (let i = 0; i < GRID_SIZE && remaining > 0; i++) {
+            if (state.board[i] === req.itemId) {
+              state.board[i] = null;
+              remaining--;
+            }
+          }
+        });
+
+        state.coins += order.coins;
+        addXP(order.xp);
+        AudioFX.coin();
+
+        if (btnEl) {
+          const r = btnEl.getBoundingClientRect();
+          spawnBurst(r.left + r.width / 2, r.top + r.height / 2, '#ffd670', 16);
+        }
+
+        showToast(`Delivered! +${order.coins}🪙 +${order.xp} XP`);
+        state.orders[orderIndex] = generateOrder();
+        selectedIndex = null;
+        saveState();
+        renderAll();
+      }
+
+      function unlockTileAt(idx) {
+        if (state.unlocked[idx]) return;
+        const cost = getTileUnlockCost();
+        if (state.coins < cost) {
+          showToast(`Need ${cost}🪙 to unlock a tile!`);
+          return;
+        }
+        state.coins -= cost;
+        state.unlocked[idx] = true;
+        AudioFX.unlock();
+
+        const cell = document.querySelector(`.cell[data-index="${idx}"]`);
+        if (cell) {
+          const r = cell.getBoundingClientRect();
+          spawnBurst(r.left + r.width / 2, r.top + r.height / 2, '#fbbf24', 14);
+        }
+        showToast('🔓 Board tile unlocked!');
+        saveState();
+        renderAll();
+      }
+
+      // Drag & Drop State (Pointer Events)
+      let dragState = null;
+      const ghostEl = document.getElementById('drag-ghost');
+
+      function startPointerDrag(e, idx) {
+        if (e.button !== undefined && e.button !== 0) return;
+        const itemId = state.board[idx];
+        if (!itemId) return;
+
+        const cell = e.currentTarget;
+        const rect = cell.getBoundingClientRect();
+        dragState = {
+          fromIdx: idx,
+          startX: e.clientX,
+          startY: e.clientY,
+          dragging: false,
+          width: rect.width,
+          height: rect.height
+        };
+      }
+
+      window.addEventListener('pointermove', (e) => {
+        if (!dragState) return;
+        const dx = e.clientX - dragState.startX;
+        const dy = e.clientY - dragState.startY;
+        if (!dragState.dragging && Math.hypot(dx, dy) > 6) {
+          dragState.dragging = true;
+          selectedIndex = null;
+          const item = ITEM_MAP[state.board[dragState.fromIdx]];
+          ghostEl.style.width = dragState.width + 'px';
+          ghostEl.style.height = dragState.height + 'px';
+          ghostEl.style.background = item.bg;
+          ghostEl.style.border = `2px solid ${item.border}`;
+          ghostEl.innerHTML = `
+            <div class="tile-card" style="cursor:grabbing;">
+              <span class="tier-badge">Lv.${item.tier}</span>
+              ${getItemSVG(item.id)}
+              <span class="tile-name">${item.name}</span>
+            </div>
+          `;
+          ghostEl.style.display = 'block';
+          const srcCard = document.querySelector(`.cell[data-index="${dragState.fromIdx}"] .tile-card`);
+          if (srcCard) srcCard.classList.add('dragging-source');
+        }
+
+        if (dragState.dragging) {
+          ghostEl.style.left = e.clientX + 'px';
+          ghostEl.style.top = e.clientY + 'px';
+          highlightDropTarget(e.clientX, e.clientY, dragState.fromIdx);
+        }
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (!dragState) return;
+        clearDropHighlights();
+
+        if (dragState.dragging) {
+          ghostEl.style.display = 'none';
+          const srcCard = document.querySelector(`.cell[data-index="${dragState.fromIdx}"] .tile-card`);
+          if (srcCard) srcCard.classList.remove('dragging-source');
+
+          const targetCell = getCellAtPoint(e.clientX, e.clientY);
+          if (targetCell) {
+            const toIdx = Number(targetCell.dataset.index);
+            handleTileInteraction(dragState.fromIdx, toIdx);
+          }
+        } else {
+          // Treat as tap/click
+          onCellTap(dragState.fromIdx);
+        }
+        dragState = null;
+      });
+
+      window.addEventListener('pointercancel', () => {
+        if (!dragState) return;
+        clearDropHighlights();
+        ghostEl.style.display = 'none';
+        const srcCard = document.querySelector(`.cell[data-index="${dragState.fromIdx}"] .tile-card`);
+        if (srcCard) srcCard.classList.remove('dragging-source');
+        dragState = null;
+      });
+
+      function getCellAtPoint(x, y) {
+        const el = document.elementFromPoint(x, y);
+        return el ? el.closest('.cell') : null;
+      }
+
+      function clearDropHighlights() {
+        document.querySelectorAll('.cell.drop-merge, .cell.drop-swap, .cell.drop-move').forEach(el => {
+          el.classList.remove('drop-merge', 'drop-swap', 'drop-move');
+        });
+      }
+
+      function highlightDropTarget(x, y, fromIdx) {
+        clearDropHighlights();
+        const cell = getCellAtPoint(x, y);
+        if (!cell) return;
+        const toIdx = Number(cell.dataset.index);
+        if (toIdx === fromIdx || !state.unlocked[toIdx]) return;
+
+        const fromId = state.board[fromIdx];
+        const toId = state.board[toIdx];
+        if (!toId) {
+          cell.classList.add('drop-move');
+        } else if (fromId === toId && ITEM_MAP[fromId].tier < CHAINS[ITEM_MAP[fromId].chain].length) {
+          cell.classList.add('drop-merge');
+        } else {
+          cell.classList.add('drop-swap');
+        }
+      }
+
+      function onCellTap(idx) {
+        if (!state.unlocked[idx]) {
+          unlockTileAt(idx);
+          return;
+        }
+        if (selectedIndex === null) {
+          if (state.board[idx]) {
+            selectedIndex = idx;
+            AudioFX.pop();
+            renderBoard();
+          }
+          return;
+        }
+        if (selectedIndex === idx) {
+          selectedIndex = null;
+          renderBoard();
+          return;
+        }
+        const fromIdx = selectedIndex;
+        selectedIndex = null;
+        handleTileInteraction(fromIdx, idx);
+      }
+
+      // Rendering
+      function renderHeader() {
+        document.getElementById('coin-count').textContent = state.coins;
+        document.getElementById('level-badge').textContent = `Alchemist Lv.${state.level}`;
+        const pct = Math.min(100, Math.round((state.xp / xpForNextLevel(state.level)) * 100));
+        document.getElementById('xp-fill').style.width = pct + '%';
+        document.getElementById('discovery-counter').textContent = `Discovered: ${state.discovered.length} / ${ALL_ITEMS.length}`;
+
+        const muteBtn = document.getElementById('btn-mute');
+        muteBtn.textContent = state.muted ? '🔇' : '🔊';
+        muteBtn.classList.toggle('muted', state.muted);
+      }
+
+      function renderOrders() {
+        const grid = document.getElementById('orders-grid');
+        const counts = getBoardCounts();
+        grid.innerHTML = '';
+
+        state.orders.forEach((order, oIdx) => {
+          const ready = isOrderReady(order, counts);
+          const card = document.createElement('div');
+          card.className = 'order-card' + (ready ? ' ready' : '');
+
+          const reqsHtml = order.reqs.map(r => {
+            const item = ITEM_MAP[r.itemId];
+            const have = Math.min(r.qty, counts[r.itemId] || 0);
+            const met = have >= r.qty;
+            return `
+              <div class="req-row ${met ? 'met' : ''}">
+                <div class="req-icon">${getItemSVG(r.itemId)}</div>
+                <span class="req-name" title="${item.name}">${item.name}</span>
+                <span class="req-count">${have}/${r.qty}</span>
+              </div>
+            `;
+          }).join('');
+
+          card.innerHTML = `
+            <div class="order-header">
+              <span class="order-customer">${order.customer}</span>
+              <span class="order-reward">+${order.coins}🪙</span>
+            </div>
+            <div class="order-reqs">${reqsHtml}</div>
+            <button class="deliver-btn ${ready ? 'ready' : ''}" type="button" ${ready ? '' : 'disabled'}>
+              ${ready ? 'Deliver ✨' : 'Brewing...'}
+            </button>
+          `;
+
+          const btn = card.querySelector('.deliver-btn');
+          btn.addEventListener('click', () => deliverOrder(oIdx, btn));
+          grid.appendChild(card);
+        });
+      }
+
+      function renderBoard() {
+        const grid = document.getElementById('board-grid');
+        grid.innerHTML = '';
+        const nextCost = getTileUnlockCost();
+
+        for (let i = 0; i < GRID_SIZE; i++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          cell.dataset.index = i;
+
+          if (!state.unlocked[i]) {
+            cell.classList.add('locked');
+            cell.innerHTML = `
+              <div class="lock-overlay">
+                <span>🔒</span>
+                <span class="lock-cost">${nextCost}🪙</span>
+              </div>
+            `;
+            cell.addEventListener('click', () => unlockTileAt(i));
+          } else {
+            if (selectedIndex === i) cell.classList.add('selected');
+            const itemId = state.board[i];
+            if (itemId) {
+              const item = ITEM_MAP[itemId];
+              const isMax = item.tier === CHAINS[item.chain].length;
+              const card = document.createElement('div');
+              card.className = 'tile-card' + (lastPopIndex === i ? ' pop-in' : '');
+              card.style.background = item.bg;
+              card.style.border = `1.5px solid ${item.border}`;
+              card.innerHTML = `
+                <span class="tier-badge">Lv.${item.tier}</span>
+                ${isMax ? '<span class="max-star">★</span>' : ''}
+                ${getItemSVG(item.id)}
+                <span class="tile-name">${item.name}</span>
+              `;
+              cell.appendChild(card);
+              cell.addEventListener('pointerdown', (e) => startPointerDrag(e, i));
+            } else {
+              cell.addEventListener('click', () => onCellTap(i));
+            }
+          }
+          grid.appendChild(cell);
+        }
+        lastPopIndex = -1;
+      }
+
+      function renderGenerators() {
+        ['herbal', 'crystal'].forEach(key => {
+          const gen = state.generators[key];
+          const card = document.getElementById(`gen-${key}`);
+          card.classList.toggle('empty', gen.energy <= 0);
+          document.getElementById(`gen-${key}-count`).textContent = `${gen.energy}/${gen.maxEnergy}`;
+
+          const pipsEl = document.getElementById(`gen-${key}-pips`);
+          pipsEl.innerHTML = '';
+          for (let p = 0; p < gen.maxEnergy; p++) {
+            const pip = document.createElement('div');
+            pip.className = 'pip' + (p < gen.energy ? ` filled ${key}` : '');
+            pipsEl.appendChild(pip);
+          }
+
+          const barEl = document.getElementById(`gen-${key}-bar`);
+          barEl.style.width = gen.energy < gen.maxEnergy ? `${Math.round(gen.progress * 100)}%` : '0%';
+        });
+      }
+
+      function renderShop() {
+        const body = document.getElementById('shop-body');
+        const nextTileIdx = getNextLockedIndex();
+        const tileCost = getTileUnlockCost();
+        const unlockedCount = getUnlockedCount();
+
+        const speedLvl = state.upgrades.speedLevel;
+        const speedCost = 45 + speedLvl * 40;
+        const speedMax = speedLvl >= 5;
+
+        const dropLvl = state.upgrades.dropTierLevel;
+        const dropCost = 60 + dropLvl * 55;
+        const dropMax = dropLvl >= 5;
+
+        body.innerHTML = `
+          <div class="shop-item">
+            <div class="shop-info">
+              <h3>🔓 Expand Alchemist Table (${unlockedCount}/25)</h3>
+              <p>${nextTileIdx === -1 ? 'All 25 tiles unlocked!' : 'Unlock another tile on the 5×5 grid.'}</p>
+            </div>
+            <button class="buy-btn" id="buy-tile" type="button" ${nextTileIdx === -1 || state.coins < tileCost ? 'disabled' : ''}>
+              ${nextTileIdx === -1 ? 'MAXED' : `${tileCost} 🪙`}
+            </button>
+          </div>
+
+          <div class="shop-item">
+            <div class="shop-info">
+              <h3>⚡ Generator Recharge Speed (Lv.${speedLvl}/5)</h3>
+              <p>Current recharge: ${(getRechargeMs() / 1000).toFixed(1)}s per energy pip.</p>
+            </div>
+            <button class="buy-btn" id="buy-speed" type="button" ${speedMax || state.coins < speedCost ? 'disabled' : ''}>
+              ${speedMax ? 'MAXED' : `${speedCost} 🪙`}
+            </button>
+          </div>
+
+          <div class="shop-item">
+            <div class="shop-info">
+              <h3>🌿 Higher Base Drop Tier (Lv.${dropLvl}/5)</h3>
+              <p>Chance to spawn Lv.2 directly: ${Math.round(getLv2Chance() * 100)}%.</p>
+            </div>
+            <button class="buy-btn" id="buy-drop" type="button" ${dropMax || state.coins < dropCost ? 'disabled' : ''}>
+              ${dropMax ? 'MAXED' : `${dropCost} 🪙`}
+            </button>
+          </div>
+        `;
+
+        const buyTile = document.getElementById('buy-tile');
+        if (buyTile && nextTileIdx !== -1) {
+          buyTile.addEventListener('click', () => {
+            unlockTileAt(nextTileIdx);
+            renderShop();
+          });
+        }
+
+        const buySpeed = document.getElementById('buy-speed');
+        if (buySpeed && !speedMax) {
+          buySpeed.addEventListener('click', () => {
+            if (state.coins < speedCost) return;
+            state.coins -= speedCost;
+            state.upgrades.speedLevel += 1;
+            AudioFX.coin();
+            saveState();
+            renderAll();
+            renderShop();
+          });
+        }
+
+        const buyDrop = document.getElementById('buy-drop');
+        if (buyDrop && !dropMax) {
+          buyDrop.addEventListener('click', () => {
+            if (state.coins < dropCost) return;
+            state.coins -= dropCost;
+            state.upgrades.dropTierLevel += 1;
+            AudioFX.coin();
+            saveState();
+            renderAll();
+            renderShop();
+          });
+        }
+      }
+
+      function renderRecipeBook() {
+        const body = document.getElementById('recipes-body');
+        const renderChain = (title, items) => {
+          const cards = items.map(item => {
+            const known = state.discovered.includes(item.id);
+            return `
+              <div class="recipe-card ${known ? '' : 'mystery'}">
+                <div style="width:44px;height:44px;">${getItemSVG(item.id)}</div>
+                <div class="recipe-title">${known ? item.name : '???'}</div>
+                <div class="recipe-tier">Lv.${item.tier}</div>
+              </div>
+            `;
+          }).join('');
+          return `
+            <div>
+              <div class="chain-section-title">${title}</div>
+              <div class="recipe-grid">${cards}</div>
+            </div>
+          `;
+        };
+
+        body.innerHTML =
+          renderChain('🌿 Herbal Alchemy Chain', CHAINS.herbal) +
+          renderChain('💎 Crystal Alchemy Chain', CHAINS.crystal);
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderOrders();
+        renderBoard();
+        renderGenerators();
+      }
+
+      // Initialize Generator Icons
+      document.getElementById('gen-herbal-icon').innerHTML = getItemSVG('h2');
+      document.getElementById('gen-crystal-icon').innerHTML = getItemSVG('c1');
+
+      // Event Listeners
+      document.getElementById('gen-herbal').addEventListener('click', (e) => spawnFromGenerator('herbal', e.currentTarget));
+      document.getElementById('gen-crystal').addEventListener('click', (e) => spawnFromGenerator('crystal', e.currentTarget));
+
+      document.getElementById('btn-mute').addEventListener('click', () => {
+        state.muted = !state.muted;
+        saveState();
+        renderHeader();
+      });
+
+      const shopModal = document.getElementById('modal-shop');
+      const recipesModal = document.getElementById('modal-recipes');
+
+      document.getElementById('btn-shop').addEventListener('click', () => {
+        renderShop();
+        shopModal.classList.add('open');
+      });
+      document.getElementById('close-shop').addEventListener('click', () => shopModal.classList.remove('open'));
+      shopModal.addEventListener('click', (e) => { if (e.target === shopModal) shopModal.classList.remove('open'); });
+
+      document.getElementById('btn-recipes').addEventListener('click', () => {
+        renderRecipeBook();
+        recipesModal.classList.add('open');
+      });
+      document.getElementById('close-recipes').addEventListener('click', () => recipesModal.classList.remove('open'));
+      recipesModal.addEventListener('click', (e) => { if (e.target === recipesModal) recipesModal.classList.remove('open'); });
+
+      // Generator Recharge Ticker
+      let lastTick = performance.now();
+      setInterval(() => {
+        const now = performance.now();
+        const dt = now - lastTick;
+        lastTick = now;
+
+        const rechargeMs = getRechargeMs();
+        let changed = false;
+
+        ['herbal', 'crystal'].forEach(key => {
+          const gen = state.generators[key];
+          if (gen.energy < gen.maxEnergy) {
+            gen.progress += dt / rechargeMs;
+            if (gen.progress >= 1) {
+              gen.energy += 1;
+              gen.progress = gen.energy < gen.maxEnergy ? gen.progress - 1 : 0;
+              changed = true;
+            }
+            const barEl = document.getElementById(`gen-${key}-bar`);
+            if (barEl) {
+              barEl.style.width = gen.energy < gen.maxEnergy ? `${Math.round(gen.progress * 100)}%` : '0%';
+            }
+          }
+        });
+
+        if (changed) {
+          saveState();
+          renderGenerators();
+        }
+      }, 120);
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
