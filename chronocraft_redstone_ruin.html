@@ -128,7 +128,7 @@
     }
 
     .app-shell {
-      max-width: 1180px;
+      max-width: 1200px;
       margin: 0 auto;
       padding: 12px;
       display: flex;
@@ -155,6 +155,18 @@
     }
     .sky-night {
       background: linear-gradient(135deg, #090d16 0%, #1e1b4b 60%, #312e81 100%);
+    }
+    .sky-rain {
+      background: linear-gradient(135deg, #1e293b 0%, #334155 55%, #0284c7 100%);
+    }
+    .sky-storm {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #475569 100%);
+      border-color: #38bdf8;
+    }
+    .sky-blood {
+      background: linear-gradient(135deg, #1a0404 0%, #7f1d1d 55%, #991b1b 100%);
+      border-color: var(--redstone);
+      animation: phantomPulse 2.2s infinite ease-in-out;
     }
     .sky-phantom {
       background: linear-gradient(135deg, #090d16 0%, #3b0764 55%, #7f1d1d 100%);
@@ -201,11 +213,25 @@
       font-weight: 800;
       letter-spacing: -0.02em;
       text-shadow: 0 2px 6px rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .weather-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(13, 17, 23, 0.72);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fde68a;
     }
 
     .brand-sub {
       font-size: 0.78rem;
-      color: rgba(255, 255, 255, 0.85);
+      color: rgba(255, 255, 255, 0.88);
       text-shadow: 0 1px 4px rgba(0,0,0,0.45);
     }
 
@@ -416,8 +442,8 @@
 
     .tab-btn {
       min-height: 38px;
-      padding: 6px 12px;
-      font-size: 0.84rem;
+      padding: 6px 11px;
+      font-size: 0.82rem;
       background: var(--surface-2);
     }
     .tab-btn.active {
@@ -454,6 +480,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
     .row-sub {
       font-size: 0.78rem;
@@ -546,6 +573,7 @@
       display: flex;
       gap: 6px;
       margin-bottom: 4px;
+      flex-wrap: wrap;
     }
     .weapon-pill {
       min-height: 30px;
@@ -559,7 +587,7 @@
       color: #6ee7b7;
     }
 
-    /* Right Column: Inventory, Gear, Milestones, Log */
+    /* Right Column: Inventory, Gear, Milestones, Chronicle, Log */
     .side-tabs {
       display: flex;
       gap: 6px;
@@ -625,7 +653,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-height: 290px;
+      max-height: 320px;
       overflow-y: auto;
       padding-right: 4px;
     }
@@ -642,6 +670,23 @@
     .log-entry.redstone { border-left-color: var(--gold); }
     .log-entry.ender { border-left-color: var(--ender); }
 
+    .challenge-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .challenge-option input {
+      margin-top: 3px;
+      transform: scale(1.2);
+      accent-color: var(--ender);
+    }
+
     /* Floating RNG Loot Popups */
     .toast-stack {
       position: fixed;
@@ -652,7 +697,7 @@
       gap: 8px;
       z-index: 900;
       pointer-events: none;
-      max-width: 320px;
+      max-width: 340px;
     }
 
     .loot-toast {
@@ -695,10 +740,12 @@
       background: var(--surface);
       border: 1px solid var(--border-light);
       border-radius: var(--radius);
-      max-width: 460px;
+      max-width: 480px;
       width: 100%;
       padding: 18px;
       box-shadow: var(--shadow);
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
     .modal-title {
@@ -721,7 +768,7 @@
     }
 
     /* Responsive */
-    @media (max-width: 900px) {
+    @media (max-width: 960px) {
       .main-grid {
         grid-template-columns: 1fr;
       }
@@ -753,7 +800,10 @@
         <div class="brand-block">
           <div id="skyIcon" class="brand-icon">🌅</div>
           <div>
-            <div class="brand-title">ChronoCraft: Redstone &amp; Ruin</div>
+            <div class="brand-title">
+              <span>ChronoCraft: Redstone &amp; Ruin</span>
+              <span id="weatherBadge" class="weather-pill">☀️ Clear</span>
+            </div>
             <div id="skyFlavor" class="brand-sub">Dawn breaks. Plan your 3 daily time slots wisely.</div>
           </div>
         </div>
@@ -830,12 +880,13 @@
       <!-- Left: Primary Interactive Stage -->
       <section class="panel" id="primaryStage"></section>
 
-      <!-- Right: Inventory, Gear, Milestones, Log -->
+      <!-- Right: Inventory, Gear, Milestones, Chronicle, Log -->
       <aside class="panel">
         <div class="side-tabs">
           <button class="tab-btn active" data-sidetab="inv">🎒 Inventory</button>
           <button class="tab-btn" data-sidetab="gear">⚔️ Gear &amp; Enchants</button>
           <button class="tab-btn" data-sidetab="goals">🏆 Milestones</button>
+          <button class="tab-btn" data-sidetab="chronicle">📖 Chronicle</button>
           <button class="tab-btn" data-sidetab="log">📜 Log</button>
         </div>
         <div id="sideContent"></div>
@@ -859,9 +910,17 @@
   (function() {
     'use strict';
 
-    const SAVE_KEY = 'chronocraft_redstone_ruin_v1';
+    const SAVE_KEY = 'chronocraft_redstone_ruin_v2';
+    const META_KEY = 'chronocraft_meta_chronicle_v1';
 
     const SLOTS = ['Morning', 'Afternoon', 'Night'];
+
+    const WEATHERS = {
+      clear:   { id: 'clear', name: 'Clear', icon: '☀️', desc: 'Balanced overworld & cave conditions.' },
+      rain:    { id: 'rain', name: 'Rain', icon: '🌧️', desc: '+50% Normal Farm yields & calmer surface travel.' },
+      storm:   { id: 'storm', name: 'Thunderstorm', icon: '⛈️', desc: '2x Lightning Rod/Redstone power! Rare Charged Creepers.' },
+      blood:   { id: 'blood', name: 'Blood Moon', icon: '🩸', desc: '2x Night ambushes & Phantom threat, 2x rare drops + Emeralds!' }
+    };
 
     const RESOURCE_META = {
       wood: { name: 'Wood Logs', icon: '🪵' },
@@ -877,12 +936,14 @@
       gold: { name: 'Gold', icon: '🪙' },
       redstone: { name: 'Redstone', icon: '🔴' },
       diamond: { name: 'Diamond', icon: '💎' },
+      emerald: { name: 'Emerald', icon: '💚' },
       debris: { name: 'Ancient Debris', icon: '🟤' },
       blaze: { name: 'Blaze Rod', icon: '🔥' },
       pearl: { name: 'Ender Pearl', icon: '🟣' },
       eye: { name: 'Eye of Ender', icon: '👁️' },
       potion: { name: 'Healing Potion', icon: '🧪' },
-      tnt: { name: 'TNT', icon: '🧨' }
+      tnt: { name: 'TNT', icon: '🧨' },
+      totem: { name: 'Shield Totem', icon: '🔰' }
     };
 
     const TIERS = ['Wood', 'Stone', 'Iron', 'Diamond', 'Netherite'];
@@ -898,6 +959,7 @@
     ];
 
     const NORMAL_FARMS = [
+      { id: 'quarry', name: 'Starter Stone Quarry', icon: '🪨', cost: { wood: 6, cobble: 2 }, yieldText: '+12–18 Cobblestone & +1–2 Flint per tend slot' },
       { id: 'wheat', name: 'Wheat Field', icon: '🌾', cost: { wood: 6, cobble: 4 }, yieldText: '+4–7 Food per tend slot' },
       { id: 'cow', name: 'Cow Pasture', icon: '🐄', cost: { wood: 10, food: 2 }, yieldText: '+3–5 Food & +2–4 Leather per tend slot' },
       { id: 'grove', name: 'Tree Grove', icon: '🌲', cost: { wood: 8, flint: 2 }, yieldText: '+7–12 Wood Logs & +1–2 Food per tend slot' },
@@ -905,17 +967,31 @@
     ];
 
     const REDSTONE_FARMS = [
-      { id: 'smelter', name: 'Auto-Smelter', icon: '🔥', slots: 2, cost: { cobble: 20, iron: 8, redstone: 10 }, yieldText: 'Every Morning: +3 Iron, +2 Coal, +4 XP' },
-      { id: 'golem', name: 'Iron Golem Farm', icon: '🤖', slots: 3, cost: { cobble: 24, iron: 16, redstone: 16 }, yieldText: 'Every Morning: +6 Iron' },
-      { id: 'mob', name: 'XP Mob Grinder', icon: '💀', slots: 3, cost: { cobble: 28, iron: 12, redstone: 18 }, yieldText: 'Every Morning: +12 XP, +3 Feathers, +2 Flint, +1 Ender Pearl (50%)' },
-      { id: 'villager', name: 'Villager Trading Hall', icon: '🧑‍🌾', slots: 4, cost: { wood: 24, iron: 14, redstone: 20, gold: 8 }, yieldText: 'Every Morning: +3 Food, +2 Paper, +1 Diamond (45%)' }
+      { id: 'cobblegen', name: 'Cobblestone Generator', icon: '⚙️', slots: 2, cost: { wood: 6, iron: 4, redstone: 4 }, yieldText: 'Every Morning: +14 Cobblestone (scales with Hopper Clock)' },
+      { id: 'smelter', name: 'Auto-Smelter', icon: '🔥', slots: 2, cost: { cobble: 16, iron: 8, redstone: 10 }, yieldText: 'Every Morning: +3 Iron, +2 Coal, +4 XP' },
+      { id: 'golem', name: 'Iron Golem Farm', icon: '🤖', slots: 3, cost: { cobble: 22, iron: 14, redstone: 14 }, yieldText: 'Every Morning: +6 Iron' },
+      { id: 'mob', name: 'XP Mob Grinder', icon: '💀', slots: 3, cost: { cobble: 24, iron: 12, redstone: 16 }, yieldText: 'Every Morning: +12 XP, +3 Feathers, +2 Flint, +1 Pearl (50%)' },
+      { id: 'villager', name: 'Villager Trading Hall', icon: '🧑‍🌾', slots: 4, cost: { wood: 20, iron: 12, redstone: 18, gold: 6 }, yieldText: 'Unlocks FREE 0-Slot Villager Trades at home + Morning +3 Food, +2 Paper, +1 Diamond (45%)' }
+    ];
+
+    const REDSTONE_MODULES = [
+      { id: 'sorter', name: 'Auto-Sorter Chest', icon: '🗄️', max: 3, desc: 'Organizes loot and adds +80 inventory cap per tier.' },
+      { id: 'clock', name: 'Hopper Clock', icon: '⏱️', max: 3, desc: 'Boosts all passive Redstone & Cobble Gen morning yields by +25% per tier.' },
+      { id: 'capacitor', name: 'Lightning Rod Capacitor', icon: '⚡', max: 2, desc: 'Captures Rain/Storm energy to double (2x) passive machine output next morning!' }
     ];
 
     const MINE_ZONES = [
       { id: 'shallow', name: 'Shallow Caves', icon: '🕳️', minPick: 0, reqText: 'Wood Pickaxe+', desc: 'Coal, Iron, Cobblestone & Flint. Moderate Zombies & Skeletons.' },
-      { id: 'deepslate', name: 'Deep Slate', icon: '⛏️', minPick: 1, reqText: 'Stone Pickaxe+', desc: 'Rich Iron, Gold, Redstone & Diamonds. Beware Creepers!' },
-      { id: 'nether', name: 'The Nether', icon: '🌋', minPick: 2, reqPortal: 'nether', reqText: 'Iron Pickaxe + Nether Portal', desc: 'Gold, Ancient Debris & Blaze Rods. Fierce Blazes & Wither Skeletons.' },
+      { id: 'deepslate', name: 'Deep Slate', icon: '⛏️', minPick: 1, reqText: 'Stone Pickaxe+', desc: 'Rich Iron, Gold, Redstone, Diamonds & Emeralds. Beware Creepers & the Warden!' },
+      { id: 'nether', name: 'The Nether', icon: '🌋', minPick: 2, reqPortal: 'nether', reqText: 'Iron Pickaxe + Nether Portal', desc: 'Gold, Ancient Debris & Blaze Rods. Fierce Ghasts, Blazes & Wither Skeletons.' },
       { id: 'end', name: 'The End', icon: '🌌', minPick: 2, reqPortal: 'end', reqText: 'End Portal Unlocked (3 Eyes of Ender)', desc: 'Ender Pearls & the Ender Dragon boss fight!' }
+    ];
+
+    const REP_TIERS = [
+      { name: 'Novice', min: 0, discount: 0 },
+      { name: 'Apprentice', min: 5, discount: 0.1 },
+      { name: 'Journeyman', min: 12, discount: 0.2 },
+      { name: 'Master', min: 22, discount: 0.3 }
     ];
 
     // ---------- Web Audio API Synth ----------
@@ -987,11 +1063,52 @@
       }
     };
 
-    // ---------- Default State ----------
-    function createInitialState() {
+    // ---------- Meta-Progression (Persisted Across Runs) ----------
+    function createInitialMeta() {
+      return {
+        bestDay: 1,
+        dragonKills: 0,
+        totalTrades: 0,
+        challengesUnlocked: false,
+        badges: { speedrun: false, insomnia: false, hardcore: false },
+        biomes: { surface: true, shallow: false, deepslate: false, nether: false, end: false },
+        kills: {},
+        builds: {}
+      };
+    }
+
+    let meta = loadMeta();
+
+    function loadMeta() {
+      try {
+        const raw = localStorage.getItem(META_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const base = createInitialMeta();
+          return Object.assign(base, parsed, {
+            badges: Object.assign(base.badges, parsed.badges || {}),
+            biomes: Object.assign(base.biomes, parsed.biomes || {}),
+            kills: Object.assign({}, parsed.kills || {}),
+            builds: Object.assign({}, parsed.builds || {})
+          });
+        }
+      } catch (e) {}
+      return createInitialMeta();
+    }
+
+    function saveMeta() {
+      try {
+        localStorage.setItem(META_KEY, JSON.stringify(meta));
+      } catch (e) {}
+    }
+
+    // ---------- Default Run State ----------
+    function createInitialState(challenges = {}) {
       return {
         day: 1,
-        slotIndex: 0, // 0: Morning, 1: Afternoon, 2: Night
+        slotIndex: 0,
+        weather: 'clear',
+        stormCharged: false,
         hp: 20,
         maxHp: 20,
         hunger: 10,
@@ -1001,25 +1118,34 @@
         muted: false,
         dragonDefeated: false,
         endlessMode: false,
+        gameOver: false,
+        challenges: {
+          speedrun: !!challenges.speedrun,
+          insomnia: !!challenges.insomnia,
+          hardcore: !!challenges.hardcore
+        },
         portals: { nether: false, end: false },
         inv: {
-          wood: 6, cobble: 4, flint: 1, wool: 0, feathers: 0,
+          wood: 6, cobble: 6, flint: 1, wool: 0, feathers: 0,
           food: 3, leather: 0, paper: 0, coal: 0, iron: 0,
-          gold: 0, redstone: 0, diamond: 0, debris: 0, blaze: 0,
-          pearl: 0, eye: 0, potion: 1, tnt: 1
+          gold: 0, redstone: 0, diamond: 0, emerald: 0, debris: 0, blaze: 0,
+          pearl: 0, eye: 0, potion: 1, tnt: 1, totem: 0
         },
         gear: {
-          pickaxe: 0, // 0..4
-          axe: 0,     // 0..4
-          sword: 0,   // 0..4
-          armor: 0,   // 0..4
-          shield: 0   // 0..2
+          pickaxe: 0,
+          axe: 0,
+          sword: 0,
+          armor: 0,
+          shield: 0
         },
         enchants: {
-          sharpness: 0, // 0..3
-          fortune: 0,   // 0..3
-          protection: 0,// 0..3
-          looting: 0    // 0..3
+          sharpness: 0,
+          fortune: 0,
+          protection: 0,
+          looting: 0,
+          fireAspect: 0,
+          thorns: 0,
+          efficiency: 0
         },
         base: {
           walls: 0,
@@ -1028,9 +1154,17 @@
           bed: 0
         },
         farms: {
-          normal: { wheat: false, cow: false, grove: false, cane: false },
-          redstone: { smelter: 0, golem: 0, mob: 0, villager: 0 }
+          normal: { quarry: false, wheat: false, cow: false, grove: false, cane: false },
+          redstone: { cobblegen: 0, smelter: 0, golem: 0, mob: 0, villager: 0 }
         },
+        modules: {
+          sorter: 0,
+          clock: 0,
+          capacitor: 0
+        },
+        villagerTrades: 0,
+        dailyTradeSeed: 1,
+        tradedToday: {},
         activeTab: 'hub',
         sideTab: 'inv',
         expedition: null,
@@ -1055,6 +1189,8 @@
             enchants: Object.assign(base.enchants, parsed.enchants || {}),
             base: Object.assign(base.base, parsed.base || {}),
             portals: Object.assign(base.portals, parsed.portals || {}),
+            challenges: Object.assign(base.challenges, parsed.challenges || {}),
+            modules: Object.assign(base.modules, parsed.modules || {}),
             farms: {
               normal: Object.assign(base.farms.normal, (parsed.farms && parsed.farms.normal) || {}),
               redstone: Object.assign(base.farms.redstone, (parsed.farms && parsed.farms.redstone) || {})
@@ -1066,9 +1202,11 @@
     }
 
     function saveState() {
+      if (state.day > meta.bestDay) meta.bestDay = state.day;
       try {
         localStorage.setItem(SAVE_KEY, JSON.stringify(state));
       } catch (e) {}
+      saveMeta();
     }
 
     // ---------- Helpers ----------
@@ -1078,7 +1216,7 @@
 
     function getInvCap() {
       const caps = [60, 100, 160, 240, 350, 500];
-      return caps[state.base.chests] || 60;
+      return (caps[state.base.chests] || 60) + (state.modules.sorter || 0) * 80;
     }
 
     function addResource(key, qty) {
@@ -1106,17 +1244,17 @@
 
     function formatCost(cost) {
       return Object.entries(cost).map(([k, v]) => {
-        const meta = RESOURCE_META[k] || { name: k, icon: '' };
+        const metaItem = RESOURCE_META[k] || { name: k, icon: '' };
         const have = state.inv[k] || 0;
         const ok = have >= v;
-        return `<span style="color:${ok ? '#6ee7b7' : '#fca5a5'}">${meta.icon} ${v} ${meta.name}</span>`;
+        return `<span style="color:${ok ? '#6ee7b7' : '#fca5a5'}">${metaItem.icon} ${v} ${metaItem.name}</span>`;
       }).join(' · ');
     }
 
     function addLog(text, type = 'info') {
       const prefix = `D${state.day} ${SLOTS[state.slotIndex][0]}: `;
       state.log.unshift({ text: prefix + text, type });
-      if (state.log.length > 45) state.log.pop();
+      if (state.log.length > 50) state.log.pop();
     }
 
     function showToast(text, tone = 'loot') {
@@ -1185,8 +1323,33 @@
       return leveled;
     }
 
-    // ---------- Time Slot Advancement & Morning Automation ----------
+    function getRepTier() {
+      const t = state.villagerTrades || 0;
+      let cur = REP_TIERS[0];
+      for (const tier of REP_TIERS) {
+        if (t >= tier.min) cur = tier;
+      }
+      return cur;
+    }
+
+    // ---------- Weather & Time Slot Advancement ----------
+    function rollDailyWeather() {
+      const r = Math.random();
+      if (r < 0.50) state.weather = 'clear';
+      else if (r < 0.74) state.weather = 'rain';
+      else if (r < 0.90) state.weather = 'storm';
+      else state.weather = 'blood';
+
+      if ((state.weather === 'rain' || state.weather === 'storm') && (state.modules.capacitor || 0) > 0) {
+        state.stormCharged = true;
+        addLog('⚡ Lightning Rod Capacitor charged by storm weather!', 'redstone');
+      }
+      const w = WEATHERS[state.weather];
+      addLog(`Day ${state.day} Weather: ${w.icon} ${w.name} — ${w.desc}`, state.weather === 'blood' ? 'combat' : 'info');
+    }
+
     function advanceSlot() {
+      if (state.gameOver) return;
       if (state.slotIndex < 2) {
         state.slotIndex += 1;
         state.hunger = Math.max(0, state.hunger - 1);
@@ -1195,20 +1358,24 @@
           showToast('⚠️ Starving! -2 HP (Eat Food)', 'danger');
         }
       } else {
+        // Skipped Sleep -> Next Day Morning
         state.slotIndex = 0;
         state.day += 1;
         state.insomnia += 1;
+        state.dailyTradeSeed = randInt(1, 99999);
+        state.tradedToday = {};
         state.hunger = Math.max(0, state.hunger - 1);
         addLog(`Pulled an all-nighter! Insomnia is now ${state.insomnia} day(s).`, 'combat');
         showToast(`👁️ Sleepless Night! Insomnia: ${state.insomnia}`, state.insomnia >= 3 ? 'danger' : 'warn');
         triggerMorningAutomation();
+        rollDailyWeather();
       }
       saveState();
       render();
     }
 
     function sleepAction() {
-      if (state.slotIndex !== 2) return;
+      if (state.slotIndex !== 2 || state.gameOver) return;
       AudioEngine.play('sleep');
       const bedBonus = [6, 10, 14, 18, 20][state.base.bed] || 6;
       let healed = bedBonus;
@@ -1228,40 +1395,57 @@
       state.insomnia = 0;
       state.slotIndex = 0;
       state.day += 1;
+      state.dailyTradeSeed = randInt(1, 99999);
+      state.tradedToday = {};
       triggerMorningAutomation();
+      rollDailyWeather();
       saveState();
       render();
     }
 
     function triggerMorningAutomation() {
+      const clockMult = 1 + (state.modules.clock || 0) * 0.25;
+      const stormMult = state.weather === 'storm' ? 2 : 1;
+      const capMult = state.stormCharged ? 2 : 1;
+      state.stormCharged = false;
+
+      const totalMult = clockMult * Math.max(stormMult, capMult);
+      const scale = (base) => Math.max(1, Math.round(base * totalMult));
+
       const gained = [];
+      if (state.farms.redstone.cobblegen >= 2) {
+        const c = addResource('cobble', scale(14));
+        if (c) gained.push(`+${c} Cobble`);
+      }
       if (state.farms.redstone.smelter >= 2) {
-        const i = addResource('iron', 3);
-        const c = addResource('coal', 2);
-        gainXp(4);
+        const i = addResource('iron', scale(3));
+        const c = addResource('coal', scale(2));
+        const xp = scale(4);
+        gainXp(xp);
         if (i) gained.push(`+${i} Iron`);
         if (c) gained.push(`+${c} Coal`);
-        gained.push('+4 XP');
+        gained.push(`+${xp} XP`);
       }
       if (state.farms.redstone.golem >= 3) {
-        const i = addResource('iron', 6);
+        const i = addResource('iron', scale(6));
         if (i) gained.push(`+${i} Iron`);
       }
       if (state.farms.redstone.mob >= 3) {
-        const f = addResource('feathers', 3);
-        const fl = addResource('flint', 2);
-        gainXp(12);
-        gained.push('+12 XP');
+        const f = addResource('feathers', scale(3));
+        const fl = addResource('flint', scale(2));
+        const xp = scale(12);
+        gainXp(xp);
+        gained.push(`+${xp} XP`);
         if (f) gained.push(`+${f} Feathers`);
         if (fl) gained.push(`+${fl} Flint`);
         if (Math.random() < 0.5) {
           const p = addResource('pearl', 1);
-          if (p) gained.push(`+${p} Ender Pearl`);
+          if (p) gained.push(`+${p} Pearl`);
         }
       }
       if (state.farms.redstone.villager >= 4) {
-        const fd = addResource('food', 3);
-        const pa = addResource('paper', 2);
+        const fd = addResource('food', scale(3));
+        const pa = addResource('paper', scale(2));
         if (fd) gained.push(`+${fd} Food`);
         if (pa) gained.push(`+${pa} Paper`);
         if (Math.random() < 0.45) {
@@ -1271,40 +1455,48 @@
       }
       if (gained.length) {
         AudioEngine.play('redstone');
-        addLog(`Redstone Automation yielded: ${gained.join(', ')}.`, 'redstone');
-        showToast(`🔴 Morning Automation: ${gained.join(', ')}`, 'warn');
+        const bonusNote = totalMult > 1 ? ` (${totalMult.toFixed(2).replace(/\.00$/, '')}x Clock/Storm!)` : '';
+        addLog(`Redstone Automation${bonusNote}: ${gained.join(', ')}.`, 'redstone');
+        showToast(`🔴 Morning Automation${bonusNote}: ${gained.slice(0, 3).join(', ')}`, 'warn');
       }
     }
 
     // ---------- Phantom / Night Ambush Check ----------
     function maybeTriggerNightAmbush(onClear) {
       const isNight = state.slotIndex === 2;
-      if (isNight && state.insomnia >= 3) {
+      const insomniaThreshold = state.challenges.insomnia ? 0 : 3;
+      const phantomActive = isNight && (state.insomnia >= insomniaThreshold || state.weather === 'blood');
+
+      if (phantomActive) {
         const torchMitigation = state.base.torches * 0.08;
-        const chance = Math.max(0.35, 0.85 - torchMitigation);
+        let chance = Math.max(0.35, 0.85 - torchMitigation);
+        if (state.weather === 'blood') chance = Math.min(0.95, chance * 1.4);
         if (Math.random() < chance) {
-          startCombat('phantom', 'night', onClear);
+          const enemy = (state.weather === 'storm' && Math.random() < 0.3) ? 'chargedCreeper' : 'phantom';
+          startCombat(enemy, 'night', onClear);
           return true;
         }
       }
       return false;
     }
 
-    // ---------- 1. Surface Grind ----------
+    // ---------- 1. Surface Grind (Boosted Cobblestone) ----------
     function doSurfaceGrind() {
       AudioEngine.play('chop');
+      meta.biomes.surface = true;
       const axeBonus = state.gear.axe;
       const pickBonus = state.gear.pickaxe;
       const fort = state.enchants.fortune;
+      const eff = state.enchants.efficiency;
 
       const rolls = {
-        wood: randInt(3, 5) + axeBonus * 2 + fort,
-        cobble: randInt(2, 4) + pickBonus * 2 + fort,
-        flint: randInt(1, 2) + (Math.random() < 0.35 + fort * 0.1 ? 1 : 0),
+        wood: randInt(4, 6) + axeBonus * 2 + fort + eff,
+        cobble: randInt(6, 10) + pickBonus * 3 + fort * 2 + eff * 2, // Generous early Cobblestone!
+        flint: randInt(1, 3) + (Math.random() < 0.4 + fort * 0.1 ? 1 : 0),
         wool: Math.random() < 0.65 ? randInt(1, 3) : 0,
         feathers: Math.random() < 0.65 ? randInt(1, 3) : 0,
         food: randInt(1, 3) + (Math.random() < 0.4 + fort * 0.1 ? 1 : 0),
-        iron: Math.random() < (0.28 + pickBonus * 0.08 + fort * 0.06) ? randInt(1, 2) : 0
+        iron: Math.random() < (0.3 + pickBonus * 0.08 + fort * 0.06) ? randInt(1, 2) : 0
       };
 
       const summary = [];
@@ -1317,13 +1509,13 @@
       addLog(`Surface Grind: ${summary.join(', ')}.`, 'loot');
       showToast(`🌲 ${summary.slice(0, 3).join(' · ')}`, 'loot');
 
-      const finish = () => {
-        advanceSlot();
-      };
-
+      const finish = () => advanceSlot();
       if (maybeTriggerNightAmbush(finish)) return;
 
-      const risk = state.slotIndex === 2 ? 0.28 : 0.14;
+      let risk = state.slotIndex === 2 ? 0.28 : 0.14;
+      if (state.weather === 'rain') risk *= 0.6;
+      if (state.weather === 'blood' && state.slotIndex === 2) risk *= 1.8;
+
       if (Math.random() < risk) {
         const enemy = Math.random() < 0.55 ? 'spider' : 'skeleton';
         startCombat(enemy, 'surface', finish);
@@ -1345,6 +1537,7 @@
         return;
       }
 
+      meta.biomes[zoneId] = true;
       state.expedition = {
         zoneId,
         room: 0,
@@ -1364,21 +1557,24 @@
       const mult = exp.room === 1 ? 1 : exp.room === 2 ? 2 : 3;
       const pick = state.gear.pickaxe;
       const fort = state.enchants.fortune;
-      const gearMult = 1 + pick * 0.25 + fort * 0.25;
+      const eff = state.enchants.efficiency;
+      const gearMult = 1 + pick * 0.25 + fort * 0.25 + eff * 0.2;
 
       const rollQty = (min, max) => Math.max(1, Math.round(randInt(min, max) * mult * gearMult));
 
       const roomLoot = {};
       if (exp.zoneId === 'shallow') {
-        roomLoot.cobble = rollQty(2, 4);
+        roomLoot.cobble = rollQty(4, 7);
         roomLoot.coal = rollQty(2, 4);
         roomLoot.iron = rollQty(1, 3);
         if (Math.random() < 0.45) roomLoot.flint = rollQty(1, 2);
       } else if (exp.zoneId === 'deepslate') {
+        roomLoot.cobble = rollQty(3, 5);
         roomLoot.iron = rollQty(2, 4);
         roomLoot.gold = rollQty(1, 3);
         roomLoot.redstone = rollQty(2, 5);
         if (Math.random() < 0.42 + fort * 0.1) roomLoot.diamond = Math.max(1, Math.round(randInt(1, 2) * (mult >= 2 ? 1.5 : 1) + fort * 0.5));
+        if (Math.random() < 0.25) roomLoot.emerald = Math.max(1, Math.floor(mult / 2) + 1);
       } else if (exp.zoneId === 'nether') {
         roomLoot.gold = rollQty(2, 4);
         roomLoot.coal = rollQty(2, 3);
@@ -1403,9 +1599,12 @@
       const chance = exp.zoneId === 'end' && exp.room === 3 && !state.dragonDefeated ? 1.0 : encChances[exp.room - 1];
       if (Math.random() < chance) {
         let pool = ['zombie', 'skeleton'];
-        if (exp.zoneId === 'deepslate') pool = ['creeper', 'skeleton', 'zombie'];
-        else if (exp.zoneId === 'nether') pool = ['blaze', 'wither', 'piglin'];
-        else if (exp.zoneId === 'end') {
+        if (exp.zoneId === 'deepslate') {
+          pool = ['creeper', 'skeleton', 'warden'];
+          if (state.weather === 'storm') pool.push('chargedCreeper');
+        } else if (exp.zoneId === 'nether') {
+          pool = ['blaze', 'wither', 'ghast', 'piglin'];
+        } else if (exp.zoneId === 'end') {
           if (exp.room === 3 && !state.dragonDefeated) pool = ['dragon'];
           else pool = ['enderman', 'dragon'];
         }
@@ -1439,38 +1638,48 @@
       advanceSlot();
     }
 
-    // ---------- 3. Turn-Based Combat ----------
+    // ---------- 3. Expanded 4-Button Turn-Based Combat ----------
     const ENEMIES = {
-      spider:   { name: 'Cave Spider', icon: '🕷️', hp: 14, atk: 4, xp: 8, flying: false, loot: { feathers: 1, food: 1 } },
-      skeleton: { name: 'Skeleton', icon: '💀', hp: 18, atk: 6, xp: 10, flying: false, ranged: true, loot: { flint: 2, feathers: 2 } },
-      zombie:   { name: 'Rotting Zombie', icon: '🧟', hp: 20, atk: 5, xp: 10, flying: false, loot: { iron: 1, food: 1 } },
-      creeper:  { name: 'Creeper', icon: '🟩', hp: 18, atk: 12, xp: 14, flying: false, charger: true, loot: { tnt: 1, redstone: 2 } },
-      phantom:  { name: 'Phantom', icon: '🦇', hp: 22, atk: 8, xp: 16, flying: true, loot: { feathers: 3, leather: 1 } },
-      blaze:    { name: 'Blaze', icon: '🔥', hp: 26, atk: 9, xp: 20, flying: true, charger: true, loot: { blaze: 2, coal: 2 } },
-      wither:   { name: 'Wither Skeleton', icon: '🏴', hp: 28, atk: 9, xp: 22, flying: false, loot: { coal: 3, iron: 2 } },
-      piglin:   { name: 'Piglin Brute', icon: '🐗', hp: 30, atk: 10, xp: 24, flying: false, loot: { gold: 3, debris: 1 } },
-      enderman: { name: 'Enderman', icon: '👾', hp: 34, atk: 10, xp: 26, flying: false, loot: { pearl: 2 } },
-      dragon:   { name: 'Ender Dragon', icon: '🐉', hp: 85, atk: 14, xp: 100, flying: true, charger: true, boss: true, loot: { diamond: 6, pearl: 5, debris: 2 } }
+      spider:         { name: 'Cave Spider', icon: '🕷️', hp: 14, atk: 4, xp: 8, flying: false, loot: { feathers: 1, food: 1 } },
+      skeleton:       { name: 'Skeleton', icon: '💀', hp: 18, atk: 6, xp: 10, flying: false, ranged: true, loot: { flint: 2, feathers: 2 } },
+      zombie:         { name: 'Rotting Zombie', icon: '🧟', hp: 20, atk: 5, xp: 10, flying: false, loot: { iron: 1, food: 1 } },
+      creeper:        { name: 'Creeper', icon: '🟩', hp: 18, atk: 12, xp: 14, flying: false, charger: true, loot: { tnt: 1, redstone: 2 } },
+      chargedCreeper: { name: 'Charged Creeper', icon: '⚡', hp: 26, atk: 16, xp: 26, flying: false, charger: true, loot: { tnt: 2, diamond: 2, emerald: 2 } },
+      warden:         { name: 'Deep Dark Warden', icon: '🔊', hp: 46, atk: 14, xp: 34, flying: false, sonic: true, loot: { diamond: 3, redstone: 5, emerald: 2 } },
+      phantom:        { name: 'Phantom', icon: '🦇', hp: 22, atk: 8, xp: 16, flying: true, loot: { feathers: 3, leather: 1 } },
+      ghast:          { name: 'Ghast', icon: '👻', hp: 28, atk: 11, xp: 24, flying: true, fireball: true, loot: { tnt: 1, gold: 3, emerald: 1 } },
+      blaze:          { name: 'Blaze', icon: '🔥', hp: 26, atk: 9, xp: 20, flying: true, charger: true, loot: { blaze: 2, coal: 2 } },
+      wither:         { name: 'Wither Skeleton', icon: '🏴', hp: 28, atk: 9, xp: 22, flying: false, wither: true, loot: { coal: 3, iron: 2 } },
+      piglin:         { name: 'Piglin Brute', icon: '🐗', hp: 30, atk: 10, xp: 24, flying: false, loot: { gold: 3, debris: 1 } },
+      enderman:       { name: 'Enderman', icon: '👾', hp: 34, atk: 10, xp: 26, flying: false, loot: { pearl: 2 } },
+      dragon:         { name: 'Ender Dragon', icon: '🐉', hp: 85, atk: 14, xp: 100, flying: true, charger: true, boss: true, loot: { diamond: 6, pearl: 5, debris: 2, emerald: 4 } }
     };
 
     function startCombat(enemyId, context, onWin) {
       const tpl = ENEMIES[enemyId];
       const endlessScale = state.endlessMode ? 1 + Math.max(0, state.day - 10) * 0.04 : 1;
-      const maxHp = Math.round(tpl.hp * endlessScale);
+      const insomniaScale = (state.challenges.insomnia && enemyId === 'phantom') ? 1 + state.day * 0.06 : 1;
+      const maxHp = Math.round(tpl.hp * endlessScale * insomniaScale);
+
       state.combat = {
         enemyId,
         name: tpl.name,
         icon: tpl.icon,
         hp: maxHp,
         maxHp,
-        atk: Math.round(tpl.atk * endlessScale),
+        atk: Math.round(tpl.atk * endlessScale * insomniaScale),
         flying: !!tpl.flying,
         ranged: !!tpl.ranged,
         charger: !!tpl.charger,
+        sonic: !!tpl.sonic,
+        fireball: !!tpl.fireball,
+        wither: !!tpl.wither,
         boss: !!tpl.boss,
         grounded: false,
         stunned: false,
         charging: false,
+        burnTurns: 0,
+        playerWither: 0,
         weaponMode: 'sword',
         axeCd: 0,
         shieldCd: 0,
@@ -1486,11 +1695,19 @@
     }
 
     function pickIntent(tpl, charging) {
+      if (tpl.sonic) {
+        if (charging) return { label: '🔊 Warden Unleashing SONIC BOOM! (Raise Shield!)', mult: 1.75, type: 'sonic' };
+        if (Math.random() < 0.55) return { label: '🔊 Warden Charging Sonic Boom...', mult: 0, type: 'charge' };
+      }
+      if (tpl.fireball) {
+        return { label: '🔥 Ghast Launching Fireball! (Shield to Deflect!)', mult: 1.2, type: 'fireball' };
+      }
       if (tpl.charger) {
-        if (charging) return { label: `${tpl.name} Unleashing Charge!`, mult: 1.5, type: 'blast' };
+        if (charging) return { label: `${tpl.name} Unleashing Blast!`, mult: 1.55, type: 'blast' };
         if (Math.random() < 0.45) return { label: `${tpl.name} Hissing / Charging!`, mult: 0, type: 'charge' };
       }
-      if (tpl.ranged) return { label: 'Skeleton Aiming Arrow!', mult: 1.0, type: 'arrow' };
+      if (tpl.wither) return { label: '☠️ Wither Strike (Inflicts Decay)', mult: 1.0, type: 'wither' };
+      if (tpl.ranged) return { label: '🏹 Skeleton Aiming Arrow!', mult: 1.0, type: 'arrow' };
       if (tpl.flying) return { label: `${tpl.name} Swooping!`, mult: 1.15, type: 'swoop' };
       return { label: `${tpl.name} Lunging!`, mult: 1.0, type: 'melee' };
     }
@@ -1510,13 +1727,16 @@
         if (c.grounded) dmg = Math.round(dmg * 1.25);
         c.hp = Math.max(0, c.hp - dmg);
         if (useAxe) c.axeCd = 2;
-        showToast(`⚔️ ${useAxe ? 'Axe Cleave' : 'Sword Strike'}: ${dmg} dmg!`, 'loot');
+        if (state.enchants.fireAspect > 0) {
+          c.burnTurns = 2;
+        }
+        showToast(`⚔️ ${useAxe ? 'Axe Cleave' : 'Sword Strike'}: ${dmg} dmg${c.burnTurns ? ' + 🔥Burn' : ''}!`, 'loot');
       } else if (action === 'shield') {
         if (c.shieldCd > 0) return;
         AudioEngine.play('shield');
         shieldActive = true;
         c.shieldCd = 3;
-        showToast('🛡️ Shield Raised! (-75% dmg + Arrow Reflect)', 'info');
+        showToast('🛡️ Shield Raised! (-75% dmg + Reflect/Thorns)', 'info');
       } else if (action === 'stun') {
         if (c.stunCd > 0) return;
         AudioEngine.play('stun');
@@ -1539,7 +1759,8 @@
           state.inv.potion -= 1;
           c.packCharges -= 1;
           state.hp = Math.min(state.maxHp, state.hp + 14);
-          showToast('🧪 Healing Potion: +14 HP!', 'loot');
+          c.playerWither = 0;
+          showToast('🧪 Healing Potion: +14 HP & Cleansed!', 'loot');
         } else if (subItem === 'tnt' && state.inv.tnt > 0) {
           state.inv.tnt -= 1;
           c.packCharges -= 1;
@@ -1568,11 +1789,20 @@
 
       if (state.expedition) state.expedition.packCharges = c.packCharges;
 
+      // Fire Aspect burn tick
+      if (c.hp > 0 && c.burnTurns > 0) {
+        const burnDmg = 2 + state.enchants.fireAspect * 2;
+        c.hp = Math.max(0, c.hp - burnDmg);
+        c.burnTurns -= 1;
+        addLog(`🔥 Fire Aspect burned ${c.name} for ${burnDmg} dmg!`, 'combat');
+      }
+
       if (c.hp <= 0) {
         handleCombatWin();
         return;
       }
 
+      // Enemy Turn
       if (c.stunned) {
         c.stunned = false;
         addLog(`${c.name} was stunned and couldn't attack!`, 'info');
@@ -1588,24 +1818,45 @@
         if (shieldActive) {
           const shieldScale = [0.25, 0.22, 0.18][state.gear.shield] || 0.25;
           dmg = Math.max(0, Math.floor(dmg * shieldScale));
-          if (c.intent.type === 'arrow') {
-            const refl = 4 + state.gear.shield * 2;
+          if (c.intent.type === 'arrow' || c.intent.type === 'fireball') {
+            const refl = (c.intent.type === 'fireball' ? 10 : 4) + state.gear.shield * 3;
             c.hp = Math.max(0, c.hp - refl);
-            showToast(`🏹 Reflected arrow for ${refl} dmg!`, 'info');
-            if (c.hp <= 0) {
-              handleCombatWin();
-              return;
-            }
+            showToast(`🛡️ Deflected ${c.intent.type === 'fireball' ? 'Fireball' : 'Arrow'} for ${refl} dmg!`, 'info');
           }
+          if (state.enchants.thorns > 0) {
+            const thornsDmg = state.enchants.thorns * 3;
+            c.hp = Math.max(0, c.hp - thornsDmg);
+            addLog(`🌵 Thorns dealt ${thornsDmg} retaliatory dmg!`, 'info');
+          }
+          if (c.hp <= 0) {
+            handleCombatWin();
+            return;
+          }
+        } else if (c.intent.type === 'wither') {
+          c.playerWither = 2;
         }
 
         state.hp = Math.max(0, state.hp - dmg);
         if (dmg > 0) AudioEngine.play('hurt');
         addLog(`${c.name} dealt ${dmg} dmg${shieldActive ? ' (Blocked!)' : ''}.`, 'combat');
 
+        if (c.playerWither > 0 && state.hp > 0) {
+          state.hp = Math.max(0, state.hp - 2);
+          c.playerWither -= 1;
+          addLog('☠️ Wither decay dealt 2 dmg.', 'combat');
+        }
+
         if (state.hp <= 0) {
-          handleCombatDefeat();
-          return;
+          if ((state.inv.totem || 0) > 0) {
+            state.inv.totem -= 1;
+            state.hp = 10;
+            AudioEngine.play('victory');
+            addLog('🔰 Shield Totem shattered to save your life (+10 HP)!', 'ender');
+            showToast('🔰 Shield Totem Activated! Saved at 10 HP', 'ender');
+          } else {
+            handleCombatDefeat();
+            return;
+          }
         }
       }
 
@@ -1623,12 +1874,16 @@
     function handleCombatWin() {
       const c = state.combat;
       const tpl = ENEMIES[c.enemyId];
+      meta.kills[c.enemyId] = (meta.kills[c.enemyId] || 0) + 1;
+
       const looting = state.enchants.looting;
-      const xpEarned = Math.round((tpl.xp || 10) * (1 + looting * 0.25));
+      const bloodBonus = (state.weather === 'blood' && state.slotIndex === 2) ? 2 : 1;
+      const xpEarned = Math.round((tpl.xp || 10) * (1 + looting * 0.25) * bloodBonus);
       gainXp(xpEarned);
+
       const drops = [`+${xpEarned} XP`];
       for (const [k, v] of Object.entries(tpl.loot)) {
-        const qty = v + (looting > 0 && Math.random() < 0.35 * looting ? 1 : 0);
+        const qty = (v + (looting > 0 && Math.random() < 0.35 * looting ? 1 : 0)) * bloodBonus;
         if (state.expedition) {
           state.expedition.loot[k] = (state.expedition.loot[k] || 0) + qty;
           drops.push(`+${qty} ${RESOURCE_META[k].name}`);
@@ -1638,20 +1893,32 @@
         }
       }
 
+      if ((looting > 0 && Math.random() < 0.25 * looting) || bloodBonus > 1) {
+        const em = addResource('emerald', bloodBonus);
+        if (em > 0) drops.push(`+${em} Emerald`);
+      }
+
       if (c.boss && !state.dragonDefeated) {
         state.dragonDefeated = true;
         state.endlessMode = true;
+        meta.dragonKills += 1;
+        meta.challengesUnlocked = true;
+        if (state.challenges.speedrun && state.day <= 25) meta.badges.speedrun = true;
+        if (state.challenges.insomnia) meta.badges.insomnia = true;
+        if (state.challenges.hardcore) meta.badges.hardcore = true;
+        saveMeta();
+
         AudioEngine.play('victory');
-        addLog('VICTORY! You slayed the Ender Dragon! Endless Survival Mode unlocked!', 'ender');
+        addLog('VICTORY! You slayed the Ender Dragon! Endless Survival Mode & Challenge Badges unlocked!', 'ender');
         showModal(
           '🐉 Ender Dragon Defeated!',
-          `<p>You conquered The End, shattered the obsidian skies, and claimed the Dragon's hoard!</p>
-           <p><strong>Endless Survival Mode</strong> is now unlocked—push your Redstone empire and survival streak as far as you can.</p>`,
+          `<p>You conquered The End on Day ${state.day} and claimed the Dragon's hoard!</p>
+           <p><strong>Endless Survival Mode</strong> and <strong>Challenge Modifiers</strong> are unlocked.</p>`,
           [{ label: 'Continue into Endless Mode', cls: 'btn-ender' }]
         );
       } else {
         AudioEngine.play('redstone');
-        showToast(`🏆 Defeated ${c.name}! ${drops.join(', ')}`, 'loot');
+        showToast(`🏆 Defeated ${c.name}! ${drops.slice(0, 3).join(', ')}`, 'loot');
         addLog(`Defeated ${c.name}: ${drops.join(', ')}.`, 'loot');
       }
 
@@ -1668,6 +1935,21 @@
       state.combat = null;
       window._combatWinCallback = null;
       state.expedition = null;
+
+      if (state.challenges.hardcore) {
+        state.hp = 0;
+        state.gameOver = true;
+        saveState();
+        render();
+        showModal(
+          '💀 HARDCORE RUN ENDED',
+          `<p>You fell to <strong>${c.name}</strong> on <strong>Day ${state.day}</strong>.</p>
+           <p>Your Chronicle &amp; Personal Best (Day ${meta.bestDay}) have been saved.</p>`,
+          [{ label: 'Start New Run', cls: 'btn-danger', onClick: openNewRunModal }]
+        );
+        return;
+      }
+
       state.hp = 6;
       state.activeTab = 'hub';
       addLog(`Knocked out by ${c.name}! Dragged back to Base with 6 HP (lost unbanked loot).`, 'combat');
@@ -1700,7 +1982,7 @@
       advanceSlot();
     }
 
-    // ---------- 5. Farms (Normal + Redstone) ----------
+    // ---------- 5. Farms & Redstone Logic Modules ----------
     function buildOrTendNormalFarm(id) {
       const f = NORMAL_FARMS.find(x => x.id === id);
       if (!f) return;
@@ -1718,25 +2000,34 @@
         return;
       }
       AudioEngine.play('chop');
+      const rainMult = (state.weather === 'rain' && id !== 'quarry') ? 1.5 : 1;
+      const effBonus = state.enchants.efficiency * 2;
+      const scale = (n) => Math.round(n * rainMult);
       const out = [];
-      if (id === 'wheat') {
-        const q = addResource('food', randInt(4, 7));
+
+      if (id === 'quarry') {
+        const q1 = addResource('cobble', randInt(12, 18) + effBonus);
+        const q2 = addResource('flint', randInt(1, 2));
+        if (q1) out.push(`+${q1} Cobble`);
+        if (q2) out.push(`+${q2} Flint`);
+      } else if (id === 'wheat') {
+        const q = addResource('food', scale(randInt(4, 7)));
         if (q) out.push(`+${q} Food`);
       } else if (id === 'cow') {
-        const q1 = addResource('food', randInt(3, 5));
-        const q2 = addResource('leather', randInt(2, 4));
+        const q1 = addResource('food', scale(randInt(3, 5)));
+        const q2 = addResource('leather', scale(randInt(2, 4)));
         if (q1) out.push(`+${q1} Food`);
         if (q2) out.push(`+${q2} Leather`);
       } else if (id === 'grove') {
-        const q1 = addResource('wood', randInt(7, 12));
-        const q2 = addResource('food', randInt(1, 2));
+        const q1 = addResource('wood', scale(randInt(7, 12)));
+        const q2 = addResource('food', scale(randInt(1, 2)));
         if (q1) out.push(`+${q1} Wood`);
         if (q2) out.push(`+${q2} Food`);
       } else if (id === 'cane') {
-        const q = addResource('paper', randInt(3, 5));
+        const q = addResource('paper', scale(randInt(3, 5)));
         if (q) out.push(`+${q} Paper`);
       }
-      addLog(`Tended ${f.name}: ${out.join(', ')}.`, 'loot');
+      addLog(`Tended ${f.name}${rainMult > 1 ? ' (Rain +50%)' : ''}: ${out.join(', ')}.`, 'loot');
       showToast(`🌿 ${out.join(' · ')}`, 'loot');
       advanceSlot();
     }
@@ -1757,6 +2048,8 @@
       state.farms.redstone[id] += 1;
       AudioEngine.play('redstone');
       if (state.farms.redstone[id] >= f.slots) {
+        meta.builds[id] = true;
+        saveMeta();
         addLog(`Completed ${f.name}! It now runs automatically every morning.`, 'redstone');
         showToast(`🔴 ${f.name} Online!`, 'warn');
       } else {
@@ -1766,7 +2059,102 @@
       advanceSlot();
     }
 
-    // ---------- 6. Craft, Smelt & Enchant ----------
+    function upgradeRedstoneModule(id) {
+      const mod = REDSTONE_MODULES.find(m => m.id === id);
+      const cur = state.modules[id] || 0;
+      if (!mod || cur >= mod.max) return;
+      const cost = {
+        iron: 6 + cur * 6,
+        redstone: 8 + cur * 6,
+        cobble: 10 + cur * 8
+      };
+      if (!canAfford(cost)) {
+        showToast('Missing Redstone module parts!', 'danger');
+        return;
+      }
+      spendCost(cost);
+      state.modules[id] = cur + 1;
+      meta.builds[id] = true;
+      saveMeta();
+      AudioEngine.play('redstone');
+      addLog(`Built ${mod.name} Lv ${state.modules[id]}!`, 'redstone');
+      showToast(`⚡ ${mod.name} Lv ${state.modules[id]}!`, 'warn');
+      saveState();
+      render();
+    }
+
+    // ---------- 6. Villager Outpost & Trading Hall ----------
+    function getDailyTrades() {
+      const rep = getRepTier();
+      const disc = (n) => Math.max(1, Math.round(n * (1 - rep.discount)));
+      const trades = [
+        { id: 'sell_food', role: '🌾 Farmer', give: { food: 6 }, get: { emerald: 2 }, desc: 'Sell surplus crops for Emeralds' },
+        { id: 'sell_cobble', role: '🪨 Mason', give: { cobble: 20 }, get: { emerald: 2 }, desc: 'Sell Cobblestone for Emeralds' },
+        { id: 'sell_iron', role: '⚒️ Armorer', give: { iron: 6 }, get: { emerald: 3 }, desc: 'Trade Iron Ingots for Emeralds' },
+        { id: 'buy_redstone', role: '🔴 Engineer', give: { emerald: disc(2) }, get: { redstone: 8, iron: 4 }, desc: 'Discounted Redstone & Iron parts' },
+        { id: 'buy_totem', role: '🛡️ Armorer', give: { emerald: disc(5) }, get: { totem: 1 }, desc: 'Auto-revives once at 10 HP on fatal hit' }
+      ];
+      if (rep.min >= 5) {
+        trades.push({ id: 'buy_map', role: '🧭 Cartographer', give: { emerald: disc(6) }, get: { blaze: 1, pearl: 1 }, desc: 'Nether/End expedition supplies' });
+      }
+      if (rep.min >= 12) {
+        trades.push({ id: 'buy_book', role: '📖 Librarian', give: { emerald: disc(7) }, getEnchant: true, desc: 'Upgrades a random combat/tool Enchantment!' });
+      }
+      return trades;
+    }
+
+    function executeTrade(tradeId) {
+      const hasHall = state.farms.redstone.villager >= 4;
+      if (!hasHall && state.slotIndex === 2) {
+        showToast('Outpost closed at Night! Build Trading Hall for 24/7 home trading.', 'danger');
+        return;
+      }
+      if (state.tradedToday[tradeId]) {
+        showToast('Already completed this trade today!', 'warn');
+        return;
+      }
+      const trade = getDailyTrades().find(t => t.id === tradeId);
+      if (!trade || !canAfford(trade.give)) {
+        showToast('Not enough items to trade!', 'danger');
+        return;
+      }
+      spendCost(trade.give);
+      state.tradedToday[tradeId] = true;
+      state.villagerTrades = (state.villagerTrades || 0) + 1;
+      meta.totalTrades += 1;
+      saveMeta();
+
+      if (trade.getEnchant) {
+        const keys = ['sharpness', 'fortune', 'protection', 'looting', 'fireAspect', 'thorns', 'efficiency'].filter(k => state.enchants[k] < 3);
+        if (keys.length > 0) {
+          const pick = keys[randInt(0, keys.length - 1)];
+          state.enchants[pick] += 1;
+          addLog(`Librarian Trade: Upgraded ${pick} to Lv ${state.enchants[pick]}!`, 'ender');
+          showToast(`📖 Librarian: ${pick} Lv ${state.enchants[pick]}!`, 'ender');
+        } else {
+          addResource('diamond', 3);
+          showToast('📖 All Enchants Maxed! +3 Diamonds instead', 'ender');
+        }
+      } else {
+        const got = [];
+        for (const [k, v] of Object.entries(trade.get)) {
+          const added = addResource(k, v);
+          if (added) got.push(`+${added} ${RESOURCE_META[k].name}`);
+        }
+        addLog(`Villager Trade (${trade.role}): Received ${got.join(', ')}.`, 'loot');
+        showToast(`💚 Trade: ${got.join(', ')}`, 'loot');
+      }
+
+      AudioEngine.play('redstone');
+      if (!hasHall) {
+        advanceSlot();
+      } else {
+        saveState();
+        render();
+      }
+    }
+
+    // ---------- 7. Craft, Smelt, XP Infusions & Enchant ----------
     function upgradeGear(slot) {
       const cur = state.gear[slot];
       const max = slot === 'shield' ? 2 : 4;
@@ -1902,22 +2290,26 @@
     function renderHud() {
       const banner = document.getElementById('skyBanner');
       const slot = SLOTS[state.slotIndex];
-      const phantomDanger = state.slotIndex === 2 && state.insomnia >= 3;
+      const w = WEATHERS[state.weather] || WEATHERS.clear;
+      const phantomDanger = state.slotIndex === 2 && (state.insomnia >= 3 || state.challenges.insomnia || state.weather === 'blood');
 
-      banner.className = 'sky-banner ' + (
-        phantomDanger ? 'sky-phantom' :
-        state.slotIndex === 0 ? 'sky-morning' :
-        state.slotIndex === 1 ? 'sky-afternoon' : 'sky-night'
-      );
+      let skyCls = 'sky-morning';
+      if (state.weather === 'blood' && state.slotIndex === 2) skyCls = 'sky-blood';
+      else if (phantomDanger) skyCls = 'sky-phantom';
+      else if (state.slotIndex === 2) skyCls = 'sky-night';
+      else if (state.weather === 'storm') skyCls = 'sky-storm';
+      else if (state.weather === 'rain') skyCls = 'sky-rain';
+      else if (state.slotIndex === 1) skyCls = 'sky-afternoon';
 
+      banner.className = 'sky-banner ' + skyCls;
+      document.getElementById('weatherBadge').textContent = `${w.icon} ${w.name}`;
       document.getElementById('skyIcon').textContent = phantomDanger ? '🦇' : state.slotIndex === 0 ? '🌅' : state.slotIndex === 1 ? '☀️' : '🌙';
       document.getElementById('skyFlavor').textContent = phantomDanger
-        ? 'PHANTOM ALERT! 3+ sleepless days — night actions risk swooping ambushes!'
-        : state.slotIndex === 0 ? 'Morning light: fresh energy & Redstone automation yields.'
-        : state.slotIndex === 1 ? 'Afternoon: prime time for deep mining or base expansion.'
-        : 'Night falls: sleep to reset Insomnia or risk a night slot.';
+        ? 'PHANTOM / BLOOD MOON ALERT! Night actions risk swooping ambushes!'
+        : w.desc;
 
-      document.getElementById('dayLabel').textContent = (state.endlessMode ? 'ENDLESS DAY ' : 'DAY ') + state.day;
+      const chTag = state.challenges.hardcore ? ' [HC]' : state.challenges.speedrun ? ' [SR]' : state.challenges.insomnia ? ' [INS]' : '';
+      document.getElementById('dayLabel').textContent = (state.endlessMode ? 'ENDLESS DAY ' : 'DAY ') + state.day + chTag;
       document.getElementById('slotLabel').textContent = slot.toUpperCase();
       document.getElementById('slotNumText').textContent = `${state.slotIndex + 1} / 3`;
 
@@ -1938,7 +2330,7 @@
       document.getElementById('insomniaText').textContent = state.insomnia;
       document.getElementById('insomniaBar').style.width = `${Math.min(100, (state.insomnia / 3) * 100)}%`;
       document.getElementById('insomniaBar').style.background = state.insomnia >= 3 ? '#ef4444' : state.insomnia === 2 ? '#f59e0b' : '#38bdf8';
-      document.getElementById('insomniaStatus').textContent = state.insomnia >= 3 ? 'PHANTOMS!' : state.insomnia === 2 ? 'Tired' : state.insomnia === 1 ? 'Awake' : 'Rested';
+      document.getElementById('insomniaStatus').textContent = (state.insomnia >= 3 || state.challenges.insomnia) ? 'PHANTOMS!' : state.insomnia === 2 ? 'Tired' : state.insomnia === 1 ? 'Awake' : 'Rested';
 
       const lvl = state.level || 1;
       const curXp = state.xp || 0;
@@ -1950,12 +2342,22 @@
       document.getElementById('xpBonusLabel').textContent = `+${getXpAttackBonus()} Atk · +${(lvl - 1) * 2} HP`;
 
       document.getElementById('topFoodCount').textContent = state.inv.food || 0;
-      document.getElementById('quickEatBtn').disabled = (state.inv.food || 0) <= 0 || !!state.combat;
+      document.getElementById('quickEatBtn').disabled = (state.inv.food || 0) <= 0 || !!state.combat || state.gameOver;
       document.getElementById('muteBtn').textContent = AudioEngine.muted ? '🔇 Muted' : '🔊 Sound On';
     }
 
     function renderPrimaryStage() {
       const el = document.getElementById('primaryStage');
+
+      if (state.gameOver) {
+        el.innerHTML = `
+          <div class="panel-header"><div class="panel-title">💀 Hardcore Run Ended</div></div>
+          <p style="color:var(--text-muted);">You survived to <strong>Day ${state.day}</strong>. Start a new run from the top bar.</p>
+          <button class="btn-danger" id="gameOverReset">🔄 Start New Run</button>
+        `;
+        el.querySelector('#gameOverReset').addEventListener('click', openNewRunModal);
+        return;
+      }
 
       if (state.combat) {
         renderCombatStage(el);
@@ -1967,12 +2369,14 @@
         return;
       }
 
+      const hasHall = state.farms.redstone.villager >= 4;
       const tabsHtml = `
         <div class="view-bar">
-          <button class="tab-btn ${state.activeTab === 'hub' ? 'active' : ''}" data-tab="hub">⏳ Daily Actions</button>
+          <button class="tab-btn ${state.activeTab === 'hub' ? 'active' : ''}" data-tab="hub">⏳ Daily</button>
           <button class="tab-btn ${state.activeTab === 'mine' ? 'active' : ''}" data-tab="mine">⛏️ Mining</button>
+          <button class="tab-btn ${state.activeTab === 'trade' ? 'active' : ''}" data-tab="trade">🧑‍🌾 Trade ${hasHall ? '(Free)' : ''}</button>
           <button class="tab-btn ${state.activeTab === 'base' ? 'active' : ''}" data-tab="base">🏰 Base</button>
-          <button class="tab-btn ${state.activeTab === 'farms' ? 'active' : ''}" data-tab="farms">🔴 Farms</button>
+          <button class="tab-btn ${state.activeTab === 'farms' ? 'active' : ''}" data-tab="farms">🔴 Farms &amp; Logic</button>
           <button class="tab-btn ${state.activeTab === 'craft' ? 'active' : ''}" data-tab="craft">⚒️ Craft &amp; Enchant</button>
         </div>
       `;
@@ -1988,11 +2392,11 @@
                   <div class="action-emoji">🌲</div>
                   <div>
                     <div class="action-name">Surface Grind</div>
-                    <div class="action-desc">Forest, Plains &amp; Quarry Outskirts. Wood, Cobble, Flint, Wool, Feathers, Food &amp; Surface Iron.</div>
+                    <div class="action-desc">Forest, Plains &amp; Quarry Outskirts. High Cobblestone &amp; Wood rolls, Flint, Wool, Food &amp; Iron.</div>
                   </div>
                 </div>
                 <div class="action-meta" style="margin-top:8px;">
-                  <span class="tag good">Low Risk</span>
+                  <span class="tag good">Boosted Cobble</span>
                   <span class="tag info">Axe/Pick Scaled</span>
                 </div>
               </div>
@@ -2005,12 +2409,12 @@
                   <div class="action-emoji">⛏️</div>
                   <div>
                     <div class="action-name">Go Mining</div>
-                    <div class="action-desc">3-Room push-your-luck delves for Coal, Iron, Gold, Redstone, Diamonds &amp; more.</div>
+                    <div class="action-desc">3-Room push-your-luck delves for Coal, Iron, Gold, Redstone, Diamonds &amp; Emeralds.</div>
                   </div>
                 </div>
                 <div class="action-meta" style="margin-top:8px;">
                   <span class="tag warn">2x–3x Room Multipliers</span>
-                  <span class="tag danger">Combat Risk</span>
+                  <span class="tag danger">Boss &amp; Mob Risk</span>
                 </div>
               </div>
               <button class="btn-diamond" data-tab="mine">Choose Mine Zone</button>
@@ -2019,17 +2423,18 @@
             <div class="action-card">
               <div>
                 <div class="action-head">
-                  <div class="action-emoji">🏰</div>
+                  <div class="action-emoji">🧑‍🌾</div>
                   <div>
-                    <div class="action-name">Work on Base</div>
-                    <div class="action-desc">Upgrade Walls, Torches, Storage Chests &amp; Bed Tier for stronger defense &amp; healing.</div>
+                    <div class="action-name">Villager Outpost</div>
+                    <div class="action-desc">Trade crops, stone &amp; iron for Emeralds, Enchanted Books, Shield Totems &amp; Redstone.</div>
                   </div>
                 </div>
                 <div class="action-meta" style="margin-top:8px;">
-                  <span class="tag info">Walls Lv ${state.base.walls} · Bed Lv ${state.base.bed}</span>
+                  <span class="tag good">${getRepTier().name} Rep</span>
+                  <span class="tag info">${hasHall ? '0 Slots (Trading Hall)' : 'Daytime (1 Slot)'}</span>
                 </div>
               </div>
-              <button data-tab="base">Fortify Base</button>
+              <button class="btn-primary" data-tab="trade">Open Villager Trades</button>
             </div>
 
             <div class="action-card">
@@ -2037,15 +2442,15 @@
                 <div class="action-head">
                   <div class="action-emoji">🔴</div>
                   <div>
-                    <div class="action-name">Build &amp; Tend Farms</div>
-                    <div class="action-desc">Tend Wheat/Cows/Trees or engineer Redstone Automation for passive morning yields.</div>
+                    <div class="action-name">Farms &amp; Redstone Logic</div>
+                    <div class="action-desc">Stone Quarry, Normal Farms, Cobble Gen, Hopper Clocks &amp; Lightning Capacitors.</div>
                   </div>
                 </div>
                 <div class="action-meta" style="margin-top:8px;">
-                  <span class="tag warn">Redstone Automation</span>
+                  <span class="tag warn">Passive Morning Yields</span>
                 </div>
               </div>
-              <button class="btn-gold" data-tab="farms">Manage Farms</button>
+              <button class="btn-gold" data-tab="farms">Manage Farms &amp; Redstone</button>
             </div>
 
             <div class="action-card">
@@ -2054,7 +2459,7 @@
                   <div class="action-emoji">⚒️</div>
                   <div>
                     <div class="action-name">Craft, Smelt &amp; Enchant</div>
-                    <div class="action-desc">Upgrade Tools, Armor, Portals &amp; Enchantments (free action — no time slot spent!).</div>
+                    <div class="action-desc">Upgrade Tools, Armor, Portals, XP Infusions &amp; Combat Enchantments (0 slots!).</div>
                   </div>
                 </div>
                 <div class="action-meta" style="margin-top:8px;">
@@ -2101,6 +2506,33 @@
             }).join('')}
           </div>
         `;
+      } else if (state.activeTab === 'trade') {
+        const rep = getRepTier();
+        const trades = getDailyTrades();
+        const closed = !hasHall && state.slotIndex === 2;
+        bodyHtml = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <div><strong>Reputation: ${rep.name}</strong> <span class="tag good">${state.villagerTrades || 0} Trades</span></div>
+            <span class="tag ${hasHall ? 'good' : 'info'}">${hasHall ? 'Trading Hall Active (0 Slots!)' : 'Outpost Visit (1 Daytime Slot)'}</span>
+          </div>
+          ${closed ? '<p style="color:#fca5a5;font-size:0.86rem;">Outpost is closed at Night! Build the Villager Trading Hall to trade from home anytime.</p>' : ''}
+          <div class="list-stack">
+            ${trades.map(t => {
+              const done = !!state.tradedToday[t.id];
+              const ok = !closed && !done && canAfford(t.give);
+              return `
+                <div class="row-card">
+                  <div class="row-info">
+                    <div class="row-title">${t.role} <span class="tag ${done ? 'warn' : 'good'}">${done ? 'Traded Today' : 'Available'}</span></div>
+                    <div class="row-sub">${t.desc}</div>
+                    <div class="row-sub" style="margin-top:3px;">Give: ${formatCost(t.give)}</div>
+                  </div>
+                  <button class="btn-primary" data-trade="${t.id}" ${ok ? '' : 'disabled'}>${done ? 'Done' : hasHall ? 'Trade (Free)' : 'Trade (1 Slot)'}</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
       } else if (state.activeTab === 'base') {
         bodyHtml = `
           <div class="list-stack">
@@ -2130,7 +2562,7 @@
         `;
       } else if (state.activeTab === 'farms') {
         bodyHtml = `
-          <h4 style="margin:0 0 8px;color:#6ee7b7;">🌾 Normal Farms (1 Slot to Tend)</h4>
+          <h4 style="margin:0 0 8px;color:#6ee7b7;">🌾 Normal Farms &amp; Starter Quarry (1 Slot to Tend)</h4>
           <div class="list-stack" style="margin-bottom:14px;">
             ${NORMAL_FARMS.map(f => {
               const built = state.farms.normal[f.id];
@@ -2148,9 +2580,9 @@
           </div>
 
           <h4 style="margin:0 0 8px;color:#fca5a5;">🔴 Redstone Automation (Passive Every Morning)</h4>
-          <div class="list-stack">
+          <div class="list-stack" style="margin-bottom:14px;">
             ${REDSTONE_FARMS.map(f => {
-              const prog = state.farms.redstone[f.id];
+              const prog = state.farms.redstone[f.id] || 0;
               const done = prog >= f.slots;
               const needPay = prog === 0;
               return `
@@ -2161,6 +2593,25 @@
                     ${prog === 0 ? `<div class="row-sub" style="margin-top:4px;">Start Cost: ${formatCost(f.cost)}</div>` : ''}
                   </div>
                   <button class="btn-gold" data-rfarm="${f.id}" ${done || (needPay && !canAfford(f.cost)) ? 'disabled' : ''}>${done ? 'Automated' : prog === 0 ? 'Start Build (1 Slot)' : 'Continue (1 Slot)'}</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <h4 style="margin:0 0 8px;color:#7dd3fc;">⚡ Redstone Logic Modules (0 Slots)</h4>
+          <div class="list-stack">
+            ${REDSTONE_MODULES.map(m => {
+              const cur = state.modules[m.id] || 0;
+              const maxed = cur >= m.max;
+              const cost = { iron: 6 + cur * 6, redstone: 8 + cur * 6, cobble: 10 + cur * 8 };
+              return `
+                <div class="row-card">
+                  <div class="row-info">
+                    <div class="row-title">${m.icon} ${m.name} <span class="tag info">Lv ${cur} / ${m.max}</span></div>
+                    <div class="row-sub">${m.desc}</div>
+                    ${maxed ? '' : `<div class="row-sub" style="margin-top:3px;">Cost: ${formatCost(cost)}</div>`}
+                  </div>
+                  <button class="btn-diamond" data-mod="${m.id}" ${maxed || !canAfford(cost) ? 'disabled' : ''}>${maxed ? 'Maxed' : 'Install'}</button>
                 </div>
               `;
             }).join('')}
@@ -2177,9 +2628,12 @@
 
         const enchRows = [
           { key: 'sharpness', name: 'Sharpness', desc: '+2 Weapon Damage per level' },
+          { key: 'fireAspect', name: 'Fire Aspect', desc: 'Weapon Strike inflicts 2-turn Burn DoT' },
+          { key: 'thorns', name: 'Thorns', desc: 'Raise Shield reflects 3 dmg per level' },
           { key: 'fortune', name: 'Fortune', desc: '+20–25% Surface & Mining yields per level' },
+          { key: 'efficiency', name: 'Efficiency', desc: '+2 Cobble/Wood on Surface, Quarry & Mines' },
           { key: 'protection', name: 'Protection', desc: '+1 Armor Defense per level' },
-          { key: 'looting', name: 'Looting', desc: '+35% Bonus Combat Drops per level' }
+          { key: 'looting', name: 'Looting', desc: '+35% Bonus Combat Drops, XP & Emerald odds' }
         ];
 
         bodyHtml = `
@@ -2206,7 +2660,7 @@
             <div class="row-card">
               <div class="row-info">
                 <div class="row-title">🧪 Healing Potion (Have: ${state.inv.potion || 0})</div>
-                <div class="row-sub">Heals +14 HP in combat. Cost: ${formatCost({ food: 2, redstone: 2 })}</div>
+                <div class="row-sub">Heals +14 HP &amp; clears Wither. Cost: ${formatCost({ food: 2, redstone: 2 })}</div>
               </div>
               <button data-craft="potion" ${!canAfford({ food: 2, redstone: 2 }) ? 'disabled' : ''}>Craft</button>
             </div>
@@ -2265,7 +2719,7 @@
           <h4 style="margin:0 0 8px;color:#d8b4fe;">✨ Enchanting Table</h4>
           <div class="list-stack">
             ${enchRows.map(e => {
-              const cur = state.enchants[e.key];
+              const cur = state.enchants[e.key] || 0;
               const maxed = cur >= 3;
               const cost = { paper: 3 + cur * 3, diamond: 2 + cur * 2, redstone: 4 + cur * 3 };
               return `
@@ -2297,9 +2751,11 @@
       if (slp) slp.addEventListener('click', sleepAction);
 
       el.querySelectorAll('[data-mine]').forEach(b => b.addEventListener('click', () => startExpedition(b.dataset.mine)));
+      el.querySelectorAll('[data-trade]').forEach(b => b.addEventListener('click', () => executeTrade(b.dataset.trade)));
       el.querySelectorAll('[data-base]').forEach(b => b.addEventListener('click', () => upgradeBase(b.dataset.base)));
       el.querySelectorAll('[data-nfarm]').forEach(b => b.addEventListener('click', () => buildOrTendNormalFarm(b.dataset.nfarm)));
       el.querySelectorAll('[data-rfarm]').forEach(b => b.addEventListener('click', () => buildRedstoneFarm(b.dataset.rfarm)));
+      el.querySelectorAll('[data-mod]').forEach(b => b.addEventListener('click', () => upgradeRedstoneModule(b.dataset.mod)));
       el.querySelectorAll('[data-gear]').forEach(b => b.addEventListener('click', () => upgradeGear(b.dataset.gear)));
       el.querySelectorAll('[data-craft]').forEach(b => b.addEventListener('click', () => craftItem(b.dataset.craft)));
       el.querySelectorAll('[data-portal]').forEach(b => b.addEventListener('click', () => unlockPortal(b.dataset.portal)));
@@ -2346,7 +2802,10 @@
         <div class="combat-arena">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
             <strong style="color:#fca5a5;">⚔️ TURN ${c.turn} COMBAT</strong>
-            <span class="tag ${c.grounded ? 'good' : c.flying ? 'warn' : ''}">${c.grounded ? 'Grounded!' : c.flying ? 'Flying (Stun to Ground)' : 'On Ground'}</span>
+            <div style="display:flex;gap:6px;">
+              ${c.burnTurns > 0 ? `<span class="tag warn">🔥 Burning (${c.burnTurns})</span>` : ''}
+              <span class="tag ${c.grounded ? 'good' : c.flying ? 'warn' : ''}">${c.grounded ? 'Grounded!' : c.flying ? 'Flying (Stun to Ground)' : 'On Ground'}</span>
+            </div>
           </div>
 
           <div class="enemy-stage">
@@ -2372,12 +2831,12 @@
             <div class="combat-buttons">
               <button class="combat-btn btn-danger" id="btnStrike">
                 <div class="combat-btn-top"><span>${useAxe ? '🪓 Axe Cleave' : '⚔️ Sword Strike'}</span><span>${strikeTier}</span></div>
-                <div class="combat-btn-sub">${useAxe ? 'Heavy armor-breaking hit (1-turn CD)' : 'Reliable strike every turn'}</div>
+                <div class="combat-btn-sub">${useAxe ? 'Heavy armor-breaking hit (1-turn CD)' : 'Reliable strike every turn'}${state.enchants.fireAspect ? ' + 🔥Burn' : ''}</div>
               </button>
 
               <button class="combat-btn btn-diamond" id="btnShield" ${c.shieldCd > 0 ? 'disabled' : ''}>
                 <div class="combat-btn-top"><span>🛡️ Raise Shield</span><span>${c.shieldCd > 0 ? `CD ${c.shieldCd}` : 'Ready'}</span></div>
-                <div class="combat-btn-sub">-75% dmg &amp; reflects arrows / blasts</div>
+                <div class="combat-btn-sub">-75% dmg, deflects arrows/fireballs${state.enchants.thorns ? ' + 🌵Thorns' : ''}</div>
               </button>
 
               <button class="combat-btn btn-gold" id="btnStun" ${c.stunCd > 0 ? 'disabled' : ''}>
@@ -2421,9 +2880,9 @@
       const el = document.getElementById('sideContent');
 
       if (state.sideTab === 'inv') {
-        const items = Object.entries(RESOURCE_META).map(([k, meta]) => `
+        const items = Object.entries(RESOURCE_META).map(([k, metaItem]) => `
           <div class="inv-item">
-            <span class="inv-name">${meta.icon} ${meta.name}</span>
+            <span class="inv-name">${metaItem.icon} ${metaItem.name}</span>
             <span class="inv-qty">${state.inv[k] || 0}</span>
           </div>
         `).join('');
@@ -2441,16 +2900,20 @@
           <h4 style="margin:12px 0 6px;font-size:0.86rem;color:#d8b4fe;">✨ Active Enchantments</h4>
           <div class="gear-grid">
             <div class="gear-chip"><strong>Sharpness</strong><span>Lv ${state.enchants.sharpness}</span></div>
+            <div class="gear-chip"><strong>Fire Aspect</strong><span>Lv ${state.enchants.fireAspect || 0}</span></div>
+            <div class="gear-chip"><strong>Thorns</strong><span>Lv ${state.enchants.thorns || 0}</span></div>
             <div class="gear-chip"><strong>Fortune</strong><span>Lv ${state.enchants.fortune}</span></div>
+            <div class="gear-chip"><strong>Efficiency</strong><span>Lv ${state.enchants.efficiency || 0}</span></div>
             <div class="gear-chip"><strong>Protection</strong><span>Lv ${state.enchants.protection}</span></div>
             <div class="gear-chip"><strong>Looting</strong><span>Lv ${state.enchants.looting}</span></div>
-            <div class="gear-chip"><strong>XP Level ${state.level || 1}</strong><span>+${((state.level || 1) - 1) * 2} Max HP · +${getXpAttackBonus()} Atk</span></div>
+            <div class="gear-chip"><strong>XP Level ${state.level || 1}</strong><span>+${((state.level || 1) - 1) * 2} HP · +${getXpAttackBonus()} Atk</span></div>
           </div>
         `;
       } else if (state.sideTab === 'goals') {
         const milestones = [
           { done: state.gear.pickaxe >= 2 && state.gear.sword >= 2, text: 'Forge Iron Pickaxe & Sword' },
           { done: Object.values(state.farms.redstone).some((v, i) => v >= REDSTONE_FARMS[i].slots), text: 'Complete 1 Redstone Automation Farm' },
+          { done: (state.villagerTrades || 0) >= 5, text: 'Reach Apprentice Villager Rep (5 Trades)' },
           { done: state.portals.nether, text: 'Light The Nether Portal' },
           { done: state.portals.end || (state.inv.eye || 0) >= 3, text: 'Craft 3 Eyes of Ender & Open The End' },
           { done: state.dragonDefeated, text: 'Defeat the Ender Dragon (Endless Mode)' }
@@ -2466,6 +2929,25 @@
             `).join('')}
           </div>
         `;
+      } else if (state.sideTab === 'chronicle') {
+        const biomes = Object.entries(meta.biomes).map(([k, v]) => `<span class="tag ${v ? 'good' : ''}">${v ? '✅' : '🔒'} ${k.toUpperCase()}</span>`).join('');
+        const killsHtml = Object.entries(meta.kills).map(([k, v]) => {
+          const e = ENEMIES[k];
+          return e ? `<div class="inv-item"><span class="inv-name">${e.icon} ${e.name}</span><span class="inv-qty">${v}</span></div>` : '';
+        }).join('') || '<span style="font-size:0.82rem;color:var(--text-muted);">No mobs defeated yet.</span>';
+
+        el.innerHTML = `
+          <div class="gear-grid" style="margin-top:0;margin-bottom:10px;">
+            <div class="gear-chip"><strong>🏆 Best Day</strong><span>Day ${meta.bestDay}</span></div>
+            <div class="gear-chip"><strong>🐉 Dragon Kills</strong><span>${meta.dragonKills}</span></div>
+            <div class="gear-chip"><strong>💚 Total Trades</strong><span>${meta.totalTrades}</span></div>
+            <div class="gear-chip"><strong>🎖️ Badges</strong><span>${Object.values(meta.badges).filter(Boolean).length} / 3</span></div>
+          </div>
+          <div style="font-size:0.8rem;font-weight:700;margin-bottom:4px;">🗺️ Discovered Biomes</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;">${biomes}</div>
+          <div style="font-size:0.8rem;font-weight:700;margin-bottom:4px;">⚔️ Mob Bestiary</div>
+          <div class="inv-grid">${killsHtml}</div>
+        `;
       } else {
         el.innerHTML = `
           <div class="log-list">
@@ -2473,6 +2955,44 @@
           </div>
         `;
       }
+    }
+
+    // ---------- New Run & Challenge Modifiers Modal ----------
+    function openNewRunModal() {
+      showModal(
+        '🔄 Start a New Run',
+        `<p style="margin-top:0;">Select optional <strong>Challenge Modifiers</strong> (${meta.challengesUnlocked ? 'Unlocked!' : 'Available for Challenge Runs'}):</p>
+         <label class="challenge-option">
+           <input type="checkbox" id="chkSpeedrun">
+           <div><strong>⚡ Speedrun Dragon</strong><div style="font-size:0.78rem;color:var(--text-muted);">Defeat the Ender Dragon in 25 Days or fewer. ${meta.badges.speedrun ? '🏅 Badge Earned' : ''}</div></div>
+         </label>
+         <label class="challenge-option">
+           <input type="checkbox" id="chkInsomnia">
+           <div><strong>🦇 Endless Insomnia</strong><div style="font-size:0.78rem;color:var(--text-muted);">Phantoms ambush starting on Night 1 and scale faster. ${meta.badges.insomnia ? '🏅 Badge Earned' : ''}</div></div>
+         </label>
+         <label class="challenge-option">
+           <input type="checkbox" id="chkHardcore">
+           <div><strong>💀 Hardcore Single-Life</strong><div style="font-size:0.78rem;color:var(--text-muted);">If HP hits 0 (without a Totem), the run ends permanently! ${meta.badges.hardcore ? '🏅 Badge Earned' : ''}</div></div>
+         </label>`,
+        [
+          { label: 'Cancel' },
+          {
+            label: 'Begin Run',
+            cls: 'btn-danger',
+            onClick: () => {
+              const c = {
+                speedrun: !!document.getElementById('chkSpeedrun')?.checked,
+                insomnia: !!document.getElementById('chkInsomnia')?.checked,
+                hardcore: !!document.getElementById('chkHardcore')?.checked
+              };
+              state = createInitialState(c);
+              saveState();
+              render();
+              showToast('New run started!', 'info');
+            }
+          }
+        ]
+      );
     }
 
     // ---------- Top Bar Listeners ----------
@@ -2484,7 +3004,7 @@
     });
 
     document.getElementById('quickEatBtn').addEventListener('click', () => {
-      if ((state.inv.food || 0) <= 0 || state.combat) return;
+      if ((state.inv.food || 0) <= 0 || state.combat || state.gameOver) return;
       state.inv.food -= 1;
       state.hp = Math.min(state.maxHp, state.hp + 6);
       state.hunger = Math.min(10, state.hunger + 4);
@@ -2504,33 +3024,15 @@
     document.getElementById('helpBtn').addEventListener('click', () => {
       showModal(
         '⏳ ChronoCraft Guide',
-        `<p><strong>3 Slots/Day:</strong> Morning, Afternoon, and Night. Most actions spend 1 slot; Crafting &amp; Enchanting are free.</p>
-         <p><strong>Sleep &amp; Phantoms:</strong> Sleep at Night to restore HP and reset Insomnia. At 3+ sleepless days, Phantoms ambush night actions!</p>
-         <p><strong>Redstone Automation:</strong> Multi-slot builds that produce free resources every Morning.</p>
+        `<p><strong>3 Slots/Day:</strong> Morning, Afternoon, and Night. Crafting, Enchanting, and Trading Hall trades cost 0 slots.</p>
+         <p><strong>Cobblestone &amp; Redstone:</strong> Forage the Surface, tend the Starter Stone Quarry, or build a passive Cobblestone Generator boosted by Hopper Clocks &amp; Lightning Capacitors.</p>
+         <p><strong>Weather &amp; Phantoms:</strong> Rain boosts outdoor farms (+50%), Thunderstorms supercharge Redstone (2x), and Blood Moons double night drops &amp; Emeralds.</p>
          <p><strong>Victory:</strong> Light the Nether Portal, gather Blaze Rods &amp; Ender Pearls, craft 3 Eyes of Ender, and slay the Ender Dragon.</p>`,
         [{ label: 'Got It', cls: 'btn-primary' }]
       );
     });
 
-    document.getElementById('resetBtn').addEventListener('click', () => {
-      showModal(
-        '🔄 Start a New Run?',
-        '<p>This will erase your current saved progress and start fresh on Day 1.</p>',
-        [
-          { label: 'Cancel' },
-          {
-            label: 'Reset Save',
-            cls: 'btn-danger',
-            onClick: () => {
-              state = createInitialState();
-              saveState();
-              render();
-              showToast('New run started!', 'info');
-            }
-          }
-        ]
-      );
-    });
+    document.getElementById('resetBtn').addEventListener('click', openNewRunModal);
 
     AudioEngine.muted = !!state.muted;
     window.onload = () => {
