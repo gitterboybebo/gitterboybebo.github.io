@@ -147,11 +147,25 @@
     "category": "puzzle"
   },
   {
+    "file": "potion_merge_cauldron.html",
+    "title": "Potion Merge Cauldron",
+    "description": "Drag and merge botanical ingredients on an alchemist grid to brew rare elixirs, fulfill guild orders, and expand your magical workshop.",
+    "emoji": "🧪",
+    "category": "merge"
+  },
+  {
     "file": "star_hangar_galaga_assault.html",
     "title": "Star Hangar: Galaga Assault",
     "description": "Blast formation swarms and dive-bombing aliens in nonstop arcade runs, then upgrade your ship and unlock new vessels in the hangar between runs.",
     "emoji": "🚀",
     "category": "shooter"
+  },
+  {
+    "file": "turret_merge_rampart.html",
+    "title": "Turret Merge Rampart",
+    "description": "Buy cannons, drag identical turrets together mid-wave to evolve devastating weapons, and defend your fortress wall against endless enemy waves.",
+    "emoji": "🏰",
+    "category": "tower defense"
   },
   {
     "file": "word_search_swipe.html",
