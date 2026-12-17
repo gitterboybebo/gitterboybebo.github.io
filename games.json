@@ -28,6 +28,20 @@
     "category": "arcade"
   },
   {
+    "file": "crown_of_21_imperial_logistics.html",
+    "title": "Crown of 21: Imperial Logistics",
+    "description": "Rule a 5-district starter realm and take over all 21 territories by routing supply lines, manipulating taxes and trade dependency, or marching supplied armies.",
+    "emoji": "👑",
+    "category": "strategy"
+  },
+  {
+    "file": "deadzone_hex_extraction_rpg.html",
+    "title": "Deadzone Hex: Extraction RPG",
+    "description": "Explore a 36-hex diameter wasteland, pack RE4-style grid loot by owner and level, and chain Persona-style 1-More critical turns in non-grid tactical extraction battles.",
+    "emoji": "🎒",
+    "category": "rpg"
+  },
+  {
     "file": "drift_circuit.html",
     "title": "Drift Circuit",
     "description": "Hold left or right to drift around sharp asphalt corners and set your fastest 3-lap record.",
