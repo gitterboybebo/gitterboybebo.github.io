@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crown of 21: Imperial Logistics</title>
+  <meta name="description" content="Rule a 5-district starter realm and take over all 21 territories by routing supply lines, manipulating taxes and trade dependency, or marching supplied armies.">
+  <meta name="emoji" content="👑">
+  <meta name="category" content="Strategy">
+  <style>
+    :root {
+      --bg: #0f1318;
+      --surface: #171c24;
+      --surface-2: #1f2631;
+      --surface-3: #283140;
+      --border: #323d4f;
+      --text: #eef1f6;
+      --text-muted: #9aa5b8;
+      --gold: #eab308;
+      --gold-dim: rgba(234, 179, 8, 0.16);
+      --player: #3b82f6;
+      --player-fill: #1d4ed8;
+      --neutral: #64748b;
+      --rival-a: #dc2626;
+      --rival-b: #9333ea;
+      --rival-c: #d97706;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --cyan: #06b6d4;
+      --radius: 10px;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      line-height: 1.4;
+    }
+
+    /* Top Imperial HUD */
+    header.hud {
+      background: linear-gradient(180deg, #1a202a 0%, #141921 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-crown {
+      font-size: 1.4rem;
+      filter: drop-shadow(0 0 8px rgba(234, 179, 8, 0.45));
+    }
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--gold);
+    }
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .hud-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .stat-pill strong { color: var(--text); font-weight: 700; }
+    .stat-pill.victory {
+      border-color: rgba(234, 179, 8, 0.5);
+      background: var(--gold-dim);
+      color: #fde047;
+    }
+    .stat-delta { font-size: 0.72rem; font-weight: 600; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: var(--font);
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    button:hover:not(:disabled) {
+      background: var(--surface-3);
+      border-color: #4b5a73;
+    }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    button.btn-primary {
+      background: linear-gradient(180deg, #ca8a04 0%, #a16207 100%);
+      border-color: #eab308;
+      color: #fffbeb;
+    }
+    button.btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #eab308 0%, #ca8a04 100%);
+    }
+    button.btn-blue {
+      background: #1d4ed8;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+    button.btn-blue:hover:not(:disabled) { background: #2563eb; }
+    button.btn-green {
+      background: #15803d;
+      border-color: #22c55e;
+      color: #fff;
+    }
+    button.btn-green:hover:not(:disabled) { background: #16a34a; }
+    button.btn-red {
+      background: #991b1b;
+      border-color: #ef4444;
+      color: #fff;
+    }
+    button.btn-red:hover:not(:disabled) { background: #b91c1c; }
+    button.btn-amber {
+      background: #92400e;
+      border-color: #f59e0b;
+      color: #fff;
+    }
+    button.btn-amber:hover:not(:disabled) { background: #b45309; }
+
+    /* Main Layout */
+    main.workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      min-height: 0;
+    }
+
+    /* Map Panel */
+    .map-stage {
+      position: relative;
+      background: radial-gradient(circle at 50% 45%, #16202e 0%, #0c1017 100%);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 440px;
+    }
+
+    .map-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(15, 19, 24, 0.78);
+      border-bottom: 1px solid rgba(50, 61, 79, 0.65);
+      z-index: 10;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      align-items: center;
+    }
+    .legend-item { display: flex; align-items: center; gap: 4px; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    .mode-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(29, 78, 216, 0.92);
+      border-bottom: 1px solid #60a5fa;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      z-index: 15;
+    }
+    .mode-banner.active { display: flex; }
+    .mode-banner.war {
+      background: rgba(153, 27, 27, 0.94);
+      border-color: #f87171;
+    }
+
+    .svg-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      position: relative;
+    }
+
+    svg#empireMap {
+      width: 100%;
+      height: 100%;
+      max-height: calc(100vh - 155px);
+      user-select: none;
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.5));
+    }
+
+    .district-poly {
+      stroke: #0f172a;
+      stroke-width: 2.2;
+      cursor: pointer;
+      transition: filter 0.15s, stroke-width 0.15s, opacity 0.15s;
+    }
+    .district-poly:hover {
+      filter: brightness(1.18);
+      stroke: #f8fafc;
+      stroke-width: 2.8;
+    }
+    .district-poly.selected {
+      stroke: #fde047;
+      stroke-width: 3.6;
+      filter: brightness(1.22);
+    }
+    .district-poly.target-eligible {
+      stroke: #38bdf8;
+      stroke-width: 3.2;
+      stroke-dasharray: 6 3;
+      animation: pulseStroke 1.2s infinite;
+    }
+    .district-poly.war-eligible {
+      stroke: #f87171;
+      stroke-width: 3.2;
+      stroke-dasharray: 6 3;
+      animation: pulseStroke 1.2s infinite;
+    }
+    @keyframes pulseStroke {
+      0%, 100% { stroke-opacity: 1; }
+      50% { stroke-opacity: 0.45; }
+    }
+
+    .route-line {
+      fill: none;
+      stroke-linecap: round;
+      pointer-events: none;
+      opacity: 0.9;
+    }
+    .route-animated {
+      stroke-dasharray: 7 7;
+      animation: flowDash 1.4s linear infinite;
+    }
+    @keyframes flowDash {
+      to { stroke-dashoffset: -28; }
+    }
+
+    .district-label {
+      font-size: 11px;
+      font-weight: 700;
+      fill: #f8fafc;
+      text-anchor: middle;
+      pointer-events: none;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.95);
+    }
+    .district-sublabel {
+      font-size: 9.5px;
+      fill: #cbd5e1;
+      text-anchor: middle;
+      pointer-events: none;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.95);
+    }
+
+    /* Event Ticker */
+    .event-bar {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 7px 14px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+    }
+    .event-badge {
+      background: var(--gold-dim);
+      color: var(--gold);
+      border: 1px solid rgba(234, 179, 8, 0.35);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* Dossier Side Panel */
+    aside.dossier {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: calc(100vh - 58px);
+    }
+
+    .dossier-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .dossier-title { font-size: 1.12rem; font-weight: 700; }
+    .dossier-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 3px;
+    }
+    .owner-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+    }
+    .card-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Meters */
+    .meter-row { margin-bottom: 8px; }
+    .meter-row:last-child { margin-bottom: 0; }
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      margin-bottom: 3px;
+    }
+    .meter-track {
+      height: 7px;
+      background: #0f1318;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Resource Table in Dossier */
+    .res-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .res-box {
+      background: #141921;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 4px;
+    }
+    .res-name { font-size: 0.7rem; color: var(--text-muted); }
+    .res-net { font-size: 0.9rem; font-weight: 700; margin: 2px 0; }
+    .res-io { font-size: 0.66rem; color: var(--text-muted); }
+
+    /* Tax Selector */
+    .tax-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .tax-btn {
+      padding: 5px 4px;
+      font-size: 0.72rem;
+      justify-content: center;
+    }
+    .tax-btn.active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: #fde047;
+    }
+
+    /* Action Buttons Grid */
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .action-btn {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 7px 9px;
+      gap: 2px;
+      text-align: left;
+    }
+    .action-btn .sub {
+      font-size: 0.68rem;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    .route-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      background: #141921;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.75rem;
+      margin-bottom: 5px;
+    }
+    .route-item:last-child { margin-bottom: 0; }
+    .btn-xs { padding: 2px 6px; font-size: 0.7rem; border-radius: 5px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 12, 0.76);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 920px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+    }
+    .modal.small { max-width: 460px; }
+    .modal-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      padding: 14px 16px;
+      overflow: auto;
+    }
+    .modal-foot {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    table.ledger {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+    table.ledger th, table.ledger td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    table.ledger th {
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+    }
+    table.ledger tr.clickable:hover { background: var(--surface-2); cursor: pointer; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      border: 1px solid var(--gold);
+      color: #f8fafc;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 80;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      main.workspace {
+        grid-template-columns: 1fr;
+      }
+      aside.dossier {
+        border-left: none;
+        border-top: 1px solid var(--border);
+        max-height: none;
+      }
+      svg#empireMap { max-height: 440px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hud">
+    <div class="brand">
+      <span class="brand-crown">👑</span>
+      <div>
+        <div class="brand-title">Crown of 21: Imperial Logistics</div>
+        <div class="brand-sub" id="seasonLabel">Spring, Year 1 • Turn 1</div>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat-pill victory">👑 Controlled: <strong id="controlledCount">5 / 21</strong></div>
+      <div class="stat-pill">🪙 <strong id="treasuryVal">280</strong> <span class="stat-delta" id="goldDelta"></span></div>
+      <div class="stat-pill">🌾 <strong id="grainPool">0</strong></div>
+      <div class="stat-pill">⚒️ <strong id="ironPool">0</strong></div>
+      <div class="stat-pill">🪨 <strong id="coalPool">0</strong></div>
+    </div>
+
+    <div class="hud-actions">
+      <button id="btnLedger" type="button">📜 Ledger</button>
+      <button id="btnMutiny" type="button" title="Toggle Low-Loyalty Mutinies">🔥 Mutinies: ON</button>
+      <button id="btnMute" type="button" title="Toggle Sound">🔊 Sound</button>
+      <button id="btnReset" type="button" title="New Campaign">↺ Reset</button>
+      <button id="btnEndTurn" class="btn-primary" type="button">⏭ Next Season</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="map-stage">
+      <div class="map-toolbar">
+        <div class="legend" id="mapLegend"></div>
+        <div class="legend" style="gap:6px;">
+          <span>Overlay:</span>
+          <button class="btn-xs" id="ovOwner" type="button">Faction</button>
+          <button class="btn-xs" id="ovLoyalty" type="button">Loyalty</button>
+          <button class="btn-xs" id="ovDep" type="button">Dependency</button>
+        </div>
+      </div>
+
+      <div class="mode-banner" id="modeBanner">
+        <span id="modeBannerText">Select a connected district...</span>
+        <button class="btn-xs" id="btnCancelMode" type="button">Cancel</button>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="empireMap" viewBox="0 0 1000 620" role="img" aria-label="21-District Imperial Map"></svg>
+      </div>
+
+      <div class="event-bar" id="eventBar">
+        <span class="event-badge">Chronicle</span>
+        <span id="eventText">Your 5-district homeland awaits command. Route surplus Grain and Iron, sway neighbors, or march supplied armies.</span>
+      </div>
+    </section>
+
+    <aside class="dossier" id="dossierPanel">
+      <!-- Populated dynamically -->
+    </aside>
+  </main>
+
+  <!-- Ledger Modal -->
+  <div class="modal-backdrop" id="ledgerModal">
+    <div class="modal">
+      <div class="modal-head">
+        <strong>📜 Imperial Logistics Ledger (All 21 Districts)</strong>
+        <button class="btn-xs" id="closeLedger" type="button">✕ Close</button>
+      </div>
+      <div class="modal-body">
+        <table class="ledger" id="ledgerTable"></table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Route Resource Picker Modal -->
+  <div class="modal-backdrop" id="routeModal">
+    <div class="modal small">
+      <div class="modal-head">
+        <strong>🚚 Establish Supply Route</strong>
+        <button class="btn-xs" id="closeRouteModal" type="button">✕</button>
+      </div>
+      <div class="modal-body" id="routeModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Invasion Preview Modal -->
+  <div class="modal-backdrop" id="warModal">
+    <div class="modal small">
+      <div class="modal-head">
+        <strong>⚔️ Logistics-Backed Assault</strong>
+        <button class="btn-xs" id="closeWarModal" type="button">✕</button>
+      </div>
+      <div class="modal-body" id="warModalBody"></div>
+      <div class="modal-foot">
+        <button id="cancelWarBtn" type="button">Stand Down</button>
+        <button id="confirmWarBtn" class="btn-red" type="button">Launch Assault</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset / Victory Modal -->
+  <div class="modal-backdrop" id="dialogModal">
+    <div class="modal small">
+      <div class="modal-head">
+        <strong id="dialogTitle">Confirm</strong>
+        <button class="btn-xs" id="closeDialogBtn" type="button">✕</button>
+      </div>
+      <div class="modal-body" id="dialogBody"></div>
+      <div class="modal-foot" id="dialogFoot"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'crown_of_21_save_v3';
+      const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
+
+      const TERRAINS = {
+        plains: { name: 'Fertile Plains', icon: '🌾', color: '#365314', routeCost: 1, defBonus: 0, base: { grain: 14, iron: 2, coal: 2, gold: 8 }, cons: { grain: 5, iron: 2, coal: 2, gold: 3 } },
+        mines:  { name: 'Highland Mines', icon: '⛰️', color: '#44403c', routeCost: 2, defBonus: 18, base: { grain: 4, iron: 14, coal: 13, gold: 7 }, cons: { grain: 7, iron: 3, coal: 3, gold: 4 } },
+        port:   { name: 'Coastal Port',   icon: '⚓', color: '#164e63', routeCost: 1, defBonus: 6, base: { grain: 8, iron: 4, coal: 4, gold: 15 }, cons: { grain: 6, iron: 3, coal: 4, gold: 4 } },
+        urban:  { name: 'Urban Hub',      icon: '🏛️', color: '#4c1d95', routeCost: 1, defBonus: 12, base: { grain: 3, iron: 4, coal: 3, gold: 24 }, cons: { grain: 12, iron: 5, coal: 10, gold: 6 } },
+        arid:   { name: 'Arid Frontier',  icon: '🏜️', color: '#78350f', routeCost: 2, defBonus: 8, base: { grain: 4, iron: 6, coal: 5, gold: 5 }, cons: { grain: 6, iron: 3, coal: 3, gold: 3 } }
+      };
+
+      const FACTIONS = {
+        player:    { name: 'Your Empire',     color: '#2563eb', badge: '#1d4ed8' },
+        freehold:  { name: 'Freehold',        color: '#64748b', badge: '#475569' },
+        iron:      { name: 'Iron League',     color: '#dc2626', badge: '#991b1b' },
+        syndicate: { name: 'River Syndicate', color: '#9333ea', badge: '#6b21a8' },
+        dune:      { name: 'Dune Pact',       color: '#d97706', badge: '#92400e' }
+      };
+
+      const REBEL_PALETTE = [
+        { color: '#ec4899', badge: '#be185d', suffix: 'Republic' },
+        { color: '#14b8a6', badge: '#0f766e', suffix: 'Free State' },
+        { color: '#84cc16', badge: '#4d7c0f', suffix: 'Commune' },
+        { color: '#f43f5e', badge: '#be123c', suffix: 'Front' },
+        { color: '#06b6d4', badge: '#0e7490', suffix: 'Union' },
+        { color: '#a855f7', badge: '#7e22ce', suffix: 'Charter' }
+      ];
+
+      function getFaction(ownerKey) {
+        if (FACTIONS[ownerKey]) return FACTIONS[ownerKey];
+        if (state && state.customFactions && state.customFactions[ownerKey]) {
+          return state.customFactions[ownerKey];
+        }
+        return FACTIONS.freehold;
+      }
+
+      const TAX_LEVELS = {
+        low:          { label: 'Low',          goldMult: 0.65, loyaltyDelta: 4 },
+        balanced:     { label: 'Balanced',     goldMult: 1.00, loyaltyDelta: 1 },
+        high:         { label: 'High',         goldMult: 1.35, loyaltyDelta: -3 },
+        exploitative: { label: 'Exploitative', goldMult: 1.75, loyaltyDelta: -8 }
+      };
+
+      const RES_META = {
+        grain: { icon: '🌾', label: 'Grain', color: '#84cc16' },
+        iron:  { icon: '⚒️', label: 'Iron',  color: '#94a3b8' },
+        coal:  { icon: '🪨', label: 'Coal',  color: '#fb923c' },
+        gold:  { icon: '🪙', label: 'Gold',  color: '#eab308' }
+      };
+
+      const DISTRICT_DEFS = [
+        { id: 0,  r: 0, c: 0, name: 'Frostpeak',   terrain: 'mines',  owner: 'iron',      loy: 45, dep: 5,  gar: 52 },
+        { id: 1,  r: 0, c: 1, name: 'Northvale',   terrain: 'plains', owner: 'freehold',  loy: 52, dep: 15, gar: 34 },
+        { id: 2,  r: 0, c: 2, name: 'Ironcrag',    terrain: 'mines',  owner: 'player',    loy: 82, dep: 100,gar: 58 },
+        { id: 3,  r: 0, c: 3, name: 'Stonebridge', terrain: 'mines',  owner: 'freehold',  loy: 48, dep: 12, gar: 40 },
+        { id: 4,  r: 0, c: 4, name: 'Highforge',   terrain: 'mines',  owner: 'iron',      loy: 42, dep: 6,  gar: 60 },
+        { id: 5,  r: 0, c: 5, name: 'Silverrun',   terrain: 'mines',  owner: 'iron',      loy: 50, dep: 8,  gar: 55 },
+        { id: 6,  r: 0, c: 6, name: 'Stormwatch',  terrain: 'port',   owner: 'syndicate', loy: 46, dep: 5,  gar: 48 },
+        { id: 7,  r: 1, c: 0, name: 'Westmarch',   terrain: 'arid',   owner: 'freehold',  loy: 44, dep: 10, gar: 36 },
+        { id: 8,  r: 1, c: 1, name: 'Sunmeadow',   terrain: 'plains', owner: 'player',    loy: 85, dep: 100,gar: 50 },
+        { id: 9,  r: 1, c: 2, name: 'Crownheart',  terrain: 'urban',  owner: 'player',    loy: 90, dep: 100,gar: 70 },
+        { id: 10, r: 1, c: 3, name: 'Riverwatch',  terrain: 'plains', owner: 'player',    loy: 80, dep: 100,gar: 54 },
+        { id: 11, r: 1, c: 4, name: 'Millford',    terrain: 'plains', owner: 'syndicate', loy: 50, dep: 14, gar: 44 },
+        { id: 12, r: 1, c: 5, name: 'Goldspire',   terrain: 'urban',  owner: 'syndicate', loy: 48, dep: 10, gar: 58 },
+        { id: 13, r: 1, c: 6, name: 'Eastgate',    terrain: 'port',   owner: 'syndicate', loy: 46, dep: 6,  gar: 50 },
+        { id: 14, r: 2, c: 0, name: 'Saltwind',    terrain: 'port',   owner: 'freehold',  loy: 54, dep: 12, gar: 35 },
+        { id: 15, r: 2, c: 1, name: 'Oakhaven',    terrain: 'plains', owner: 'freehold',  loy: 55, dep: 18, gar: 32 },
+        { id: 16, r: 2, c: 2, name: 'Bayhaven',    terrain: 'port',   owner: 'player',    loy: 84, dep: 100,gar: 52 },
+        { id: 17, r: 2, c: 3, name: 'Redford',     terrain: 'arid',   owner: 'freehold',  loy: 45, dep: 14, gar: 38 },
+        { id: 18, r: 2, c: 4, name: 'Sunscorch',   terrain: 'arid',   owner: 'dune',      loy: 40, dep: 8,  gar: 48 },
+        { id: 19, r: 2, c: 5, name: 'Dunespire',   terrain: 'urban',  owner: 'dune',      loy: 44, dep: 6,  gar: 56 },
+        { id: 20, r: 2, c: 6, name: 'Oasis Port',  terrain: 'port',   owner: 'dune',      loy: 48, dep: 5,  gar: 46 }
+      ];
+
+      function buildGeometry() {
+        const cols = 7, rows = 3;
+        const padX = 52, padY = 44, w = 896, h = 532;
+        const cellW = w / cols, cellH = h / rows;
+        const pts = [];
+        for (let r = 0; r <= rows; r++) {
+          pts[r] = [];
+          for (let c = 0; c <= cols; c++) {
+            const edgeX = (c === 0 || c === cols) ? 0 : Math.sin(r * 3.1 + c * 1.7) * 16;
+            const edgeY = (r === 0 || r === rows) ? 0 : Math.cos(r * 2.3 + c * 2.9) * 15;
+            pts[r][c] = [
+              Math.round(padX + c * cellW + edgeX),
+              Math.round(padY + r * cellH + edgeY)
+            ];
+          }
+        }
+        const polys = [];
+        const centers = [];
+        for (let i = 0; i < DISTRICT_DEFS.length; i++) {
+          const d = DISTRICT_DEFS[i];
+          const p0 = pts[d.r][d.c];
+          const p1 = pts[d.r][d.c + 1];
+          const p2 = pts[d.r + 1][d.c + 1];
+          const p3 = pts[d.r + 1][d.c];
+          const mTop = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2 + Math.sin(d.id * 1.9) * 5];
+          const mRight = [(p1[0] + p2[0]) / 2 + Math.cos(d.id * 2.3) * 5, (p1[1] + p2[1]) / 2];
+          const mBot = [(p2[0] + p3[0]) / 2, (p2[1] + p3[1]) / 2 + Math.sin((d.id + 7) * 1.9) * 5];
+          const mLeft = [(p3[0] + p0[0]) / 2 + Math.cos((d.id + 1) * 2.3) * 5, (p3[1] + p0[1]) / 2];
+          const poly = [p0, mTop, p1, mRight, p2, mBot, p3, mLeft];
+          polys.push(poly);
+          centers.push([
+            Math.round((p0[0] + p1[0] + p2[0] + p3[0]) / 4),
+            Math.round((p0[1] + p1[1] + p2[1] + p3[1]) / 4)
+          ]);
+        }
+        return { pts, polys, centers };
+      }
+
+      const GEOM = buildGeometry();
+
+      const RIVER_EDGES = [
+        [2, 3], [9, 10], [10, 11], [10, 17], [16, 17]
+      ];
+      const PASS_EDGES = [
+        [0, 1], [1, 2], [3, 4], [4, 5], [0, 7], [2, 9], [4, 11]
+      ];
+
+      function getNeighbors(id) {
+        const d = DISTRICT_DEFS[id];
+        const res = [];
+        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        for (const [dr, dc] of dirs) {
+          const nr = d.r + dr, nc = d.c + dc;
+          if (nr >= 0 && nr < 3 && nc >= 0 && nc < 7) {
+            const nid = nr * 7 + nc;
+            let type = 'road';
+            if (RIVER_EDGES.some(([a, b]) => (a === id && b === nid) || (b === id && a === nid))) type = 'river';
+            else if (PASS_EDGES.some(([a, b]) => (a === id && b === nid) || (b === id && a === nid))) type = 'pass';
+            res.push({ id: nid, type });
+          }
+        }
+        if (d.terrain === 'port') {
+          for (const other of DISTRICT_DEFS) {
+            if (other.id !== id && other.terrain === 'port' && !res.some(x => x.id === other.id)) {
+              res.push({ id: other.id, type: 'sea' });
+            }
+          }
+        }
+        return res;
+      }
+
+      const ADJ = DISTRICT_DEFS.map(d => getNeighbors(d.id));
+
+      const AudioFX = {
+        ctx: null,
+        muted: false,
+        init() {
+          if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+            this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+        play(type) {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          if (type === 'click') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(320, now + 0.06);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.start(now); osc.stop(now + 0.065);
+          } else if (type === 'coin') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(987, now);
+            osc.frequency.setValueAtTime(1318, now + 0.06);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.start(now); osc.stop(now + 0.23);
+          } else if (type === 'horn') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(196, now);
+            osc.frequency.linearRampToValueAtTime(246, now + 0.14);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+            osc.start(now); osc.stop(now + 0.38);
+          } else if (type === 'annex') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.setValueAtTime(554, now + 0.09);
+            osc.frequency.setValueAtTime(659, now + 0.18);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+            osc.start(now); osc.stop(now + 0.44);
+          } else if (type === 'turn') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(330, now);
+            osc.frequency.setValueAtTime(440, now + 0.08);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            osc.start(now); osc.stop(now + 0.26);
+          }
+        }
+      };
+
+      let state = null;
+      let ui = {
+        selectedId: 9,
+        overlay: 'owner',
+        mode: null,
+        pendingWar: null
+      };
+
+      function createInitialState() {
+        return {
+          turn: 1,
+          treasury: 280,
+          lastGoldDelta: 0,
+          muted: false,
+          allowMutiny: true,
+          customFactions: {},
+          capitals: {
+            player: 9,
+            iron: 4,
+            syndicate: 12,
+            dune: 19
+          },
+          worldWar: { active: false, turnsLeft: 0, playerJoined: false },
+          victoryShown: false,
+          lastEvent: 'Your 5-district homeland awaits command. Route surplus Grain and Iron, sway neighbors, or march supplied armies.',
+          districts: DISTRICT_DEFS.map(d => ({
+            id: d.id,
+            name: d.name,
+            terrain: d.terrain,
+            owner: d.owner,
+            loyalty: d.loy,
+            dependency: d.dep,
+            garrison: d.gar,
+            tax: 'balanced',
+            roadLvl: 1,
+            prodLvl: 1,
+            embargoed: false,
+            dumped: false,
+            shadowed: false,
+            prodBonusTurn: 0
+          })),
+          routes: [
+            { id: 'r1', from: 8, to: 9, resource: 'grain', amount: 7, subsidized: false },
+            { id: 'r2', from: 2, to: 9, resource: 'iron',  amount: 6, subsidized: false }
+          ]
+        };
+      }
+
+      function saveGame() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function loadGame() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.districts) && parsed.districts.length === 21) {
+              state = parsed;
+              if (typeof state.allowMutiny !== 'boolean') state.allowMutiny = true;
+              if (!state.customFactions) state.customFactions = {};
+              if (!state.capitals) state.capitals = { player: 9, iron: 4, syndicate: 12, dune: 19 };
+              if (!state.worldWar) state.worldWar = { active: false, turnsLeft: 0, playerJoined: false };
+              AudioFX.muted = !!state.muted;
+              return;
+            }
+          }
+        } catch (e) {}
+        state = createInitialState();
+      }
+
+      function computeEconomy() {
+        const econ = state.districts.map(d => {
+          const t = TERRAINS[d.terrain];
+          const prodMult = 1 + (d.prodLvl - 1) * 0.35 + (d.prodBonusTurn || 0);
+          const unrestMult = d.loyalty < 35 ? 0.72 : (d.loyalty >= 75 ? 1.1 : 1.0);
+          const embargoMult = d.embargoed ? 0.75 : 1.0;
+
+          const prod = {
+            grain: Math.round(t.base.grain * prodMult * unrestMult * embargoMult),
+            iron:  Math.round(t.base.iron  * prodMult * unrestMult * embargoMult),
+            coal:  Math.round(t.base.coal  * prodMult * unrestMult * embargoMult),
+            gold:  Math.round(t.base.gold  * prodMult * unrestMult * TAX_LEVELS[d.tax].goldMult * (d.dumped ? 0.7 : 1.0))
+          };
+          const cons = { ...t.cons };
+          const inflow = { grain: 0, iron: 0, coal: 0, gold: 0 };
+          const outflow = { grain: 0, iron: 0, coal: 0, gold: 0 };
+
+          return { prod, cons, inflow, outflow, net: {}, deficitCount: 0, suppliedWar: false };
+        });
+
+        for (const r of state.routes) {
+          econ[r.from].outflow[r.resource] += r.amount;
+          econ[r.to].inflow[r.resource] += r.amount;
+        }
+
+        let playerGrain = 0, playerIron = 0, playerCoal = 0, playerGoldNet = 0;
+
+        for (let i = 0; i < 21; i++) {
+          const d = state.districts[i];
+          const e = econ[i];
+          let deficits = 0;
+          for (const k of ['grain', 'iron', 'coal', 'gold']) {
+            e.net[k] = e.prod[k] + e.inflow[k] - e.cons[k] - e.outflow[k];
+            if (e.net[k] < 0) deficits++;
+          }
+          e.deficitCount = deficits;
+          const hasGrainSupply = e.net.grain >= 0 || e.inflow.grain > 0;
+          const hasIronSupply = e.net.iron >= 0 || e.inflow.iron > 0;
+          e.suppliedWar = hasGrainSupply && hasIronSupply;
+
+          if (d.owner === 'player') {
+            playerGrain += e.net.grain;
+            playerIron += e.net.iron;
+            playerCoal += e.net.coal;
+            playerGoldNet += Math.max(0, e.prod.gold - e.cons.gold + e.inflow.gold - e.outflow.gold);
+          } else if (d.shadowed) {
+            playerGoldNet += Math.round(Math.max(0, e.prod.gold - e.cons.gold) * 0.5);
+          }
+        }
+
+        return { econ, playerGrain, playerIron, playerCoal, playerGoldNet };
+      }
+
+      function getRouteCapacity(d) {
+        const base = d.terrain === 'port' ? 3 : 2;
+        return base + (d.roadLvl - 1);
+      }
+
+      function getOutgoingRoutes(id) {
+        return state.routes.filter(r => r.from === id);
+      }
+
+      function getIncomingRoutes(id) {
+        return state.routes.filter(r => r.to === id);
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function renderHUD(ecoSummary) {
+        const direct = state.districts.filter(d => d.owner === 'player').length;
+        const shadowed = state.districts.filter(d => d.shadowed).length;
+        const controlled = direct + shadowed;
+        const year = Math.floor((state.turn - 1) / 4) + 1;
+        const season = SEASONS[(state.turn - 1) % 4];
+        const wwTag = (state.worldWar && state.worldWar.active) ? ` • 🔥 WORLD WAR (${state.worldWar.playerJoined ? 'At War' : 'Neutral'})` : '';
+        document.getElementById('seasonLabel').textContent = `${season}, Year ${year} • Turn ${state.turn}${wwTag}`;
+        document.getElementById('controlledCount').textContent = shadowed > 0 ? `${controlled} / 21 (${shadowed}🕶️)` : `${controlled} / 21`;
+        document.getElementById('treasuryVal').textContent = state.treasury;
+
+        const gDelta = ecoSummary.playerGoldNet;
+        const deltaEl = document.getElementById('goldDelta');
+        deltaEl.textContent = `(${gDelta >= 0 ? '+' : ''}${gDelta}/t)`;
+        deltaEl.className = `stat-delta ${gDelta >= 0 ? 'pos' : 'neg'}`;
+
+        document.getElementById('grainPool').textContent = `${ecoSummary.playerGrain >= 0 ? '+' : ''}${ecoSummary.playerGrain}`;
+        document.getElementById('ironPool').textContent = `${ecoSummary.playerIron >= 0 ? '+' : ''}${ecoSummary.playerIron}`;
+        document.getElementById('coalPool').textContent = `${ecoSummary.playerCoal >= 0 ? '+' : ''}${ecoSummary.playerCoal}`;
+
+        const mutBtn = document.getElementById('btnMutiny');
+        mutBtn.textContent = state.allowMutiny ? '🔥 Mutinies: ON' : '🔥 Mutinies: OFF';
+        mutBtn.classList.toggle('btn-amber', !!state.allowMutiny);
+        document.getElementById('btnMute').textContent = AudioFX.muted ? '🔇 Muted' : '🔊 Sound';
+
+        document.getElementById('ovOwner').classList.toggle('btn-blue', ui.overlay === 'owner');
+        document.getElementById('ovLoyalty').classList.toggle('btn-blue', ui.overlay === 'loyalty');
+        document.getElementById('ovDep').classList.toggle('btn-blue', ui.overlay === 'dep');
+        renderLegend();
+      }
+
+      function renderLegend() {
+        const el = document.getElementById('mapLegend');
+        const activeOwners = new Set(state.districts.map(d => d.owner));
+        let html = '';
+        for (const key of Object.keys(FACTIONS)) {
+          const f = FACTIONS[key];
+          html += `<span class="legend-item"><span class="dot" style="background:${f.color}"></span>${f.name}</span>`;
+        }
+        if (state.customFactions) {
+          for (const key of Object.keys(state.customFactions)) {
+            if (!activeOwners.has(key)) continue;
+            const f = state.customFactions[key];
+            html += `<span class="legend-item"><span class="dot" style="background:${f.color}"></span>${f.name}</span>`;
+          }
+        }
+        html += `<span class="legend-item">〰️ River</span><span class="legend-item">⛰️ Pass</span><span class="legend-item">⚓ Sea Lane</span>`;
+        el.innerHTML = html;
+      }
+
+      function lerpColor(val, lowHex, highHex) {
+        const t = Math.max(0, Math.min(1, val / 100));
+        const a = parseInt(lowHex.slice(1), 16), b = parseInt(highHex.slice(1), 16);
+        const r = Math.round(((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
+        const g = Math.round(((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
+        const bl = Math.round((a & 255) * (1 - t) + (b & 255) * t);
+        return `rgb(${r},${g},${bl})`;
+      }
+
+      function renderMap(ecoSummary) {
+        const svg = document.getElementById('empireMap');
+        let html = `
+          <defs>
+            <marker id="arrowGold" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#eab308" />
+            </marker>
+            <marker id="arrowCyan" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+            </marker>
+          </defs>
+        `;
+
+        const eligibleTargets = new Set();
+        if (ui.mode) {
+          for (const nb of ADJ[ui.mode.fromId]) {
+            if (ui.mode.type === 'route') eligibleTargets.add(nb.id);
+            if (ui.mode.type === 'war' && state.districts[nb.id].owner !== 'player') eligibleTargets.add(nb.id);
+          }
+        }
+
+        for (let i = 0; i < 21; i++) {
+          const d = state.districts[i];
+          const ptsStr = GEOM.polys[i].map(p => p.join(',')).join(' ');
+          let fill = d.shadowed ? '#312e81' : getFaction(d.owner).color;
+          if (ui.overlay === 'loyalty') fill = lerpColor(d.loyalty, '#7f1d1d', '#15803d');
+          if (ui.overlay === 'dep') fill = lerpColor(d.dependency, '#334155', '#0284c7');
+
+          let cls = 'district-poly';
+          if (ui.selectedId === i) cls += ' selected';
+          if (ui.mode && eligibleTargets.has(i)) {
+            cls += ui.mode.type === 'war' ? ' war-eligible' : ' target-eligible';
+          }
+
+          html += `<polygon class="${cls}" data-id="${i}" points="${ptsStr}" fill="${fill}" fill-opacity="0.82"></polygon>`;
+        }
+
+        for (let i = 0; i < 21; i++) {
+          for (const nb of ADJ[i]) {
+            if (nb.id <= i) continue;
+            const [x1, y1] = GEOM.centers[i];
+            const [x2, y2] = GEOM.centers[nb.id];
+            if (nb.type === 'sea') {
+              html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0ea5e9" stroke-width="1.3" stroke-dasharray="3 5" opacity="0.45" pointer-events="none"/>`;
+            } else if (nb.type === 'river') {
+              html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="5 3" opacity="0.55" pointer-events="none"/>`;
+            } else if (nb.type === 'pass') {
+              html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d6d3d1" stroke-width="1.8" stroke-dasharray="2 4" opacity="0.5" pointer-events="none"/>`;
+            } else {
+              html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#94a3b8" stroke-width="1.2" opacity="0.28" pointer-events="none"/>`;
+            }
+          }
+        }
+
+        for (const r of state.routes) {
+          const [x1, y1] = GEOM.centers[r.from];
+          const [x2, y2] = GEOM.centers[r.to];
+          const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - 14;
+          const color = r.subsidized ? '#38bdf8' : RES_META[r.resource].color;
+          const marker = r.subsidized ? 'url(#arrowCyan)' : 'url(#arrowGold)';
+          html += `<path class="route-line route-animated" d="M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}" stroke="${color}" stroke-width="3" marker-end="${marker}"></path>`;
+        }
+
+        for (let i = 0; i < 21; i++) {
+          const d = state.districts[i];
+          const [cx, cy] = GEOM.centers[i];
+          const t = TERRAINS[d.terrain];
+          const e = ecoSummary.econ[i];
+          const warn = e.deficitCount > 0 ? ' ⚠️' : '';
+          const isCap = state.capitals && state.capitals[d.owner] === d.id;
+          const capIcon = isCap ? '👑' : '';
+          const shadowIcon = d.shadowed ? '🕶️' : '';
+          const annexReady = (d.owner !== 'player' && d.dependency >= 80 && d.loyalty >= 65) ? ' 🤝' : '';
+
+          html += `<text class="district-label" x="${cx}" y="${cy - 4}">${capIcon}${shadowIcon}${t.icon} ${d.name}${annexReady}</text>`;
+          html += `<text class="district-sublabel" x="${cx}" y="${cy + 12}">🛡️${d.garrison} • ❤️${d.loyalty}%${warn}</text>`;
+        }
+
+        svg.innerHTML = html;
+
+        const banner = document.getElementById('modeBanner');
+        const bannerTxt = document.getElementById('modeBannerText');
+        if (ui.mode) {
+          const src = state.districts[ui.mode.fromId];
+          banner.className = 'mode-banner active' + (ui.mode.type === 'war' ? ' war' : '');
+          bannerTxt.textContent = ui.mode.type === 'route'
+            ? `🚚 Routing from ${src.name}: Tap a highlighted adjacent or coastal district.`
+            : `⚔️ Invading from ${src.name}: Tap a highlighted adjacent enemy/neutral district.`;
+        } else {
+          banner.className = 'mode-banner';
+        }
+      }
+
+      function renderDossier(ecoSummary) {
+        const panel = document.getElementById('dossierPanel');
+        const d = state.districts[ui.selectedId];
+        const t = TERRAINS[d.terrain];
+        const f = getFaction(d.owner);
+        const e = ecoSummary.econ[d.id];
+        const isOwned = d.owner === 'player';
+        const outRoutes = getOutgoingRoutes(d.id);
+        const inRoutes = getIncomingRoutes(d.id);
+        const cap = getRouteCapacity(d);
+
+        const adjOwned = ADJ[d.id].filter(nb => state.districts[nb.id].owner === 'player');
+        const canManipulate = !isOwned && adjOwned.length > 0;
+        const canAnnex = !isOwned && d.dependency >= 80 && d.loyalty >= 65;
+
+        let html = `
+          <div class="dossier-header">
+            <div>
+              <div class="dossier-title">${t.icon} ${d.name}</div>
+              <div class="dossier-meta">
+                <span>${t.name}</span> •
+                <span>Road Lv.${d.roadLvl}</span> •
+                <span>Prod Lv.${d.prodLvl}</span>
+              </div>
+            </div>
+            <span class="owner-tag" style="background:${d.shadowed ? '#4338ca' : f.badge};color:#fff;">${d.shadowed ? '🕶️ Shadow Puppet' : f.name}${state.capitals && state.capitals[d.owner] === d.id ? ' 👑' : ''}</span>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>District Vitals</span>
+              <span>${e.deficitCount > 0 ? `<span class="neg">⚠️ ${e.deficitCount} Deficit(s)</span>` : '<span class="pos">✓ Supplied</span>'}</span>
+            </div>
+            <div class="meter-row">
+              <div class="meter-head"><span>❤️ Loyalty</span><strong>${d.loyalty}%</strong></div>
+              <div class="meter-track"><div class="meter-fill" style="width:${d.loyalty}%;background:${d.loyalty >= 65 ? '#22c55e' : d.loyalty >= 35 ? '#f59e0b' : '#ef4444'}"></div></div>
+            </div>
+            <div class="meter-row">
+              <div class="meter-head"><span>🤝 Economic Dependency</span><strong>${d.dependency}%</strong></div>
+              <div class="meter-track"><div class="meter-fill" style="width:${d.dependency}%;background:#38bdf8"></div></div>
+            </div>
+            <div class="meter-row">
+              <div class="meter-head"><span>🛡️ Garrison Strength</span><strong>${d.garrison}%</strong></div>
+              <div class="meter-track"><div class="meter-fill" style="width:${d.garrison}%;background:#a855f7"></div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Resources (Prod / Cons / Net)</span></div>
+            <div class="res-grid">
+              ${['grain', 'iron', 'coal', 'gold'].map(k => {
+                const net = e.net[k];
+                const netStr = (net >= 0 ? '+' : '') + net;
+                return `
+                  <div class="res-box">
+                    <div class="res-name">${RES_META[k].icon} ${RES_META[k].label}</div>
+                    <div class="res-net ${net >= 0 ? 'pos' : 'neg'}">${netStr}</div>
+                    <div class="res-io">${e.prod[k]} / -${e.cons[k]}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+
+        if (isOwned || d.shadowed) {
+          html += `
+            ${d.shadowed ? `
+              <div class="card" style="border-color:#4f46e5;">
+                <div class="card-title"><span>🕶️ Domineering Alliance</span><span>50% Gold Tribute</span></div>
+                <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:6px;">Shadow-governed: you control taxes & supply routes, but have no direct army control.</div>
+                ${canAnnex ? `<button type="button" class="btn-green" id="actAnnex" style="width:100%;justify-content:center;padding:7px;">🤝 Integrate Directly (80%+ Dep, 65%+ Loy)</button>` : ''}
+              </div>
+            ` : ''}
+            <div class="card">
+              <div class="card-title"><span>Tax Policy</span><span>${TAX_LEVELS[d.tax].label}</span></div>
+              <div class="tax-group">
+                ${Object.keys(TAX_LEVELS).map(tk => `
+                  <button type="button" class="tax-btn ${d.tax === tk ? 'active' : ''}" data-tax="${tk}">
+                    ${TAX_LEVELS[tk].label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>Imperial Commands & Funding</span></div>
+              <div class="action-grid">
+                <button type="button" class="action-btn btn-blue" id="actRoute" ${outRoutes.length >= cap ? 'disabled' : ''}>
+                  <span>🚚 Route Supply</span>
+                  <span class="sub">Slots: ${outRoutes.length}/${cap}</span>
+                </button>
+                <button type="button" class="action-btn btn-red" id="actWar" ${d.shadowed ? 'disabled' : ''}>
+                  <span>⚔️ March Army</span>
+                  <span class="sub">${d.shadowed ? 'No Army Control' : (e.suppliedWar ? 'Full Supply ✓' : 'Low Supply ⚠️')}</span>
+                </button>
+                <button type="button" class="action-btn" id="actRoad" ${d.roadLvl >= 3 ? 'disabled' : ''}>
+                  <span>🛣️ Upgrade Road</span>
+                  <span class="sub">${d.roadLvl >= 3 ? 'Max Level' : '45🪙 (+1 Route)'}</span>
+                </button>
+                <button type="button" class="action-btn" id="actProd" ${d.prodLvl >= 3 ? 'disabled' : ''}>
+                  <span>🏗️ Granary / Mine</span>
+                  <span class="sub">${d.prodLvl >= 3 ? 'Max Level' : '60🪙 (+35% Prod)'}</span>
+                </button>
+                <button type="button" class="action-btn" id="actSubsidy">
+                  <span>🎁 Subsidy Grant</span>
+                  <span class="sub">35🪙 (+12% Loy)</span>
+                </button>
+                <button type="button" class="action-btn" id="actGarrison" ${d.garrison >= 100 || d.shadowed ? 'disabled' : ''}>
+                  <span>🛡️ Recruit Garrison</span>
+                  <span class="sub">${d.shadowed ? 'No Army Control' : '40🪙 (+18% Gar)'}</span>
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="card">
+              <div class="card-title">
+                <span>Foreign & Annexation Actions</span>
+                <span>${canManipulate ? 'Bordering ✓' : 'No Border'}</span>
+              </div>
+              ${canAnnex ? `
+                <button type="button" class="btn-green" id="actAnnex" style="width:100%;justify-content:center;margin-bottom:8px;padding:9px;">
+                  🤝 Peaceful Annexation (80%+ Dep, 65%+ Loy)
+                </button>
+              ` : `
+                <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px;">
+                  Reach <strong>80%+ Dependency</strong> and <strong>65%+ Loyalty</strong> for bloodless annexation.
+                </div>
+              `}
+              <div class="action-grid">
+                <button type="button" class="action-btn" id="actDump" ${!canManipulate ? 'disabled' : ''}>
+                  <span>📦 Price Dumping</span>
+                  <span class="sub">40🪙 (+16% Dep)</span>
+                </button>
+                <button type="button" class="action-btn" id="actSubAid" ${!canManipulate ? 'disabled' : ''}>
+                  <span>🕊️ Foreign Aid</span>
+                  <span class="sub">45🪙 (+14% Loy/Dep)</span>
+                </button>
+                <button type="button" class="action-btn ${d.embargoed ? 'btn-amber' : ''}" id="actEmbargo" ${!canManipulate ? 'disabled' : ''}>
+                  <span>🚫 ${d.embargoed ? 'Lift Embargo' : 'Trade Embargo'}</span>
+                  <span class="sub">${d.embargoed ? 'Active (-25% Prod)' : 'Starve Economy'}</span>
+                </button>
+                <button type="button" class="action-btn" id="actShadow" ${(!canManipulate || d.dependency < 55) ? 'disabled' : ''}>
+                  <span>🕶️ Shadow Govern</span>
+                  <span class="sub">${d.dependency < 55 ? 'Need 55%+ Dep' : '75🪙 (Alliance)'}</span>
+                </button>
+                <button type="button" class="action-btn btn-red" id="actInvadeFromHere" ${!canManipulate ? 'disabled' : ''}>
+                  <span>⚔️ Invade District</span>
+                  <span class="sub">From ${adjOwned.length} border(s)</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        html += `
+          <div class="card">
+            <div class="card-title"><span>Active Supply Routes</span><span>Out ${outRoutes.length}/${cap} • In ${inRoutes.length}</span></div>
+            ${outRoutes.length === 0 && inRoutes.length === 0 ? '<div style="font-size:0.75rem;color:var(--text-muted);">No active supply lines connected.</div>' : ''}
+            ${outRoutes.map(r => `
+              <div class="route-item">
+                <span>➡️ To <strong>${state.districts[r.to].name}</strong>: ${RES_META[r.resource].icon} ${r.amount} ${r.subsidized ? '(Sub)' : ''}</span>
+                <button type="button" class="btn-xs btn-red" data-del-route="${r.id}">Cut</button>
+              </div>
+            `).join('')}
+            ${inRoutes.map(r => `
+              <div class="route-item">
+                <span>⬅️ From <strong>${state.districts[r.from].name}</strong>: ${RES_META[r.resource].icon} ${r.amount} ${r.subsidized ? '(Sub)' : ''}</span>
+                <button type="button" class="btn-xs" data-del-route="${r.id}">Cut</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        panel.innerHTML = html;
+      }
+
+      function renderAll() {
+        const ecoSummary = computeEconomy();
+        renderHUD(ecoSummary);
+        renderMap(ecoSummary);
+        renderDossier(ecoSummary);
+        saveGame();
+      }
+
+      function openRouteModal(fromId, toId) {
+        const src = state.districts[fromId];
+        const dst = state.districts[toId];
+        const ecoSummary = computeEconomy();
+        const srcEco = ecoSummary.econ[fromId];
+        const link = ADJ[fromId].find(x => x.id === toId);
+        const costPenalty = TERRAINS[src.terrain].routeCost + (link && link.type === 'pass' ? 1 : 0);
+
+        const body = document.getElementById('routeModalBody');
+        const isForeign = dst.owner !== 'player';
+        body.innerHTML = `
+          <p style="font-size:0.84rem;margin-bottom:10px;">
+            Route surplus from <strong>${src.name}</strong> to <strong>${dst.name}</strong>
+            ${link ? `(${link.type.toUpperCase()})` : ''}.
+            ${isForeign ? '<br><span style="color:#38bdf8;">Subsidized foreign route: builds +8% Dependency & +5% Loyalty per turn!</span>' : ''}
+          </p>
+          <div class="action-grid" style="margin-bottom:10px;">
+            ${['grain', 'iron', 'coal', 'gold'].map(k => {
+              const avail = Math.max(0, srcEco.net[k]);
+              const amt = Math.max(3, Math.min(8, avail || 5)) - (costPenalty > 2 ? 1 : 0);
+              return `
+                <button type="button" class="action-btn" data-pick-res="${k}" data-amt="${amt}">
+                  <span>${RES_META[k].icon} Send ${amt} ${RES_META[k].label}</span>
+                  <span class="sub">Source Net: ${srcEco.net[k] >= 0 ? '+' : ''}${srcEco.net[k]}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+        body.querySelectorAll('[data-pick-res]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const resource = btn.getAttribute('data-pick-res');
+            const amount = parseInt(btn.getAttribute('data-amt'), 10);
+            state.routes.push({
+              id: 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              from: fromId,
+              to: toId,
+              resource,
+              amount,
+              subsidized: isForeign
+            });
+            ui.mode = null;
+            document.getElementById('routeModal').classList.remove('open');
+            AudioFX.play('click');
+            showToast(`Supply route established: ${src.name} → ${dst.name} (${amount} ${RES_META[resource].label})`);
+            renderAll();
+          });
+        });
+        document.getElementById('routeModal').classList.add('open');
+      }
+
+      function openWarModal(fromId, toId) {
+        const atk = state.districts[fromId];
+        const def = state.districts[toId];
+        const ecoSummary = computeEconomy();
+        const atkEco = ecoSummary.econ[fromId];
+        const defEco = ecoSummary.econ[toId];
+
+        const hasGrain = atkEco.net.grain >= 0 || atkEco.inflow.grain > 0;
+        const hasIron = atkEco.net.iron >= 0 || atkEco.inflow.iron > 0;
+        const wwMult = (state.worldWar && state.worldWar.active && state.worldWar.playerJoined) ? 1.25 : 1.0;
+        const supplyMult = (hasGrain && hasIron) ? 1.25 : (!hasGrain && !hasIron) ? 0.55 : 0.8;
+        const atkPower = Math.round(atk.garrison * supplyMult * wwMult);
+        const defBonus = TERRAINS[def.terrain].defBonus;
+        const defPenalty = def.embargoed ? -10 : 0;
+        const defPower = Math.max(10, Math.round(def.garrison + defBonus + defPenalty - (defEco.deficitCount * 6)));
+
+        ui.pendingWar = { fromId, toId, atkPower, defPower, supplyMult };
+
+        document.getElementById('warModalBody').innerHTML = `
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+            <div class="card">
+              <div class="card-title">Attacker: ${atk.name}</div>
+              <div style="font-size:0.82rem;">Base Garrison: <strong>${atk.garrison}</strong></div>
+              <div style="font-size:0.82rem;">Grain Supply: <strong class="${hasGrain ? 'pos' : 'neg'}">${hasGrain ? 'Supplied' : 'Cut Off'}</strong></div>
+              <div style="font-size:0.82rem;">Iron Supply: <strong class="${hasIron ? 'pos' : 'neg'}">${hasIron ? 'Supplied' : 'Cut Off'}</strong></div>
+              <div style="font-size:0.95rem;margin-top:6px;">Combat Power: <strong style="color:#60a5fa">${atkPower}</strong></div>
+            </div>
+            <div class="card">
+              <div class="card-title">Defender: ${def.name}</div>
+              <div style="font-size:0.82rem;">Garrison: <strong>${def.garrison}</strong></div>
+              <div style="font-size:0.82rem;">Terrain Defense: <strong>+${defBonus}</strong></div>
+              <div style="font-size:0.82rem;">Logistics Penalty: <strong>${defPenalty - defEco.deficitCount * 6}</strong></div>
+              <div style="font-size:0.95rem;margin-top:6px;">Defense Power: <strong style="color:#f87171">${defPower}</strong></div>
+            </div>
+          </div>
+          <p style="font-size:0.8rem;color:var(--text-muted);">
+            ${supplyMult < 1 ? '⚠️ Warning: Your front lacks full Grain & Iron supply lines and will suffer heavy attrition!' : '✓ Full supply lines grant +25% combat effectiveness.'}
+          </p>
+        `;
+        document.getElementById('warModal').classList.add('open');
+      }
+
+      function executeWar() {
+        if (!ui.pendingWar) return;
+        const { fromId, toId, atkPower, defPower, supplyMult } = ui.pendingWar;
+        const atk = state.districts[fromId];
+        const def = state.districts[toId];
+        document.getElementById('warModal').classList.remove('open');
+        ui.mode = null;
+        ui.pendingWar = null;
+        AudioFX.play('horn');
+
+        if (atkPower >= defPower) {
+          const prevOwner = def.owner;
+          const wasCap = state.capitals && state.capitals[prevOwner] === def.id;
+          def.owner = 'player';
+          def.shadowed = false;
+          def.loyalty = Math.max(30, Math.round(def.loyalty * 0.65));
+          def.dependency = 100;
+          def.embargoed = false;
+          def.dumped = false;
+          def.garrison = Math.max(20, Math.round((atkPower - defPower) * 0.6 + 22));
+          atk.garrison = Math.max(18, Math.round(atk.garrison * (supplyMult >= 1 ? 0.72 : 0.45)));
+          ui.selectedId = toId;
+          let collapseMsg = '';
+          if (wasCap) {
+            collapseMsg = triggerCapitalCollapse(prevOwner, def.name);
+          }
+          state.lastEvent = collapseMsg || `⚔️ Victory! Forces from ${atk.name} captured ${def.name}.`;
+          showToast(collapseMsg ? `${def.name} Capital Fell!` : `Captured ${def.name}!`);
+          checkVictory();
+        } else {
+          const dmg = Math.round(atkPower * 0.45);
+          def.garrison = Math.max(12, def.garrison - dmg);
+          atk.garrison = Math.max(10, Math.round(atk.garrison * (supplyMult >= 1 ? 0.55 : 0.32)));
+          state.lastEvent = `🛡️ Assault on ${def.name} repulsed! Attacker suffered ${supplyMult < 1 ? 'severe supply attrition' : 'losses'}.`;
+          showToast(`Assault on ${def.name} repulsed!`);
+        }
+        renderAll();
+      }
+
+      function nextTurn() {
+        AudioFX.play('turn');
+        state.turn += 1;
+        const ecoSummary = computeEconomy();
+        let goldEarned = 0;
+
+        for (let i = 0; i < 21; i++) {
+          const d = state.districts[i];
+          const e = ecoSummary.econ[i];
+          d.prodBonusTurn = 0;
+
+          if (d.owner === 'player' || d.shadowed) {
+            const rawGold = Math.max(0, e.prod.gold - e.cons.gold + e.inflow.gold - e.outflow.gold);
+            goldEarned += d.shadowed ? Math.round(rawGold * 0.5) : rawGold;
+            d.loyalty = clamp(d.loyalty + TAX_LEVELS[d.tax].loyaltyDelta + (e.deficitCount === 0 ? 2 : -4 * e.deficitCount), 5, 100);
+            if (e.deficitCount === 0 && d.garrison < 100) {
+              d.garrison = clamp(d.garrison + 2, 0, 100);
+            } else if (e.deficitCount > 0) {
+              d.garrison = clamp(d.garrison - 3, 10, 100);
+            }
+          } else {
+            const subRoutes = state.routes.filter(r => r.to === d.id && state.districts[r.from].owner === 'player');
+            if (subRoutes.length > 0) {
+              d.dependency = clamp(d.dependency + 8 * subRoutes.length, 0, 100);
+              d.loyalty = clamp(d.loyalty + 5 * subRoutes.length, 0, 100);
+            }
+            if (d.embargoed) {
+              d.loyalty = clamp(d.loyalty - 7, 5, 100);
+              d.garrison = clamp(d.garrison - 4, 10, 100);
+            } else if (d.garrison < 55) {
+              d.garrison = clamp(d.garrison + 2, 10, 100);
+            }
+          }
+        }
+
+        state.treasury += goldEarned;
+        state.lastGoldDelta = goldEarned;
+
+        // Mutiny check: ANY state from ANY empire (including Freehold) with low loyalty can mutiny
+        let mutinyMsg = '';
+        if (state.allowMutiny) {
+          const playerOwnedCount = state.districts.filter(x => x.owner === 'player').length;
+          const mutinyCandidates = state.districts.filter(d => {
+            if (d.owner === 'player' && playerOwnedCount <= 1) return false;
+            return d.loyalty <= 30;
+          });
+          for (const d of mutinyCandidates) {
+            const chance = d.loyalty <= 15 ? 0.85 : 0.45;
+            if (Math.random() < chance) {
+              const { prevFaction, newName } = spawnMutinyNation(d);
+              AudioFX.play('horn');
+              mutinyMsg = `🏴 Mutiny! ${d.name} broke away from ${prevFaction} to form the ${newName}!`;
+              showToast(`${d.name} mutinied (${newName})!`);
+              break;
+            }
+          }
+        }
+
+        const owned = state.districts.filter(d => d.owner === 'player');
+        if (Math.random() < 0.55 && owned.length > 0) {
+          const target = owned[Math.floor(Math.random() * owned.length)];
+          const roll = Math.random();
+          if (roll < 0.28) {
+            target.prodBonusTurn = 0.35;
+            state.lastEvent = `🌾 Bumper Harvest in ${target.name}! Output boosted +35% next season.`;
+          } else if (roll < 0.52) {
+            target.garrison = clamp(target.garrison - 8, 10, 100);
+            target.loyalty = clamp(target.loyalty - 6, 5, 100);
+            state.lastEvent = `⛏️ Mine Collapse near ${target.name}! Minor garrison and loyalty loss.`;
+          } else if (roll < 0.76) {
+            state.treasury = Math.max(0, state.treasury - 25);
+            state.lastEvent = `🕵️ Smuggler Ring disrupted near ${target.name} (-25🪙 customs loss).`;
+          } else {
+            const revoltCandidates = owned.filter(x => x.loyalty < 45);
+            if (revoltCandidates.length > 0) {
+              const r = revoltCandidates[0];
+              r.loyalty = clamp(r.loyalty - 10, 5, 100);
+              r.garrison = clamp(r.garrison - 10, 10, 100);
+              state.lastEvent = `🔥 Tax Revolt in ${r.name}! Lower taxes or send subsidies to restore order.`;
+            } else {
+              state.treasury += 35;
+              state.lastEvent = `⛵ Merchant Guild Charter signed in ${target.name} (+35🪙).`;
+            }
+          }
+        } else {
+          state.lastEvent = `📅 Season advanced. Treasury collected +${goldEarned}🪙 from imperial districts.`;
+        }
+
+        // World War countdown & 25-year trigger (100 turns = 25 years)
+        if (state.worldWar && state.worldWar.active) {
+          state.worldWar.turnsLeft -= 1;
+          if (state.worldWar.turnsLeft <= 0) {
+            state.worldWar.active = false;
+            state.worldWar.playerJoined = false;
+            state.lastEvent = '🕊️ The World War has ended. Exhausted empires sign an armistice.';
+          }
+        }
+        if (state.turn > 1 && (state.turn - 1) % 100 === 0) {
+          state.worldWar = { active: true, turnsLeft: 4, playerJoined: false };
+          AudioFX.play('horn');
+          openDialog(
+            '🔥 World War Erupts! (25-Year Cycle)',
+            `<p style="font-size:0.88rem;margin-bottom:8px;">Global tensions have boiled over into a <strong>4-season World War</strong> across all empires!</p>
+             <p style="font-size:0.82rem;color:var(--text-muted);">Choose whether to mobilize your armies (+15% Garrison & +25% Attack Power, but rivals will target you) or stay neutral while rival states tear each other apart.</p>`,
+            `<button type="button" id="wwNeutral">🕊️ Stay Neutral</button>
+             <button type="button" class="btn-red" id="wwJoin">⚔️ Participate in World War</button>`
+          );
+          document.getElementById('wwNeutral').addEventListener('click', () => {
+            state.worldWar.playerJoined = false;
+            closeDialog();
+            showToast('Declared neutrality in the World War.');
+            renderAll();
+          });
+          document.getElementById('wwJoin').addEventListener('click', () => {
+            state.worldWar.playerJoined = true;
+            for (const pd of state.districts) {
+              if (pd.owner === 'player') pd.garrison = clamp(pd.garrison + 15, 0, 100);
+            }
+            closeDialog();
+            AudioFX.play('horn');
+            showToast('Mobilized for the World War (+15% Garrison)!');
+            renderAll();
+          });
+        }
+
+        // State Division: multi-district empires (>= 3 districts) can divide into two rival nations
+        let divideMsg = '';
+        if (!mutinyMsg && Math.random() < 0.16) {
+          const factionCounts = {};
+          for (const d of state.districts) {
+            if (d.owner !== 'freehold') {
+              factionCounts[d.owner] = (factionCounts[d.owner] || 0) + 1;
+            }
+          }
+          const splittable = Object.keys(factionCounts).filter(k => factionCounts[k] >= 3 && k !== 'player');
+          if (splittable.length > 0) {
+            const targetOwner = splittable[Math.floor(Math.random() * splittable.length)];
+            const capId = state.capitals[targetOwner];
+            const candidates = state.districts.filter(d => d.owner === targetOwner && d.id !== capId && !d.shadowed);
+            if (candidates.length >= 2) {
+              const splitCount = Math.floor(candidates.length / 2);
+              const oldName = getFaction(targetOwner).name;
+              const lead = candidates[0];
+              const { newName } = spawnMutinyNation(lead);
+              const newKey = lead.owner;
+              for (let sIdx = 1; sIdx < splitCount; sIdx++) {
+                const extra = candidates[sIdx];
+                extra.owner = newKey;
+                extra.loyalty = 56;
+                extra.dependency = 10;
+                state.routes = state.routes.filter(r => r.from !== extra.id && r.to !== extra.id);
+              }
+              AudioFX.play('horn');
+              divideMsg = `✂️ State Division! ${oldName} split in two as ${splitCount} district(s) formed ${newName}!`;
+            }
+          }
+        }
+
+        // Non-player states can attack player or other states
+        let aiWarMsg = '';
+        const aiAttackers = state.districts.filter(d => d.owner !== 'player' && d.owner !== 'freehold' && !d.embargoed && d.garrison >= 42);
+        for (let i = aiAttackers.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [aiAttackers[i], aiAttackers[j]] = [aiAttackers[j], aiAttackers[i]];
+        }
+        const isWW = state.worldWar && state.worldWar.active;
+        const maxAttacks = isWW ? 3 : 1;
+        const attackProb = isWW ? 0.85 : 0.48;
+        let attacksThisTurn = 0;
+        for (const atk of aiAttackers) {
+          if (attacksThisTurn >= maxAttacks) break;
+          if (Math.random() > attackProb) continue;
+          const targets = ADJ[atk.id]
+            .map(nb => state.districts[nb.id])
+            .filter(t => {
+              if (t.owner === atk.owner) return false;
+              if (atk.shadowed && t.owner === 'player') return false;
+              if (isWW && !state.worldWar.playerJoined && (t.owner === 'player' || t.shadowed)) return false;
+              return true;
+            });
+          if (targets.length === 0) continue;
+
+          const atkEco = ecoSummary.econ[atk.id];
+          const hasGrain = atkEco.net.grain >= 0 || atkEco.inflow.grain > 0;
+          const hasIron = atkEco.net.iron >= 0 || atkEco.inflow.iron > 0;
+          const supplyMult = (hasGrain && hasIron) ? 1.2 : (!hasGrain && !hasIron) ? 0.65 : 0.85;
+          const atkPower = Math.round(atk.garrison * supplyMult);
+
+          // Prefer targets it has a chance against
+          targets.sort((a, b) => a.garrison - b.garrison);
+          const def = targets[0];
+          const defEco = ecoSummary.econ[def.id];
+          const defPower = Math.max(10, Math.round(def.garrison + TERRAINS[def.terrain].defBonus - (defEco.deficitCount * 5)));
+
+          if (atkPower < defPower - 6) continue;
+          attacksThisTurn++;
+
+          const atkFaction = getFaction(atk.owner).name;
+          const prevOwner = def.owner;
+          const prevFaction = getFaction(prevOwner).name;
+
+          if (atkPower >= defPower) {
+            const wasCap = state.capitals && state.capitals[prevOwner] === def.id;
+            def.owner = atk.owner;
+            def.shadowed = false;
+            def.loyalty = Math.max(30, Math.round(def.loyalty * 0.7));
+            def.dependency = prevOwner === 'player' ? 15 : 5;
+            def.embargoed = false;
+            def.dumped = false;
+            def.garrison = Math.max(20, Math.round((atkPower - defPower) * 0.5 + 22));
+            atk.garrison = Math.max(18, Math.round(atk.garrison * 0.72));
+            state.routes = state.routes.filter(r => r.from !== def.id && r.to !== def.id);
+            let collapseMsg = '';
+            if (wasCap) {
+              collapseMsg = triggerCapitalCollapse(prevOwner, def.name);
+            }
+            aiWarMsg = collapseMsg || `⚔️ ${atkFaction} (${atk.name}) invaded and captured ${def.name} from ${prevFaction}!`;
+            if (prevOwner === 'player' || wasCap) {
+              AudioFX.play('horn');
+              showToast(collapseMsg ? `${def.name} Capital Fell!` : `Alert: ${def.name} fell to ${atkFaction}!`);
+            }
+          } else {
+            def.garrison = Math.max(12, def.garrison - Math.round(atkPower * 0.35));
+            atk.garrison = Math.max(12, Math.round(atk.garrison * 0.6));
+            if (prevOwner === 'player') {
+              AudioFX.play('horn');
+              aiWarMsg = `🛡️ ${atk.name} (${atkFaction}) attacked ${def.name}, but your garrison held!`;
+              showToast(`${def.name} repulsed an attack from ${atk.name}!`);
+            }
+          }
+        }
+
+        if (mutinyMsg) {
+          state.lastEvent = mutinyMsg;
+        } else if (divideMsg) {
+          state.lastEvent = divideMsg;
+        } else if (aiWarMsg) {
+          state.lastEvent = aiWarMsg;
+        }
+        document.getElementById('eventText').textContent = state.lastEvent;
+
+        if (state.districts.filter(d => d.owner === 'player').length === 0) {
+          openDialog(
+            '💀 Empire Fallen',
+            `<p style="font-size:0.9rem;">Your last district was conquered in Season ${state.turn}. Start a new campaign to reclaim the Crown of 21.</p>`,
+            `<button type="button" class="btn-primary" id="dlgDefeatRestart">Start New Campaign</button>`
+          );
+          document.getElementById('dlgDefeatRestart').addEventListener('click', () => {
+            state = createInitialState();
+            ui.selectedId = 9;
+            closeDialog();
+            renderAll();
+          });
+        }
+        renderAll();
+      }
+
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function isHegemony(d) {
+        return d.owner === 'player' || d.shadowed;
+      }
+
+      function spawnMutinyNation(d) {
+        const prevFaction = getFaction(d.owner).name;
+        const idx = Object.keys(state.customFactions || {}).length;
+        const pal = REBEL_PALETTE[idx % REBEL_PALETTE.length];
+        const newKey = 'rebel_' + d.id + '_' + state.turn + '_' + idx;
+        const newName = `${d.name} ${pal.suffix}`;
+        state.customFactions[newKey] = {
+          name: newName,
+          color: pal.color,
+          badge: pal.badge
+        };
+        state.capitals[newKey] = d.id;
+        d.owner = newKey;
+        d.shadowed = false;
+        d.loyalty = 58;
+        d.dependency = 10;
+        d.embargoed = false;
+        d.dumped = false;
+        d.garrison = Math.max(30, Math.round(d.garrison * 0.85));
+        state.routes = state.routes.filter(r => r.from !== d.id && r.to !== d.id);
+        return { prevFaction, newName };
+      }
+
+      function triggerCapitalCollapse(fallenOwner, fallenDistrictName) {
+        if (!state.capitals || state.capitals[fallenOwner] === undefined) return '';
+        const remaining = state.districts.filter(x => x.owner === fallenOwner);
+        if (remaining.length === 0) {
+          delete state.capitals[fallenOwner];
+          return '';
+        }
+        const empireName = getFaction(fallenOwner).name;
+        for (const rem of remaining) {
+          spawnMutinyNation(rem);
+        }
+        delete state.capitals[fallenOwner];
+        return `💥 Capital ${fallenDistrictName} fell! The entire ${empireName} fractured into ${remaining.length} mutinying nation(s)!`;
+      }
+
+      function checkVictory() {
+        const count = state.districts.filter(d => isHegemony(d)).length;
+        if (count === 21 && !state.victoryShown) {
+          state.victoryShown = true;
+          AudioFX.play('annex');
+          openDialog(
+            '👑 Imperial Unification Complete!',
+            `<p style="font-size:0.9rem;margin-bottom:8px;">You have united all <strong>21 districts</strong> under the Crown in <strong>${state.turn}</strong> seasons with <strong>${state.treasury}🪙</strong> in the imperial treasury!</p>`,
+            `<button type="button" class="btn-primary" id="dlgPlayAgain">Start New Campaign</button>
+             <button type="button" id="dlgKeepViewing">Keep Exploring Map</button>`
+          );
+          document.getElementById('dlgPlayAgain').addEventListener('click', () => {
+            state = createInitialState();
+            ui.selectedId = 9;
+            closeDialog();
+            renderAll();
+          });
+          document.getElementById('dlgKeepViewing').addEventListener('click', closeDialog);
+        }
+      }
+
+      function openLedger() {
+        const ecoSummary = computeEconomy();
+        const table = document.getElementById('ledgerTable');
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th>District</th>
+              <th>Owner</th>
+              <th>Terrain</th>
+              <th>Loy</th>
+              <th>Dep</th>
+              <th>Gar</th>
+              <th>🌾</th>
+              <th>⚒️</th>
+              <th>🪨</th>
+              <th>🪙</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.districts.map(d => {
+              const e = ecoSummary.econ[d.id];
+              const f = getFaction(d.owner);
+              const fmt = v => `<span class="${v >= 0 ? 'pos' : 'neg'}">${v >= 0 ? '+' : ''}${v}</span>`;
+              return `
+                <tr class="clickable" data-jump="${d.id}">
+                  <td><strong>${d.name}</strong></td>
+                  <td><span class="owner-tag" style="background:${f.badge};color:#fff;">${f.name}</span></td>
+                  <td>${TERRAINS[d.terrain].icon} ${TERRAINS[d.terrain].name}</td>
+                  <td>${d.loyalty}%</td>
+                  <td>${d.dependency}%</td>
+                  <td>${d.garrison}%</td>
+                  <td>${fmt(e.net.grain)}</td>
+                  <td>${fmt(e.net.iron)}</td>
+                  <td>${fmt(e.net.coal)}</td>
+                  <td>${fmt(e.net.gold)}</td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        `;
+        table.querySelectorAll('[data-jump]').forEach(row => {
+          row.addEventListener('click', () => {
+            ui.selectedId = parseInt(row.getAttribute('data-jump'), 10);
+            document.getElementById('ledgerModal').classList.remove('open');
+            AudioFX.play('click');
+            renderAll();
+          });
+        });
+        document.getElementById('ledgerModal').classList.add('open');
+      }
+
+      function openDialog(title, bodyHtml, footHtml) {
+        document.getElementById('dialogTitle').textContent = title;
+        document.getElementById('dialogBody').innerHTML = bodyHtml;
+        document.getElementById('dialogFoot').innerHTML = footHtml;
+        document.getElementById('dialogModal').classList.add('open');
+      }
+      function closeDialog() {
+        document.getElementById('dialogModal').classList.remove('open');
+      }
+
+      document.getElementById('empireMap').addEventListener('click', ev => {
+        const poly = ev.target.closest('.district-poly');
+        if (!poly) return;
+        const id = parseInt(poly.getAttribute('data-id'), 10);
+
+        if (ui.mode) {
+          const isEligible = ADJ[ui.mode.fromId].some(nb => nb.id === id);
+          if (ui.mode.type === 'route' && isEligible) {
+            openRouteModal(ui.mode.fromId, id);
+            return;
+          }
+          if (ui.mode.type === 'war' && isEligible && state.districts[id].owner !== 'player') {
+            openWarModal(ui.mode.fromId, id);
+            return;
+          }
+          showToast('Select a highlighted connected district or click Cancel.');
+          return;
+        }
+
+        AudioFX.play('click');
+        ui.selectedId = id;
+        renderAll();
+      });
+
+      document.getElementById('dossierPanel').addEventListener('click', ev => {
+        const d = state.districts[ui.selectedId];
+        const btn = ev.target.closest('button');
+        if (!btn) return;
+
+        if (btn.hasAttribute('data-tax')) {
+          d.tax = btn.getAttribute('data-tax');
+          AudioFX.play('click');
+          renderAll();
+          return;
+        }
+
+        if (btn.hasAttribute('data-del-route')) {
+          const rid = btn.getAttribute('data-del-route');
+          state.routes = state.routes.filter(r => r.id !== rid);
+          AudioFX.play('click');
+          showToast('Supply route severed.');
+          renderAll();
+          return;
+        }
+
+        if (btn.id === 'actRoute') {
+          ui.mode = { type: 'route', fromId: d.id };
+          AudioFX.play('click');
+          renderAll();
+        } else if (btn.id === 'actWar') {
+          ui.mode = { type: 'war', fromId: d.id };
+          AudioFX.play('click');
+          renderAll();
+        } else if (btn.id === 'actRoad') {
+          if (state.treasury < 45) return showToast('Need 45🪙 for Road Upgrade.');
+          state.treasury -= 45;
+          d.roadLvl += 1;
+          AudioFX.play('coin');
+          showToast(`${d.name} roads upgraded to Lv.${d.roadLvl}!`);
+          renderAll();
+        } else if (btn.id === 'actProd') {
+          if (state.treasury < 60) return showToast('Need 60🪙 for Granary / Mine.');
+          state.treasury -= 60;
+          d.prodLvl += 1;
+          AudioFX.play('coin');
+          showToast(`${d.name} production upgraded to Lv.${d.prodLvl}!`);
+          renderAll();
+        } else if (btn.id === 'actSubsidy') {
+          if (state.treasury < 35) return showToast('Need 35🪙 for Subsidy Grant.');
+          state.treasury -= 35;
+          d.loyalty = clamp(d.loyalty + 12, 0, 100);
+          AudioFX.play('coin');
+          showToast(`${d.name} received subsidies (+12% Loyalty).`);
+          renderAll();
+        } else if (btn.id === 'actGarrison') {
+          if (state.treasury < 40) return showToast('Need 40🪙 for Garrison Recruitment.');
+          state.treasury -= 40;
+          d.garrison = clamp(d.garrison + 18, 0, 100);
+          AudioFX.play('horn');
+          showToast(`${d.name} recruited troops (+18% Garrison).`);
+          renderAll();
+        } else if (btn.id === 'actShadow') {
+          if (state.treasury < 75) return showToast('Need 75🪙 to establish a Shadow Government.');
+          if (d.dependency < 55) return showToast('Need 55%+ Dependency to Shadow Govern.');
+          state.treasury -= 75;
+          d.shadowed = true;
+          d.embargoed = false;
+          AudioFX.play('annex');
+          state.lastEvent = `🕶️ ${d.name} is now Shadow-Governed via a domineering alliance (50% Gold tribute, no army control).`;
+          document.getElementById('eventText').textContent = state.lastEvent;
+          showToast(`Shadow-governed ${d.name}!`);
+          checkVictory();
+          renderAll();
+        } else if (btn.id === 'actAnnex') {
+          d.owner = 'player';
+          d.shadowed = false;
+          d.embargoed = false;
+          d.dumped = false;
+          AudioFX.play('annex');
+          state.lastEvent = `🤝 ${d.name} peacefully joined your empire with all infrastructure intact!`;
+          document.getElementById('eventText').textContent = state.lastEvent;
+          showToast(`Peacefully annexed ${d.name}!`);
+          checkVictory();
+          renderAll();
+        } else if (btn.id === 'actDump') {
+          if (state.treasury < 40) return showToast('Need 40🪙 for Price Dumping.');
+          state.treasury -= 40;
+          d.dependency = clamp(d.dependency + 16, 0, 100);
+          d.dumped = true;
+          AudioFX.play('coin');
+          showToast(`Flooded ${d.name} with cheap exports (+16% Dependency).`);
+          renderAll();
+        } else if (btn.id === 'actSubAid') {
+          if (state.treasury < 45) return showToast('Need 45🪙 for Foreign Aid.');
+          state.treasury -= 45;
+          d.dependency = clamp(d.dependency + 14, 0, 100);
+          d.loyalty = clamp(d.loyalty + 14, 0, 100);
+          AudioFX.play('coin');
+          showToast(`Sent aid to ${d.name} (+14% Loyalty & Dependency).`);
+          renderAll();
+        } else if (btn.id === 'actEmbargo') {
+          d.embargoed = !d.embargoed;
+          if (d.embargoed) {
+            state.routes = state.routes.filter(r => r.to !== d.id && r.from !== d.id);
+          }
+          AudioFX.play('click');
+          showToast(d.embargoed ? `Embargoed ${d.name} and severed routes!` : `Lifted embargo on ${d.name}.`);
+          renderAll();
+        } else if (btn.id === 'actInvadeFromHere') {
+          const adjOwned = ADJ[d.id].filter(nb => state.districts[nb.id].owner === 'player');
+          if (adjOwned.length === 0) return;
+          adjOwned.sort((a, b) => state.districts[b.id].garrison - state.districts[a.id].garrison);
+          openWarModal(adjOwned[0].id, d.id);
+        }
+      });
+
+      document.getElementById('btnEndTurn').addEventListener('click', nextTurn);
+      document.getElementById('btnLedger').addEventListener('click', openLedger);
+      document.getElementById('closeLedger').addEventListener('click', () => document.getElementById('ledgerModal').classList.remove('open'));
+      document.getElementById('closeRouteModal').addEventListener('click', () => { ui.mode = null; document.getElementById('routeModal').classList.remove('open'); renderAll(); });
+      document.getElementById('closeWarModal').addEventListener('click', () => document.getElementById('warModal').classList.remove('open'));
+      document.getElementById('cancelWarBtn').addEventListener('click', () => document.getElementById('warModal').classList.remove('open'));
+      document.getElementById('confirmWarBtn').addEventListener('click', executeWar);
+      document.getElementById('closeDialogBtn').addEventListener('click', closeDialog);
+      document.getElementById('btnCancelMode').addEventListener('click', () => { ui.mode = null; renderAll(); });
+
+      document.getElementById('ovOwner').addEventListener('click', () => { ui.overlay = 'owner'; AudioFX.play('click'); renderAll(); });
+      document.getElementById('ovLoyalty').addEventListener('click', () => { ui.overlay = 'loyalty'; AudioFX.play('click'); renderAll(); });
+      document.getElementById('ovDep').addEventListener('click', () => { ui.overlay = 'dep'; AudioFX.play('click'); renderAll(); });
+
+      document.getElementById('btnMutiny').addEventListener('click', () => {
+        state.allowMutiny = !state.allowMutiny;
+        AudioFX.play('click');
+        showToast(state.allowMutiny ? 'Mutinies enabled for low-loyalty states.' : 'Mutinies disabled.');
+        renderAll();
+      });
+
+      document.getElementById('btnMute').addEventListener('click', () => {
+        AudioFX.muted = !AudioFX.muted;
+        state.muted = AudioFX.muted;
+        if (!AudioFX.muted) AudioFX.play('click');
+        renderAll();
+      });
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        openDialog(
+          '↺ Reset Campaign?',
+          '<p style="font-size:0.86rem;">Start a fresh campaign from Season 1 with 5 core districts? Current progress will be overwritten.</p>',
+          '<button type="button" id="dlgCancelReset">Cancel</button><button type="button" class="btn-red" id="dlgConfirmReset">Reset Campaign</button>'
+        );
+        document.getElementById('dlgCancelReset').addEventListener('click', closeDialog);
+        document.getElementById('dlgConfirmReset').addEventListener('click', () => {
+          state = createInitialState();
+          ui.selectedId = 9;
+          ui.mode = null;
+          closeDialog();
+          AudioFX.play('turn');
+          showToast('New imperial campaign started.');
+          renderAll();
+        });
+      });
+
+      window.addEventListener('load', () => {
+        loadGame();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>

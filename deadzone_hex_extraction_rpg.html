@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Deadzone Hex: Extraction RPG</title>
+<meta name="description" content="Explore a 36-hex diameter wasteland, pack RE4-style grid loot by owner and level, and chain Persona-style 1-More critical turns in non-grid tactical extraction battles.">
+<meta name="emoji" content="🎒">
+<meta name="category" content="RPG">
+<style>
+:root {
+  --bg: #0b0e13;
+  --panel: #131822;
+  --panel-2: #1a2130;
+  --border: #2a3447;
+  --text: #e6ecf5;
+  --muted: #8b9bb4;
+  --accent: #f59e0b;
+  --medic: #10b981;
+  --medic-dim: rgba(16, 185, 129, 0.16);
+  --smuggler: #f59e0b;
+  --smuggler-dim: rgba(245, 158, 11, 0.16);
+  --danger: #ef4444;
+  --info: #38bdf8;
+  --purple: #a855f7;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; height: 100%; width: 100%;
+  background: var(--bg); color: var(--text); font-family: var(--font);
+  overflow: hidden; user-select: none;
+}
+button {
+  font-family: inherit; cursor: pointer; border: 1px solid var(--border);
+  background: var(--panel-2); color: var(--text); border-radius: 6px;
+  padding: 6px 11px; font-size: 13px; font-weight: 600;
+  transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+}
+button:hover:not(:disabled) { background: #242e42; border-color: #42526e; }
+button:active:not(:disabled) { transform: scale(0.97); }
+button:disabled { opacity: 0.42; cursor: not-allowed; }
+.btn-primary { background: #d97706; border-color: #f59e0b; color: #0b0e13; }
+.btn-primary:hover:not(:disabled) { background: #f59e0b; }
+.btn-medic { background: #059669; border-color: #10b981; color: #fff; }
+.btn-medic:hover:not(:disabled) { background: #10b981; }
+.btn-danger { background: #991b1b; border-color: #ef4444; color: #fff; }
+.btn-danger:hover:not(:disabled) { background: #dc2626; }
+.btn-info { background: #0284c7; border-color: #38bdf8; color: #fff; }
+
+/* App Shell */
+#app { display: flex; flex-direction: column; height: 100%; width: 100%; }
+
+/* Top HUD */
+#topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 7px 12px; background: var(--panel); border-bottom: 1px solid var(--border);
+  flex-shrink: 0; flex-wrap: wrap; z-index: 20;
+}
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 800; letter-spacing: 0.4px; font-size: 15px; }
+.badge {
+  font-size: 11px; font-family: var(--mono); padding: 2px 7px; border-radius: 999px;
+  background: var(--panel-2); border: 1px solid var(--border); color: var(--accent);
+}
+.hud-stats { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12px; }
+.stat-pill {
+  display: flex; align-items: center; gap: 6px; background: var(--bg);
+  border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px;
+}
+.bar-wrap { width: 72px; height: 8px; background: #1e2534; border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; transition: width 0.25s ease; }
+.bar-hp { background: linear-gradient(90deg, #dc2626, #ef4444); }
+.bar-sta { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+.top-actions { display: flex; align-items: center; gap: 6px; }
+
+/* Main Workspace */
+#main { flex: 1; min-height: 0; display: flex; position: relative; overflow: hidden; }
+
+/* Views */
+.view { display: none; width: 100%; height: 100%; }
+.view.active { display: flex; }
+
+/* Safehouse Layout */
+#safehouse-view { flex-direction: row; gap: 12px; padding: 12px; overflow: hidden; }
+.sh-col {
+  display: flex; flex-direction: column; gap: 10px; background: var(--panel);
+  border: 1px solid var(--border); border-radius: 10px; padding: 12px; min-height: 0;
+}
+.sh-inventories { flex: 1.25; overflow-y: auto; }
+.sh-vendors { flex: 1; overflow-y: auto; }
+.section-hdr {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 4px;
+}
+.section-hdr h2 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+.sub-muted { font-size: 12px; color: var(--muted); }
+
+/* Tabs */
+.tabs { display: flex; gap: 6px; }
+.tab-btn { padding: 6px 12px; font-size: 12px; border-radius: 6px; background: var(--bg); }
+.tab-btn.active { background: var(--panel-2); border-color: var(--accent); color: var(--accent); }
+.tab-btn.active-medic { background: var(--medic-dim); border-color: var(--medic); color: var(--medic); }
+
+/* RE4 Grid Case */
+.grids-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.grid-box {
+  background: #0d1118; border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.grid-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
+.re4-grid {
+  position: relative; background: #070a0f; border: 2px solid #2c374b; border-radius: 4px;
+  touch-action: none; overflow: hidden;
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px);
+}
+.re4-item {
+  position: absolute; pointer-events: auto; cursor: grab; touch-action: none;
+  transition: filter 0.1s ease;
+}
+.re4-item:active { cursor: grabbing; }
+.re4-cell {
+  position: absolute; border: 1px solid rgba(255,255,255,0.22); border-radius: 3px;
+  display: flex; align-items: center; justify-content: center; font-size: 12px;
+  box-shadow: inset 0 0 8px rgba(0,0,0,0.35);
+}
+.re4-item.selected .re4-cell { outline: 2px solid #fff; z-index: 3; }
+.re4-label {
+  position: absolute; bottom: 2px; right: 3px; font-size: 9px; font-family: var(--mono);
+  font-weight: 700; color: #fff; text-shadow: 0 1px 2px #000; pointer-events: none; z-index: 4;
+  background: rgba(0,0,0,0.55); padding: 0 3px; border-radius: 2px;
+}
+.re4-icon {
+  position: absolute; top: 2px; left: 3px; font-size: 12px; pointer-events: none; z-index: 4;
+  text-shadow: 0 1px 3px #000;
+}
+.ghost-cell {
+  position: absolute; pointer-events: none; z-index: 10; border-radius: 3px;
+  border: 1px dashed #fff;
+}
+.ghost-valid { background: rgba(16, 185, 129, 0.35); border-color: #10b981; }
+.ghost-invalid { background: rgba(239, 68, 68, 0.4); border-color: #ef4444; }
+
+/* Item Inspector Bar */
+.inspector-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+  font-size: 12px;
+}
+
+/* Vendor Cards */
+.vendor-list { display: flex; flex-direction: column; gap: 8px; }
+.vendor-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px;
+}
+.vendor-card h4 { margin: 0 0 2px 0; font-size: 13px; }
+.vendor-card p { margin: 0; font-size: 11px; color: var(--muted); }
+.credit-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 9px 11px; border-radius: 8px; font-size: 12px;
+}
+.credit-medic { background: var(--medic-dim); border: 1px solid rgba(16,185,129,0.45); }
+.credit-smuggler { background: var(--smuggler-dim); border: 1px solid rgba(245,158,11,0.45); }
+
+/* Zone Exploration View */
+#zone-view { flex-direction: row; position: relative; }
+#map-wrap {
+  flex: 1; position: relative; overflow: hidden; background: #07090d; touch-action: none;
+}
+#hex-canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+#hex-canvas:active { cursor: grabbing; }
+#minimap-wrap {
+  position: absolute; top: 12px; right: 12px; background: rgba(11,14,19,0.88);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+}
+#minimap-canvas { display: block; width: 124px; height: 124px; border-radius: 4px; }
+.map-controls {
+  position: absolute; bottom: 14px; left: 14px; display: flex; gap: 6px; flex-wrap: wrap;
+  background: rgba(19,24,34,0.9); padding: 6px; border-radius: 8px; border: 1px solid var(--border);
+}
+.hex-info-pill {
+  position: absolute; top: 12px; left: 12px; background: rgba(19,24,34,0.92);
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px;
+  font-size: 12px; max-width: 310px; pointer-events: none;
+}
+#extract-banner {
+  position: absolute; bottom: 14px; right: 14px; display: none;
+  background: rgba(5, 150, 105, 0.95); border: 1px solid #34d399; color: #fff;
+  padding: 10px 14px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  align-items: center; gap: 10px; z-index: 15;
+}
+#extract-banner.show { display: flex; }
+
+/* Zone Side Backpack Drawer */
+#zone-side {
+  width: 340px; max-width: 92vw; background: var(--panel); border-left: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 10px; padding: 12px; overflow-y: auto; flex-shrink: 0;
+}
+#mobile-pack-toggle { display: none; }
+
+/* Battle View */
+#battle-view {
+  flex-direction: column; padding: 12px; gap: 10px;
+  background: radial-gradient(circle at 50% 25%, #1d2436 0%, #0b0e13 75%);
+  overflow-y: auto; position: relative;
+}
+.turn-order-bar {
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  background: rgba(19,24,34,0.9); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px;
+}
+.turn-chip {
+  display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px;
+  font-size: 12px; font-weight: 700; border: 1px solid var(--border); background: var(--bg);
+}
+.turn-chip.player { border-color: var(--info); color: var(--info); }
+.turn-chip.enemy { border-color: var(--danger); color: #fca5a5; }
+.turn-chip.bonus { border-color: var(--accent); color: var(--accent); background: rgba(245,158,11,0.12); }
+
+.battle-stage {
+  flex: 1; min-height: 210px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  align-items: center; max-width: 980px; width: 100%; margin: 0 auto;
+}
+.combatant-card {
+  background: rgba(19,24,34,0.88); border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px; display: flex; flex-direction: column; gap: 10px; position: relative;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.combatant-card.hit-shake { animation: shake 0.3s ease; }
+.combatant-card.crit-glow { box-shadow: 0 0 28px rgba(245, 158, 11, 0.55); border-color: var(--accent); }
+.sprite-box {
+  height: 110px; display: flex; align-items: center; justify-content: center;
+  background: rgba(11,14,19,0.65); border-radius: 8px; border: 1px solid rgba(255,255,255,0.06);
+  position: relative;
+}
+.battle-log {
+  max-width: 980px; width: 100%; margin: 0 auto; height: 74px; overflow-y: auto;
+  background: rgba(11,14,19,0.85); border: 1px solid var(--border); border-radius: 8px;
+  padding: 7px 10px; font-size: 12px; font-family: var(--mono); line-height: 1.45;
+}
+.action-dock {
+  max-width: 980px; width: 100%; margin: 0 auto; display: grid;
+  grid-template-columns: repeat(5, 1fr); gap: 8px;
+}
+.action-btn {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  padding: 9px 10px; text-align: left; background: var(--panel-2); position: relative;
+}
+.action-btn .act-title { font-size: 13px; font-weight: 800; display: flex; justify-content: space-between; width: 100%; }
+.action-btn .act-meta { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+.spd-tag {
+  font-size: 10px; padding: 1px 5px; border-radius: 4px; background: #0b0e13; color: var(--info);
+}
+
+/* 1 MORE Banner */
+#one-more-banner {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.5);
+  background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff;
+  font-size: 38px; font-weight: 900; letter-spacing: 3px; padding: 14px 34px;
+  border-radius: 12px; border: 3px solid #fff; box-shadow: 0 14px 45px rgba(245,158,11,0.65);
+  z-index: 100; opacity: 0; pointer-events: none;
+  transition: transform 0.2s cubic-bezier(0.18, 1.4, 0.32, 1), opacity 0.2s ease;
+}
+#one-more-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-3deg); }
+
+/* Modals */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(5, 7, 11, 0.78);
+  display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  max-width: 540px; width: 100%; max-height: 88vh; display: flex; flex-direction: column;
+  padding: 16px; gap: 12px; overflow-y: auto; box-shadow: 0 18px 50px rgba(0,0,0,0.65);
+}
+.loot-tray { display: flex; flex-wrap: wrap; gap: 8px; }
+.loot-chip {
+  display: flex; align-items: center; gap: 8px; background: var(--bg);
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  75% { transform: translateX(7px); }
+}
+
+@media (max-width: 900px) {
+  #safehouse-view { flex-direction: column; overflow-y: auto; }
+  .sh-inventories, .sh-vendors { flex: none; overflow: visible; }
+  #zone-side {
+    position: absolute; right: 0; top: 0; bottom: 0; z-index: 25;
+    transform: translateX(100%); transition: transform 0.22s ease;
+  }
+  #zone-side.open { transform: translateX(0); }
+  #mobile-pack-toggle { display: inline-flex; }
+  .action-dock { grid-template-columns: repeat(2, 1fr); }
+  .battle-stage { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- TOP HUD -->
+  <header id="topbar">
+    <div class="brand">
+      <span>🎒 DEADZONE HEX</span>
+      <span id="mode-badge" class="badge">SAFEHOUSE</span>
+    </div>
+    <div class="hud-stats">
+      <div class="stat-pill">
+        <span>❤️</span>
+        <div class="bar-wrap"><div id="hud-hp-bar" class="bar-fill bar-hp" style="width:100%"></div></div>
+        <span id="hud-hp-txt" style="font-family:var(--mono)">100/100</span>
+      </div>
+      <div class="stat-pill">
+        <span>⚡</span>
+        <div class="bar-wrap"><div id="hud-sta-bar" class="bar-fill bar-sta" style="width:100%"></div></div>
+        <span id="hud-sta-txt" style="font-family:var(--mono)">50/50</span>
+      </div>
+      <div class="stat-pill" title="Base Speed / Armor">
+        <span>💨 <b id="hud-spd">12</b></span>
+        <span style="color:var(--border)">|</span>
+        <span>🛡️ <b id="hud-arm">2</b></span>
+      </div>
+      <div class="stat-pill" title="Raider Bounties & Streak">
+        <span>💀 <b id="hud-bounty">0</b></span>
+      </div>
+      <div class="stat-pill" id="hud-field-cr-pill" title="Unbanked Field Credits (Extract to keep!)" style="display:none;border-color:var(--accent);">
+        <span>💰 <b id="hud-field-cr">0/0</b></span>
+      </div>
+      <div class="stat-pill" title="Non-Slot Supply Packets (Primary / Secondary / Medkit / Stim)">
+        <span>🔫 <b id="hud-ammo1">10/15</b></span>
+        <span style="color:var(--border)">|</span>
+        <span>🔹 <b id="hud-ammo2">20/40</b></span>
+        <span style="color:var(--border)">|</span>
+        <span>🩹 <b id="hud-med">2/5</b></span>
+        <span style="color:var(--border)">|</span>
+        <span>⚡ <b id="hud-stim">2/5</b></span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="mobile-pack-toggle" type="button">🎒 Pack</button>
+      <button id="btn-mute" type="button" title="Toggle Sound">🔊</button>
+      <button id="btn-help" type="button" title="How to Play">?</button>
+      <button id="btn-reset" type="button" title="Reset Save">↺</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- SAFEHOUSE VIEW -->
+    <section id="safehouse-view" class="view active">
+      <div class="sh-col sh-inventories">
+        <div class="section-hdr">
+          <h2>🎒 Attache Case & Stash</h2>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button id="btn-rotate-sh" type="button">↻ Rotate (R)</button>
+            <button id="btn-deploy" type="button" class="btn-primary">🚁 Deploy to Deadzone</button>
+          </div>
+        </div>
+        <div id="sh-loadout" class="inspector-bar" style="background:rgba(19,24,34,0.8);"></div>
+        <div id="sh-inspector" class="inspector-bar">
+          <span class="sub-muted">Tap/click an item to select, drag to move, or press <b>R</b> to rotate.</span>
+        </div>
+        <div class="grids-row">
+          <div class="grid-box">
+            <div class="grid-header">
+              <b>Field Backpack (<span id="bp-dim">6×8</span>)</b>
+              <span class="sub-muted">Lost on death</span>
+            </div>
+            <div id="grid-backpack" class="re4-grid"></div>
+          </div>
+          <div class="grid-box">
+            <div class="grid-header">
+              <b>Safehouse Stash (10×10)</b>
+              <span class="sub-muted">Permanent storage</span>
+            </div>
+            <div id="grid-stash" class="re4-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sh-col sh-vendors">
+        <div class="section-hdr">
+          <h2>🏪 Safehouse Vendors</h2>
+          <div class="tabs">
+            <button id="tab-medic" type="button" class="tab-btn active-medic">🩺 Medic</button>
+            <button id="tab-smuggler" type="button" class="tab-btn">🕶️ Smuggler</button>
+          </div>
+        </div>
+        <div id="vendor-panel"></div>
+      </div>
+    </section>
+
+    <!-- ZONE EXPLORATION VIEW -->
+    <section id="zone-view" class="view">
+      <div id="map-wrap">
+        <canvas id="hex-canvas"></canvas>
+        <div id="hex-info" class="hex-info-pill">
+          <b>Outer Perimeter</b> — Tap any revealed hex to plot a path (or adjacent to step, 1 ⚡).
+        </div>
+        <div id="minimap-wrap" title="36-Hex Diameter Zone Radar">
+          <canvas id="minimap-canvas" width="124" height="124"></canvas>
+        </div>
+        <div class="map-controls">
+          <button id="btn-center" type="button">⌖ Center</button>
+          <button id="btn-zoom-in" type="button">＋</button>
+          <button id="btn-zoom-out" type="button">－</button>
+          <button id="btn-walk-path" type="button" class="btn-primary" style="display:none;">🚶 Walk Path</button>
+          <button id="btn-quick-med" type="button" class="btn-medic" title="Use Medkit (+35 HP)">🩹 Heal (0)</button>
+          <button id="btn-quick-stim" type="button" class="btn-info" title="Use Stamina Stim (+12 STA)">⚡ Stim (0)</button>
+          <button id="btn-rest" type="button" title="Catch Breath (+5 STA, 35% Ambush Risk)">😮‍💨 Rest (+5 ⚡ / ⚠️35%)</button>
+        </div>
+        <div id="extract-banner">
+          <div>
+            <b>🚨 EXTRACTION FLARE ACTIVE</b>
+            <div style="font-size:11px;">Safe corridor open back to Safehouse.</div>
+          </div>
+          <button id="btn-extract" type="button" class="btn-primary">Extract Now</button>
+        </div>
+      </div>
+
+      <aside id="zone-side">
+        <div class="section-hdr">
+          <h2>🎒 Field Case (<span id="zone-bp-dim">6×8</span>)</h2>
+          <button id="btn-rotate-zone" type="button">↻ R</button>
+        </div>
+        <div id="zone-pouches" class="inspector-bar" style="gap:6px;"></div>
+        <div id="pending-loot-box" class="grid-box" style="display:none;border-color:var(--accent);">
+          <div class="grid-header">
+            <b style="color:var(--accent);">📦 Pending Loot (Make Room!)</b>
+            <button id="btn-leave-loot" type="button" style="padding:3px 8px;font-size:11px;">Leave Rest</button>
+          </div>
+          <div id="pending-loot-list" class="loot-tray"></div>
+        </div>
+        <div id="zone-inspector" class="inspector-bar">
+          <span class="sub-muted">Select an item to rotate or drop.</span>
+        </div>
+        <div style="display:flex;justify-content:center;">
+          <div id="grid-zone-bp" class="re4-grid"></div>
+        </div>
+        <div class="sub-muted" style="font-size:11px;line-height:1.4;">
+          • <b>Outer Ring (13–18):</b> Scavengers & Extraction Flares<br>
+          • <b>Middle Ring (6–12):</b> Clinics, Checkpoints, Lv.2–3 Loot<br>
+          • <b>Inner Core (0–5):</b> Bosses & Lv.4–5 Scrap Vaults
+        </div>
+      </aside>
+    </section>
+
+    <!-- BATTLE VIEW -->
+    <section id="battle-view" class="view">
+      <div id="turn-order-bar" class="turn-order-bar"></div>
+      <div class="battle-stage">
+        <div id="card-player" class="combatant-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <b>🏃 Runner (You)</b>
+            <span id="b-player-status" class="badge">READY</span>
+          </div>
+          <div class="sprite-box" id="player-sprite"></div>
+          <div style="display:flex;flex-direction:column;gap:5px;font-size:12px;">
+            <div style="display:flex;justify-content:space-between;"><span>HP</span><span id="b-p-hp">100/100</span></div>
+            <div class="bar-wrap" style="width:100%"><div id="b-p-hp-bar" class="bar-fill bar-hp"></div></div>
+            <div style="display:flex;justify-content:space-between;"><span>Stamina</span><span id="b-p-sta">50/50</span></div>
+            <div class="bar-wrap" style="width:100%"><div id="b-p-sta-bar" class="bar-fill bar-sta"></div></div>
+            <div id="b-p-gear" class="sub-muted" style="font-size:11px;"></div>
+          </div>
+        </div>
+
+        <div id="card-enemy" class="combatant-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <b id="b-e-name">Scavenger</b>
+            <span id="b-e-spd-badge" class="badge">SPD 11</span>
+          </div>
+          <div class="sprite-box" id="enemy-sprite"></div>
+          <div style="display:flex;flex-direction:column;gap:5px;font-size:12px;">
+            <div style="display:flex;justify-content:space-between;"><span>Enemy HP</span><span id="b-e-hp">40/40</span></div>
+            <div class="bar-wrap" style="width:100%"><div id="b-e-hp-bar" class="bar-fill bar-hp"></div></div>
+            <div id="b-e-stats" class="sub-muted" style="font-size:11px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="battle-log" class="battle-log"></div>
+      <div id="item-drawer" class="loot-tray" style="max-width:980px;width:100%;margin:0 auto;display:none;"></div>
+      <div id="action-dock" class="action-dock"></div>
+    </section>
+  </main>
+</div>
+
+<div id="one-more-banner">1 MORE!</div>
+
+<!-- MODAL -->
+<div id="modal-backdrop" class="modal-backdrop">
+  <div id="modal-content" class="modal"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ==================== WEB AUDIO SYNTH ==================== */
+const AudioFX = (() => {
+  let ctx = null;
+  let muted = false;
+  function ensure() {
+    if (muted) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(freq, dur, type = 'sine', vol = 0.12, slide = 0) {
+    const c = ensure(); if (!c) return;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, c.currentTime);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), c.currentTime + dur);
+    g.gain.setValueAtTime(vol, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(); o.stop(c.currentTime + dur);
+  }
+  function noise(dur, vol = 0.12) {
+    const c = ensure(); if (!c) return;
+    const buf = c.createBuffer(1, c.sampleRate * dur, c.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (data.length * 0.35));
+    const src = c.createBufferSource();
+    const g = c.createGain();
+    src.buffer = buf; g.gain.value = vol;
+    src.connect(g); g.connect(c.destination);
+    src.start();
+  }
+  return {
+    get muted() { return muted; },
+    toggle() { muted = !muted; return muted; },
+    click() { tone(520, 0.045, 'triangle', 0.08, -120); },
+    rotate() { tone(660, 0.06, 'sine', 0.09, 180); },
+    place() { tone(320, 0.07, 'triangle', 0.11, 140); },
+    error() { tone(160, 0.12, 'sawtooth', 0.09, -40); },
+    step() { tone(130, 0.06, 'triangle', 0.08, -50); },
+    shotPrimary() { noise(0.14, 0.18); tone(190, 0.12, 'sawtooth', 0.14, -120); },
+    shotSecondary() { noise(0.08, 0.12); tone(420, 0.08, 'square', 0.09, -200); },
+    slash() { noise(0.1, 0.1); tone(780, 0.11, 'triangle', 0.1, -550); },
+    brace() { tone(240, 0.14, 'square', 0.08, 60); },
+    heal() { tone(523, 0.1, 'sine', 0.1, 260); setTimeout(() => tone(784, 0.16, 'sine', 0.1), 80); },
+    crit() {
+      tone(587, 0.1, 'triangle', 0.14);
+      setTimeout(() => tone(880, 0.12, 'triangle', 0.14), 70);
+      setTimeout(() => tone(1174, 0.22, 'sine', 0.16), 140);
+    },
+    flare() {
+      noise(0.25, 0.1);
+      tone(300, 0.35, 'sine', 0.12, 650);
+    }
+  };
+})();
+
+/* ==================== GAME DATA & CATALOGS ==================== */
+const SAVE_KEY = 'deadzone_hex_save_v1';
+const ZONE_RADIUS = 18; // Diameter = 36+1 hexes (~1,027 hexes)
+const CELL_PX = 30;
+
+const SHAPES = {
+  '1x1': [[1]],
+  '1x2': [[1],[1]],
+  'L3':  [[1,0],[1,1]],
+  '2x2': [[1,1],[1,1]],
+  'L5':  [[1,1],[1,0],[1,1]]
+};
+
+const SCRAP_VALUES = { 1: 15, 2: 35, 3: 75, 4: 145, 5: 275 };
+const SCRAP_SHAPES = { 1: '1x1', 2: '1x2', 3: 'L3', 4: '2x2', 5: 'L5' };
+const SCRAP_NAMES = {
+  Medic: ['Bio-Vial', 'Med-Sensor', 'Cryo-Core', 'Auto-Suture Rig', 'Lazarus Vault Pod'],
+  Smuggler: ['Brass Casing', 'Optic Scope', 'Encrypted Drive', 'Rail Capacitor', 'Deadzone Relic Core']
+};
+
+const WEAPONS_PRIMARY = [
+  { name: 'Scrap Carbine', dmg: 18, crit: 0.15, cost: 0 },
+  { name: 'Tactical Rifle', dmg: 26, crit: 0.18, cost: 80 },
+  { name: 'Gauss Marksman', dmg: 36, crit: 0.22, cost: 190 },
+  { name: 'Core Railgun', dmg: 50, crit: 0.25, cost: 380 }
+];
+const WEAPONS_SECONDARY = [
+  { name: 'Rust Pistol', dmg: 11, crit: 0.22, cost: 0 },
+  { name: 'Suppressed 9mm', dmg: 16, crit: 0.26, cost: 65 },
+  { name: 'Magnum Revolver', dmg: 23, crit: 0.30, cost: 160 },
+  { name: 'Pulse Sidearm', dmg: 32, crit: 0.34, cost: 320 }
+];
+const WEAPONS_MELEE = [
+  { name: 'Crowbar', dmg: 12, crit: 0.42, cost: 0 },
+  { name: 'Combat Knife', dmg: 17, crit: 0.48, cost: 60 },
+  { name: 'Shock Baton', dmg: 24, crit: 0.54, cost: 150 },
+  { name: 'Vibro-Blade', dmg: 33, crit: 0.60, cost: 300 }
+];
+const ARMORS = [
+  { name: 'Wasteland Jacket', arm: 2, cost: 0 },
+  { name: 'Kevlar Vest', arm: 5, cost: 75 },
+  { name: 'Riot Plate', arm: 9, cost: 180 },
+  { name: 'Exo-Carapace', arm: 14, cost: 360 }
+];
+const BP_SIZES = [
+  { rows: 6, cols: 8, cost: 0 },
+  { rows: 7, cols: 9, cost: 60 },
+  { rows: 8, cols: 10, cost: 140 },
+  { rows: 9, cols: 11, cost: 260 },
+  { rows: 10, cols: 12, cost: 420 }
+];
+
+const WEAPON_TYPE_LABEL = { primary: '🔫 Primary', secondary: '🔹 Secondary', melee: '🗡️ Melee' };
+const ENEMIES = {
+  outer: [
+    { name: 'Dust Scavenger', hp: 36, dmg: 10, spd: 10, crit: 0.1, color: '#a16207', icon: '🔫', weak: 'secondary', strong: 'melee' },
+    { name: 'Feral Hound', hp: 28, dmg: 9, spd: 15, crit: 0.14, color: '#b45309', icon: '🐺', weak: 'melee', strong: 'primary' }
+  ],
+  mid: [
+    { name: 'Rogue Medic', hp: 54, dmg: 14, spd: 13, crit: 0.12, color: '#059669', icon: '🩺', weak: 'primary', strong: 'secondary' },
+    { name: 'Checkpoint Gunner', hp: 68, dmg: 17, spd: 11, crit: 0.15, color: '#475569', icon: '🪖', weak: 'melee', strong: 'secondary' },
+    { name: 'Stalker Drone', hp: 46, dmg: 15, spd: 18, crit: 0.18, color: '#0284c7', icon: '🛸', weak: 'secondary', strong: 'melee' }
+  ],
+  core: [
+    { name: 'Core Juggernaut', hp: 115, dmg: 24, spd: 12, crit: 0.15, color: '#dc2626', icon: '🤖', boss: true, weak: 'primary', strong: 'melee' },
+    { name: 'Deadzone Warden', hp: 135, dmg: 28, spd: 16, crit: 0.2, color: '#9333ea', icon: '💀', boss: true, weak: 'melee', strong: 'primary' }
+  ]
+};
+
+/* ==================== STATE ==================== */
+let nextItemId = 1;
+function createDefaultState() {
+  const s = {
+    mode: 'safehouse', // 'safehouse' | 'zone' | 'battle'
+    vendorTab: 'medic',
+    medicCredits: 40,
+    smugglerCredits: 40,
+    fieldMedicCredits: 0,
+    fieldSmugglerCredits: 0,
+    stats: { maxHp: 100, hp: 100, maxSta: 50, sta: 50, baseSpd: 12 },
+    upgrades: { hpRank: 0, staRank: 0, spdRank: 0 },
+    bounty: { kills: 0, streak: 0 },
+    pouches: { ammo1: 10, maxAmmo1: 15, ammo2: 20, maxAmmo2: 40, medkits: 2, maxMedkits: 5, stims: 2, maxStims: 5 },
+    pendingLoot: [],
+    gear: { primaryIdx: 0, secondaryIdx: 0, meleeIdx: 0, armorIdx: 0, bpIdx: 0 },
+    backpack: { rows: 6, cols: 8, items: [] },
+    stash: { rows: 10, cols: 10, items: [] },
+    selectedItemId: null,
+    selectedGridKey: null,
+    zone: null,
+    battle: null
+  };
+  placeAuto(s.stash, makeItem('scrap', { owner: 'Medic', level: 1 }));
+  placeAuto(s.stash, makeItem('scrap', { owner: 'Smuggler', level: 1 }));
+  return s;
+}
+
+function makeItem(kind, opts = {}) {
+  const id = 'it_' + (nextItemId++);
+  if (kind === 'scrap') {
+    const owner = opts.owner || (Math.random() < 0.5 ? 'Medic' : 'Smuggler');
+    const level = opts.level || 1;
+    return {
+      id, kind: 'scrap', owner, level,
+      name: `Lv.${level} ${SCRAP_NAMES[owner][level - 1]}`,
+      shape: cloneMatrix(SHAPES[SCRAP_SHAPES[level]]),
+      value: SCRAP_VALUES[level],
+      x: 0, y: 0
+    };
+  }
+  if (kind === 'ammo1') return { id, kind, name: 'Primary Ammo', shape: cloneMatrix(SHAPES['1x2']), charges: opts.charges ?? 6, x: 0, y: 0 };
+  if (kind === 'ammo2') return { id, kind, name: 'Secondary Ammo', shape: cloneMatrix(SHAPES['1x2']), charges: opts.charges ?? 8, x: 0, y: 0 };
+  if (kind === 'medpack') return { id, kind, name: 'Medpack (+35 HP)', shape: cloneMatrix(SHAPES['1x2']), charges: opts.charges ?? 1, x: 0, y: 0 };
+  if (kind === 'stim') return { id, kind, name: 'Stamina Stim (+12 ⚡)', shape: cloneMatrix(SHAPES['1x2']), charges: opts.charges ?? 1, x: 0, y: 0 };
+}
+
+function cloneMatrix(m) { return m.map(r => r.slice()); }
+function rotateMatrixCW(m) {
+  const rows = m.length, cols = m[0].length;
+  const out = Array.from({ length: cols }, () => Array(rows).fill(0));
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++)
+      out[c][rows - 1 - r] = m[r][c];
+  return out;
+}
+
+function canPlace(grid, shape, gx, gy, ignoreId = null) {
+  const rows = shape.length, cols = shape[0].length;
+  if (gx < 0 || gy < 0 || gx + cols > grid.cols || gy + rows > grid.rows) return false;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (!shape[r][c]) continue;
+      const cx = gx + c, cy = gy + r;
+      for (const it of grid.items) {
+        if (it.id === ignoreId) continue;
+        const ir = it.shape.length, ic = it.shape[0].length;
+        if (cx >= it.x && cx < it.x + ic && cy >= it.y && cy < it.y + ir) {
+          if (it.shape[cy - it.y][cx - it.x]) return false;
+        }
+      }
+    }
+  }
+  return true;
+}
+
+function placeAuto(grid, item) {
+  for (let rot = 0; rot < 4; rot++) {
+    for (let y = 0; y < grid.rows; y++) {
+      for (let x = 0; x < grid.cols; x++) {
+        if (canPlace(grid, item.shape, x, y)) {
+          item.x = x; item.y = y;
+          grid.items.push(item);
+          return true;
+        }
+      }
+    }
+    item.shape = rotateMatrixCW(item.shape);
+  }
+  return false;
+}
+
+let state = loadState();
+
+function saveState() {
+  try {
+    const payload = {
+      nextItemId,
+      medicCredits: state.medicCredits,
+      smugglerCredits: state.smugglerCredits,
+      stats: { maxHp: state.stats.maxHp, maxSta: state.stats.maxSta, baseSpd: state.stats.baseSpd },
+      upgrades: state.upgrades,
+      bounty: state.bounty,
+      pouches: state.pouches,
+      gear: state.gear,
+      stash: state.stash,
+      backpack: state.mode === 'safehouse' ? state.backpack : (state.savedBackpack || state.backpack)
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+  } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return createDefaultState();
+    const p = JSON.parse(raw);
+    const s = createDefaultState();
+    if (p.nextItemId) nextItemId = p.nextItemId;
+    if (typeof p.medicCredits === 'number') s.medicCredits = p.medicCredits;
+    if (typeof p.smugglerCredits === 'number') s.smugglerCredits = p.smugglerCredits;
+    if (p.stats) {
+      s.stats.maxHp = p.stats.maxHp || 100; s.stats.hp = s.stats.maxHp;
+      s.stats.maxSta = Math.max(50, p.stats.maxSta || 50); s.stats.sta = s.stats.maxSta;
+      s.stats.baseSpd = p.stats.baseSpd || 12;
+    }
+    if (p.upgrades) s.upgrades = p.upgrades;
+    if (p.bounty) s.bounty = p.bounty;
+    if (p.pouches) s.pouches = { ...s.pouches, ...p.pouches };
+    if (p.gear) s.gear = p.gear;
+    if (p.stash) s.stash = p.stash;
+    if (p.backpack) s.backpack = p.backpack;
+    return s;
+  } catch (e) {
+    return createDefaultState();
+  }
+}
+
+/* ==================== HELPERS ==================== */
+function getAmmoCount(kind) {
+  return kind === 'ammo1' ? state.pouches.ammo1 : state.pouches.ammo2;
+}
+function consumeAmmo(kind) {
+  if (kind === 'ammo1') {
+    if (state.pouches.ammo1 <= 0) return false;
+    state.pouches.ammo1--;
+    return true;
+  }
+  if (state.pouches.ammo2 <= 0) return false;
+  state.pouches.ammo2--;
+  return true;
+}
+function usePouchItem(kind) {
+  if (kind === 'medpack') {
+    if (state.pouches.medkits <= 0 || state.stats.hp >= state.stats.maxHp) return false;
+    state.pouches.medkits--;
+    state.stats.hp = Math.min(state.stats.maxHp, state.stats.hp + 35);
+    AudioFX.heal();
+  } else if (kind === 'stim') {
+    if (state.pouches.stims <= 0 || state.stats.sta >= state.stats.maxSta) return false;
+    state.pouches.stims--;
+    state.stats.sta = Math.min(state.stats.maxSta, state.stats.sta + 12);
+    AudioFX.heal();
+  } else return false;
+  updateHUD();
+  renderPouches();
+  return true;
+}
+function addSupplyToPouch(kind, amount) {
+  const p = state.pouches;
+  if (kind === 'ammo1') {
+    const added = Math.min(p.maxAmmo1 - p.ammo1, amount);
+    p.ammo1 += added; return added;
+  }
+  if (kind === 'ammo2') {
+    const added = Math.min(p.maxAmmo2 - p.ammo2, amount);
+    p.ammo2 += added; return added;
+  }
+  if (kind === 'medpack') {
+    const added = Math.min(p.maxMedkits - p.medkits, amount);
+    p.medkits += added; return added;
+  }
+  if (kind === 'stim') {
+    const added = Math.min(p.maxStims - p.stims, amount);
+    p.stims += added; return added;
+  }
+  return 0;
+}
+
+function getGridByKey(key) {
+  return key === 'stash' ? state.stash : state.backpack;
+}
+
+function itemColor(it) {
+  if (it.kind === 'ammo1') return '#b45309';
+  if (it.kind === 'ammo2') return '#0369a1';
+  if (it.kind === 'medpack') return '#059669';
+  if (it.kind === 'stim') return '#0284c7';
+  const lvlAlpha = [0, 0.55, 0.68, 0.78, 0.88, 1][it.level || 1];
+  if (it.owner === 'Medic') return `rgba(16, 185, 129, ${lvlAlpha})`;
+  return `rgba(245, 158, 11, ${lvlAlpha})`;
+}
+function itemIcon(it) {
+  if (it.kind === 'ammo1') return '🔫';
+  if (it.kind === 'ammo2') return '🔹';
+  if (it.kind === 'medpack') return '🩹';
+  if (it.kind === 'stim') return '⚡';
+  return it.owner === 'Medic' ? '🧬' : '⚙️';
+}
+
+/* ==================== RE4 GRID RENDERING & DRAG ==================== */
+let dragState = null;
+
+function renderGrid(elId, grid, gridKey) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  el.style.width = (grid.cols * CELL_PX) + 'px';
+  el.style.height = (grid.rows * CELL_PX) + 'px';
+  el.style.backgroundSize = `${CELL_PX}px ${CELL_PX}px`;
+  el.dataset.gridKey = gridKey;
+  el.innerHTML = '';
+  el.onpointerdown = (e) => {
+    if (e.target !== el || !state.selectedItemId || !state.selectedGridKey) return;
+    const fromG = getGridByKey(state.selectedGridKey);
+    const it = fromG.items.find(x => x.id === state.selectedItemId);
+    if (!it) return;
+    const r = el.getBoundingClientRect();
+    const gx = Math.floor((e.clientX - r.left) / CELL_PX);
+    const gy = Math.floor((e.clientY - r.top) / CELL_PX);
+    if (canPlace(grid, it.shape, gx, gy, it.id)) {
+      fromG.items = fromG.items.filter(x => x.id !== it.id);
+      it.x = gx; it.y = gy;
+      grid.items.push(it);
+      state.selectedGridKey = gridKey;
+      AudioFX.place();
+      saveState();
+      renderAllInventories();
+    }
+  };
+
+  for (const it of grid.items) {
+    const div = document.createElement('div');
+    div.className = 're4-item' + (state.selectedItemId === it.id ? ' selected' : '');
+    div.dataset.itemId = it.id;
+    div.dataset.gridKey = gridKey;
+    div.style.left = (it.x * CELL_PX) + 'px';
+    div.style.top = (it.y * CELL_PX) + 'px';
+    div.style.width = (it.shape[0].length * CELL_PX) + 'px';
+    div.style.height = (it.shape.length * CELL_PX) + 'px';
+
+    const bg = itemColor(it);
+    for (let r = 0; r < it.shape.length; r++) {
+      for (let c = 0; c < it.shape[0].length; c++) {
+        if (!it.shape[r][c]) continue;
+        const cell = document.createElement('div');
+        cell.className = 're4-cell';
+        cell.style.left = (c * CELL_PX + 1) + 'px';
+        cell.style.top = (r * CELL_PX + 1) + 'px';
+        cell.style.width = (CELL_PX - 2) + 'px';
+        cell.style.height = (CELL_PX - 2) + 'px';
+        cell.style.background = bg;
+        div.appendChild(cell);
+      }
+    }
+
+    const icon = document.createElement('span');
+    icon.className = 're4-icon';
+    icon.textContent = itemIcon(it);
+    div.appendChild(icon);
+
+    const lbl = document.createElement('span');
+    lbl.className = 're4-label';
+    lbl.textContent = it.kind === 'scrap' ? `L${it.level}` : `x${it.charges}`;
+    div.appendChild(lbl);
+
+    div.addEventListener('pointerdown', (e) => startItemDrag(e, it, gridKey));
+    el.appendChild(div);
+  }
+}
+
+function startItemDrag(e, item, gridKey) {
+  e.stopPropagation();
+  e.preventDefault();
+  AudioFX.click();
+  state.selectedItemId = item.id;
+  state.selectedGridKey = gridKey;
+  document.querySelectorAll('.re4-item.selected').forEach(n => n.classList.remove('selected'));
+  e.currentTarget.classList.add('selected');
+  renderInspector('sh-inspector');
+  renderInspector('zone-inspector');
+
+  const sourceEl = e.currentTarget.parentElement;
+  const rect = sourceEl.getBoundingClientRect();
+  const offsetX = e.clientX - (rect.left + item.x * CELL_PX);
+  const offsetY = e.clientY - (rect.top + item.y * CELL_PX);
+
+  // Floating preview
+  const ghostWrap = document.createElement('div');
+  ghostWrap.style.position = 'fixed';
+  ghostWrap.style.pointerEvents = 'none';
+  ghostWrap.style.zIndex = '9999';
+  ghostWrap.style.width = (item.shape[0].length * CELL_PX) + 'px';
+  ghostWrap.style.height = (item.shape.length * CELL_PX) + 'px';
+  ghostWrap.style.opacity = '0.9';
+  document.body.appendChild(ghostWrap);
+
+  dragState = {
+    item,
+    fromGridKey: gridKey,
+    origShape: cloneMatrix(item.shape),
+    curShape: cloneMatrix(item.shape),
+    offsetX, offsetY,
+    startX: e.clientX, startY: e.clientY,
+    moved: false,
+    ghostWrap,
+    hoverGridKey: null,
+    gx: item.x, gy: item.y, valid: true
+  };
+  rebuildDragGhost();
+  updateDragPos(e.clientX, e.clientY);
+}
+
+function rebuildDragGhost() {
+  if (!dragState) return;
+  const { ghostWrap, curShape, item } = dragState;
+  ghostWrap.innerHTML = '';
+  const bg = itemColor(item);
+  for (let r = 0; r < curShape.length; r++) {
+    for (let c = 0; c < curShape[0].length; c++) {
+      if (!curShape[r][c]) continue;
+      const cell = document.createElement('div');
+      cell.className = 're4-cell';
+      cell.style.left = (c * CELL_PX) + 'px';
+      cell.style.top = (r * CELL_PX) + 'px';
+      cell.style.width = (CELL_PX - 2) + 'px';
+      cell.style.height = (CELL_PX - 2) + 'px';
+      cell.style.background = bg;
+      ghostWrap.appendChild(cell);
+    }
+  }
+}
+
+function clearGridGhosts() {
+  document.querySelectorAll('.ghost-cell').forEach(n => n.remove());
+}
+
+function updateDragPos(cx, cy) {
+  if (!dragState) return;
+  if (Math.hypot(cx - dragState.startX, cy - dragState.startY) > 5) dragState.moved = true;
+  dragState.ghostWrap.style.left = (cx - dragState.offsetX) + 'px';
+  dragState.ghostWrap.style.top = (cy - dragState.offsetY) + 'px';
+
+  clearGridGhosts();
+  dragState.hoverGridKey = null;
+
+  const grids = document.querySelectorAll('.re4-grid');
+  for (const gEl of grids) {
+    if (gEl.offsetParent === null) continue;
+    const r = gEl.getBoundingClientRect();
+    if (cx >= r.left - 12 && cx <= r.right + 12 && cy >= r.top - 12 && cy <= r.bottom + 12) {
+      const gKey = gEl.dataset.gridKey;
+      const grid = getGridByKey(gKey);
+      const gx = Math.round((cx - dragState.offsetX - r.left) / CELL_PX);
+      const gy = Math.round((cy - dragState.offsetY - r.top) / CELL_PX);
+      const valid = canPlace(grid, dragState.curShape, gx, gy, dragState.item.id);
+      dragState.hoverGridKey = gKey;
+      dragState.gx = gx; dragState.gy = gy; dragState.valid = valid;
+
+      for (let rr = 0; rr < dragState.curShape.length; rr++) {
+        for (let cc = 0; cc < dragState.curShape[0].length; cc++) {
+          if (!dragState.curShape[rr][cc]) continue;
+          const gc = document.createElement('div');
+          gc.className = 'ghost-cell ' + (valid ? 'ghost-valid' : 'ghost-invalid');
+          gc.style.left = ((gx + cc) * CELL_PX) + 'px';
+          gc.style.top = ((gy + rr) * CELL_PX) + 'px';
+          gc.style.width = (CELL_PX - 1) + 'px';
+          gc.style.height = (CELL_PX - 1) + 'px';
+          gEl.appendChild(gc);
+        }
+      }
+      break;
+    }
+  }
+}
+
+window.addEventListener('pointermove', (e) => {
+  if (dragState) updateDragPos(e.clientX, e.clientY);
+});
+
+window.addEventListener('pointerup', () => {
+  if (!dragState) return;
+  const ds = dragState;
+  dragState = null;
+  ds.ghostWrap.remove();
+  clearGridGhosts();
+
+  if (ds.moved && ds.hoverGridKey && ds.valid) {
+    const fromG = getGridByKey(ds.fromGridKey);
+    const toG = getGridByKey(ds.hoverGridKey);
+    fromG.items = fromG.items.filter(i => i.id !== ds.item.id);
+    ds.item.shape = ds.curShape;
+    ds.item.x = ds.gx; ds.item.y = ds.gy;
+    toG.items.push(ds.item);
+    state.selectedGridKey = ds.hoverGridKey;
+    AudioFX.place();
+    saveState();
+  } else if (ds.moved) {
+    AudioFX.error();
+  }
+  renderAllInventories();
+  updateHUD();
+});
+
+function rotateSelected() {
+  if (dragState) {
+    dragState.curShape = rotateMatrixCW(dragState.curShape);
+    AudioFX.rotate();
+    rebuildDragGhost();
+    return;
+  }
+  if (!state.selectedItemId || !state.selectedGridKey) return;
+  const grid = getGridByKey(state.selectedGridKey);
+  const it = grid.items.find(i => i.id === state.selectedItemId);
+  if (!it) return;
+  const next = rotateMatrixCW(it.shape);
+  if (canPlace(grid, next, it.x, it.y, it.id)) {
+    it.shape = next;
+    AudioFX.rotate();
+    saveState();
+    renderAllInventories();
+  } else {
+    AudioFX.error();
+  }
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'r' || e.key === 'R') rotateSelected();
+});
+
+function renderInspector(elId) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (!state.selectedItemId || !state.selectedGridKey) {
+    el.innerHTML = `<span class="sub-muted">Tap/click an item to select, drag to move, or press <b>R</b> to rotate.</span>`;
+    return;
+  }
+  const grid = getGridByKey(state.selectedGridKey);
+  const it = grid.items.find(i => i.id === state.selectedItemId);
+  if (!it) {
+    el.innerHTML = `<span class="sub-muted">Select an item to inspect.</span>`;
+    return;
+  }
+  const ownerTag = it.kind === 'scrap'
+    ? `<span class="badge" style="color:${it.owner === 'Medic' ? 'var(--medic)' : 'var(--smuggler)'}">${it.owner} • ${it.value} cr</span>`
+    : `<span class="badge">${it.charges} left</span>`;
+  let extraBtn = '';
+  if (it.kind === 'medpack' || it.kind === 'stim') {
+    extraBtn = `<button type="button" class="btn-medic" data-act="use-item">Use</button>`;
+  }
+  el.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <b>${itemIcon(it)} ${it.name}</b> ${ownerTag}
+    </div>
+    <div style="display:flex;gap:6px;">
+      ${extraBtn}
+      <button type="button" data-act="rot-item">↻ Rotate</button>
+      <button type="button" class="btn-danger" data-act="drop-item">🗑 Drop</button>
+    </div>
+  `;
+  const useBtn = el.querySelector('[data-act="use-item"]');
+  if (useBtn) useBtn.onclick = () => { useConsumable(it.id, grid); renderAllInventories(); };
+  el.querySelector('[data-act="rot-item"]').onclick = rotateSelected;
+  el.querySelector('[data-act="drop-item"]').onclick = () => {
+    grid.items = grid.items.filter(x => x.id !== it.id);
+    state.selectedItemId = null;
+    AudioFX.click();
+    saveState();
+    renderAllInventories();
+    updateHUD();
+  };
+}
+
+function renderLoadoutBar() {
+  const el = document.getElementById('sh-loadout');
+  if (!el) return;
+  const p = WEAPONS_PRIMARY[state.gear.primaryIdx];
+  const s = WEAPONS_SECONDARY[state.gear.secondaryIdx];
+  const m = WEAPONS_MELEE[state.gear.meleeIdx];
+  const a = ARMORS[state.gear.armorIdx];
+  el.innerHTML = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;width:100%;">
+      <span class="badge" style="color:#fbbf24;">🔫 ${p.name} (${p.dmg} DMG)</span>
+      <span class="badge" style="color:#38bdf8;">🔹 ${s.name} (${s.dmg} DMG)</span>
+      <span class="badge" style="color:#f87171;">🗡️ ${m.name} (${m.dmg} DMG)</span>
+      <span class="badge" style="color:#34d399;">🛡️ ${a.name} (${a.arm} ARM)</span>
+    </div>
+  `;
+}
+
+function renderPouches() {
+  const el = document.getElementById('zone-pouches');
+  if (!el) return;
+  const p = state.pouches;
+  el.innerHTML = `
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;width:100%;justify-content:space-between;">
+      <span style="font-size:11px;">🔫 <b>${p.ammo1}/${p.maxAmmo1}</b> &nbsp; 🔹 <b>${p.ammo2}/${p.maxAmmo2}</b></span>
+      <div style="display:flex;gap:5px;">
+        <button id="pouch-use-med" type="button" class="btn-medic" style="padding:4px 8px;font-size:11px;" ${p.medkits > 0 && state.stats.hp < state.stats.maxHp ? '' : 'disabled'}>🩹 ${p.medkits}/${p.maxMedkits}</button>
+        <button id="pouch-use-stim" type="button" class="btn-info" style="padding:4px 8px;font-size:11px;" ${p.stims > 0 && state.stats.sta < state.stats.maxSta ? '' : 'disabled'}>⚡ ${p.stims}/${p.maxStims}</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('pouch-use-med').onclick = () => usePouchItem('medpack');
+  document.getElementById('pouch-use-stim').onclick = () => usePouchItem('stim');
+}
+
+function renderAllInventories() {
+  document.getElementById('bp-dim').textContent = `${state.backpack.rows}×${state.backpack.cols}`;
+  document.getElementById('zone-bp-dim').textContent = `${state.backpack.rows}×${state.backpack.cols}`;
+  renderLoadoutBar();
+  renderPouches();
+  renderGrid('grid-backpack', state.backpack, 'backpack');
+  renderGrid('grid-stash', state.stash, 'stash');
+  renderGrid('grid-zone-bp', state.backpack, 'backpack');
+  renderInspector('sh-inspector');
+  renderInspector('zone-inspector');
+  renderPendingLoot();
+  if (state.mode === 'safehouse') renderVendorPanel();
+}
+
+/* ==================== VENDORS ==================== */
+function getTurnInScraps(owner) {
+  const fromBp = state.backpack.items.filter(i => i.kind === 'scrap' && i.owner === owner);
+  const fromSt = state.stash.items.filter(i => i.kind === 'scrap' && i.owner === owner);
+  return [...fromBp, ...fromSt];
+}
+
+function turnInScrapsInField(owner) {
+  const list = state.backpack.items.filter(i => i.kind === 'scrap' && i.owner === owner);
+  if (!list.length) return 0;
+  const total = list.reduce((sum, i) => sum + i.value, 0);
+  state.backpack.items = state.backpack.items.filter(i => !(i.kind === 'scrap' && i.owner === owner));
+  if (owner === 'Medic') state.fieldMedicCredits += total;
+  else state.fieldSmugglerCredits += total;
+  if (state.selectedItemId && list.some(i => i.id === state.selectedItemId)) state.selectedItemId = null;
+  AudioFX.place();
+  renderAllInventories();
+  updateHUD();
+  return total;
+}
+
+function renderVendorPanel() {
+  const el = document.getElementById('vendor-panel');
+  const isMedic = state.vendorTab === 'medic';
+  document.getElementById('tab-medic').className = 'tab-btn' + (isMedic ? ' active-medic' : '');
+  document.getElementById('tab-smuggler').className = 'tab-btn' + (!isMedic ? ' active' : '');
+
+  if (isMedic) {
+    const scraps = getTurnInScraps('Medic');
+    const scrapSum = scraps.reduce((s, i) => s + i.value, 0);
+    const hpCost = 35 + state.upgrades.hpRank * 30;
+    const staCost = 30 + state.upgrades.staRank * 28;
+    const spdCost = 45 + state.upgrades.spdRank * 40;
+    el.innerHTML = `
+      <div class="credit-banner credit-medic" style="margin-bottom:10px;">
+        <div>
+          <b>🩺 Banked Medic Credits: ${state.medicCredits} cr</b>
+          <div class="sub-muted">${scraps.length} Medic Scrap(s) (${scrapSum} cr) — trade at <b>🩺 Drop-Offs</b> in the Deadzone!</div>
+        </div>
+      </div>
+      <div class="vendor-list">
+        <div class="vendor-card">
+          <div><h4>❤️ Max Health +15 (Rank ${state.upgrades.hpRank})</h4><p>Current Max HP: ${state.stats.maxHp}</p></div>
+          <button id="buy-hp" type="button" ${state.medicCredits >= hpCost ? '' : 'disabled'}>${hpCost} cr</button>
+        </div>
+        <div class="vendor-card">
+          <div><h4>⚡ Max Stamina +5 (Rank ${state.upgrades.staRank})</h4><p>Current Max STA: ${state.stats.maxSta}</p></div>
+          <button id="buy-sta" type="button" ${state.medicCredits >= staCost ? '' : 'disabled'}>${staCost} cr</button>
+        </div>
+        <div class="vendor-card">
+          <div><h4>💨 Base Speed +2 (Rank ${state.upgrades.spdRank})</h4><p>Current Base SPD: ${state.stats.baseSpd}</p></div>
+          <button id="buy-spd" type="button" ${state.medicCredits >= spdCost ? '' : 'disabled'}>${spdCost} cr</button>
+        </div>
+        <div class="vendor-card">
+          <div><h4>🩹 Medkit Packet (+35 HP)</h4><p>Non-slot pouch (${state.pouches.medkits}/${state.pouches.maxMedkits})</p></div>
+          <button id="buy-medpack" type="button" ${state.medicCredits >= 25 && state.pouches.medkits < state.pouches.maxMedkits ? '' : 'disabled'}>25 cr</button>
+        </div>
+        <div class="vendor-card">
+          <div><h4>⚡ Stamina Stim (+12 ⚡)</h4><p>Non-slot pouch (${state.pouches.stims}/${state.pouches.maxStims})</p></div>
+          <button id="buy-stim" type="button" ${state.medicCredits >= 20 && state.pouches.stims < state.pouches.maxStims ? '' : 'disabled'}>20 cr</button>
+        </div>
+      </div>
+    `;
+    // Scraps can only be traded at field Medic Drop-Off points in the Deadzone.
+    document.getElementById('buy-hp').onclick = () => {
+      state.medicCredits -= hpCost; state.upgrades.hpRank++; state.stats.maxHp += 15; state.stats.hp = state.stats.maxHp;
+      AudioFX.heal(); saveState(); updateHUD(); renderVendorPanel();
+    };
+    document.getElementById('buy-sta').onclick = () => {
+      state.medicCredits -= staCost; state.upgrades.staRank++; state.stats.maxSta += 5; state.stats.sta = state.stats.maxSta;
+      AudioFX.heal(); saveState(); updateHUD(); renderVendorPanel();
+    };
+    document.getElementById('buy-spd').onclick = () => {
+      state.medicCredits -= spdCost; state.upgrades.spdRank++; state.stats.baseSpd += 2;
+      AudioFX.heal(); saveState(); updateHUD(); renderVendorPanel();
+    };
+    document.getElementById('buy-medpack').onclick = () => buyGridItem('medpack', 25, 'medic');
+    document.getElementById('buy-stim').onclick = () => buyGridItem('stim', 20, 'medic');
+  } else {
+    const scraps = getTurnInScraps('Smuggler');
+    const scrapSum = scraps.reduce((s, i) => s + i.value, 0);
+    const nextP = WEAPONS_PRIMARY[state.gear.primaryIdx + 1];
+    const nextS = WEAPONS_SECONDARY[state.gear.secondaryIdx + 1];
+    const nextM = WEAPONS_MELEE[state.gear.meleeIdx + 1];
+    const nextA = ARMORS[state.gear.armorIdx + 1];
+    const nextBP = BP_SIZES[state.gear.bpIdx + 1];
+
+    el.innerHTML = `
+      <div class="credit-banner credit-smuggler" style="margin-bottom:10px;">
+        <div>
+          <b>🕶️ Banked Smuggler Credits: ${state.smugglerCredits} cr</b>
+          <div class="sub-muted">${scraps.length} Smuggler Scrap(s) (${scrapSum} cr) — trade at <b>🕶️ Drop-Offs</b> in the Deadzone!</div>
+        </div>
+      </div>
+      <div class="vendor-list">
+        <div class="vendor-card">
+          <div><h4>🔫 Primary: ${WEAPONS_PRIMARY[state.gear.primaryIdx].name}</h4><p>${nextP ? `Next: ${nextP.name} (${nextP.dmg} DMG)` : 'MAX TIER'}</p></div>
+          <button id="buy-p" type="button" ${nextP && state.smugglerCredits >= nextP.cost ? '' : 'disabled'}>${nextP ? nextP.cost + ' cr' : 'MAX'}</button>
+        </div>
+        <div class="vendor-card">
+          <div><h4>🔹 Sidearm: ${WEAPONS_SECONDARY[state.gear.secondaryIdx].name}</h4><p>${nextS ? `Next: ${nextS.name} (${nextS.dmg} DMG)` : 'MAX TIER'}</p></div>
+          <button id="buy-s" type="button" ${nextS && state.smugglerCredits >= nextS.cost ? '' : 'disabled'}>${nextS ? nextS.cost + ' cr' : 'MAX'}</button>
+        </div>
+        <div class="vendor-card">
+          <div><h4>🗡️ Melee: ${WEAPONS_MELEE[state.gear.meleeIdx].name}</h4><p>${nextM ? `Next: ${nextM.name} (${nextM.dmg} DMG, ${Math.round(nextM.crit*100)}% Crit)` : 'MAX TIER'}</p></div>
+          <button id="buy-m" type="button" ${nextM && state.smugglerCredits >= nextM.cost ? '' : 'disabled'}>${nextM ? nextM.cost + ' cr' : 'MAX'}</button>
+        </div>
+        <div class="vendor-card">
+          <div><h4>🛡️ Armor: ${ARMORS[state.gear.armorIdx].name}</h4><p>${nextA ? `Next: ${nextA.name} (${nextA.arm} ARM)` : 'MAX TIER'}</p></div>
+          <button id="buy-a" type="button" ${nextA && state.smugglerCredits >= nextA.cost ? '' : 'disabled'}>${nextA ? nextA.cost + ' cr' : 'MAX'}</button>
+        </div>
+        <div class="vendor-card">
+          <div><h4>🎒 Backpack Grid (${state.backpack.rows}×${state.backpack.cols})</h4><p>${nextBP ? `Expand to ${nextBP.rows}×${nextBP.cols}` : 'MAX SIZE (10×12)'}</p></div>
+          <button id="buy-bp" type="button" ${nextBP && state.smugglerCredits >= nextBP.cost ? '' : 'disabled'}>${nextBP ? nextBP.cost + ' cr' : 'MAX'}</button>
+        </div>
+        <div class="vendor-card">
+          <div><h4>🔫 Primary (${state.pouches.ammo1}/${state.pouches.maxAmmo1}) & 🔹 Sidearm (${state.pouches.ammo2}/${state.pouches.maxAmmo2})</h4><p>Non-slot ammo packets (+5 / +10)</p></div>
+          <div style="display:flex;gap:5px;">
+            <button id="buy-a1" type="button" ${state.smugglerCredits >= 20 && state.pouches.ammo1 < state.pouches.maxAmmo1 ? '' : 'disabled'}>Pri 20cr</button>
+            <button id="buy-a2" type="button" ${state.smugglerCredits >= 15 && state.pouches.ammo2 < state.pouches.maxAmmo2 ? '' : 'disabled'}>Sec 15cr</button>
+          </div>
+        </div>
+      </div>
+    `;
+    // Scraps can only be traded at field Smuggler Drop-Off points in the Deadzone.
+    if (nextP) document.getElementById('buy-p').onclick = () => { state.smugglerCredits -= nextP.cost; state.gear.primaryIdx++; AudioFX.place(); saveState(); renderLoadoutBar(); renderVendorPanel(); };
+    if (nextS) document.getElementById('buy-s').onclick = () => { state.smugglerCredits -= nextS.cost; state.gear.secondaryIdx++; AudioFX.place(); saveState(); renderLoadoutBar(); renderVendorPanel(); };
+    if (nextM) document.getElementById('buy-m').onclick = () => { state.smugglerCredits -= nextM.cost; state.gear.meleeIdx++; AudioFX.place(); saveState(); renderLoadoutBar(); renderVendorPanel(); };
+    if (nextA) document.getElementById('buy-a').onclick = () => { state.smugglerCredits -= nextA.cost; state.gear.armorIdx++; AudioFX.place(); saveState(); updateHUD(); renderLoadoutBar(); renderVendorPanel(); };
+    if (nextBP) document.getElementById('buy-bp').onclick = () => {
+      state.smugglerCredits -= nextBP.cost; state.gear.bpIdx++;
+      state.backpack.rows = nextBP.rows; state.backpack.cols = nextBP.cols;
+      AudioFX.place(); saveState(); renderAllInventories();
+    };
+    document.getElementById('buy-a1').onclick = () => buyGridItem('ammo1', 20, 'smuggler');
+    document.getElementById('buy-a2').onclick = () => buyGridItem('ammo2', 15, 'smuggler');
+  }
+}
+
+function buyGridItem(kind, cost, who) {
+  const amt = kind === 'ammo1' ? 5 : (kind === 'ammo2' ? 10 : 1);
+  const added = addSupplyToPouch(kind, amt);
+  if (added <= 0) {
+    AudioFX.error();
+    return;
+  }
+  if (who === 'medic') state.medicCredits -= cost;
+  else state.smugglerCredits -= cost;
+  AudioFX.place();
+  saveState();
+  renderAllInventories();
+  updateHUD();
+}
+
+/* ==================== 36-HEX ZONE GENERATION & MAP ==================== */
+const DIRS = [[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+function hexKey(q, r) { return `${q},${r}`; }
+function hexDist(q, r) { return Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)); }
+function hexToPixel(q, r, size) {
+  return { x: size * (Math.sqrt(3) * q + Math.sqrt(3) / 2 * r), y: size * (1.5 * r) };
+}
+function pixelToHex(px, py, size) {
+  const q = ((Math.sqrt(3) / 3) * px - (1 / 3) * py) / size;
+  const r = ((2 / 3) * py) / size;
+  return hexRound(q, r);
+}
+function hexRound(fq, fr) {
+  const fs = -fq - fr;
+  let q = Math.round(fq), r = Math.round(fr), s = Math.round(fs);
+  const dq = Math.abs(q - fq), dr = Math.abs(r - fr), ds = Math.abs(s - fs);
+  if (dq > dr && dq > ds) q = -r - s;
+  else if (dr > ds) r = -q - s;
+  return { q, r };
+}
+
+function generateZone() {
+  const hexes = new Map();
+  // 8 perimeter extraction flares around radius 18
+  const extractSet = new Set([
+    '18,0', '-18,0', '0,18', '0,-18', '18,-18', '-18,18', '9,-18', '-9,18'
+  ]);
+  for (let q = -ZONE_RADIUS; q <= ZONE_RADIUS; q++) {
+    const r1 = Math.max(-ZONE_RADIUS, -q - ZONE_RADIUS);
+    const r2 = Math.min(ZONE_RADIUS, -q + ZONE_RADIUS);
+    for (let r = r1; r <= r2; r++) {
+      const dist = hexDist(q, r);
+      const key = hexKey(q, r);
+      let biome = 'outer';
+      if (dist <= 5) biome = 'core';
+      else if (dist <= 12) biome = 'mid';
+
+      let type = 'empty';
+      if (extractSet.has(key)) type = 'extract';
+      else if (q === 0 && r === 0) type = 'vault';
+      else {
+        const roll = Math.random();
+        const isStart = (q === 0 && r === 18);
+        // Procedural maze walls: ring barriers + scattered rubble
+        const ringGate = (dist === 13 || dist === 9 || dist === 5) && ((Math.abs(q * 3 + r * 5) % 4) !== 0);
+        if (!isStart && (ringGate || roll < 0.18)) {
+          type = 'wall';
+        } else if (!isStart) {
+          const r2 = Math.random();
+          if (biome === 'outer') {
+            if (r2 < 0.18) type = 'enemy';
+            else if (r2 < 0.36) type = 'cache';
+          } else if (biome === 'mid') {
+            if (r2 < 0.24) type = 'enemy';
+            else if (r2 < 0.36) type = 'clinic';
+            else if (r2 < 0.48) type = 'checkpoint';
+          } else {
+            if (r2 < 0.36) type = 'boss';
+            else if (r2 < 0.56) type = 'vault';
+          }
+        }
+      }
+      hexes.set(key, { q, r, dist, biome, type, revealed: false, cleared: false });
+    }
+  }
+  // Place exactly 12 Medic & 12 Smuggler Drop-Off points (1 guaranteed near spawn + 11 random each)
+  const start = { q: 0, r: 18 };
+  const nearMed = hexes.get('1,17');
+  const nearSmug = hexes.get('-1,18');
+  if (nearMed) nearMed.type = 'medic_drop';
+  if (nearSmug) nearSmug.type = 'smuggler_drop';
+  const openHexes = [];
+  hexes.forEach(h => {
+    if ((h.type === 'empty' || h.type === 'cache') && !(h.q === 0 && h.r === 18) && !(h.q === 0 && h.r === 0) && !(h.q === 1 && h.r === 17) && !(h.q === -1 && h.r === 18)) {
+      openHexes.push(h);
+    }
+  });
+  for (let i = openHexes.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [openHexes[i], openHexes[j]] = [openHexes[j], openHexes[i]];
+  }
+  const randomPerOwner = Math.min(11, Math.floor(openHexes.length / 2));
+  for (let i = 0; i < randomPerOwner; i++) {
+    openHexes[i].type = 'medic_drop';
+    openHexes[randomPerOwner + i].type = 'smuggler_drop';
+  }
+  // Carve guaranteed corridors from start to core (0,0) and all extraction flares so maze never softlocks
+  const targets = [{ q: 0, r: 0 }, ...[...extractSet].map(k => { const [q, r] = k.split(',').map(Number); return { q, r }; })];
+  for (const tgt of targets) {
+    let cq = start.q, cr = start.r;
+    while (cq !== tgt.q || cr !== tgt.r) {
+      let best = null, bestD = Infinity;
+      for (const [dq, dr] of DIRS) {
+        const nq = cq + dq, nr = cr + dr;
+        const nh = hexes.get(hexKey(nq, nr));
+        if (!nh) continue;
+        const d = hexDist(nq - tgt.q, nr - tgt.r);
+        if (d < bestD) { bestD = d; best = nh; }
+      }
+      if (!best) break;
+      if (best.type === 'wall') best.type = 'empty';
+      cq = best.q; cr = best.r;
+    }
+  }
+  const zone = {
+    hexes,
+    player: start,
+    camX: 0, camY: 0, zoom: 1,
+    hexSize: 24,
+    plannedPath: [],
+    walkTimer: null
+  };
+  revealAround(zone, start.q, start.r, 2);
+  zone.hexes.get(hexKey(start.q, start.r)).cleared = true;
+  return zone;
+}
+
+function revealAround(zone, cq, cr, radius) {
+  for (let q = cq - radius; q <= cq + radius; q++) {
+    for (let r = cr - radius; r <= cr + radius; r++) {
+      if (hexDist(q - cq, r - cr) <= radius) {
+        const h = zone.hexes.get(hexKey(q, r));
+        if (h) h.revealed = true;
+      }
+    }
+  }
+}
+
+function centerCameraOnPlayer() {
+  if (!state.zone) return;
+  const p = hexToPixel(state.zone.player.q, state.zone.player.r, state.zone.hexSize);
+  state.zone.camX = -p.x * state.zone.zoom;
+  state.zone.camY = -p.y * state.zone.zoom;
+  drawZoneMap();
+}
+
+function drawZoneMap() {
+  const canvas = document.getElementById('hex-canvas');
+  if (!canvas || state.mode !== 'zone' || !state.zone) return;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+    canvas.width = Math.floor(rect.width * dpr);
+    canvas.height = Math.floor(rect.height * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#07090d';
+  ctx.fillRect(0, 0, rect.width, rect.height);
+
+  const z = state.zone;
+  const cx = rect.width / 2 + z.camX;
+  const cy = rect.height / 2 + z.camY;
+  const size = z.hexSize * z.zoom;
+  const pPos = z.player;
+
+  // Draw hexes
+  z.hexes.forEach((h) => {
+    const pt = hexToPixel(h.q, h.r, size);
+    const sx = cx + pt.x, sy = cy + pt.y;
+    if (sx < -size * 2 || sx > rect.width + size * 2 || sy < -size * 2 || sy > rect.height + size * 2) return;
+
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const ang = (Math.PI / 180) * (60 * i - 30);
+      const vx = sx + (size - 1) * Math.cos(ang);
+      const vy = sy + (size - 1) * Math.sin(ang);
+      if (i === 0) ctx.moveTo(vx, vy);
+      else ctx.lineTo(vx, vy);
+    }
+    ctx.closePath();
+
+    const isAdj = hexDist(h.q - pPos.q, h.r - pPos.r) === 1;
+    if (!h.revealed) {
+      ctx.fillStyle = h.biome === 'core' ? '#120e1a' : (h.biome === 'mid' ? '#0e131c' : '#0b0e14');
+      ctx.fill();
+      ctx.strokeStyle = '#151c28';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      return;
+    }
+
+    // Revealed biome fill
+    if (h.type === 'wall') ctx.fillStyle = '#090b0f';
+    else if (h.biome === 'core') ctx.fillStyle = h.cleared ? '#1e1326' : '#2d1636';
+    else if (h.biome === 'mid') ctx.fillStyle = h.cleared ? '#141d2b' : '#1b283b';
+    else ctx.fillStyle = h.cleared ? '#161a20' : '#212730';
+
+    if (h.type === 'extract') ctx.fillStyle = '#064e3b';
+    else if (h.type === 'medic_drop') ctx.fillStyle = '#065f46';
+    else if (h.type === 'smuggler_drop') ctx.fillStyle = '#78350f';
+    ctx.fill();
+
+    ctx.strokeStyle = h.type === 'medic_drop' ? '#34d399' : (h.type === 'smuggler_drop' ? '#f59e0b' : (h.type === 'wall' ? '#1e293b' : (isAdj && h.type !== 'wall' ? '#f59e0b' : '#334155')));
+    ctx.lineWidth = (h.type === 'medic_drop' || h.type === 'smuggler_drop' || (isAdj && h.type !== 'wall')) ? 2 : 1;
+    ctx.stroke();
+
+    // Icon
+    if (size >= 14) {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = `${Math.max(10, Math.floor(size * 0.72))}px sans-serif`;
+      let icon = '';
+      const nearPlayer = hexDist(h.q - pPos.q, h.r - pPos.r) <= 1;
+      if (h.type === 'wall') icon = '🧱';
+      else if (h.type === 'extract') icon = '▲';
+      else if (h.type === 'medic_drop') icon = '🩺';
+      else if (h.type === 'smuggler_drop') icon = '🕶️';
+      else if (!h.cleared) {
+        if ((h.type === 'enemy' || h.type === 'boss') && nearPlayer && !z.walkTimer) {
+          icon = h.type === 'boss' ? '💀' : '⚔️';
+        } else if (h.type === 'cache') icon = '📦';
+        else if (h.type === 'clinic') icon = '✚';
+        else if (h.type === 'checkpoint') icon = '⛨';
+        else if (h.type === 'vault') icon = '◆';
+      }
+      if (icon) {
+        ctx.fillStyle = h.type === 'extract' ? '#34d399' : (h.type === 'clinic' ? '#10b981' : (h.type === 'vault' ? '#c084fc' : '#e2e8f0'));
+        ctx.fillText(icon, sx, sy + 1);
+      }
+    }
+  });
+
+  // Draw Planned Path
+  if (z.plannedPath && z.plannedPath.length > 0) {
+    ctx.save();
+    ctx.beginPath();
+    const p0 = hexToPixel(pPos.q, pPos.r, size);
+    ctx.moveTo(cx + p0.x, cy + p0.y);
+    for (const step of z.plannedPath) {
+      const sp = hexToPixel(step.q, step.r, size);
+      ctx.lineTo(cx + sp.x, cy + sp.y);
+    }
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([6, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const last = z.plannedPath[z.plannedPath.length - 1];
+    const lp = hexToPixel(last.q, last.r, size);
+    ctx.beginPath();
+    ctx.arc(cx + lp.x, cy + lp.y, size * 0.34, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.45)';
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Draw Player
+  const pp = hexToPixel(pPos.q, pPos.r, size);
+  const px = cx + pp.x, py = cy + pp.y;
+  ctx.beginPath();
+  ctx.arc(px, py, size * 0.48, 0, Math.PI * 2);
+  ctx.fillStyle = '#38bdf8';
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#ffffff';
+  ctx.stroke();
+
+  drawMinimap();
+}
+
+function drawMinimap() {
+  const mm = document.getElementById('minimap-canvas');
+  if (!mm || !state.zone) return;
+  const ctx = mm.getContext('2d');
+  ctx.fillStyle = '#07090d';
+  ctx.fillRect(0, 0, 124, 124);
+  const scale = 2.9;
+  state.zone.hexes.forEach(h => {
+    const isSpecial = h.type === 'extract' || h.type === 'medic_drop' || h.type === 'smuggler_drop';
+    if (!h.revealed && !isSpecial) return;
+    const pt = hexToPixel(h.q, h.r, scale);
+    const x = 62 + pt.x, y = 62 + pt.y;
+    ctx.fillStyle = h.type === 'extract' ? '#10b981' : (h.type === 'medic_drop' ? '#34d399' : (h.type === 'smuggler_drop' ? '#f59e0b' : (h.biome === 'core' ? '#a855f7' : (h.biome === 'mid' ? '#38bdf8' : '#64748b'))));
+    const sz = isSpecial ? 4 : 3;
+    ctx.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+  });
+  const pp = hexToPixel(state.zone.player.q, state.zone.player.r, scale);
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(62 + pp.x, 62 + pp.y, 3.5, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/* Map Input (Pan, Zoom, Tap Hex) */
+(() => {
+  const canvas = document.getElementById('hex-canvas');
+  let mapDrag = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!state.zone) return;
+    mapDrag = { x: e.clientX, y: e.clientY, startCamX: state.zone.camX, startCamY: state.zone.camY, moved: false };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!mapDrag || !state.zone) return;
+    const dx = e.clientX - mapDrag.x, dy = e.clientY - mapDrag.y;
+    if (Math.hypot(dx, dy) > 6) mapDrag.moved = true;
+    state.zone.camX = mapDrag.startCamX + dx;
+    state.zone.camY = mapDrag.startCamY + dy;
+    drawZoneMap();
+  });
+  canvas.addEventListener('pointerup', (e) => {
+    if (!mapDrag || !state.zone) return;
+    const wasMoved = mapDrag.moved;
+    mapDrag = null;
+    if (wasMoved) return;
+    const rect = canvas.getBoundingClientRect();
+    const z = state.zone;
+    const worldX = e.clientX - rect.left - (rect.width / 2 + z.camX);
+    const worldY = e.clientY - rect.top - (rect.height / 2 + z.camY);
+    const { q, r } = pixelToHex(worldX, worldY, z.hexSize * z.zoom);
+    handleHexClick(q, r);
+  });
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (!state.zone) return;
+    const factor = e.deltaY < 0 ? 1.12 : 0.89;
+    state.zone.zoom = Math.max(0.45, Math.min(2.4, state.zone.zoom * factor));
+    drawZoneMap();
+  }, { passive: false });
+})();
+
+function findRevealedPath(zone, start, goal) {
+  const startKey = hexKey(start.q, start.r);
+  const goalKey = hexKey(goal.q, goal.r);
+  if (startKey === goalKey) return [];
+  const queue = [{ q: start.q, r: start.r }];
+  const cameFrom = new Map();
+  cameFrom.set(startKey, null);
+  while (queue.length > 0) {
+    const cur = queue.shift();
+    const curKey = hexKey(cur.q, cur.r);
+    if (curKey === goalKey) {
+      const path = [];
+      let k = goalKey;
+      while (k && k !== startKey) {
+        const [pq, pr] = k.split(',').map(Number);
+        path.unshift({ q: pq, r: pr });
+        k = cameFrom.get(k);
+      }
+      return path;
+    }
+    for (const [dq, dr] of DIRS) {
+      const nq = cur.q + dq, nr = cur.r + dr;
+      const nk = hexKey(nq, nr);
+      if (cameFrom.has(nk)) continue;
+      const nh = zone.hexes.get(nk);
+      if (nh && nh.revealed && nh.type !== 'wall') {
+        cameFrom.set(nk, curKey);
+        queue.push({ q: nq, r: nr });
+      }
+    }
+  }
+  return [];
+}
+
+function stopWalkingPath() {
+  if (state.zone && state.zone.walkTimer) {
+    clearTimeout(state.zone.walkTimer);
+    state.zone.walkTimer = null;
+  }
+}
+
+function updateWalkPathButton() {
+  const btn = document.getElementById('btn-walk-path');
+  if (!btn) return;
+  const p = state.zone && state.zone.plannedPath;
+  if (p && p.length > 0) {
+    btn.style.display = 'inline-flex';
+    btn.textContent = `🚶 Walk (${p.length} ⚡)`;
+  } else {
+    btn.style.display = 'none';
+  }
+}
+
+function stepToHex(q, r) {
+  const z = state.zone;
+  const h = z.hexes.get(hexKey(q, r));
+  if (!h || !h.revealed || h.type === 'wall') return false;
+  if (state.stats.sta < 1) {
+    AudioFX.error();
+    stopWalkingPath();
+    updateHexInfo('Out of Stamina! Click <b>Rest (+5 ⚡)</b> or use a Stamina Stim.');
+    return false;
+  }
+
+  state.stats.sta -= 1;
+  z.player = { q, r };
+  revealAround(z, q, r, 2);
+  AudioFX.step();
+  updateHUD();
+  drawZoneMap();
+
+  const extractBanner = document.getElementById('extract-banner');
+  if (h.type === 'extract') {
+    AudioFX.flare();
+    extractBanner.classList.add('show');
+    updateHexInfo('<b>Extraction Flare</b> — Safe corridor open! Click Extract Now to return.');
+    stopWalkingPath();
+    z.plannedPath = [];
+    updateWalkPathButton();
+    return false;
+  } else {
+    extractBanner.classList.remove('show');
+  }
+
+  if (h.type === 'medic_drop' || h.type === 'smuggler_drop') {
+    stopWalkingPath();
+    z.plannedPath = [];
+    updateWalkPathButton();
+    const owner = h.type === 'medic_drop' ? 'Medic' : 'Smuggler';
+    const matching = state.backpack.items.filter(i => i.kind === 'scrap' && i.owner === owner);
+    const sum = matching.reduce((acc, it) => acc + it.value, 0);
+    if (sum > 0) {
+      const gained = turnInScrapsInField(owner);
+      const color = owner === 'Medic' ? 'var(--medic)' : 'var(--smuggler)';
+      updateHexInfo(`<b style="color:${color};">${owner === 'Medic' ? '🩺' : '🕶️'} ${owner} Drop-Off:</b> Turned in ${matching.length} scrap(s) for <b>+${gained} field credits!</b> Extract at ▲ to bank them.`);
+    } else {
+      updateHexInfo(`<b>${owner === 'Medic' ? '🩺' : '🕶️'} ${owner} Drop-Off:</b> No ${owner} scraps in your Field Backpack to trade.`);
+    }
+    return false;
+  }
+
+  if (!h.cleared && h.type !== 'empty' && h.type !== 'extract') {
+    h.cleared = true;
+    drawZoneMap();
+    if (h.type === 'enemy' || h.type === 'boss') {
+      stopWalkingPath();
+      z.plannedPath = [];
+      updateWalkPathButton();
+      startBattle(h);
+      return false;
+    } else {
+      const openedDrawer = triggerLootNode(h);
+      const ambushChance = h.biome === 'core' ? 0.35 : (h.biome === 'mid' ? 0.30 : 0.25);
+      if (Math.random() < ambushChance) {
+        stopWalkingPath();
+        z.plannedPath = [];
+        updateWalkPathButton();
+        AudioFX.error();
+        updateHexInfo('<b style="color:var(--danger);">⚠️ AMBUSHED WHILE SCAVENGING!</b>');
+        startBattle(h);
+        return false;
+      }
+      if (openedDrawer) {
+        stopWalkingPath();
+        z.plannedPath = [];
+        updateWalkPathButton();
+        return false;
+      }
+      return true;
+    }
+  } else if (h.type !== 'extract') {
+    const ringLabel = h.biome === 'core' ? 'Inner Core' : (h.biome === 'mid' ? 'Middle Ring' : 'Outer Perimeter');
+    updateHexInfo(`<b>${ringLabel} [${q}, ${r}]</b> — Sector clear.`);
+  }
+  return true;
+}
+
+function walkPlannedPath() {
+  const z = state.zone;
+  if (!z || !z.plannedPath || z.plannedPath.length === 0) return;
+  stopWalkingPath();
+  const next = z.plannedPath.shift();
+  updateWalkPathButton();
+  const canContinue = stepToHex(next.q, next.r);
+  drawZoneMap();
+  if (canContinue && z.plannedPath.length > 0 && state.mode === 'zone') {
+    z.walkTimer = setTimeout(walkPlannedPath, 150);
+  } else {
+    z.plannedPath = [];
+    updateWalkPathButton();
+    drawZoneMap();
+  }
+}
+
+function handleHexClick(q, r) {
+  const z = state.zone;
+  const h = z.hexes.get(hexKey(q, r));
+  if (!h || !h.revealed || h.type === 'wall') return;
+  stopWalkingPath();
+  const d = hexDist(q - z.player.q, r - z.player.r);
+  if (d === 0) return;
+
+  if (d === 1) {
+    z.plannedPath = [];
+    updateWalkPathButton();
+    stepToHex(q, r);
+    return;
+  }
+
+  // If tapping the already-planned destination, walk it immediately
+  if (z.plannedPath.length > 0) {
+    const last = z.plannedPath[z.plannedPath.length - 1];
+    if (last.q === q && last.r === r) {
+      walkPlannedPath();
+      return;
+    }
+  }
+
+  const path = findRevealedPath(z, z.player, { q, r });
+  if (path.length > 0) {
+    z.plannedPath = path;
+    AudioFX.click();
+    updateWalkPathButton();
+    drawZoneMap();
+    updateHexInfo(`Path plotted: <b>${path.length} hexes (${path.length} ⚡)</b>. Tap destination again or click <b>Walk</b>.`);
+  }
+}
+
+function updateHexInfo(html) {
+  document.getElementById('hex-info').innerHTML = html;
+}
+
+/* ==================== LOOT GENERATION ==================== */
+function rollLootForNode(biome, type) {
+  const items = [];
+  const count = type === 'vault' ? 3 : (type === 'checkpoint' || type === 'clinic' ? 2 : 1 + (Math.random() < 0.45 ? 1 : 0));
+  for (let i = 0; i < count; i++) {
+    let owner = Math.random() < 0.5 ? 'Medic' : 'Smuggler';
+    if (type === 'clinic') owner = 'Medic';
+    if (type === 'checkpoint') owner = 'Smuggler';
+
+    let level = 1;
+    if (biome === 'outer') level = Math.random() < 0.72 ? 1 : 2;
+    else if (biome === 'mid') level = Math.random() < 0.45 ? 2 : 3;
+    else level = Math.random() < 0.55 ? 4 : 5;
+    if (type === 'vault') level = Math.max(4, level);
+
+    if (i > 0 && Math.random() < 0.5) {
+      const r = Math.random();
+      if (r < 0.35) items.push(makeItem('ammo1', { charges: 4 + Math.floor(Math.random() * 4) }));
+      else if (r < 0.65) items.push(makeItem('ammo2', { charges: 6 + Math.floor(Math.random() * 4) }));
+      else if (r < 0.85) items.push(makeItem('medpack', { charges: 1 }));
+      else items.push(makeItem('stim', { charges: 1 }));
+    } else {
+      items.push(makeItem('scrap', { owner, level }));
+    }
+  }
+  return items;
+}
+
+function autoPackLoot(loot) {
+  const packed = [];
+  const leftover = [];
+  for (const it of loot) {
+    if (it.kind === 'ammo1' || it.kind === 'ammo2' || it.kind === 'medpack' || it.kind === 'stim') {
+      const added = addSupplyToPouch(it.kind, it.charges);
+      if (added > 0) packed.push({ ...it, charges: added });
+      continue;
+    }
+    if (placeAuto(state.backpack, it)) packed.push(it);
+    else leftover.push(it);
+  }
+  if (packed.length > 0) {
+    AudioFX.place();
+    renderAllInventories();
+    updateHUD();
+  }
+  return { packed, leftover };
+}
+
+function renderPendingLoot() {
+  const box = document.getElementById('pending-loot-box');
+  const listEl = document.getElementById('pending-loot-list');
+  if (!box || !listEl) return;
+  if (!state.pendingLoot || state.pendingLoot.length === 0) {
+    box.style.display = 'none';
+    return;
+  }
+  box.style.display = 'flex';
+  listEl.innerHTML = state.pendingLoot.map((it, idx) => `
+    <div class="loot-chip" style="width:100%;justify-content:space-between;">
+      <span>${itemIcon(it)} <b>${it.name}</b> <span class="sub-muted">[${it.shape.length}×${it.shape[0].length}] ${it.value}cr</span></span>
+      <button type="button" class="btn-primary" style="padding:4px 8px;font-size:11px;" data-pack-pending="${idx}">Pack</button>
+    </div>
+  `).join('');
+  listEl.querySelectorAll('[data-pack-pending]').forEach(btn => {
+    btn.onclick = () => {
+      const idx = Number(btn.dataset.packPending);
+      const it = state.pendingLoot[idx];
+      if (placeAuto(state.backpack, it)) {
+        state.pendingLoot.splice(idx, 1);
+        AudioFX.place();
+        renderAllInventories();
+        updateHUD();
+      } else {
+        AudioFX.error();
+        btn.textContent = 'No Space';
+      }
+    };
+  });
+  document.getElementById('btn-leave-loot').onclick = () => {
+    state.pendingLoot = [];
+    renderPendingLoot();
+  };
+}
+
+function triggerLootNode(hex) {
+  const loot = rollLootForNode(hex.biome, hex.type);
+  const { packed, leftover } = autoPackLoot(loot);
+  if (leftover.length === 0) {
+    const names = packed.map(i => `${itemIcon(i)} ${i.name}`).join(', ');
+    updateHexInfo(`<b>📦 Auto-Packed:</b> ${names || 'Supplies topped off!'}`);
+    return false;
+  }
+  state.pendingLoot = leftover;
+  document.getElementById('zone-side').classList.add('open');
+  renderAllInventories();
+  updateHexInfo('<b>🎒 Backpack Full!</b> Rotate or drop scraps in your Field Case to pack pending loot.');
+  return true;
+}
+
+function showLootModal(title, lootList) {
+  function renderL() {
+    const chips = lootList.map((it, idx) => {
+      const tag = it.kind === 'scrap' ? `${it.owner} Lv.${it.level} (${it.value}cr)` : `x${it.charges}`;
+      return `
+        <div class="loot-chip">
+          <span>${itemIcon(it)} <b>${it.name}</b> <span class="sub-muted">[${it.shape.length}×${it.shape[0].length}] ${tag}</span></span>
+          <button type="button" class="btn-primary" data-take="${idx}">Pack</button>
+        </div>
+      `;
+    }).join('');
+    showModal(`
+      <div class="section-hdr"><h2>${title}</h2><button id="m-close" type="button">Done</button></div>
+      <p class="sub-muted" style="margin:0;">Pack items into your Field Backpack (${state.backpack.rows}×${state.backpack.cols}).</p>
+      <div class="loot-tray">${chips || '<span class="sub-muted">All items packed!</span>'}</div>
+    `);
+    document.getElementById('m-close').onclick = closeModal;
+    document.querySelectorAll('[data-take]').forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.take);
+        const it = lootList[idx];
+        if (placeAuto(state.backpack, it)) {
+          lootList.splice(idx, 1);
+          AudioFX.place();
+          renderAllInventories();
+          updateHUD();
+          renderL();
+        } else {
+          AudioFX.error();
+          btn.textContent = 'Full!';
+        }
+      };
+    });
+  }
+  renderL();
+}
+
+/* ==================== NON-GRID TURN-BASED BATTLE ==================== */
+function startBattle(hex) {
+  const pool = ENEMIES[hex.biome] || ENEMIES.outer;
+  const tpl = pool[Math.floor(Math.random() * pool.length)];
+  state.battle = {
+    hex,
+    enemy: { ...tpl, maxHp: tpl.hp },
+    bracing: false,
+    busy: false,
+    chainCount: 0,
+    logs: [`Encountered <b>${tpl.name}</b> (SPD ${tpl.spd})!`]
+  };
+  setView('battle');
+  renderBattle();
+}
+
+function playerEffSpeed(action) {
+  const mult = { primary: 1.0, secondary: 1.5, melee: 0.5, item: 1.2, brace: 2.0 }[action] ?? 1.0;
+  return Math.round(state.stats.baseSpd * mult);
+}
+
+function renderTurnOrder(previewAction = 'primary') {
+  const b = state.battle;
+  if (!b) return;
+  const pSpd = playerEffSpeed(previewAction);
+  const eSpd = b.enemy.spd;
+  const pFirst = pSpd >= eSpd;
+  const bar = document.getElementById('turn-order-bar');
+  const firstChip = pFirst
+    ? `<span class="turn-chip player">🏃 YOU (SPD ${pSpd})</span>`
+    : `<span class="turn-chip enemy">${b.enemy.icon} ${b.enemy.name} (SPD ${eSpd})</span>`;
+  const secondChip = pFirst
+    ? `<span class="turn-chip enemy">${b.enemy.icon} ${b.enemy.name} (SPD ${eSpd})</span>`
+    : `<span class="turn-chip player">🏃 YOU (SPD ${pSpd})</span>`;
+  bar.innerHTML = `<span class="sub-muted">TURN ORDER:</span> ${firstChip} <span>➔</span> ${secondChip} <span class="turn-chip bonus">⚡ 1-MORE: ∞ (Chain x${b.chainCount})</span>`;
+}
+
+function getEffectiveCrit(wepCrit, action, enemy) {
+  if (action === enemy.strong) return 0;
+  if (action === enemy.weak) return Math.min(0.95, wepCrit * 1.5);
+  return wepCrit;
+}
+function matchTag(action, enemy) {
+  if (action === enemy.weak) return `<span style="color:#34d399;font-weight:700;">WEAK</span>`;
+  if (action === enemy.strong) return `<span style="color:#f87171;font-weight:700;">STRONG</span>`;
+  return '';
+}
+
+function renderBattle(isBonusTurn = false) {
+  const b = state.battle;
+  if (!b) return;
+  const pWep = WEAPONS_PRIMARY[state.gear.primaryIdx];
+  const sWep = WEAPONS_SECONDARY[state.gear.secondaryIdx];
+  const mWep = WEAPONS_MELEE[state.gear.meleeIdx];
+  const arm = ARMORS[state.gear.armorIdx];
+
+  document.getElementById('b-player-status').textContent = isBonusTurn ? '1 MORE! BONUS TURN' : (b.bracing ? 'BRACING' : 'READY');
+  document.getElementById('b-p-hp').textContent = `${state.stats.hp}/${state.stats.maxHp}`;
+  document.getElementById('b-p-hp-bar').style.width = `${Math.max(0, state.stats.hp / state.stats.maxHp * 100)}%`;
+  document.getElementById('b-p-sta').textContent = `${state.stats.sta}/${state.stats.maxSta}`;
+  document.getElementById('b-p-sta-bar').style.width = `${Math.max(0, state.stats.sta / state.stats.maxSta * 100)}%`;
+  document.getElementById('b-p-gear').textContent = `Base SPD ${state.stats.baseSpd} • Armor ${arm.arm} • ${pWep.name}`;
+
+  document.getElementById('b-e-name').textContent = `${b.enemy.icon} ${b.enemy.name}`;
+  document.getElementById('b-e-spd-badge').textContent = `SPD ${b.enemy.spd}`;
+  document.getElementById('b-e-hp').textContent = `${Math.max(0, b.enemy.hp)}/${b.enemy.maxHp}`;
+  document.getElementById('b-e-hp-bar').style.width = `${Math.max(0, b.enemy.hp / b.enemy.maxHp * 100)}%`;
+  document.getElementById('b-e-stats').innerHTML = `Attack: ${b.enemy.dmg} DMG • Crit: ${Math.round(b.enemy.crit * 100)}%<br><span style="color:#34d399;">Weak: ${WEAPON_TYPE_LABEL[b.enemy.weak]} (+50% Crit)</span> • <span style="color:#f87171;">Strong: ${WEAPON_TYPE_LABEL[b.enemy.strong]} (No Crit)</span>`;
+
+  document.getElementById('player-sprite').innerHTML = `<div style="font-size:48px;">🏃</div>`;
+  document.getElementById('enemy-sprite').innerHTML = `<div style="font-size:52px;filter:drop-shadow(0 0 12px ${b.enemy.color});">${b.enemy.icon}</div>`;
+
+  const logEl = document.getElementById('battle-log');
+  logEl.innerHTML = b.logs.map(l => `<div>${l}</div>`).join('');
+  logEl.scrollTop = logEl.scrollHeight;
+
+  const a1 = getAmmoCount('ammo1'), a2 = getAmmoCount('ammo2');
+  const pCrit = Math.round(getEffectiveCrit(pWep.crit, 'primary', b.enemy) * 100);
+  const sCrit = Math.round(getEffectiveCrit(sWep.crit, 'secondary', b.enemy) * 100);
+  const mCrit = Math.round(getEffectiveCrit(mWep.crit, 'melee', b.enemy) * 100);
+  const dock = document.getElementById('action-dock');
+  dock.innerHTML = `
+    <button class="action-btn" data-act="primary" ${b.busy || a1 <= 0 ? 'disabled' : ''}>
+      <div class="act-title"><span>🔫 Primary ${matchTag('primary', b.enemy)}</span><span class="spd-tag">1.0x SPD</span></div>
+      <div class="act-meta">${pWep.dmg} DMG • ${pCrit}% Crit • Ammo: ${a1}</div>
+    </button>
+    <button class="action-btn" data-act="secondary" ${b.busy || a2 <= 0 ? 'disabled' : ''}>
+      <div class="act-title"><span>🔹 Secondary ${matchTag('secondary', b.enemy)}</span><span class="spd-tag">1.5x SPD</span></div>
+      <div class="act-meta">${sWep.dmg} DMG • ${sCrit}% Crit • Ammo: ${a2}</div>
+    </button>
+    <button class="action-btn" data-act="melee" ${b.busy ? 'disabled' : ''}>
+      <div class="act-title"><span>🗡️ Melee ${matchTag('melee', b.enemy)}</span><span class="spd-tag">0.5x SPD</span></div>
+      <div class="act-meta">${mWep.dmg} DMG • ${mCrit}% Crit • 0 Ammo</div>
+    </button>
+    <button class="action-btn" data-act="item" ${b.busy ? 'disabled' : ''}>
+      <div class="act-title"><span>🩹 Item</span><span class="spd-tag">1.2x SPD</span></div>
+      <div class="act-meta">Use Medpack / Stim</div>
+    </button>
+    <button class="action-btn" data-act="brace" ${b.busy || isBonusTurn ? 'disabled' : ''}>
+      <div class="act-title"><span>🛡️ Brace</span><span class="spd-tag">2.0x SPD</span></div>
+      <div class="act-meta">50% DMG Taken • +4 ⚡ • No Crit</div>
+    </button>
+  `;
+
+  dock.querySelectorAll('.action-btn').forEach(btn => {
+    const act = btn.dataset.act;
+    btn.addEventListener('mouseenter', () => renderTurnOrder(act));
+    btn.addEventListener('click', () => {
+      if (act === 'item') toggleBattleItemDrawer(isBonusTurn);
+      else executePlayerRound(act, isBonusTurn);
+    });
+  });
+
+  renderTurnOrder('primary');
+  updateHUD();
+}
+
+function toggleBattleItemDrawer(isBonusTurn) {
+  const dr = document.getElementById('item-drawer');
+  if (dr.style.display === 'flex') { dr.style.display = 'none'; return; }
+  const p = state.pouches;
+  dr.style.display = 'flex';
+  if (p.medkits <= 0 && p.stims <= 0) {
+    dr.innerHTML = `<span class="sub-muted">No Medkits or Stims in supply pouches!</span>`;
+    return;
+  }
+  dr.innerHTML = `
+    <div class="loot-chip">
+      <span>🩹 Medkit (+35 HP) • ${p.medkits}/${p.maxMedkits}</span>
+      <button type="button" class="btn-medic" data-use-pouch="medpack" ${p.medkits > 0 && state.stats.hp < state.stats.maxHp ? '' : 'disabled'}>Use</button>
+    </div>
+    <div class="loot-chip">
+      <span>⚡ Stamina Stim (+12 ⚡) • ${p.stims}/${p.maxStims}</span>
+      <button type="button" class="btn-info" data-use-pouch="stim" ${p.stims > 0 && state.stats.sta < state.stats.maxSta ? '' : 'disabled'}>Use</button>
+    </div>
+  `;
+  dr.querySelectorAll('[data-use-pouch]').forEach(btn => {
+    btn.onclick = () => {
+      const ok = usePouchItem(btn.dataset.usePouch);
+      dr.style.display = 'none';
+      if (ok) executePlayerRound('item', isBonusTurn);
+    };
+  });
+}
+
+function triggerOneMorePopup() {
+  const el = document.getElementById('one-more-banner');
+  el.classList.add('show');
+  AudioFX.crit();
+  setTimeout(() => el.classList.remove('show'), 850);
+}
+
+function executePlayerRound(action, isBonusTurn) {
+  const b = state.battle;
+  if (!b || b.busy) return;
+  document.getElementById('item-drawer').style.display = 'none';
+  b.busy = true;
+  if (!isBonusTurn) b.bracing = false;
+
+  const pFirst = isBonusTurn || playerEffSpeed(action) >= b.enemy.spd;
+
+  const doPlayer = () => {
+    if (b.enemy.hp <= 0 || state.stats.hp <= 0) return false;
+    if (action === 'brace') {
+      b.bracing = true;
+      state.stats.sta = Math.min(state.stats.maxSta, state.stats.sta + 4);
+      AudioFX.brace();
+      b.logs.push(`<span style="color:var(--info)">You Brace!</span> Damage halved & +4 ⚡.`);
+      return false;
+    }
+    if (action === 'item') {
+      b.logs.push(`<span style="color:var(--medic)">Used field supply!</span>`);
+      return false;
+    }
+
+    let wep, critHit = false;
+    if (action === 'primary') {
+      consumeAmmo('ammo1'); wep = WEAPONS_PRIMARY[state.gear.primaryIdx]; AudioFX.shotPrimary();
+    } else if (action === 'secondary') {
+      consumeAmmo('ammo2'); wep = WEAPONS_SECONDARY[state.gear.secondaryIdx]; AudioFX.shotSecondary();
+    } else {
+      wep = WEAPONS_MELEE[state.gear.meleeIdx]; AudioFX.slash();
+    }
+    const effCrit = getEffectiveCrit(wep.crit, action, b.enemy);
+    critHit = action !== b.enemy.strong && Math.random() < effCrit;
+    const dmg = Math.round(wep.dmg * (critHit ? 1.65 : 1.0));
+    b.enemy.hp -= dmg;
+    const eCard = document.getElementById('card-enemy');
+    eCard.classList.add('hit-shake');
+    setTimeout(() => eCard.classList.remove('hit-shake'), 300);
+
+    if (critHit) {
+      const weakNote = action === b.enemy.weak ? ' (WEAKNESS!)' : '';
+      b.logs.push(`<b style="color:var(--accent)">CRITICAL HIT!${weakNote}</b> ${wep.name} deals <b>${dmg}</b> DMG!`);
+      if (b.enemy.hp > 0) {
+        b.chainCount++;
+        triggerOneMorePopup();
+        return true; // triggers unlimited 1-More
+      }
+    } else {
+      const resNote = action === b.enemy.strong ? ' <span style="color:#f87171;">(Resisted — no crit)</span>' : '';
+      b.logs.push(`You strike with ${wep.name} for <b>${dmg}</b> DMG.${resNote}`);
+    }
+    return false;
+  };
+
+  const doEnemy = () => {
+    if (b.enemy.hp <= 0 || state.stats.hp <= 0) return;
+    const arm = ARMORS[state.gear.armorIdx].arm;
+    const eCrit = !b.bracing && Math.random() < b.enemy.crit;
+    let raw = Math.round(b.enemy.dmg * (eCrit ? 1.5 : 1)) - arm;
+    if (b.bracing) raw = Math.floor(raw * 0.5);
+    const dmg = Math.max(1, raw);
+    state.stats.hp -= dmg;
+    const pCard = document.getElementById('card-player');
+    pCard.classList.add('hit-shake');
+    setTimeout(() => pCard.classList.remove('hit-shake'), 300);
+    b.logs.push(`<span style="color:var(--danger)">${b.enemy.name}</span> ${eCrit ? 'CRITS' : 'hits'} you for <b>${dmg}</b> DMG!`);
+  };
+
+  let gotOneMore = false;
+  if (pFirst) {
+    gotOneMore = doPlayer();
+    if (!gotOneMore && !isBonusTurn) {
+      setTimeout(() => { doEnemy(); finishStep(false); }, 320);
+      renderBattle(false);
+      return;
+    }
+  } else {
+    doEnemy();
+    setTimeout(() => {
+      gotOneMore = doPlayer();
+      finishStep(gotOneMore);
+    }, 320);
+    renderBattle(false);
+    return;
+  }
+  finishStep(gotOneMore);
+}
+
+function finishStep(gotOneMore) {
+  const b = state.battle;
+  if (!b) return;
+  b.busy = false;
+  if (state.stats.hp <= 0) {
+    state.stats.hp = 0;
+    updateHUD();
+    handleDefeat();
+    return;
+  }
+  if (b.enemy.hp <= 0) {
+    handleVictory();
+    return;
+  }
+  if (!gotOneMore) b.chainCount = 0;
+  renderBattle(gotOneMore);
+}
+
+function handleVictory() {
+  const b = state.battle;
+  state.bounty.kills += 1;
+  state.bounty.streak += 1;
+  const e = b.enemy;
+  const baseBounty = Math.round(e.maxHp * 0.28 + e.dmg * 1.4 + e.spd * 0.5 + (e.boss ? 40 : 0));
+  const streakBonus = Math.min(50, (state.bounty.streak - 1) * 8);
+  const rewardCr = baseBounty + streakBonus;
+  state.fieldMedicCredits += rewardCr;
+  state.fieldSmugglerCredits += rewardCr;
+
+  const loot = rollLootForNode(b.hex.biome, b.hex.boss ? 'vault' : 'cache');
+  const { packed, leftover } = autoPackLoot(loot);
+  state.battle = null;
+  saveState();
+  setView('zone');
+  drawZoneMap();
+
+  const bountyLine = `🏆 Bounty: +${rewardCr} Medic & Smuggler cr (Streak x${state.bounty.streak})`;
+  if (leftover.length === 0) {
+    const names = packed.map(i => `${itemIcon(i)} ${i.name}`).join(', ');
+    updateHexInfo(`<b>${bountyLine}</b><br>Auto-packed: ${names || 'Supplies topped off!'}`);
+  } else {
+    state.pendingLoot = leftover;
+    document.getElementById('zone-side').classList.add('open');
+    renderAllInventories();
+    updateHexInfo(`<b>${bountyLine}</b><br>🎒 Backpack Full! Make room in your Field Case for pending loot.`);
+  }
+}
+
+function handleDefeat() {
+  state.battle = null;
+  state.bounty.streak = 0;
+  state.fieldMedicCredits = 0;
+  state.fieldSmugglerCredits = 0;
+  state.pendingLoot = [];
+  state.backpack.items = []; // Forfeit everything in field case
+  state.stats.hp = state.stats.maxHp;
+  state.stats.sta = state.stats.maxSta;
+  setView('safehouse');
+  saveState();
+  renderAllInventories();
+  updateHUD();
+  showModal(`
+    <h2 style="color:var(--danger);margin:0;">💀 KIA IN THE DEADZONE</h2>
+    <p>You were overwhelmed in the field. Everything in your <b>Field Backpack</b> and any <b>unbanked field credits</b> were lost. Your Safehouse Stash, banked credits, and permanent upgrades remain safe.</p>
+    <button type="button" class="btn-primary" onclick="closeModal()">Return to Safehouse</button>
+  `);
+}
+
+/* ==================== VIEW SWITCHING & MODALS ==================== */
+function setView(mode) {
+  state.mode = mode;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(`${mode}-view`).classList.add('active');
+  document.getElementById('mode-badge').textContent = mode.toUpperCase();
+  updateHUD();
+}
+
+function updateHUD() {
+  document.getElementById('hud-hp-txt').textContent = `${state.stats.hp}/${state.stats.maxHp}`;
+  document.getElementById('hud-hp-bar').style.width = `${Math.max(0, state.stats.hp / state.stats.maxHp * 100)}%`;
+  document.getElementById('hud-sta-txt').textContent = `${state.stats.sta}/${state.stats.maxSta}`;
+  document.getElementById('hud-sta-bar').style.width = `${Math.max(0, state.stats.sta / state.stats.maxSta * 100)}%`;
+  document.getElementById('hud-spd').textContent = state.stats.baseSpd;
+  document.getElementById('hud-arm').textContent = ARMORS[state.gear.armorIdx].arm;
+  document.getElementById('hud-bounty').textContent = `${state.bounty.kills} (x${state.bounty.streak})`;
+  const fPill = document.getElementById('hud-field-cr-pill');
+  const fTxt = document.getElementById('hud-field-cr');
+  if (fPill && fTxt) {
+    if (state.mode === 'zone' || state.mode === 'battle') {
+      fPill.style.display = 'flex';
+      fTxt.textContent = `🩺${state.fieldMedicCredits} / 🕶️${state.fieldSmugglerCredits}`;
+    } else {
+      fPill.style.display = 'none';
+    }
+  }
+  document.getElementById('hud-ammo1').textContent = `${state.pouches.ammo1}/${state.pouches.maxAmmo1}`;
+  document.getElementById('hud-ammo2').textContent = `${state.pouches.ammo2}/${state.pouches.maxAmmo2}`;
+  document.getElementById('hud-med').textContent = `${state.pouches.medkits}/${state.pouches.maxMedkits}`;
+  document.getElementById('hud-stim').textContent = `${state.pouches.stims}/${state.pouches.maxStims}`;
+  const qMed = document.getElementById('btn-quick-med');
+  const qStim = document.getElementById('btn-quick-stim');
+  if (qMed) {
+    qMed.textContent = `🩹 Heal (${state.pouches.medkits})`;
+    qMed.disabled = !(state.pouches.medkits > 0 && state.stats.hp < state.stats.maxHp);
+  }
+  if (qStim) {
+    qStim.textContent = `⚡ Stim (${state.pouches.stims})`;
+    qStim.disabled = !(state.pouches.stims > 0 && state.stats.sta < state.stats.maxSta);
+  }
+  if (state.mode === 'zone') renderPouches();
+}
+
+function showModal(html) {
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-backdrop').classList.add('open');
+}
+window.closeModal = function() {
+  document.getElementById('modal-backdrop').classList.remove('open');
+};
+
+/* ==================== BUTTON BINDINGS ==================== */
+document.getElementById('btn-rotate-sh').onclick = rotateSelected;
+document.getElementById('btn-rotate-zone').onclick = rotateSelected;
+document.getElementById('tab-medic').onclick = () => { state.vendorTab = 'medic'; AudioFX.click(); renderVendorPanel(); };
+document.getElementById('tab-smuggler').onclick = () => { state.vendorTab = 'smuggler'; AudioFX.click(); renderVendorPanel(); };
+
+document.getElementById('btn-deploy').onclick = () => {
+  state.stats.hp = state.stats.maxHp;
+  state.stats.sta = state.stats.maxSta;
+  state.fieldMedicCredits = 0;
+  state.fieldSmugglerCredits = 0;
+  state.pendingLoot = [];
+  state.zone = generateZone();
+  state.selectedItemId = null;
+  document.getElementById('extract-banner').classList.remove('show');
+  AudioFX.flare();
+  setView('zone');
+  renderAllInventories();
+  centerCameraOnPlayer();
+};
+
+document.getElementById('btn-extract').onclick = () => {
+  AudioFX.flare();
+  const bankedM = state.fieldMedicCredits;
+  const bankedS = state.fieldSmugglerCredits;
+  state.medicCredits += bankedM;
+  state.smugglerCredits += bankedS;
+  state.fieldMedicCredits = 0;
+  state.fieldSmugglerCredits = 0;
+  state.pendingLoot = [];
+  state.zone = null;
+  state.stats.hp = state.stats.maxHp;
+  state.stats.sta = state.stats.maxSta;
+  setView('safehouse');
+  saveState();
+  renderAllInventories();
+  showModal(`
+    <h2 style="color:var(--medic);margin:0;">🚁 EXTRACTION SUCCESSFUL</h2>
+    <p>You banked <b>+${bankedM} Medic cr</b> and <b>+${bankedS} Smuggler cr</b> into the Safehouse! Spend your credits on permanent upgrades, gear, and restocks below.</p>
+    <button type="button" class="btn-primary" onclick="closeModal()">Continue</button>
+  `);
+};
+
+document.getElementById('btn-walk-path').onclick = walkPlannedPath;
+document.getElementById('btn-center').onclick = () => { AudioFX.click(); centerCameraOnPlayer(); };
+document.getElementById('btn-zoom-in').onclick = () => { if (state.zone) { state.zone.zoom = Math.min(2.4, state.zone.zoom * 1.2); drawZoneMap(); } };
+document.getElementById('btn-zoom-out').onclick = () => { if (state.zone) { state.zone.zoom = Math.max(0.45, state.zone.zoom * 0.82); drawZoneMap(); } };
+document.getElementById('btn-quick-med').onclick = () => {
+  if (usePouchItem('medpack')) {
+    saveState();
+    updateHexInfo('<b>🩹 Medkit used!</b> Restored up to +35 HP.');
+  } else {
+    AudioFX.error();
+    updateHexInfo(state.pouches.medkits <= 0 ? 'No Medkits left! Restock at the Medic.' : 'Health is already full.');
+  }
+};
+document.getElementById('btn-quick-stim').onclick = () => {
+  if (usePouchItem('stim')) {
+    saveState();
+    updateHexInfo('<b>⚡ Stamina Stim used!</b> Restored up to +12 ⚡.');
+  } else {
+    AudioFX.error();
+    updateHexInfo(state.pouches.stims <= 0 ? 'No Stims left! Restock at the Medic.' : 'Stamina is already full.');
+  }
+};
+document.getElementById('btn-rest').onclick = () => {
+  if (!state.zone) return;
+  state.stats.sta = Math.min(state.stats.maxSta, state.stats.sta + 5);
+  updateHUD();
+  const curHex = state.zone.hexes.get(hexKey(state.zone.player.q, state.zone.player.r));
+  if (Math.random() < 0.35 && curHex) {
+    AudioFX.error();
+    updateHexInfo('<b style="color:var(--danger);">⚠️ AMBUSHED WHILE RESTING!</b>');
+    startBattle(curHex);
+  } else {
+    AudioFX.heal();
+    updateHexInfo('Caught your breath (+5 ⚡ Stamina).');
+  }
+};
+document.getElementById('mobile-pack-toggle').onclick = () => {
+  document.getElementById('zone-side').classList.toggle('open');
+};
+
+document.getElementById('btn-mute').onclick = (e) => {
+  const m = AudioFX.toggle();
+  e.target.textContent = m ? '🔇' : '🔊';
+};
+
+document.getElementById('btn-help').onclick = () => {
+  showModal(`
+    <div class="section-hdr"><h2>🎒 How to Play Deadzone Hex</h2><button onclick="closeModal()">Close</button></div>
+    <div style="font-size:12.5px;line-height:1.55;display:flex;flex-direction:column;gap:9px;">
+      <div><b>1. Field Drop-Offs & Extraction:</b> You can <u>only</u> trade scraps for credits at random <b>🩺 Medic</b> and <b>🕶️ Smuggler Drop-Offs</b> inside the Deadzone. Credits earned in a run stay as unbanked field credits until you extract at a green <b>▲ Extraction Flare</b>. Dying forfeits your Field Backpack <i>and</i> unbanked field credits!</div>
+      <div><b>2. Safehouse Upgrades Only:</b> Back at home, spend your banked Medic & Smuggler credits on permanent stat upgrades, weapons, armor, backpack grid expansions, and ammo/medkit/stim refills.</div>
+      <div><b>3. Maze Exploration & Pathing:</b> Navigate the 36-hex diameter maze around <b>🧱</b> walls. Tap an adjacent hex to step (1 ⚡), or tap a distant revealed hex to plot a dashed path (tap again or press <b>Walk</b>). Enemies within 1 hex are visible when standing still (hidden while auto-walking).</div>
+      <div><b>4. Scavenging, Ambushes & Healing:</b> Loot auto-packs into your Field Case (scrap size = level, 1–5 slots). If your bag is full, your case opens so you can rotate (<b>R</b>) or drop items. Both <b>Resting (35%)</b> and <b>scavenging loot boxes (25–35%)</b> carry an ambush risk! Use the <b>🩹 Heal</b> and <b>⚡ Stim</b> buttons on the map anytime to spend non-slot supply packets (ammo/medkit/stim caps: 15 / 40 / 5 / 5).</div>
+      <div><b>5. Bounty System & 1-More Combat:</b> Every defeated enemy pays scaling <b>Bounty Credits</b> (based on HP, DMG, SPD, and Boss tier) plus kill-streak bonuses into your field credits. Each enemy is <b>WEAK</b> to one weapon type (<b>+50% Crit</b>) and <b>STRONG</b> against another (<b>No Crit</b>). Landing a Critical Hit grants an uncapped <b>1 MORE!</b> bonus turn!</div>
+    </div>
+  `);
+};
+
+document.getElementById('btn-reset').onclick = () => {
+  showModal(`
+    <h2 style="color:var(--danger);margin:0;">Reset Save Data?</h2>
+    <p>This will wipe your Safehouse Stash, credits, permanent Medic upgrades, and Smuggler gear unlocks.</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button type="button" onclick="closeModal()">Cancel</button>
+      <button id="confirm-reset" type="button" class="btn-danger">Wipe Save</button>
+    </div>
+  `);
+  document.getElementById('confirm-reset').onclick = () => {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    state = createDefaultState();
+    setView('safehouse');
+    renderAllInventories();
+    updateHUD();
+    closeModal();
+  };
+};
+
+window.addEventListener('resize', () => {
+  if (state.mode === 'zone') drawZoneMap();
+});
+
+window.onload = () => {
+  renderAllInventories();
+  updateHUD();
+};
+})();
+</script>
+</body>
+</html>
