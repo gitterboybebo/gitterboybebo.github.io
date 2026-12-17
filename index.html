@@ -1736,37 +1736,6 @@
         `);
       }
 
-      // 2. Category Spotlights (top 3 procedural categories)
-      const { tags } = getProceduralCategories();
-      const topTags = tags.slice(0, 3);
-      topTags.forEach((cat, idx) => {
-        const catGames = state.games.filter((g) => g.tags.some((t) => t.toLowerCase() === cat.key)).slice(0, 8);
-        if (catGames.length === 0) return;
-        const st = getCategoryStyle(cat.label);
-        const prefix = idx === 0 ? "Trending in" : idx === 1 ? "Spotlight:" : "More in";
-        shelvesHtml.push(`
-          <section class="shelf-section">
-            <div class="shelf-header">
-              <h2 class="shelf-title">
-                <span style="display:inline-block;width:10px;height:10px;border-radius:999px;background:${st.accent};box-shadow:0 0 10px ${st.glow};"></span>
-                <span>${escapeHtml(prefix)} ${escapeHtml(cat.label)}</span>
-              </h2>
-              <button type="button" class="shelf-action" data-filter-cat="${escapeHtml(cat.key)}">View all (${cat.count}) →</button>
-            </div>
-            <div class="shelf-row">
-              ${catGames.map((g) => `
-                <button type="button" class="shelf-card" data-launch="${escapeHtml(g.file)}">
-                  <div class="shelf-emoji" style="background:${st.bg};border:1px solid ${st.border};">${g.emoji}</div>
-                  <div class="shelf-meta">
-                    <div class="shelf-name">${escapeHtml(g.title)}</div>
-                    <div class="shelf-sub">${escapeHtml(g.description || g.file)}</div>
-                  </div>
-                </button>
-              `).join("")}
-            </div>
-          </section>
-        `);
-      });
       discoveryContainer.innerHTML = shelvesHtml.join("");
 
       discoveryContainer.querySelectorAll("[data-launch]").forEach((btn) => {
@@ -1774,13 +1743,6 @@
           const file = btn.getAttribute("data-launch");
           const game = state.games.find((g) => g.file === file);
           if (game) launchGame(game);
-        });
-      });
-
-      discoveryContainer.querySelectorAll("[data-filter-cat]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.activeCategory = btn.getAttribute("data-filter-cat");
-          renderAll();
         });
       });
     }
