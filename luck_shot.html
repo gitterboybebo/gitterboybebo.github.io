@@ -1,0 +1,4070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Luck Shot</title>
+  <meta name="description" content="A gritty, SAW-style turn-based shotgun duel where you chain turns, read hidden shells, and outsmart the dealer with 9 tactical items." />
+  <meta name="emoji" content="🎲" />
+  <meta name="category" content="Strategy, Arcade" />
+  <style>
+    :root {
+      --bg-dark: #0a0c0a;
+      --bg-panel: #131713;
+      --bg-steel: #1c201c;
+      --rust-dark: #3a2315;
+      --rust-mid: #5c341d;
+      --rust-edge: #7c4727;
+      --green-glow: #7ef266;
+      --green-dim: #3d6f33;
+      --green-bg: rgba(126, 242, 102, 0.08);
+      --amber: #f0a830;
+      --amber-dim: #7a5418;
+      --live-red: #e83b2c;
+      --live-glow: #ff594a;
+      --blank-blue: #2f8fff;
+      --blank-glow: #63aeff;
+      --text-main: #d8e0d4;
+      --text-muted: #7f8a7c;
+      --border-steel: #2e362c;
+      --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(126, 242, 102, 0.09) 0%, transparent 52%),
+        radial-gradient(ellipse at 50% 100%, rgba(240, 168, 48, 0.07) 0%, transparent 48%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.012) 0px,
+          rgba(255, 255, 255, 0.012) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        linear-gradient(180deg, #090b09 0%, #111511 45%, #0c0e0c 100%);
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+    }
+
+    /* Subtle CRT scanline + vignette flicker */
+    .crt-overlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.14) 0px,
+          rgba(0, 0, 0, 0.14) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 0, 0.68) 100%);
+      animation: flicker 6.5s infinite;
+    }
+
+    @keyframes flicker {
+      0%, 100% { opacity: 0.9; }
+      92% { opacity: 0.9; }
+      93% { opacity: 0.72; }
+      94% { opacity: 0.94; }
+      96% { opacity: 0.82; }
+      97% { opacity: 0.92; }
+    }
+
+    /* Muzzle flash overlay */
+    #flash-overlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      opacity: 0;
+      transition: opacity 0.08s ease-out;
+    }
+
+    #flash-overlay.flash-live {
+      background: radial-gradient(circle at 50% 48%, rgba(255, 210, 130, 0.95) 0%, rgba(232, 59, 44, 0.65) 35%, rgba(0, 0, 0, 0) 75%);
+      opacity: 1;
+    }
+
+    #flash-overlay.flash-blank {
+      background: radial-gradient(circle at 50% 48%, rgba(210, 230, 255, 0.42) 0%, rgba(47, 143, 255, 0.22) 38%, rgba(0, 0, 0, 0) 70%);
+      opacity: 1;
+    }
+
+    #flash-overlay.flash-heal {
+      background: radial-gradient(circle at 50% 48%, rgba(180, 255, 165, 0.65) 0%, rgba(62, 210, 92, 0.32) 38%, rgba(0, 0, 0, 0) 72%);
+      opacity: 1;
+    }
+
+    /* Screen shake */
+    @keyframes shake-heavy {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      12% { transform: translate(-11px, 7px) rotate(-0.8deg); }
+      24% { transform: translate(12px, -8px) rotate(0.9deg); }
+      38% { transform: translate(-9px, -5px) rotate(-0.6deg); }
+      52% { transform: translate(8px, 6px) rotate(0.5deg); }
+      68% { transform: translate(-5px, 3px) rotate(-0.3deg); }
+      84% { transform: translate(3px, -2px) rotate(0.1deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    @keyframes shake-light {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-3px, 2px); }
+      50% { transform: translate(3px, -1px); }
+      75% { transform: translate(-2px, -1px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    .shake-heavy { animation: shake-heavy 0.46s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+    .shake-light { animation: shake-light 0.18s ease-out both; }
+
+    /* App Container */
+    #app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 8px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    /* Top Header Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: linear-gradient(180deg, rgba(28, 32, 27, 0.96), rgba(16, 19, 16, 0.96));
+      border: 1px solid var(--rust-mid);
+      border-bottom: 2px solid var(--rust-dark);
+      border-radius: 6px;
+      padding: 7px 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 12px rgba(0, 0, 0, 0.55);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--green-glow);
+      text-shadow: 0 0 10px rgba(126, 242, 102, 0.38);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .round-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--amber);
+      background: rgba(240, 168, 48, 0.12);
+      border: 1px solid var(--amber-dim);
+      padding: 2px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .diff-pill {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 2px 7px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      border: 1px solid;
+    }
+    .diff-pill.easy { color: var(--green-glow); border-color: var(--green-dim); background: rgba(126, 242, 102, 0.1); }
+    .diff-pill.normal { color: var(--amber); border-color: var(--amber-dim); background: rgba(240, 168, 48, 0.12); }
+    .diff-pill.hard { color: var(--live-glow); border-color: var(--live-red); background: rgba(232, 59, 44, 0.15); }
+    .diff-pill.hardcore { color: #ff8ef7; border-color: #c73bbd; background: rgba(199, 59, 189, 0.16); box-shadow: 0 0 10px rgba(199, 59, 189, 0.22); }
+
+    .diff-selector {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin: 12px 0 6px;
+    }
+    @media (max-width: 520px) {
+      .diff-selector {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .diff-btn {
+      font-family: var(--font-mono);
+      background: #141814;
+      border: 1px solid #3c463a;
+      border-radius: 6px;
+      padding: 8px 6px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .diff-btn .d-label {
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .diff-btn .d-sub {
+      font-size: 0.6rem;
+      opacity: 0.8;
+    }
+    .diff-btn:hover { border-color: var(--text-main); color: var(--text-main); }
+    .diff-btn.active.easy {
+      border-color: var(--green-glow);
+      background: rgba(126, 242, 102, 0.12);
+      color: var(--green-glow);
+      box-shadow: 0 0 12px rgba(126, 242, 102, 0.22);
+    }
+    .diff-btn.active.normal {
+      border-color: var(--amber);
+      background: rgba(240, 168, 48, 0.12);
+      color: var(--amber);
+      box-shadow: 0 0 12px rgba(240, 168, 48, 0.22);
+    }
+    .diff-btn.active.hard {
+      border-color: var(--live-glow);
+      background: rgba(232, 59, 44, 0.16);
+      color: var(--live-glow);
+      box-shadow: 0 0 12px rgba(232, 59, 44, 0.28);
+    }
+    .diff-btn.active.hardcore {
+      border-color: #ff6df5;
+      background: rgba(199, 59, 189, 0.2);
+      color: #ff9ef8;
+      box-shadow: 0 0 14px rgba(255, 109, 245, 0.32);
+    }
+
+    /* Turn Timer */
+    .timer-pill {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding: 2px 9px;
+      border-radius: 4px;
+      border: 1px solid var(--green-dim);
+      background: rgba(126, 242, 102, 0.08);
+      color: var(--green-glow);
+      white-space: nowrap;
+      min-width: 68px;
+      text-align: center;
+    }
+    .timer-pill.inactive {
+      opacity: 0.45;
+      border-color: #353d34;
+      color: var(--text-muted);
+      background: rgba(0, 0, 0, 0.25);
+    }
+    .timer-pill.warn {
+      border-color: var(--live-glow);
+      background: rgba(232, 59, 44, 0.22);
+      color: #ff9c94;
+      animation: timer-pulse 0.55s infinite alternate;
+    }
+    @keyframes timer-pulse {
+      from { box-shadow: 0 0 4px rgba(232, 59, 44, 0.3); color: #ff9c94; }
+      to { box-shadow: 0 0 14px rgba(240, 168, 48, 0.75); color: #ffd475; border-color: var(--amber); }
+    }
+
+    .inf-hp {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #ff8ef7;
+      text-shadow: 0 0 10px rgba(255, 109, 245, 0.55);
+      padding: 0 4px;
+    }
+    .badge-dmg {
+      background: rgba(199, 59, 189, 0.18);
+      border: 1px solid #d452ca;
+      color: #ff9ef8;
+      box-shadow: 0 0 8px rgba(199, 59, 189, 0.25);
+    }
+    .diff-desc {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: #a4b0a0;
+      min-height: 2.1em;
+      line-height: 1.35;
+      margin: 4px 0 8px;
+    }
+    .diff-label-heading {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: 8px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stats-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-steel);
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .stats-strip b {
+      color: var(--text-main);
+    }
+
+    .icon-btn {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text-main);
+      background: linear-gradient(180deg, #252b24, #171b16);
+      border: 1px solid #3c463a;
+      border-radius: 4px;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .icon-btn.danger:hover {
+      border-color: var(--live-red);
+      color: var(--live-glow);
+    }
+
+    /* Fighter Panels (Dealer & Player) */
+    .zone {
+      position: relative;
+      background:
+        linear-gradient(135deg, rgba(92, 52, 29, 0.14) 0%, transparent 28%),
+        linear-gradient(180deg, rgba(22, 27, 22, 0.94), rgba(14, 17, 14, 0.96));
+      border: 1px solid var(--border-steel);
+      border-radius: 8px;
+      padding: 10px 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 6px 16px rgba(0, 0, 0, 0.5);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .zone.active-turn-player {
+      border-color: var(--green-glow);
+      box-shadow: 0 0 18px rgba(126, 242, 102, 0.18), inset 0 0 22px rgba(126, 242, 102, 0.05);
+    }
+
+    .zone.active-turn-dealer {
+      border-color: var(--amber);
+      box-shadow: 0 0 18px rgba(240, 168, 48, 0.2), inset 0 0 22px rgba(240, 168, 48, 0.05);
+    }
+
+    .zone-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      background: linear-gradient(145deg, #27211b, #141210);
+      border: 1px solid var(--rust-mid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .avatar svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .name-block {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .fighter-name {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .dealer-zone .fighter-name { color: var(--amber); }
+    .player-zone .fighter-name { color: var(--green-glow); }
+
+    .turn-status {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* HP Pips */
+    .hp-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.48);
+      border: 1px solid #2b3229;
+      padding: 4px 8px;
+      border-radius: 5px;
+    }
+
+    .hp-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      margin-right: 2px;
+      letter-spacing: 0.06em;
+    }
+
+    .hp-pip {
+      width: 14px;
+      height: 18px;
+      border-radius: 2px;
+      background: #1d211d;
+      border: 1px solid #394037;
+      position: relative;
+      transition: all 0.25s ease;
+    }
+
+    .hp-pip.filled-player {
+      background: linear-gradient(180deg, #a7ff94 0%, #4ec938 60%, #2a6e1f 100%);
+      border-color: #7ef266;
+      box-shadow: 0 0 8px rgba(126, 242, 102, 0.55);
+    }
+
+    .hp-pip.filled-dealer {
+      background: linear-gradient(180deg, #ffd070 0%, #e88e25 60%, #7c420e 100%);
+      border-color: #f0a830;
+      box-shadow: 0 0 8px rgba(240, 168, 48, 0.55);
+    }
+
+    /* Badges */
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 3px 7px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-transform: uppercase;
+    }
+
+    .badge-cuff {
+      background: rgba(168, 179, 190, 0.14);
+      border: 1px solid #8a97a6;
+      color: #d6e1eb;
+    }
+
+    .badge-saw {
+      background: rgba(232, 59, 44, 0.18);
+      border: 1px solid var(--live-red);
+      color: #ff9a91;
+      box-shadow: 0 0 8px rgba(232, 59, 44, 0.25);
+    }
+
+    .badge-hidden { display: none; }
+
+    /* 16-slot Item Grid */
+    .item-grid-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    @media (max-width: 640px) {
+      .item-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .item-slot {
+      height: 44px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px dashed #2d342b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 2px;
+      user-select: none;
+    }
+
+    .item-slot.filled {
+      border-style: solid;
+      border-color: #4b5548;
+      background: linear-gradient(180deg, #232822 0%, #151814 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .item-slot.usable {
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .item-slot.usable:hover {
+      transform: translateY(-2px);
+      border-color: var(--green-glow);
+      box-shadow: 0 0 10px rgba(126, 242, 102, 0.28);
+    }
+
+    .item-slot.usable:active {
+      transform: translateY(0);
+    }
+
+    .item-slot.stealable {
+      cursor: pointer;
+      border-color: var(--live-red) !important;
+      animation: pulse-red 1s infinite alternate;
+    }
+
+    @keyframes pulse-red {
+      from { box-shadow: 0 0 4px rgba(232, 59, 44, 0.3); }
+      to { box-shadow: 0 0 14px rgba(232, 59, 44, 0.8); }
+    }
+
+    .item-slot.disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .item-slot.dealer-slot {
+      height: 38px;
+    }
+
+    .item-icon {
+      font-size: 1rem;
+      line-height: 1;
+    }
+
+    .dealer-slot .item-icon {
+      font-size: 0.92rem;
+    }
+
+    .item-name {
+      font-family: var(--font-mono);
+      font-size: 0.54rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      margin-top: 2px;
+    }
+
+    /* Central Table */
+    .table-center {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 720px) {
+      .table-center {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .shotgun-stage {
+      position: relative;
+      background:
+        radial-gradient(ellipse at center, rgba(64, 48, 32, 0.24) 0%, rgba(15, 18, 15, 0.95) 75%),
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 10px);
+      border: 2px solid var(--rust-dark);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 162px;
+      overflow: hidden;
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.72);
+    }
+
+    .stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .shell-counter {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text-main);
+    }
+
+    .shell-pips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .shell-dot {
+      width: 9px;
+      height: 16px;
+      border-radius: 2px 2px 1px 1px;
+      border: 1px solid #495247;
+      background: linear-gradient(180deg, #3c433b 0%, #232722 70%, #8a733b 70%, #5c4b23 100%);
+      position: relative;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .shell-dot.known-live {
+      background: linear-gradient(180deg, #ff594a 0%, #b52418 70%, #b39240 70%, #6e5824 100%);
+      border-color: #ff8e83;
+      box-shadow: 0 0 7px rgba(232, 59, 44, 0.7);
+    }
+
+    .shell-dot.known-blank {
+      background: linear-gradient(180deg, #63aeff 0%, #1c5fb8 70%, #b39240 70%, #6e5824 100%);
+      border-color: #9ecbff;
+      box-shadow: 0 0 7px rgba(47, 143, 255, 0.7);
+    }
+
+    .shell-dot.known-heal {
+      background: linear-gradient(180deg, #7ef266 0%, #248a34 70%, #b39240 70%, #6e5824 100%);
+      border-color: #b4ffab;
+      box-shadow: 0 0 7px rgba(126, 242, 102, 0.75);
+    }
+
+    .shell-dot.chambered {
+      transform: scale(1.18);
+      outline: 1px solid var(--amber);
+      outline-offset: 1px;
+    }
+
+    .shotgun-svg-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      padding: 6px 0;
+      position: relative;
+    }
+
+    #shotgun-svg {
+      width: 100%;
+      max-width: 280px;
+      height: 70px;
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.7));
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #shotgun-svg.aim-dealer {
+      transform: rotate(-32deg) translateX(10px);
+    }
+
+    #shotgun-svg.aim-player {
+      transform: rotate(32deg) translateX(-10px);
+    }
+
+    #shotgun-svg.recoil {
+      transform: scale(0.95) translateX(-14px);
+    }
+
+    .stage-intel {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .intel-pill {
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-weight: 700;
+      font-size: 0.66rem;
+    }
+
+    .intel-live {
+      background: rgba(232, 59, 44, 0.2);
+      color: #ff8e83;
+      border: 1px solid var(--live-red);
+    }
+
+    .intel-blank {
+      background: rgba(47, 143, 255, 0.2);
+      color: #8fc4ff;
+      border: 1px solid var(--blank-blue);
+    }
+
+    .intel-heal {
+      background: rgba(126, 242, 102, 0.18);
+      color: #a6ff97;
+      border: 1px solid var(--green-glow);
+    }
+
+    .intel-unknown {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      border: 1px solid #394037;
+    }
+
+    /* Ejected shell pop badge */
+    #eject-toast {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      padding: 6px 14px;
+      border-radius: 5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.22s ease;
+      z-index: 10;
+      text-transform: uppercase;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
+    }
+
+    #eject-toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    #eject-toast.toast-live {
+      background: #2b0b08;
+      border: 2px solid var(--live-glow);
+      color: #ff9c94;
+    }
+
+    #eject-toast.toast-blank {
+      background: #091d36;
+      border: 2px solid var(--blank-glow);
+      color: #a6d1ff;
+    }
+
+    #eject-toast.toast-heal {
+      background: #0b260f;
+      border: 2px solid var(--green-glow);
+      color: #b7ffac;
+    }
+
+    /* Combat Log */
+    .log-panel {
+      background: #0d100d;
+      border: 1px solid var(--border-steel);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 162px;
+      max-height: 196px;
+    }
+
+    .log-header {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      background: #151915;
+      border-bottom: 1px solid #262d25;
+      padding: 5px 10px;
+      display: flex;
+      justify-content: space-between;
+      text-transform: uppercase;
+    }
+
+    #log-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      line-height: 1.42;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    #log-list::-webkit-scrollbar { width: 5px; }
+    #log-list::-webkit-scrollbar-track { background: #0d100d; }
+    #log-list::-webkit-scrollbar-thumb { background: #333c32; border-radius: 3px; }
+
+    .log-entry { color: #b7c2b3; }
+    .log-entry.live { color: #ff7f73; font-weight: 700; }
+    .log-entry.blank { color: #7bb9ff; font-weight: 700; }
+    .log-entry.heal { color: #8aff78; font-weight: 700; }
+    .log-entry.item { color: #f4be5f; }
+    .log-entry.sys { color: var(--green-glow); font-weight: 700; }
+    .log-entry.cuff { color: #cfdce8; font-style: italic; }
+
+    /* Player Action Buttons */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .shoot-btn {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 13px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 2px solid;
+      transition: transform 0.08s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .shoot-btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+
+    .shoot-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      filter: grayscale(0.7);
+    }
+
+    .btn-self {
+      background: linear-gradient(180deg, #1b3656 0%, #0e1e33 100%);
+      border-color: var(--blank-blue);
+      color: #b7d9ff;
+      box-shadow: 0 4px 12px rgba(47, 143, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-self:hover:not(:disabled) {
+      box-shadow: 0 0 18px rgba(47, 143, 255, 0.45);
+      filter: brightness(1.12);
+    }
+
+    .btn-dealer {
+      background: linear-gradient(180deg, #5c1912 0%, #310b08 100%);
+      border-color: var(--live-red);
+      color: #ffb8b0;
+      box-shadow: 0 4px 12px rgba(232, 59, 44, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-dealer:hover:not(:disabled) {
+      box-shadow: 0 0 18px rgba(232, 59, 44, 0.52);
+      filter: brightness(1.12);
+    }
+
+    /* Modals / Overlays */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 6, 4, 0.86);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background:
+        linear-gradient(135deg, rgba(92, 52, 29, 0.18), transparent 40%),
+        linear-gradient(180deg, #1a1f19 0%, #0f120f 100%);
+      border: 2px solid var(--rust-edge);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 30px rgba(126, 242, 102, 0.08);
+      text-align: center;
+    }
+
+    .modal-title {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--green-glow);
+      margin: 0 0 8px;
+      text-shadow: 0 0 14px rgba(126, 242, 102, 0.35);
+    }
+
+    .modal-title.lose {
+      color: var(--live-glow);
+      text-shadow: 0 0 14px rgba(232, 59, 44, 0.45);
+    }
+
+    .modal-title.amber {
+      color: var(--amber);
+      text-shadow: 0 0 14px rgba(240, 168, 48, 0.35);
+    }
+
+    .modal-sub {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: #b4bfb0;
+      line-height: 1.5;
+      margin: 0 0 16px;
+    }
+
+    .primary-btn {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #091108;
+      background: linear-gradient(180deg, #98ff82 0%, #52c938 100%);
+      border: 2px solid #baffab;
+      border-radius: 6px;
+      padding: 11px 24px;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(126, 242, 102, 0.35);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .primary-btn:hover { filter: brightness(1.08); }
+    .primary-btn:active { transform: translateY(1px); }
+
+    .secondary-btn {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-main);
+      background: #1d221c;
+      border: 1px solid #454f42;
+      border-radius: 6px;
+      padding: 9px 16px;
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover { border-color: var(--amber); color: var(--amber); }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    /* Load reveal shell showcase */
+    .reveal-shells {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid #2e362c;
+      border-radius: 6px;
+    }
+
+    .big-shell {
+      width: 24px;
+      height: 44px;
+      border-radius: 4px 4px 2px 2px;
+      border: 1px solid;
+      position: relative;
+    }
+
+    .big-shell.live {
+      background: linear-gradient(180deg, #ff5f52 0%, #c12416 68%, #d4af4c 68%, #7a5e20 100%);
+      border-color: #ff9c94;
+      box-shadow: 0 0 10px rgba(232, 59, 44, 0.65);
+    }
+
+    .big-shell.blank {
+      background: linear-gradient(180deg, #6bb3ff 0%, #1c5fb8 68%, #d4af4c 68%, #7a5e20 100%);
+      border-color: #a8d2ff;
+      box-shadow: 0 0 10px rgba(47, 143, 255, 0.65);
+    }
+
+    .big-shell.heal {
+      background: linear-gradient(180deg, #8cff75 0%, #248a34 68%, #d4af4c 68%, #7a5e20 100%);
+      border-color: #baffab;
+      box-shadow: 0 0 10px rgba(126, 242, 102, 0.72);
+    }
+
+    .reveal-counts {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .reveal-counts .c-live { color: var(--live-glow); }
+    .reveal-counts .c-blank { color: var(--blank-glow); }
+    .reveal-counts .c-heal { color: var(--green-glow); }
+
+    /* Picker Grid */
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 4px;
+      margin-top: 8px;
+    }
+
+    .picker-item {
+      background: linear-gradient(180deg, #252b24 0%, #151914 100%);
+      border: 1px solid #495446;
+      border-radius: 6px;
+      padding: 10px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.14s ease;
+    }
+
+    .picker-item:hover {
+      border-color: var(--green-glow);
+      transform: translateY(-2px);
+      box-shadow: 0 0 12px rgba(126, 242, 102, 0.25);
+    }
+
+    .picker-item.steal:hover {
+      border-color: var(--live-glow);
+      box-shadow: 0 0 12px rgba(232, 59, 44, 0.35);
+    }
+
+    .picker-item .p-icon { font-size: 1.35rem; }
+    .picker-item .p-name {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-main);
+      text-transform: uppercase;
+    }
+    .picker-item .p-desc {
+      font-size: 0.63rem;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    /* Rules list */
+    .rules-list {
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      line-height: 1.48;
+      color: #c2cdc0;
+      max-height: 55vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .rules-list h4 {
+      margin: 10px 0 4px;
+      color: var(--amber);
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .rules-list ul {
+      margin: 0;
+      padding-left: 16px;
+    }
+
+    .rules-list li {
+      margin-bottom: 3px;
+    }
+
+    /* Tooltip on hover */
+    .item-slot[data-tip]:hover::after {
+      content: attr(data-tip);
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0c0f0c;
+      color: #e6efe2;
+      border: 1px solid var(--amber);
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      z-index: 95;
+      pointer-events: none;
+      max-width: 92vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.85);
+    }
+
+    @media (hover: none) {
+      .item-slot[data-tip]:hover::after {
+        display: none;
+      }
+    }
+    /* Moral Unlock Toast */
+    #moral-toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-130%);
+      z-index: 160;
+      background: linear-gradient(180deg, #211912 0%, #100c09 100%);
+      border: 2px solid var(--amber);
+      border-radius: 7px;
+      padding: 10px 18px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.9), 0 0 22px rgba(240, 168, 48, 0.35);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--amber);
+      text-transform: uppercase;
+      text-align: center;
+      pointer-events: none;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      opacity: 0;
+      max-width: 92vw;
+    }
+    #moral-toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Rival Personality Selector */
+    .rival-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      margin-top: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    @media (max-width: 520px) {
+      .rival-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    .rival-btn {
+      font-family: var(--font-mono);
+      background: #141713;
+      border: 1px solid #353d33;
+      border-radius: 5px;
+      padding: 5px 4px;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      transition: all 0.14s ease;
+      min-width: 0;
+    }
+    .rival-btn .r-icon { font-size: 0.85rem; line-height: 1.1; }
+    .rival-btn .r-name {
+      font-size: 0.56rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .rival-btn:hover:not(:disabled) {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+    .rival-btn.active {
+      border-color: #ff9ef8;
+      background: rgba(199, 59, 189, 0.22);
+      color: #ffb8fb;
+      box-shadow: 0 0 10px rgba(255, 109, 245, 0.3);
+    }
+    .rival-btn.locked {
+      opacity: 0.38;
+      cursor: not-allowed;
+      border-style: dashed;
+      color: var(--text-muted);
+    }
+
+    /* Morals / Achievements Modal */
+    .morals-pairs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 58vh;
+      overflow-y: auto;
+      text-align: left;
+      padding-right: 4px;
+    }
+    .moral-pair {
+      border: 1px solid #2e362c;
+      border-radius: 6px;
+      padding: 7px 8px;
+      background: rgba(0, 0, 0, 0.32);
+    }
+    .moral-pair-title {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--amber);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .moral-pair-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    @media (max-width: 520px) {
+      .moral-pair-grid { grid-template-columns: 1fr; }
+    }
+    .moral-card {
+      position: relative;
+      border-radius: 5px;
+      padding: 7px 8px;
+      border: 1px solid #3c463a;
+      background: linear-gradient(180deg, #1b201a, #121512);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .moral-card.unlocked {
+      border-color: var(--amber);
+      background: linear-gradient(180deg, #252017, #15130e);
+      box-shadow: inset 0 0 12px rgba(240, 168, 48, 0.1);
+    }
+    .moral-card.locked {
+      border-style: dashed;
+      opacity: 0.72;
+    }
+    .moral-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+    }
+    .moral-card.unlocked .moral-card-head { color: var(--amber); }
+    .moral-card.locked .moral-card-head { color: var(--text-muted); }
+    .moral-card-desc {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      line-height: 1.35;
+      color: #b4bfb0;
+    }
+    .redacted-stamp {
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: #ff7f73;
+      border: 1px solid rgba(232, 59, 44, 0.65);
+      background: rgba(232, 59, 44, 0.12);
+      padding: 1px 4px;
+      border-radius: 3px;
+      transform: rotate(-4deg);
+      white-space: nowrap;
+    }
+    .moral-play-btn {
+      align-self: flex-start;
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 3px;
+      border: 1px solid var(--green-dim);
+      background: rgba(126, 242, 102, 0.12);
+      color: var(--green-glow);
+      cursor: pointer;
+    }
+    .moral-play-btn:hover { border-color: var(--green-glow); }
+
+    .diff-pill.moral {
+      color: #ff9ef8;
+      border-color: #d452ca;
+      background: rgba(199, 59, 189, 0.18);
+      box-shadow: 0 0 10px rgba(199, 59, 189, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <div class="crt-overlay"></div>
+  <div id="flash-overlay"></div>
+  <div id="moral-toast" role="status" aria-live="polite"></div>
+
+  <div id="app">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-title">LUCK SHOT</div>
+        <div class="round-pill" id="round-pill">ROUND 1</div>
+        <div class="diff-pill normal" id="diff-pill">DEALER</div>
+        <div class="timer-pill inactive" id="turn-timer">⏱ 60s</div>
+      </div>
+      <div class="topbar-right">
+        <div class="stats-strip" id="stats-strip">
+          <span id="stat-primary-wrap">W:<b id="stat-wins">0</b></span>
+          <span id="stat-secondary-wrap">L:<b id="stat-losses">0</b></span>
+          <span id="stat-dmg-wrap" style="display:none;color:#ff9ef8;">BEST DMG:<b id="stat-best-dmg" style="color:#ff9ef8;">0</b></span>
+          <span>BEST:<b id="stat-best">R1</b></span>
+        </div>
+        <button class="icon-btn" id="btn-mute" type="button" aria-label="Toggle sound">SFX: ON</button>
+        <button class="icon-btn" id="btn-morals-top" type="button" style="display:none;">MORALS</button>
+        <button class="icon-btn" id="btn-rules" type="button">RULES</button>
+        <button class="icon-btn danger" id="btn-reset-stats" type="button">RESET STATS</button>
+      </div>
+    </header>
+
+    <!-- Dealer Zone -->
+    <section class="zone dealer-zone" id="dealer-zone">
+      <div class="zone-header">
+        <div class="identity">
+          <div class="avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M5 10C5 5.58 8.13 3 12 3s7 2.58 7 7v4c0 4.2-3.13 7-7 7s-7-2.8-7-7v-4z" stroke="#f0a830" stroke-width="1.6" fill="#231c15"/>
+              <circle cx="9.2" cy="11" r="1.5" fill="#ff594a"/>
+              <circle cx="14.8" cy="11" r="1.5" fill="#ff594a"/>
+              <path d="M8.5 16h7M10 15v2M12 15v2M14 15v2" stroke="#f0a830" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="name-block">
+            <span class="fighter-name">THE DEALER</span>
+            <span class="turn-status" id="dealer-status">WAITING</span>
+          </div>
+        </div>
+        <div class="status-group">
+          <span class="badge badge-dmg badge-hidden" id="dealer-dmg-badge">DMG: 0</span>
+          <span class="badge badge-cuff badge-hidden" id="dealer-cuff-badge">⛓ CUFFED x1</span>
+          <span class="badge badge-saw badge-hidden" id="dealer-saw-badge">🪚 SAW +1</span>
+          <div class="hp-wrap" id="dealer-hp-wrap" aria-label="Dealer HP">
+            <span class="hp-label">HP</span>
+          </div>
+        </div>
+      </div>
+      <div class="item-grid-label">
+        <span>DEALER ITEMS</span>
+        <span id="dealer-item-count">0 / 16</span>
+      </div>
+      <div class="item-grid" id="dealer-items"></div>
+    </section>
+
+    <!-- Center Shotgun + Combat Log -->
+    <section class="table-center">
+      <div class="shotgun-stage" id="shotgun-stage">
+        <div id="eject-toast">EJECTED</div>
+        <div class="stage-top">
+          <div class="shell-counter" id="shell-counter">0 SHELLS LEFT</div>
+          <div class="shell-pips" id="shell-pips"></div>
+        </div>
+        <div class="shotgun-svg-wrap">
+          <svg id="shotgun-svg" viewBox="0 0 300 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Pump-action shotgun">
+            <!-- Stock -->
+            <path d="M12 52L68 38L74 56L26 70C17 72 10 64 12 52Z" fill="#3a2315" stroke="#6c3e23" stroke-width="2"/>
+            <!-- Receiver -->
+            <rect x="68" y="28" width="90" height="24" rx="3" fill="#2d332d" stroke="#5b6659" stroke-width="2"/>
+            <rect x="92" y="34" width="38" height="9" rx="1" fill="#141814" stroke="#454e43"/>
+            <!-- Trigger guard -->
+            <path d="M74 52C74 63 92 64 95 52" stroke="#5b6659" stroke-width="2.5" fill="none"/>
+            <path d="M84 52L82 59" stroke="#9ea99b" stroke-width="2" stroke-linecap="round"/>
+            <!-- Barrel -->
+            <rect x="158" y="29" width="128" height="10" rx="2" fill="#394038" stroke="#6b7669" stroke-width="1.6"/>
+            <!-- Magazine tube -->
+            <rect x="158" y="42" width="114" height="8" rx="2" fill="#242923" stroke="#525c50" stroke-width="1.4"/>
+            <!-- Pump forend -->
+            <rect x="176" y="40" width="52" height="14" rx="2" fill="#4e2e1b" stroke="#855131" stroke-width="1.8"/>
+            <path d="M186 42v10M194 42v10M202 42v10M210 42v10M218 42v10" stroke="#2c170c" stroke-width="1.8"/>
+            <!-- Front sight -->
+            <rect x="279" y="24" width="4" height="5" fill="#f0a830"/>
+            <!-- Rust highlights -->
+            <circle cx="132" cy="40" r="3" fill="#6c3e23" opacity="0.55"/>
+            <circle cx="250" cy="34" r="2.2" fill="#7c4727" opacity="0.5"/>
+          </svg>
+        </div>
+        <div class="stage-intel">
+          <div id="intel-chamber">CHAMBER: <span class="intel-pill intel-unknown">UNKNOWN</span></div>
+          <div id="intel-remaining">LEFT: <span id="rem-live" style="color:var(--live-glow)">?</span> L / <span id="rem-blank" style="color:var(--blank-glow)">?</span> B / <span id="rem-heal" style="color:var(--green-glow)">?</span> H</div>
+        </div>
+      </div>
+
+      <div class="log-panel">
+        <div class="log-header">
+          <span>COMBAT LOG</span>
+          <span id="log-turn-indicator">PLAYER TURN</span>
+        </div>
+        <div id="log-list" role="log" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Player Zone -->
+    <section class="zone player-zone" id="player-zone">
+      <div class="zone-header">
+        <div class="identity">
+          <div class="avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="9" r="4" stroke="#7ef266" stroke-width="1.6" fill="#182216"/>
+              <path d="M5 20c0-3.87 3.13-6 7-6s7 2.13 7 6" stroke="#7ef266" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="name-block">
+            <span class="fighter-name">YOU</span>
+            <span class="turn-status" id="player-status">YOUR TURN</span>
+          </div>
+        </div>
+        <div class="status-group">
+          <span class="badge badge-cuff badge-hidden" id="player-cuff-badge">⛓ CUFFED x1</span>
+          <span class="badge badge-saw badge-hidden" id="player-saw-badge">🪚 SAW +1</span>
+          <div class="hp-wrap" id="player-hp-wrap" aria-label="Player HP">
+            <span class="hp-label">HP</span>
+          </div>
+        </div>
+      </div>
+      <div class="item-grid-label">
+        <span>YOUR ITEMS (FREE ACTION)</span>
+        <span id="player-item-count">0 / 16</span>
+      </div>
+      <div class="item-grid" id="player-items"></div>
+      <div class="action-row">
+        <button class="shoot-btn btn-self" id="btn-shoot-self" type="button">
+          <span>🔫</span><span>SHOOT SELF</span>
+        </button>
+        <button class="shoot-btn btn-dealer" id="btn-shoot-dealer" type="button">
+          <span>🎯</span><span>SHOOT DEALER</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Start Modal -->
+  <div class="modal-backdrop" id="start-modal">
+    <div class="modal-card">
+      <h1 class="modal-title">LUCK SHOT</h1>
+      <p class="modal-sub">
+        Balanced 2–8 shell chamber with LIVE, BLANK &amp; HEAL shells.<br />
+        60s turn timer. Items are free actions. Player starts every round.
+      </p>
+      <div class="diff-label-heading">SELECT DIFFICULTY</div>
+      <div class="diff-selector" data-diff-group="start">
+        <button class="diff-btn easy" type="button" data-diff="easy">
+          <span class="d-label">EASY</span>
+          <span class="d-sub">Amateur</span>
+        </button>
+        <button class="diff-btn normal active" type="button" data-diff="normal">
+          <span class="d-label">NORMAL</span>
+          <span class="d-sub">Dealer</span>
+        </button>
+        <button class="diff-btn hard" type="button" data-diff="hard">
+          <span class="d-label">HARD</span>
+          <span class="d-sub">Ruthless</span>
+        </button>
+        <button class="diff-btn hardcore" type="button" data-diff="hardcore">
+          <span class="d-label">HARDCORE</span>
+          <span class="d-sub">∞ Dealer</span>
+        </button>
+      </div>
+      <div class="diff-desc" id="start-diff-desc"></div>
+      <div id="start-rival-section" style="display:none;">
+        <div class="diff-label-heading">RIVAL PERSONALITY (<span id="start-moral-count">0</span>/12 UNLOCKED)</div>
+        <div class="rival-grid" id="start-rival-grid"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="secondary-btn" id="btn-morals-start" type="button" style="display:none;">MORALS</button>
+        <button class="primary-btn" id="btn-start-game" type="button">ENTER THE DUEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Round Load Reveal Modal -->
+  <div class="modal-backdrop hidden" id="load-modal">
+    <div class="modal-card">
+      <h2 class="modal-title amber" id="load-title">ROUND 1 LOAD</h2>
+      <p class="modal-sub" id="load-sub">Memorize the chamber before the shuffle.</p>
+      <div class="reveal-shells" id="reveal-shells"></div>
+      <div class="reveal-counts">
+        <span class="c-live" id="reveal-live-text">0 LIVE</span>
+        <span class="c-blank" id="reveal-blank-text">0 BLANK</span>
+        <span class="c-heal" id="reveal-heal-text">0 HEAL</span>
+      </div>
+      <div class="modal-actions">
+        <button class="secondary-btn" id="btn-skip-reveal" type="button">SHUFFLE &amp; BEGIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Item Picker Modal (Doubler / Adrenaline) -->
+  <div class="modal-backdrop hidden" id="picker-modal">
+    <div class="modal-card">
+      <h2 class="modal-title amber" id="picker-title">SELECT ITEM</h2>
+      <p class="modal-sub" id="picker-sub">Choose an item.</p>
+      <div class="picker-grid" id="picker-grid"></div>
+      <div class="modal-actions">
+        <button class="secondary-btn" id="btn-picker-cancel" type="button">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Modal -->
+  <div class="modal-backdrop hidden" id="gameover-modal">
+    <div class="modal-card">
+      <h2 class="modal-title" id="gameover-title">VICTORY</h2>
+      <p class="modal-sub" id="gameover-sub">The Dealer collapsed onto the steel floor.</p>
+      <div class="reveal-counts" style="margin-bottom:8px;flex-wrap:wrap;">
+        <span style="color:var(--green-glow)" id="go-wins">WINS: 0</span>
+        <span style="color:var(--live-glow)" id="go-losses">LOSSES: 0</span>
+        <span style="color:#ff9ef8;display:none;" id="go-dmg">DMG: 0</span>
+        <span style="color:#ff9ef8;display:none;" id="go-best-dmg">BEST DMG: 0</span>
+        <span style="color:var(--amber)" id="go-best">BEST: R1</span>
+      </div>
+      <div class="diff-label-heading">CHANGE DIFFICULTY</div>
+      <div class="diff-selector" data-diff-group="gameover">
+        <button class="diff-btn easy" type="button" data-diff="easy">
+          <span class="d-label">EASY</span>
+          <span class="d-sub">Amateur</span>
+        </button>
+        <button class="diff-btn normal active" type="button" data-diff="normal">
+          <span class="d-label">NORMAL</span>
+          <span class="d-sub">Dealer</span>
+        </button>
+        <button class="diff-btn hard" type="button" data-diff="hard">
+          <span class="d-label">HARD</span>
+          <span class="d-sub">Ruthless</span>
+        </button>
+        <button class="diff-btn hardcore" type="button" data-diff="hardcore">
+          <span class="d-label">HARDCORE</span>
+          <span class="d-sub">∞ Dealer</span>
+        </button>
+      </div>
+      <div class="diff-desc" id="go-diff-desc"></div>
+      <div id="go-rival-section" style="display:none;">
+        <div class="diff-label-heading">RIVAL PERSONALITY (<span id="go-moral-count">0</span>/12 UNLOCKED)</div>
+        <div class="rival-grid" id="go-rival-grid"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="secondary-btn" id="btn-morals-go" type="button" style="display:none;">MORALS</button>
+        <button class="primary-btn" id="btn-play-again" type="button">PLAY AGAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Stats Confirm Modal -->
+  <div class="modal-backdrop hidden" id="reset-modal">
+    <div class="modal-card">
+      <h2 class="modal-title amber">RESET STATS?</h2>
+      <p class="modal-sub">This will clear saved Wins, Losses, and Highest Round across all difficulties.</p>
+      <div class="modal-actions">
+        <button class="secondary-btn" id="btn-reset-cancel" type="button">CANCEL</button>
+        <button class="primary-btn" id="btn-reset-confirm" type="button" style="background:linear-gradient(180deg,#ff6a5b,#c12416);border-color:#ff9c94;color:#fff;">RESET</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Morals / Achievements Modal -->
+  <div class="modal-backdrop hidden" id="morals-modal">
+    <div class="modal-card" style="max-width:600px;">
+      <h2 class="modal-title amber">SECRET MORALS (<span id="morals-unlocked-num">0</span>/12)</h2>
+      <p class="modal-sub" style="margin-bottom:10px;">Unlock hidden moral codes to challenge them as playable Rival Dealer AIs.</p>
+      <div class="morals-pairs" id="morals-pairs-container"></div>
+      <div class="modal-actions">
+        <button class="secondary-btn" id="btn-morals-close" type="button">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div class="modal-backdrop hidden" id="rules-modal">
+    <div class="modal-card" style="max-width:540px;">
+      <h2 class="modal-title amber">RULES &amp; ITEMS</h2>
+      <div class="rules-list">
+        <h4>Chain-Turn Rules</h4>
+        <ul>
+          <li>Items are <b>FREE ACTIONS</b> and never end your turn.</li>
+          <li><b>Self + BLANK</b>: 0 dmg, <b>keep your turn</b>.</li>
+          <li><b>Opponent + LIVE</b>: 1 dmg (+ Saw bonus), <b>keep your turn</b>.</li>
+          <li><b>Self + LIVE</b>: 1 dmg (+ Saw bonus), pass turn.</li>
+          <li><b>Opponent + BLANK</b>: 0 dmg, pass turn.</li>
+          <li><b>Self + HEAL</b>: +1 HP (up to max HP), <b>keep your turn</b>.</li>
+          <li><b>Opponent + HEAL</b>: +1 HP to opponent (0 in Hardcore), pass turn.</li>
+          <li><b>60s Timer</b>: Free items don't pause/reset it; hitting 0 forfeits your turn.</li>
+        </ul>
+        <h4>Round Scaling</h4>
+        <ul>
+          <li>Both start with 5 HP (max 5). Round 1 deals 0 items.</li>
+          <li>Before Round N (starting at R2), deal N random items to each side (max 16 slots).</li>
+          <li>Player always starts every new round first. Handcuff stacks on the Dealer persist across rounds.</li>
+        </ul>
+        <h4>The 9 Items</h4>
+        <ul>
+          <li>🔍 <b>Magnifying Glass</b>: Peek at the current shell.</li>
+          <li>🥫 <b>Soda</b>: Eject and reveal the current shell without firing.</li>
+          <li>🪚 <b>Hand Saw</b>: +1 damage to the next shot (stacks; clears after next trigger pull).</li>
+          <li>➕ <b>Medkit</b>: Restore +1 HP (max 5).</li>
+          <li>⛓ <b>Handcuffs</b>: Skip the opponent's next actual turn (stacks &amp; persists).</li>
+          <li>📱 <b>Burner Phone</b>: Reveal a random deeper shell (or current if 1 left).</li>
+          <li>🔄 <b>Inverter</b>: Cycle LIVE → HEAL, HEAL → LIVE, BLANK → LIVE (HUD counts stay stale until fired/ejected).</li>
+          <li>💉 <b>Adrenaline</b>: Steal one opponent item and use it immediately.</li>
+          <li>🪞 <b>Doubler</b>: Duplicate one item on your table (at 16/16, replaces its slot).</li>
+        </ul>
+      </div>
+      <div class="modal-actions">
+        <button class="secondary-btn" id="btn-rules-close" type="button">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* -------------------- CONSTANTS -------------------- */
+      const MAX_HP = 5;
+      const HARDCORE_PLAYER_HP = 3;
+      const TURN_TIME_SECONDS = 60;
+      const MAX_SLOTS = 16;
+      const MAX_SHELLS = 8;
+      const STORAGE_KEY = "luck_shot_stats_v1";
+
+      const MORALS_STORAGE_KEY = "luckShot_morals";
+      const MORAL_PAIRS = [
+        { title: "PAIR 1 — SELF vs. OTHER", ids: ["optimal", "altruist"] },
+        { title: "PAIR 2 — ETERNITY AT 1 HP", ids: ["sadist", "masochist"] },
+        { title: "PAIR 3 — COMBINED HP", ids: ["utilitarian", "armageddonist"] },
+        { title: "PAIR 4 — RESOLUTION vs. ENTROPY", ids: ["pacifist", "chaosist"] },
+        { title: "PAIR 5 — REFLECTION", ids: ["mirror", "broken_mirror"] },
+        { title: "PAIR 6 — THE HP GAP", ids: ["equalizer", "extremist"] }
+      ];
+      const MORAL_DEFS = {
+        optimal:       { name: "OPTIMAL",       icon: "♛", desc: "Egoist AI: Ruthless item combos for max win odds." },
+        altruist:      { name: "ALTRUIST",      icon: "♡", desc: "Martyr AI: Heals you; shoots itself on confirmed LIVE." },
+        sadist:        { name: "SADIST",        icon: "🗡", desc: "Traps you at 1 HP forever with Soda, Cuffs & Inverter." },
+        masochist:     { name: "MASOCHIST",     icon: "🩸", desc: "Drops itself to 1 HP fast, then refuses to heal." },
+        utilitarian:   { name: "UTILITARIAN",   icon: "⚖", desc: "Maximizes combined table HP; burns Soda on LIVE." },
+        armageddonist: { name: "ARMAGEDDONIST", icon: "☢", desc: "Burns total HP to 0 fast—even shooting itself." },
+        pacifist:      { name: "PACIFIST",      icon: "🕊", desc: "No Hand Saw. Ejects LIVE & inverts LIVE → HEAL." },
+        chaosist:      { name: "CHAOSIST",      icon: "🌀", desc: "Blind flips, steals items, keeps low HP alive." },
+        mirror:        { name: "MIRROR",        icon: "🪞", desc: "Tit-for-Tat: copies your last shot or Saw/Cuffs." },
+        broken_mirror: { name: "BROKEN MIRROR", icon: "⚡", desc: "Inverts your last move: kindness met with violence." },
+        equalizer:     { name: "EQUALIZER",     icon: "═", desc: "Drives |HP gap| to 0: hits leader, heals trailer." },
+        extremist:     { name: "EXTREMIST",     icon: "▲", desc: "Drives |HP gap| to 4 (5-1 or 1-5) aggressively." }
+      };
+      const MORAL_IDS = Object.keys(MORAL_DEFS);
+
+      let unlockedMorals = new Set();
+      let selectedRival = null;
+      let moralToastQueue = [];
+      let moralToastBusy = false;
+
+      function loadMorals() {
+        try {
+          const raw = localStorage.getItem(MORALS_STORAGE_KEY);
+          if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) {
+              unlockedMorals = new Set(arr.filter((id) => MORAL_DEFS[id]));
+            }
+          }
+        } catch (e) { /* storage unavailable */ }
+      }
+
+      function saveMorals() {
+        try {
+          localStorage.setItem(MORALS_STORAGE_KEY, JSON.stringify(Array.from(unlockedMorals)));
+        } catch (e) { /* storage unavailable */ }
+      }
+
+      function showNextMoralToast() {
+        if (moralToastBusy || moralToastQueue.length === 0) return;
+        moralToastBusy = true;
+        const msg = moralToastQueue.shift();
+        const t = el("moral-toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        AudioFX.moralUnlock();
+        setTimeout(() => {
+          t.classList.remove("show");
+          setTimeout(() => {
+            moralToastBusy = false;
+            showNextMoralToast();
+          }, 320);
+        }, 3100);
+      }
+
+      function unlockMoral(id) {
+        if (!MORAL_DEFS[id] || unlockedMorals.has(id)) return;
+        unlockedMorals.add(id);
+        saveMorals();
+        const name = MORAL_DEFS[id].name;
+        addLog(`MORAL UNLOCKED: ${name}!`, "sys");
+        moralToastQueue.push(`MORAL UNLOCKED: ${name} — NOW PLAYABLE AS RIVAL`);
+        showNextMoralToast();
+        renderRivalSelectors();
+        renderMoralsModal();
+      }
+
+      function playerMaxHp() {
+        return isHardcore() ? HARDCORE_PLAYER_HP : MAX_HP;
+      }
+      function isHardcore() {
+        return !selectedRival && selectedDifficulty === "hardcore";
+      }
+
+      const ITEM_DEFS = {
+        glass:      { name: "Glass",      icon: "🔍", desc: "Peek current shell" },
+        soda:       { name: "Soda",       icon: "🥫", desc: "Eject & reveal current" },
+        saw:        { name: "Hand Saw",   icon: "🪚", desc: "+1 dmg next shot (stacks)" },
+        medkit:     { name: "Medkit",     icon: "➕", desc: "Heal +1 HP (max 5)" },
+        cuffs:      { name: "Handcuffs",  icon: "⛓",  desc: "Skip opponent next turn" },
+        phone:      { name: "Phone",      icon: "📱", desc: "Reveal random deeper shell" },
+        inverter:   { name: "Inverter",   icon: "🔄", desc: "LIVE→HEAL, HEAL→LIVE, BLANK→LIVE" },
+        adrenaline: { name: "Adrenaline", icon: "💉", desc: "Steal & use dealer item" },
+        doubler:    { name: "Doubler",    icon: "🪞", desc: "Duplicate one of your items" }
+      };
+      const ITEM_KEYS = Object.keys(ITEM_DEFS);
+
+      /* -------------------- AUDIO SYNTH (Web Audio API) -------------------- */
+      const AudioFX = {
+        ctx: null,
+        master: null,
+        muted: false,
+        ensure() {
+          if (this.muted) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            this.ctx = new AC();
+            const comp = this.ctx.createDynamicsCompressor();
+            comp.threshold.setValueAtTime(-10, this.ctx.currentTime);
+            comp.knee.setValueAtTime(14, this.ctx.currentTime);
+            comp.ratio.setValueAtTime(6, this.ctx.currentTime);
+            comp.attack.setValueAtTime(0.002, this.ctx.currentTime);
+            comp.release.setValueAtTime(0.14, this.ctx.currentTime);
+            this.master = this.ctx.createGain();
+            this.master.gain.setValueAtTime(1.85, this.ctx.currentTime);
+            this.master.connect(comp);
+            comp.connect(this.ctx.destination);
+          }
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        },
+        out() {
+          return this.master || (this.ctx && this.ctx.destination);
+        },
+        noiseBuffer(ctx, duration) {
+          const sr = ctx.sampleRate;
+          const len = Math.max(1, Math.floor(sr * duration));
+          const buf = ctx.createBuffer(1, len, sr);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+          return buf;
+        },
+        shotgunBlast() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+
+          // Sub boom
+          const osc = ctx.createOscillator();
+          const oscGain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(140, t);
+          osc.frequency.exponentialRampToValueAtTime(28, t + 0.36);
+          oscGain.gain.setValueAtTime(1.0, t);
+          oscGain.gain.exponentialRampToValueAtTime(0.001, t + 0.48);
+          osc.connect(oscGain).connect(this.out());
+          osc.start(t);
+          osc.stop(t + 0.45);
+
+          // Blast crack noise
+          const noise = ctx.createBufferSource();
+          noise.buffer = this.noiseBuffer(ctx, 0.55);
+          const filter = ctx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(3400, t);
+          filter.frequency.exponentialRampToValueAtTime(220, t + 0.5);
+          const nGain = ctx.createGain();
+          nGain.gain.setValueAtTime(1.0, t);
+          nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.62);
+          noise.connect(filter).connect(nGain).connect(this.out());
+          noise.start(t);
+          noise.stop(t + 0.55);
+        },
+        dryFire() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(520, t);
+          osc.frequency.exponentialRampToValueAtTime(110, t + 0.055);
+          g.gain.setValueAtTime(0.45, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+          osc.connect(g).connect(this.out());
+          osc.start(t);
+          osc.stop(t + 0.065);
+
+          const noise = ctx.createBufferSource();
+          noise.buffer = this.noiseBuffer(ctx, 0.06);
+          const hp = ctx.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.setValueAtTime(1800, t);
+          const ng = ctx.createGain();
+          ng.gain.setValueAtTime(0.42, t);
+          ng.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
+          noise.connect(hp).connect(ng).connect(this.out());
+          noise.start(t);
+        },
+        rackClick() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          [0, 0.09].forEach((delay, idx) => {
+            const noise = ctx.createBufferSource();
+            noise.buffer = this.noiseBuffer(ctx, 0.07);
+            const bp = ctx.createBiquadFilter();
+            bp.type = "bandpass";
+            bp.frequency.setValueAtTime(idx === 0 ? 1100 : 1550, t + delay);
+            bp.Q.setValueAtTime(3.2, t + delay);
+            const g = ctx.createGain();
+            g.gain.setValueAtTime(0.62, t + delay);
+            g.gain.exponentialRampToValueAtTime(0.001, t + delay + 0.08);
+            noise.connect(bp).connect(g).connect(this.out());
+            noise.start(t + delay);
+          });
+        },
+        itemChime() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(660, t);
+          osc.frequency.exponentialRampToValueAtTime(880, t + 0.09);
+          g.gain.setValueAtTime(0.32, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+          osc.connect(g).connect(this.out());
+          osc.start(t);
+          osc.stop(t + 0.17);
+        },
+        cuffClank() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          [0, 0.075].forEach((delay, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(i === 0 ? 2100 : 1780, t + delay);
+            g.gain.setValueAtTime(0.34, t + delay);
+            g.gain.exponentialRampToValueAtTime(0.001, t + delay + 0.18);
+            osc.connect(g).connect(this.out());
+            osc.start(t + delay);
+            osc.stop(t + delay + 0.18);
+          });
+        },
+        healTone() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          [440, 554.37].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, t + i * 0.08);
+            g.gain.setValueAtTime(0.28, t + i * 0.08);
+            g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.24);
+            osc.connect(g).connect(this.out());
+            osc.start(t + i * 0.08);
+            osc.stop(t + i * 0.08 + 0.24);
+          });
+        },
+        invertZap() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, t);
+          osc.frequency.exponentialRampToValueAtTime(980, t + 0.14);
+          g.gain.setValueAtTime(0.28, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+          osc.connect(g).connect(this.out());
+          osc.start(t);
+          osc.stop(t + 0.18);
+        },
+        adrenalineRush() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(110, t);
+          osc.frequency.exponentialRampToValueAtTime(340, t + 0.2);
+          g.gain.setValueAtTime(0.32, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+          osc.connect(g).connect(this.out());
+          osc.start(t);
+          osc.stop(t + 0.25);
+        },
+        shellLoad() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(240, t);
+          osc.frequency.exponentialRampToValueAtTime(95, t + 0.08);
+          g.gain.setValueAtTime(0.36, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+          osc.connect(g).connect(this.out());
+          osc.start(t);
+          osc.stop(t + 0.1);
+        },
+        healShot() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          [392, 523.25, 659.25].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, t + i * 0.06);
+            g.gain.setValueAtTime(0.28, t + i * 0.06);
+            g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.06 + 0.28);
+            osc.connect(g).connect(this.out());
+            osc.start(t + i * 0.06);
+            osc.stop(t + i * 0.06 + 0.26);
+          });
+        },
+        tick() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(920, t);
+          g.gain.setValueAtTime(0.2, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
+          osc.connect(g).connect(this.out());
+          osc.start(t);
+          osc.stop(t + 0.04);
+        },
+        moralUnlock() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, t + i * 0.08);
+            g.gain.setValueAtTime(0.32, t + i * 0.08);
+            g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.42);
+            osc.connect(g).connect(this.out());
+            osc.start(t + i * 0.08);
+            osc.stop(t + i * 0.08 + 0.44);
+          });
+        }
+      };
+
+      /* -------------------- DIFFICULTY & PERSISTENT STATS -------------------- */
+      const DIFF_META = {
+        easy: {
+          label: "Amateur",
+          badge: "AMATEUR",
+          desc: "Unreliable shell tracking. Occasionally skips obvious Saw/Inverter plays or wastes Soda."
+        },
+        normal: {
+          label: "Dealer",
+          badge: "DEALER",
+          desc: "Tracks exact counts and revealed shells. Uses items logically and chains smartly."
+        },
+        hard: {
+          label: "Ruthless",
+          badge: "RUTHLESS",
+          desc: "Optimal probabilities, lethal Saw chains, targeted steals/doubles, and low-HP preservation."
+        },
+        hardcore: {
+          label: "Hardcore",
+          badge: "HARDCORE",
+          desc: "You start with 3 HP. Dealer has ∞ HP & optimal AI. Score total damage dealt until you fall."
+        }
+      };
+      let selectedDifficulty = "normal";
+
+      function emptyBucket() {
+        return { wins: 0, losses: 0, bestRound: 1 };
+      }
+      function emptyHardcoreBucket() {
+        return { bestDamage: 0, bestRound: 1, runs: 0 };
+      }
+
+      let allStats = {
+        easy: emptyBucket(),
+        normal: emptyBucket(),
+        hard: emptyBucket(),
+        hardcore: emptyHardcoreBucket()
+      };
+
+      function currentStats() {
+        return allStats[selectedDifficulty] || allStats.normal;
+      }
+
+      function normalizeBucket(b) {
+        return {
+          wins: Math.max(0, Number(b && b.wins) || 0),
+          losses: Math.max(0, Number(b && b.losses) || 0),
+          bestRound: Math.max(1, Number(b && b.bestRound) || 1)
+        };
+      }
+      function normalizeHardcore(b) {
+        return {
+          bestDamage: Math.max(0, Number(b && b.bestDamage) || 0),
+          bestRound: Math.max(1, Number(b && b.bestRound) || 1),
+          runs: Math.max(0, Number(b && b.runs) || 0)
+        };
+      }
+
+      function loadStats() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && (parsed.easy || parsed.normal || parsed.hard || parsed.hardcore)) {
+              allStats = {
+                easy: normalizeBucket(parsed.easy),
+                normal: normalizeBucket(parsed.normal),
+                hard: normalizeBucket(parsed.hard),
+                hardcore: normalizeHardcore(parsed.hardcore)
+              };
+              if (parsed.lastDifficulty && DIFF_META[parsed.lastDifficulty]) {
+                selectedDifficulty = parsed.lastDifficulty;
+              }
+            } else if (parsed && typeof parsed === "object") {
+              allStats = {
+                easy: emptyBucket(),
+                normal: normalizeBucket(parsed),
+                hard: emptyBucket(),
+                hardcore: emptyHardcoreBucket()
+              };
+            }
+          }
+        } catch (e) { /* storage unavailable */ }
+        syncDifficultyUI();
+        renderStats();
+      }
+
+      function saveStats() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            easy: allStats.easy,
+            normal: allStats.normal,
+            hard: allStats.hard,
+            hardcore: allStats.hardcore,
+            lastDifficulty: selectedDifficulty
+          }));
+        } catch (e) { /* storage unavailable */ }
+        renderStats();
+      }
+
+      function renderStats() {
+        if (isHardcore()) {
+          el("stat-primary-wrap").style.display = "none";
+          el("stat-secondary-wrap").style.display = "none";
+          el("stat-dmg-wrap").style.display = "inline";
+          el("stat-best-dmg").textContent = String(allStats.hardcore.bestDamage);
+          el("stat-best").textContent = "R" + allStats.hardcore.bestRound;
+        } else {
+          el("stat-primary-wrap").style.display = "inline";
+          el("stat-secondary-wrap").style.display = "inline";
+          el("stat-dmg-wrap").style.display = "none";
+          const s = currentStats();
+          el("stat-wins").textContent = String(s.wins);
+          el("stat-losses").textContent = String(s.losses);
+          el("stat-best").textContent = "R" + s.bestRound;
+        }
+      }
+
+      function renderRivalSelectors() {
+        const count = unlockedMorals.size;
+        const hasAny = count > 0;
+
+        // Keep the entire Moral system hidden until the player stumbles onto one
+        const show = (id, displayVal) => {
+          const node = el(id);
+          if (node) node.style.display = hasAny ? displayVal : "none";
+        };
+        show("btn-morals-top", "inline-block");
+        show("btn-morals-start", "inline-block");
+        show("btn-morals-go", "inline-block");
+        show("start-rival-section", "block");
+        show("go-rival-section", "block");
+
+        const sCnt = el("start-moral-count");
+        const gCnt = el("go-moral-count");
+        if (sCnt) sCnt.textContent = String(count);
+        if (gCnt) gCnt.textContent = String(count);
+
+        if (!hasAny) return;
+
+        ["start-rival-grid", "go-rival-grid"].forEach((gridId) => {
+          const grid = el(gridId);
+          if (!grid) return;
+          grid.innerHTML = "";
+          MORAL_IDS.forEach((id) => {
+            const unlocked = unlockedMorals.has(id);
+            const def = MORAL_DEFS[id];
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "rival-btn" + (unlocked ? "" : " locked") + (selectedRival === id ? " active" : "");
+            btn.disabled = !unlocked;
+            btn.innerHTML = `<span class="r-icon">${unlocked ? def.icon : "🔒"}</span><span class="r-name">${unlocked ? def.name : "???"}</span>`;
+            if (unlocked) {
+              btn.title = `${def.name}: ${def.desc}`;
+              btn.addEventListener("click", () => {
+                AudioFX.ensure();
+                AudioFX.itemChime();
+                setRival(id);
+              });
+            }
+            grid.appendChild(btn);
+          });
+        });
+      }
+
+      function renderMoralsModal() {
+        const num = el("morals-unlocked-num");
+        if (num) num.textContent = String(unlockedMorals.size);
+        const container = el("morals-pairs-container");
+        if (!container) return;
+        container.innerHTML = "";
+
+        MORAL_PAIRS.forEach((pair) => {
+          const box = document.createElement("div");
+          box.className = "moral-pair";
+          const title = document.createElement("div");
+          title.className = "moral-pair-title";
+          title.textContent = pair.title;
+          box.appendChild(title);
+
+          const grid = document.createElement("div");
+          grid.className = "moral-pair-grid";
+          pair.ids.forEach((id) => {
+            const unlocked = unlockedMorals.has(id);
+            const def = MORAL_DEFS[id];
+            const card = document.createElement("div");
+            card.className = "moral-card " + (unlocked ? "unlocked" : "locked");
+            if (unlocked) {
+              card.innerHTML = `
+                <div class="moral-card-head"><span>${def.icon} ${def.name}</span><span>UNLOCKED</span></div>
+                <div class="moral-card-desc">${def.desc}</div>
+              `;
+              const playBtn = document.createElement("button");
+              playBtn.type = "button";
+              playBtn.className = "moral-play-btn";
+              playBtn.textContent = selectedRival === id ? "SELECTED" : "SELECT RIVAL";
+              playBtn.addEventListener("click", () => {
+                AudioFX.ensure();
+                AudioFX.itemChime();
+                setRival(id);
+                el("morals-modal").classList.add("hidden");
+              });
+              card.appendChild(playBtn);
+            } else {
+              card.innerHTML = `
+                <div class="moral-card-head"><span>??? — Secret Moral</span><span class="redacted-stamp">REDACTED</span></div>
+                <div class="moral-card-desc">Discover this moral code during a duel to unlock its Rival AI.</div>
+              `;
+            }
+            grid.appendChild(card);
+          });
+          box.appendChild(grid);
+          container.appendChild(box);
+        });
+      }
+
+      function syncDifficultyUI() {
+        const pill = el("diff-pill");
+        const sDesc = el("start-diff-desc");
+        const gDesc = el("go-diff-desc");
+        if (selectedRival && MORAL_DEFS[selectedRival]) {
+          const def = MORAL_DEFS[selectedRival];
+          if (pill) {
+            pill.textContent = def.name;
+            pill.className = "diff-pill moral";
+          }
+          if (sDesc) sDesc.textContent = `${def.icon} ${def.name} RIVAL — ${def.desc}`;
+          if (gDesc) gDesc.textContent = `${def.icon} ${def.name} RIVAL — ${def.desc}`;
+          document.querySelectorAll(".diff-btn").forEach((btn) => btn.classList.remove("active"));
+        } else {
+          const meta = DIFF_META[selectedDifficulty] || DIFF_META.normal;
+          if (pill) {
+            pill.textContent = meta.badge;
+            pill.className = "diff-pill " + selectedDifficulty;
+          }
+          if (sDesc) sDesc.textContent = meta.desc;
+          if (gDesc) gDesc.textContent = meta.desc;
+          document.querySelectorAll(".diff-btn").forEach((btn) => {
+            btn.classList.toggle("active", btn.dataset.diff === selectedDifficulty);
+          });
+        }
+        renderRivalSelectors();
+        renderStats();
+      }
+
+      function setDifficulty(diff) {
+        if (!DIFF_META[diff]) return;
+        selectedRival = null;
+        selectedDifficulty = diff;
+        syncDifficultyUI();
+        saveStats();
+      }
+
+      function setRival(id) {
+        if (!unlockedMorals.has(id) || !MORAL_DEFS[id]) return;
+        selectedRival = id;
+        syncDifficultyUI();
+      }
+
+      /* -------------------- GAME STATE -------------------- */
+      let uidSeq = 1;
+      let state = null;
+      let revealTimer = null;
+      let turnTimerId = null;
+      let turnSecondsLeft = TURN_TIME_SECONDS;
+      let dealerLoopId = 0;
+
+      function createFreshState() {
+        const pHp = isHardcore() ? HARDCORE_PLAYER_HP : MAX_HP;
+        return {
+          phase: "idle", // idle | reveal | player | animating | dealer | gameover
+          round: 1,
+          turn: "player",
+          magazine: [],
+          liveLeft: 0,
+          blankLeft: 0,
+          healLeft: 0,
+          hardcoreDamage: 0,
+          playerCountUncertain: false,
+          dealerCountUncertain: false,
+          playerKnown: {}, // index -> 'live' | 'blank' | 'heal'
+          dealerKnown: {}, // index -> 'live' | 'blank' | 'heal'
+          player: { hp: pHp, cuffs: 0, saw: 0, items: [] },
+          dealer: { hp: isHardcore() ? Infinity : MAX_HP, cuffs: 0, saw: 0, items: [] },
+          pendingAdrenalineChain: false,
+          pickerMode: null,
+          morals: {
+            healedDealerCount: 0,
+            liveFiredAtDealerCount: 0,
+            liveDmgToDealer: 0,
+            sawUsesByPlayer: 0,
+            sawUsesAgainstDealer: 0,
+            medkitsUsedByPlayer: 0,
+            healShellsFiredByPlayer: 0,
+            blindInverterFlips: 0,
+            adrenalineUsesByPlayer: 0,
+            doublerUsesByPlayer: 0,
+            dealer1HpRounds: 0,
+            player1HpRounds: 0,
+            combined10Rounds: 0,
+            equalHpRounds: 0,
+            gap4Rounds: 0,
+            mirrorCount: 0,
+            brokenMirrorCount: 0,
+            lastDealerShotType: null,
+            lastDealerUsedSaw: false,
+            lastDealerUsedCuffs: false,
+            lastDealerHitPlayerLive: false,
+            lastDealerHealedPlayer: false,
+            lastPlayerShotType: null,
+            lastPlayerUsedSaw: false,
+            lastPlayerUsedCuffs: false,
+            lastPlayerHitDealerLive: false,
+            lastPlayerHealedDealer: false
+          }
+        };
+      }
+
+      function renderTimer() {
+        const pill = el("turn-timer");
+        if (!pill) return;
+        const active = state && state.phase === "player";
+        pill.textContent = `⏱ ${Math.max(0, turnSecondsLeft)}s`;
+        pill.classList.toggle("inactive", !active);
+        pill.classList.toggle("warn", active && turnSecondsLeft <= 10);
+      }
+
+      function stopTurnTimer() {
+        if (turnTimerId) {
+          clearInterval(turnTimerId);
+          turnTimerId = null;
+        }
+        renderTimer();
+      }
+
+      function startTurnTimer(resetToFull = true) {
+        stopTurnTimer();
+        if (resetToFull) turnSecondsLeft = TURN_TIME_SECONDS;
+        renderTimer();
+        turnTimerId = setInterval(() => {
+          if (!state || state.phase !== "player") {
+            stopTurnTimer();
+            return;
+          }
+          turnSecondsLeft--;
+          if (turnSecondsLeft <= 10 && turnSecondsLeft > 0) {
+            AudioFX.tick();
+          }
+          renderTimer();
+          if (turnSecondsLeft <= 0) {
+            handleTurnTimeout();
+          }
+        }, 1000);
+      }
+
+      function handleTurnTimeout() {
+        stopTurnTimer();
+        if (!state || state.phase !== "player") return;
+        if (state.pickerMode) {
+          el("picker-modal").classList.add("hidden");
+          state.pickerMode = null;
+        }
+        addLog("TIME'S UP — TURN FORFEITED!", "live");
+        if (state.dealer.cuffs > 0) {
+          state.dealer.cuffs--;
+          AudioFX.cuffClank();
+          addLog("DEALER'S TURN SKIPPED (CUFFS)!", "cuff");
+          renderAll();
+          startTurnTimer(true);
+          return;
+        }
+        state.turn = "dealer";
+        state.phase = "dealer";
+        renderAll();
+        runDealerTurn();
+      }
+
+      function el(id) { return document.getElementById(id); }
+      function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+      function wait(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
+      function opponentOf(side) { return side === "player" ? "dealer" : "player"; }
+      function actorState(side) { return side === "player" ? state.player : state.dealer; }
+      function knownMap(side) { return side === "player" ? state.playerKnown : state.dealerKnown; }
+
+      function shiftKnownMap(map) {
+        const next = {};
+        for (const k of Object.keys(map)) {
+          const idx = Number(k);
+          if (idx > 0) next[idx - 1] = map[k];
+        }
+        return next;
+      }
+
+      /* -------------------- LOGGING -------------------- */
+      function addLog(msg, cls = "") {
+        const list = el("log-list");
+        const div = document.createElement("div");
+        div.className = "log-entry" + (cls ? " " + cls : "");
+        div.textContent = "> " + msg;
+        list.appendChild(div);
+        while (list.children.length > 70) {
+          list.removeChild(list.firstChild);
+        }
+        list.scrollTop = list.scrollHeight;
+      }
+
+      function clearLog() {
+        el("log-list").innerHTML = "";
+      }
+
+      /* -------------------- EFFECTS -------------------- */
+      function triggerShake(heavy) {
+        const app = el("app");
+        app.classList.remove("shake-heavy", "shake-light");
+        void app.offsetWidth;
+        app.classList.add(heavy ? "shake-heavy" : "shake-light");
+      }
+
+      function triggerFlash(kind) {
+        const ov = el("flash-overlay");
+        if (kind === "live" || kind === true) {
+          ov.className = "flash-live";
+          setTimeout(() => { ov.className = ""; }, 140);
+        } else if (kind === "heal") {
+          ov.className = "flash-heal";
+          setTimeout(() => { ov.className = ""; }, 150);
+        } else {
+          ov.className = "flash-blank";
+          setTimeout(() => { ov.className = ""; }, 90);
+        }
+      }
+
+      function showEjectToast(type) {
+        const t = el("eject-toast");
+        if (type === "live") {
+          t.textContent = "EJECTED: LIVE";
+          t.className = "show toast-live";
+        } else if (type === "heal") {
+          t.textContent = "EJECTED: HEAL";
+          t.className = "show toast-heal";
+        } else {
+          t.textContent = "EJECTED: BLANK";
+          t.className = "show toast-blank";
+        }
+        setTimeout(() => { t.className = ""; }, 1100);
+      }
+
+      function setShotgunAim(aim) {
+        const svg = el("shotgun-svg");
+        svg.classList.remove("aim-dealer", "aim-player", "recoil");
+        if (aim === "dealer") svg.classList.add("aim-dealer");
+        if (aim === "player") svg.classList.add("aim-player");
+        if (aim === "recoil") svg.classList.add("recoil");
+      }
+
+      /* -------------------- RENDERING -------------------- */
+      function renderHpPips(containerId, hp, fillClass, maxHp = MAX_HP, infinite = false) {
+        const wrap = el(containerId);
+        if (infinite) {
+          wrap.innerHTML = '<span class="hp-label">HP</span><span class="inf-hp">∞</span>';
+          return;
+        }
+        wrap.innerHTML = '<span class="hp-label">HP</span>';
+        for (let i = 0; i < maxHp; i++) {
+          const pip = document.createElement("div");
+          pip.className = "hp-pip" + (i < hp ? " " + fillClass : "");
+          wrap.appendChild(pip);
+        }
+      }
+
+      function renderItems(side) {
+        const isPlayer = side === "player";
+        const grid = el(isPlayer ? "player-items" : "dealer-items");
+        const countEl = el(isPlayer ? "player-item-count" : "dealer-item-count");
+        const items = actorState(side).items;
+        countEl.textContent = `${items.length} / ${MAX_SLOTS}`;
+        grid.innerHTML = "";
+
+        const canPlayerUse = isPlayer && state.phase === "player" && !state.pickerMode;
+        const canStealDealer = !isPlayer && state.phase === "player" && state.pickerMode && state.pickerMode.kind === "adrenaline";
+
+        for (let i = 0; i < MAX_SLOTS; i++) {
+          const slot = document.createElement("div");
+          if (i < items.length) {
+            const it = items[i];
+            const def = ITEM_DEFS[it.type];
+            slot.className = "item-slot filled" + (isPlayer ? "" : " dealer-slot");
+            slot.dataset.tip = `${def.name}: ${def.desc}`;
+            slot.innerHTML = `<span class="item-icon">${def.icon}</span><span class="item-name">${def.name}</span>`;
+
+            if (canPlayerUse) {
+              slot.classList.add("usable");
+              slot.setAttribute("role", "button");
+              slot.setAttribute("tabindex", "0");
+              slot.addEventListener("click", () => handlePlayerItemClick(it.uid));
+              slot.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  handlePlayerItemClick(it.uid);
+                }
+              });
+            } else if (canStealDealer) {
+              slot.classList.add("stealable");
+              slot.addEventListener("click", () => executeAdrenalineSteal("player", it.uid));
+            } else if (isPlayer) {
+              slot.classList.add("disabled");
+            }
+          } else {
+            slot.className = "item-slot" + (isPlayer ? "" : " dealer-slot");
+          }
+          grid.appendChild(slot);
+        }
+      }
+
+      function renderShellStage() {
+        const total = state.magazine.length;
+        el("shell-counter").textContent = `${total} SHELL${total === 1 ? "" : "S"} LEFT`;
+
+        const pips = el("shell-pips");
+        pips.innerHTML = "";
+        for (let i = 0; i < total; i++) {
+          const d = document.createElement("div");
+          d.className = "shell-dot";
+          if (i === 0) d.classList.add("chambered");
+          const known = state.playerKnown[i];
+          if (known === "live") d.classList.add("known-live");
+          if (known === "blank") d.classList.add("known-blank");
+          if (known === "heal") d.classList.add("known-heal");
+          pips.appendChild(d);
+        }
+
+        const cham = state.playerKnown[0];
+        const chamEl = el("intel-chamber");
+        if (cham === "live") {
+          chamEl.innerHTML = 'CHAMBER: <span class="intel-pill intel-live">LIVE</span>';
+        } else if (cham === "blank") {
+          chamEl.innerHTML = 'CHAMBER: <span class="intel-pill intel-blank">BLANK</span>';
+        } else if (cham === "heal") {
+          chamEl.innerHTML = 'CHAMBER: <span class="intel-pill intel-heal">HEAL</span>';
+        } else {
+          chamEl.innerHTML = 'CHAMBER: <span class="intel-pill intel-unknown">UNKNOWN</span>';
+        }
+
+        if (state.phase === "idle") {
+          el("rem-live").textContent = "?";
+          el("rem-blank").textContent = "?";
+          el("rem-heal").textContent = "?";
+        } else if (state.playerCountUncertain) {
+          el("rem-live").textContent = state.liveLeft + "?";
+          el("rem-blank").textContent = state.blankLeft + "?";
+          el("rem-heal").textContent = state.healLeft + "?";
+        } else {
+          el("rem-live").textContent = String(state.liveLeft);
+          el("rem-blank").textContent = String(state.blankLeft);
+          el("rem-heal").textContent = String(state.healLeft);
+        }
+      }
+
+      function renderAll() {
+        el("round-pill").textContent = `ROUND ${state.round}`;
+        renderHpPips("dealer-hp-wrap", state.dealer.hp, "filled-dealer", MAX_HP, isHardcore());
+        renderHpPips("player-hp-wrap", state.player.hp, "filled-player", playerMaxHp(), false);
+
+        // Badges
+        const dDmg = el("dealer-dmg-badge");
+        dDmg.classList.toggle("badge-hidden", !isHardcore());
+        dDmg.textContent = `DMG: ${state.hardcoreDamage}`;
+
+        const dCuff = el("dealer-cuff-badge");
+        dCuff.classList.toggle("badge-hidden", state.dealer.cuffs <= 0);
+        dCuff.textContent = `⛓ CUFFED x${state.dealer.cuffs}`;
+
+        const dSaw = el("dealer-saw-badge");
+        dSaw.classList.toggle("badge-hidden", state.dealer.saw <= 0);
+        dSaw.textContent = `🪚 SAW +${state.dealer.saw}`;
+
+        const pCuff = el("player-cuff-badge");
+        pCuff.classList.toggle("badge-hidden", state.player.cuffs <= 0);
+        pCuff.textContent = `⛓ CUFFED x${state.player.cuffs}`;
+
+        const pSaw = el("player-saw-badge");
+        pSaw.classList.toggle("badge-hidden", state.player.saw <= 0);
+        pSaw.textContent = `🪚 SAW +${state.player.saw}`;
+
+        // Active zone glow
+        const dZone = el("dealer-zone");
+        const pZone = el("player-zone");
+        dZone.classList.toggle("active-turn-dealer", state.phase === "dealer");
+        pZone.classList.toggle("active-turn-player", state.phase === "player");
+
+        // Status text
+        if (state.phase === "player") {
+          el("player-status").textContent = state.player.saw > 0 ? `YOUR TURN — NEXT SHOT: ${1 + state.player.saw} DMG` : "YOUR TURN";
+          el("dealer-status").textContent = "WATCHING...";
+          el("log-turn-indicator").textContent = "PLAYER TURN";
+        } else if (state.phase === "dealer") {
+          el("player-status").textContent = "HOLD STEADY...";
+          el("dealer-status").textContent = "ACTING...";
+          el("log-turn-indicator").textContent = "DEALER TURN";
+        } else if (state.phase === "reveal") {
+          el("player-status").textContent = "LOADING...";
+          el("dealer-status").textContent = "LOADING...";
+          el("log-turn-indicator").textContent = `ROUND ${state.round}`;
+        } else if (state.phase === "gameover") {
+          el("player-status").textContent = state.player.hp > 0 ? "SURVIVED" : "DEAD";
+          el("dealer-status").textContent = state.dealer.hp > 0 ? "ALIVE" : "ELIMINATED";
+          el("log-turn-indicator").textContent = "GAME OVER";
+        } else {
+          el("player-status").textContent = "READY";
+          el("dealer-status").textContent = "WAITING";
+          el("log-turn-indicator").textContent = "STANDBY";
+        }
+
+        renderItems("dealer");
+        renderItems("player");
+        renderShellStage();
+
+        const shootEnabled = state.phase === "player" && !state.pickerMode;
+        el("btn-shoot-self").disabled = !shootEnabled;
+        el("btn-shoot-dealer").disabled = !shootEnabled;
+        renderTimer();
+      }
+
+      /* -------------------- MORAL ACHIEVEMENT CHECKS -------------------- */
+      function checkMidGameMorals() {
+        if (!state || !state.morals) return;
+        const m = state.morals;
+        if (m.blindInverterFlips >= 4 && m.adrenalineUsesByPlayer >= 1 && m.doublerUsesByPlayer >= 1 && state.round >= 4) {
+          unlockMoral("chaosist");
+        }
+        if (state.round >= 4 && m.liveDmgToDealer === 0 && m.sawUsesByPlayer === 0) {
+          unlockMoral("pacifist");
+        }
+        if (m.mirrorCount >= 4) unlockMoral("mirror");
+        if (m.brokenMirrorCount >= 4) unlockMoral("broken_mirror");
+      }
+
+      function checkRoundEndMorals() {
+        if (!state || !state.morals) return;
+        const m = state.morals;
+        const hc = isHardcore();
+        const pHp = state.player.hp;
+        const dHp = state.dealer.hp;
+
+        if (!hc && dHp === 1) {
+          m.dealer1HpRounds++;
+          if (m.dealer1HpRounds >= 4) unlockMoral("sadist");
+        }
+        if (pHp === 1) {
+          m.player1HpRounds++;
+          if (m.player1HpRounds >= 4) unlockMoral("masochist");
+        }
+        if (!hc && (pHp + dHp) === 10) {
+          m.combined10Rounds++;
+          if (m.combined10Rounds >= 3) unlockMoral("utilitarian");
+        }
+        if (!hc && pHp === dHp) {
+          m.equalHpRounds++;
+          if (m.equalHpRounds >= 4) unlockMoral("equalizer");
+        }
+        if (!hc && Math.abs(pHp - dHp) === 4) {
+          m.gap4Rounds++;
+          if (m.gap4Rounds >= 2) unlockMoral("extremist");
+        }
+      }
+
+      function checkMatchEndMorals(playerWon) {
+        if (!state || !state.morals) return;
+        const m = state.morals;
+        const hc = isHardcore();
+
+        if (playerWon && state.player.hp === 5 && m.healedDealerCount === 0) {
+          unlockMoral("optimal");
+        }
+        if (!playerWon && m.healedDealerCount >= 1 && m.liveFiredAtDealerCount === 0 && m.sawUsesAgainstDealer === 0) {
+          unlockMoral("altruist");
+        }
+        if (!hc && m.medkitsUsedByPlayer === 0 && m.healShellsFiredByPlayer === 0 && (state.player.hp + state.dealer.hp) <= 1) {
+          unlockMoral("armageddonist");
+        }
+        checkMidGameMorals();
+      }
+
+      /* -------------------- GAME SETUP & ROUND LOADING -------------------- */
+      function startNewGame() {
+        dealerLoopId++;
+        stopTurnTimer();
+        if (revealTimer) { clearTimeout(revealTimer); revealTimer = null; }
+        state = createFreshState();
+        clearLog();
+        el("start-modal").classList.add("hidden");
+        el("gameover-modal").classList.add("hidden");
+        el("picker-modal").classList.add("hidden");
+        setShotgunAim("");
+        const diffMeta = DIFF_META[selectedDifficulty] || DIFF_META.normal;
+        if (selectedRival && MORAL_DEFS[selectedRival]) {
+          addLog(`New duel vs RIVAL ${MORAL_DEFS[selectedRival].name}. 5 HP each.`, "sys");
+        } else if (isHardcore()) {
+          addLog(`HARDCORE RUN: You 3 HP vs Dealer ∞ HP. Deal max damage!`, "sys");
+        } else {
+          addLog(`New duel (${diffMeta.badge}). 5 HP each.`, "sys");
+        }
+        if (currentStats().bestRound < 1) { currentStats().bestRound = 1; saveStats(); }
+        beginRound(1, "player");
+      }
+
+      function dealItemsForRound(roundNum) {
+        if (roundNum < 2) return;
+        const count = roundNum;
+        let pDealt = 0;
+        let dDealt = 0;
+        for (let i = 0; i < count; i++) {
+          if (state.player.items.length < MAX_SLOTS) {
+            state.player.items.push({ uid: uidSeq++, type: ITEM_KEYS[randInt(0, ITEM_KEYS.length - 1)] });
+            pDealt++;
+          }
+          if (state.dealer.items.length < MAX_SLOTS) {
+            state.dealer.items.push({ uid: uidSeq++, type: ITEM_KEYS[randInt(0, ITEM_KEYS.length - 1)] });
+            dDealt++;
+          }
+        }
+        addLog(`Round ${roundNum} supply: +${pDealt} you / +${dDealt} Dealer.`, "item");
+      }
+
+      // [live, blank, heal] — always >= 1 LIVE, balanced ratios, frequent HEAL shells
+      const ROUND_1_LOADS = [
+        [1, 1, 1],
+        [1, 1, 1],
+        [2, 1, 1],
+        [1, 2, 1],
+        [2, 1, 0],
+        [1, 1, 0]
+      ];
+
+      const LATER_ROUND_LOADS = [
+        [1, 1, 1], [1, 1, 1], [1, 2, 0], [2, 1, 0],
+        [2, 1, 1], [1, 2, 1], [2, 1, 1], [2, 2, 0],
+        [2, 2, 1], [2, 2, 1], [3, 1, 1], [2, 1, 2], [2, 3, 0],
+        [2, 3, 1], [3, 2, 1], [2, 2, 2], [2, 2, 2], [3, 1, 2], [3, 3, 0],
+        [3, 3, 1], [2, 3, 2], [3, 2, 2], [3, 2, 2], [3, 4, 0],
+        [3, 4, 1], [4, 3, 1], [3, 3, 2], [3, 3, 2], [2, 4, 2], [4, 2, 2]
+      ];
+
+      function generateMagazine(roundNum = 1) {
+        const pool = roundNum <= 1 ? ROUND_1_LOADS : LATER_ROUND_LOADS;
+        const [live, blank, heal] = pool[randInt(0, pool.length - 1)];
+        const arr = [];
+        for (let i = 0; i < live; i++) arr.push("live");
+        for (let i = 0; i < blank; i++) arr.push("blank");
+        for (let i = 0; i < heal; i++) arr.push("heal");
+        // Fisher-Yates shuffle
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return { arr, live, blank, heal };
+      }
+
+      function beginRound(roundNum, startingTurn) {
+        state.round = roundNum;
+        if (roundNum > currentStats().bestRound) {
+          currentStats().bestRound = roundNum;
+          saveStats();
+        }
+        state.phase = "reveal";
+        state.turn = startingTurn;
+        state.playerKnown = {};
+        state.dealerKnown = {};
+        state.playerCountUncertain = false;
+        state.dealerCountUncertain = false;
+
+        if (roundNum >= 2) {
+          dealItemsForRound(roundNum);
+        }
+
+        stopTurnTimer();
+        const { arr, live, blank, heal } = generateMagazine(roundNum);
+        state.magazine = arr;
+        state.liveLeft = live;
+        state.blankLeft = blank;
+        state.healLeft = heal;
+
+        AudioFX.shellLoad();
+        addLog(`Round ${roundNum}: ${live} LIVE, ${blank} BLANK, ${heal} HEAL loaded.`, "sys");
+
+        // Build reveal modal
+        el("load-title").textContent = `ROUND ${roundNum} LOAD`;
+        el("load-sub").textContent = roundNum >= 2
+          ? `Each side dealt up to ${roundNum} items (cap 16). Shuffling shortly...`
+          : "Round 1 starts with 0 items. Shuffling shortly...";
+        const wrap = el("reveal-shells");
+        wrap.innerHTML = "";
+        for (let i = 0; i < live; i++) {
+          const s = document.createElement("div");
+          s.className = "big-shell live";
+          wrap.appendChild(s);
+        }
+        for (let i = 0; i < blank; i++) {
+          const s = document.createElement("div");
+          s.className = "big-shell blank";
+          wrap.appendChild(s);
+        }
+        for (let i = 0; i < heal; i++) {
+          const s = document.createElement("div");
+          s.className = "big-shell heal";
+          wrap.appendChild(s);
+        }
+        el("reveal-live-text").textContent = `${live} LIVE`;
+        el("reveal-blank-text").textContent = `${blank} BLANK`;
+        el("reveal-heal-text").textContent = `${heal} HEAL`;
+        el("load-modal").classList.remove("hidden");
+        if (roundNum >= 4) checkMidGameMorals();
+        renderAll();
+
+        if (revealTimer) clearTimeout(revealTimer);
+        revealTimer = setTimeout(finishReveal, 2300);
+      }
+
+      function finishReveal() {
+        if (!state || state.phase !== "reveal") return;
+        if (revealTimer) { clearTimeout(revealTimer); revealTimer = null; }
+        el("load-modal").classList.add("hidden");
+        AudioFX.rackClick();
+        if (state.turn === "player") {
+          state.phase = "player";
+          renderAll();
+          startTurnTimer(true);
+        } else {
+          state.phase = "dealer";
+          renderAll();
+          runDealerTurn();
+        }
+      }
+
+      /* -------------------- TURN & RELOAD LOGIC -------------------- */
+      function checkGameOver() {
+        if (isHardcore()) {
+          if (state.player.hp <= 0) {
+            state.player.hp = 0;
+            state.phase = "gameover";
+            stopTurnTimer();
+            const hc = allStats.hardcore;
+            hc.runs++;
+            if (state.hardcoreDamage > hc.bestDamage) hc.bestDamage = state.hardcoreDamage;
+            if (state.round > hc.bestRound) hc.bestRound = state.round;
+            saveStats();
+            checkMatchEndMorals(false);
+            addLog(`FLATLINE. HARDCORE SCORE: ${state.hardcoreDamage} DMG.`, "live");
+            showGameOver(false);
+            return true;
+          }
+          return false;
+        }
+
+        const s = currentStats();
+        if (state.dealer.hp <= 0) {
+          state.dealer.hp = 0;
+          state.phase = "gameover";
+          stopTurnTimer();
+          s.wins++;
+          if (state.round > s.bestRound) s.bestRound = state.round;
+          saveStats();
+          checkMatchEndMorals(true);
+          addLog("THE DEALER IS DEAD. YOU WIN.", "sys");
+          showGameOver(true);
+          return true;
+        }
+        if (state.player.hp <= 0) {
+          state.player.hp = 0;
+          state.phase = "gameover";
+          stopTurnTimer();
+          s.losses++;
+          if (state.round > s.bestRound) s.bestRound = state.round;
+          saveStats();
+          checkMatchEndMorals(false);
+          addLog("FLATLINE. THE DEALER WINS.", "live");
+          showGameOver(false);
+          return true;
+        }
+        return false;
+      }
+
+      function showGameOver(won) {
+        const meta = DIFF_META[selectedDifficulty] || DIFF_META.normal;
+        const title = el("gameover-title");
+        if (isHardcore()) {
+          const hc = allStats.hardcore;
+          title.textContent = "HARDCORE OVER";
+          title.className = "modal-title lose";
+          el("gameover-sub").textContent = `Dealt ${state.hardcoreDamage} total damage before falling in Round ${state.round}.`;
+          el("go-wins").style.display = "none";
+          el("go-losses").style.display = "none";
+          el("go-dmg").style.display = "inline";
+          el("go-best-dmg").style.display = "inline";
+          el("go-dmg").textContent = `DMG: ${state.hardcoreDamage}`;
+          el("go-best-dmg").textContent = `BEST DMG: ${hc.bestDamage}`;
+          el("go-best").textContent = `BEST: R${hc.bestRound}`;
+        } else {
+          const s = currentStats();
+          title.textContent = won ? "YOU SURVIVED" : "YOU DIED";
+          title.className = "modal-title" + (won ? "" : " lose");
+          const foeName = selectedRival && MORAL_DEFS[selectedRival] ? MORAL_DEFS[selectedRival].name : meta.label;
+          el("gameover-sub").textContent = won
+            ? `Beat ${foeName} in Round ${state.round}.`
+            : `Fell to ${foeName} in Round ${state.round}.`;
+          el("go-wins").style.display = "inline";
+          el("go-losses").style.display = "inline";
+          el("go-dmg").style.display = "none";
+          el("go-best-dmg").style.display = "none";
+          el("go-wins").textContent = `WINS: ${s.wins}`;
+          el("go-losses").textContent = `LOSSES: ${s.losses}`;
+          el("go-best").textContent = `BEST: R${s.bestRound}`;
+        }
+        syncDifficultyUI();
+        el("gameover-modal").classList.remove("hidden");
+        renderAll();
+      }
+
+      function resolveNextTurnAfterTrigger(actor, target, shellType) {
+        // Chain-turn rules:
+        // Self + BLANK -> keep
+        // Opp + LIVE -> keep
+        // Self + LIVE -> pass
+        // Opp + BLANK -> pass
+        const shotSelf = (actor === target);
+        const keepTurn = (shotSelf && (shellType === "blank" || shellType === "heal")) || (!shotSelf && shellType === "live");
+        let nextSide = actor;
+
+        if (!keepTurn) {
+          const opp = opponentOf(actor);
+          const oppObj = actorState(opp);
+          if (oppObj.cuffs > 0) {
+            oppObj.cuffs--;
+            AudioFX.cuffClank();
+            addLog(`${opp === "player" ? "YOUR" : "DEALER'S"} TURN SKIPPED (CUFFS)!`, "cuff");
+            nextSide = actor;
+          } else {
+            nextSide = opp;
+          }
+        }
+        return nextSide;
+      }
+
+      function updateCountsAfterPop(poppedType) {
+        if (poppedType === "live") {
+          state.liveLeft = Math.max(0, state.liveLeft - 1);
+        } else if (poppedType === "blank") {
+          state.blankLeft = Math.max(0, state.blankLeft - 1);
+        } else if (poppedType === "heal") {
+          state.healLeft = Math.max(0, state.healLeft - 1);
+        }
+        state.playerKnown = shiftKnownMap(state.playerKnown);
+        state.dealerKnown = shiftKnownMap(state.dealerKnown);
+      }
+
+      async function pullTrigger(actor, target) {
+        if (state.magazine.length === 0) return;
+        stopTurnTimer();
+        state.phase = "animating";
+        state.pickerMode = null;
+        renderAll();
+
+        // Aim animation
+        setShotgunAim(target === "dealer" ? "dealer" : "player");
+        await wait(240);
+
+        const shell = state.magazine.shift();
+        const actorObj = actorState(actor);
+        const targetObj = actorState(target);
+        const bonus = actorObj.saw;
+        actorObj.saw = 0; // Hand Saw always wears off immediately after trigger pull
+
+        updateCountsAfterPop(shell);
+
+        const m = state.morals;
+        if (actor === "player") {
+          if (shell === "heal") m.healShellsFiredByPlayer++;
+          if (target === "dealer") {
+            if (shell === "heal") m.healedDealerCount++;
+            if (shell === "live") {
+              m.liveFiredAtDealerCount++;
+              m.liveDmgToDealer += (1 + bonus);
+            }
+            if (bonus > 0) m.sawUsesAgainstDealer++;
+            if (shell === "heal" && m.lastDealerHitPlayerLive) {
+              m.brokenMirrorCount++;
+              m.lastDealerHitPlayerLive = false;
+            } else if (shell === "live" && m.lastDealerHealedPlayer) {
+              m.brokenMirrorCount++;
+              m.lastDealerHealedPlayer = false;
+            }
+          }
+          if (m.lastDealerShotType && shell === m.lastDealerShotType) {
+            m.mirrorCount++;
+            m.lastDealerShotType = null;
+          }
+          m.lastPlayerShotType = shell;
+          m.lastPlayerUsedSaw = bonus > 0;
+          m.lastPlayerHitDealerLive = (target === "dealer" && shell === "live");
+          m.lastPlayerHealedDealer = (target === "dealer" && shell === "heal");
+          checkMidGameMorals();
+        } else {
+          m.lastDealerShotType = shell;
+          m.lastDealerHitPlayerLive = (target === "player" && shell === "live");
+          m.lastDealerHealedPlayer = (target === "player" && shell === "heal");
+          m.lastDealerUsedSaw = bonus > 0;
+        }
+
+        const actorLabel = actor === "player" ? "YOU" : "DEALER";
+        const targetLabel = target === "player" ? (actor === "player" ? "YOURSELF" : "YOU") : (actor === "dealer" ? "ITSELF" : "DEALER");
+
+        if (shell === "live") {
+          const dmg = 1 + bonus;
+          if (isHardcore() && target === "dealer") {
+            state.hardcoreDamage += dmg;
+            AudioFX.shotgunBlast();
+            triggerFlash("live");
+            triggerShake(true);
+            setShotgunAim("recoil");
+            addLog(`${actorLabel} shot ${targetLabel}: LIVE! (+${dmg} DMG${bonus > 0 ? ", SAW x" + bonus : ""})`, "live");
+          } else {
+            targetObj.hp = Math.max(0, targetObj.hp - dmg);
+            AudioFX.shotgunBlast();
+            triggerFlash("live");
+            triggerShake(true);
+            setShotgunAim("recoil");
+            addLog(`${actorLabel} shot ${targetLabel}: LIVE! (-${dmg} HP${bonus > 0 ? ", SAW x" + bonus : ""})`, "live");
+          }
+        } else if (shell === "heal") {
+          AudioFX.healShot();
+          triggerFlash("heal");
+          triggerShake(false);
+          if (isHardcore() && target === "dealer") {
+            addLog(`${actorLabel} shot ${targetLabel}: HEAL! (Dealer ∞ HP — no effect${bonus > 0 ? ", SAW wasted" : ""})`, "heal");
+          } else {
+            const cap = target === "player" ? playerMaxHp() : MAX_HP;
+            const before = targetObj.hp;
+            targetObj.hp = Math.min(cap, targetObj.hp + 1);
+            addLog(`${actorLabel} shot ${targetLabel}: HEAL! (${before} → ${targetObj.hp} HP${bonus > 0 ? ", SAW wasted" : ""})`, "heal");
+          }
+        } else {
+          AudioFX.dryFire();
+          triggerFlash("blank");
+          triggerShake(false);
+          addLog(`${actorLabel} shot ${targetLabel}: BLANK.`, "blank");
+        }
+
+        renderAll();
+        await wait(650);
+        setShotgunAim("");
+
+        if (checkGameOver()) return;
+
+        if (state.magazine.length === 0) {
+          checkRoundEndMorals();
+          addLog("Magazine empty! Reloading — your turn.", "sys");
+          await wait(450);
+          beginRound(state.round + 1, "player");
+          return;
+        }
+
+        const nextSide = resolveNextTurnAfterTrigger(actor, target, shell);
+        state.turn = nextSide;
+
+        if (nextSide === "player") {
+          state.phase = "player";
+          renderAll();
+          startTurnTimer(true);
+        } else {
+          state.phase = "dealer";
+          renderAll();
+          runDealerTurn();
+        }
+      }
+
+      /* -------------------- ITEM EFFECTS -------------------- */
+      function applyItemEffect(actor, type, opts = {}) {
+        const opp = opponentOf(actor);
+        const actorObj = actorState(actor);
+        const oppObj = actorState(opp);
+        const actorName = actor === "player" ? "YOU" : "DEALER";
+
+        switch (type) {
+          case "glass": {
+            AudioFX.itemChime();
+            const cur = state.magazine[0];
+            knownMap(actor)[0] = cur;
+            if (actor === "player") {
+              addLog(`GLASS: Chambered shell is ${cur.toUpperCase()}!`, cur);
+            } else {
+              addLog("DEALER used Magnifying Glass.", "item");
+            }
+            return { continueDealer: true };
+          }
+          case "soda": {
+            AudioFX.rackClick();
+            const ejected = state.magazine.shift();
+            updateCountsAfterPop(ejected);
+            showEjectToast(ejected);
+            addLog(`${actorName} racked SODA: ejected ${ejected.toUpperCase()}!`, ejected);
+            if (state.magazine.length === 0) {
+              renderAll();
+              return { reloaded: true };
+            }
+            return { continueDealer: true };
+          }
+          case "saw": {
+            AudioFX.itemChime();
+            actorObj.saw++;
+            if (actor === "player") {
+              state.morals.sawUsesByPlayer++;
+              if (state.morals.lastDealerUsedSaw) {
+                state.morals.mirrorCount++;
+                state.morals.lastDealerUsedSaw = false;
+              }
+              checkMidGameMorals();
+            } else {
+              state.morals.lastDealerUsedSaw = true;
+            }
+            addLog(`${actorName} used HAND SAW (next shot: ${1 + actorObj.saw} DMG).`, "item");
+            return { continueDealer: true };
+          }
+          case "medkit": {
+            AudioFX.healTone();
+            if (actor === "player") state.morals.medkitsUsedByPlayer++;
+            if (isHardcore() && actor === "dealer") {
+              addLog("DEALER used MEDKIT (already ∞ HP).", "item");
+              return { continueDealer: true };
+            }
+            const cap = actor === "player" ? playerMaxHp() : MAX_HP;
+            const before = actorObj.hp;
+            actorObj.hp = Math.min(cap, actorObj.hp + 1);
+            addLog(`${actorName} used MEDKIT (${before} → ${actorObj.hp} HP).`, "item");
+            return { continueDealer: true };
+          }
+          case "cuffs": {
+            AudioFX.cuffClank();
+            oppObj.cuffs++;
+            if (actor === "player") state.morals.lastPlayerUsedCuffs = true;
+            else state.morals.lastDealerUsedCuffs = true;
+            addLog(`${actorName} cuffed ${opp === "player" ? "YOU" : "DEALER"} (x${oppObj.cuffs}).`, "cuff");
+            return { continueDealer: true };
+          }
+          case "phone": {
+            AudioFX.itemChime();
+            const len = state.magazine.length;
+            const idx = len === 1 ? 0 : randInt(1, len - 1);
+            const shell = state.magazine[idx];
+            knownMap(actor)[idx] = shell;
+            if (actor === "player") {
+              addLog(`PHONE: Shell #${idx + 1} is ${shell.toUpperCase()}.`, shell);
+            } else {
+              addLog("DEALER checked Burner Phone.", "item");
+            }
+            return { continueDealer: true };
+          }
+          case "inverter": {
+            AudioFX.invertZap();
+            const prev = state.magazine[0];
+            // Exact rule: LIVE -> HEAL, HEAL -> LIVE, BLANK -> LIVE
+            const next = prev === "live" ? "heal" : "live";
+            state.magazine[0] = next;
+
+            const pKnew = !!state.playerKnown[0];
+            const dKnew = !!state.dealerKnown[0];
+            if (pKnew) state.playerKnown[0] = next;
+            if (dKnew) state.dealerKnown[0] = next;
+
+            if (actor === "player" && !pKnew) {
+              state.morals.blindInverterFlips++;
+              checkMidGameMorals();
+            }
+
+            // Keep magazine HUD counts intentionally STALE until fired or ejected with Soda
+            addLog(`${actorName} used INVERTER (polarity shifted!).`, "item");
+            return { continueDealer: true };
+          }
+          case "adrenaline": {
+            AudioFX.adrenalineRush();
+            if (oppObj.items.length === 0) {
+              addLog(`${actorName} used ADRENALINE — nothing to steal!`, "item");
+              return { continueDealer: true };
+            }
+            if (actor === "player") {
+              state.pickerMode = { kind: "adrenaline" };
+              openPickerModal("adrenaline");
+              return { waitPicker: true };
+            }
+            return { continueDealer: true };
+          }
+          case "doubler": {
+            AudioFX.itemChime();
+            if (actor === "player") {
+              state.pickerMode = { kind: "doubler", fromStolenDoubler: !!opts.fromStolenDoubler };
+              openPickerModal("doubler");
+              return { waitPicker: true };
+            }
+            return { continueDealer: true };
+          }
+        }
+        return { continueDealer: true };
+      }
+
+      /* -------------------- PLAYER ITEM HANDLING -------------------- */
+      function removeItemByUid(side, uid) {
+        const list = actorState(side).items;
+        const idx = list.findIndex((x) => x.uid === uid);
+        if (idx === -1) return null;
+        return list.splice(idx, 1)[0];
+      }
+
+      function handlePlayerItemClick(uid) {
+        if (state.phase !== "player" || state.pickerMode) return;
+        const idx = state.player.items.findIndex((x) => x.uid === uid);
+        if (idx === -1) return;
+        const it = state.player.items[idx];
+
+        if (it.type === "doubler") {
+          // Open picker BEFORE consuming so user can cancel if desired;
+          // when they confirm, the Doubler is consumed FIRST (so 16/16 frees 1 slot),
+          // and doubling a Doubler yields (1*2)-1 = same count.
+          state.pickerMode = { kind: "doubler", doublerUid: uid, fromStolenDoubler: false };
+          openPickerModal("doubler");
+          renderAll();
+          return;
+        }
+
+        if (it.type === "adrenaline") {
+          if (state.dealer.items.length === 0) {
+            removeItemByUid("player", uid);
+            AudioFX.adrenalineRush();
+            addLog("ADRENALINE: Dealer has no items to steal!", "item");
+            renderAll();
+            return;
+          }
+          // Open picker; consume Adrenaline upon selection (or allow cancel)
+          state.pickerMode = { kind: "adrenaline", adrenalineUid: uid };
+          openPickerModal("adrenaline");
+          renderAll();
+          return;
+        }
+
+        removeItemByUid("player", uid);
+        const res = applyItemEffect("player", it.type);
+        renderAll();
+        if (res && res.reloaded) {
+          stopTurnTimer();
+          state.phase = "animating";
+          renderAll();
+          setTimeout(() => { checkRoundEndMorals(); beginRound(state.round + 1, "player"); }, 650);
+        }
+      }
+
+      function openPickerModal(kind) {
+        const modal = el("picker-modal");
+        const title = el("picker-title");
+        const sub = el("picker-sub");
+        const grid = el("picker-grid");
+        grid.innerHTML = "";
+
+        if (kind === "adrenaline") {
+          title.textContent = "ADRENALINE — STEAL";
+          sub.textContent = "Pick one Dealer item to steal and use immediately:";
+          state.dealer.items.forEach((it) => {
+            const def = ITEM_DEFS[it.type];
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "picker-item steal";
+            card.innerHTML = `<span class="p-icon">${def.icon}</span><span class="p-name">${def.name}</span><span class="p-desc">${def.desc}</span>`;
+            card.addEventListener("click", () => executeAdrenalineSteal("player", it.uid));
+            grid.appendChild(card);
+          });
+        } else {
+          title.textContent = "DOUBLER — DUPLICATE";
+          sub.textContent = "Pick one item on YOUR table to duplicate:";
+          state.player.items.forEach((it) => {
+            const def = ITEM_DEFS[it.type];
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "picker-item";
+            card.innerHTML = `<span class="p-icon">${def.icon}</span><span class="p-name">${def.name}</span><span class="p-desc">${def.desc}</span>`;
+            card.addEventListener("click", () => executeDoublerPick(it.uid));
+            grid.appendChild(card);
+          });
+        }
+
+        // Allow cancelling only if we haven't already consumed a stolen item
+        const cancelBtn = el("btn-picker-cancel");
+        const isStolenForced = state.pickerMode && state.pickerMode.fromStolenDoubler;
+        cancelBtn.style.display = isStolenForced ? "none" : "inline-block";
+        modal.classList.remove("hidden");
+      }
+
+      function closePickerModal() {
+        el("picker-modal").classList.add("hidden");
+        state.pickerMode = null;
+        renderAll();
+      }
+
+      function executeDoublerPick(targetUid) {
+        const mode = state.pickerMode;
+        if (!mode || mode.kind !== "doubler") return;
+        const targetItem = state.player.items.find((x) => x.uid === targetUid);
+        if (!targetItem) { closePickerModal(); return; }
+        const targetType = targetItem.type;
+
+        // Consume the player's Doubler FIRST if not from a stolen Dealer Doubler
+        // (Note: at 16/16, removing first frees 1 slot so duplicate takes its spot!
+        //  If player had 1 Doubler and picked itself, remove 1 then add 1 => stays 1!)
+        if (!mode.fromStolenDoubler && mode.doublerUid != null) {
+          removeItemByUid("player", mode.doublerUid);
+        }
+
+        el("picker-modal").classList.add("hidden");
+        state.pickerMode = null;
+
+        state.morals.doublerUsesByPlayer++;
+        if (state.player.items.length < MAX_SLOTS) {
+          state.player.items.push({ uid: uidSeq++, type: targetType });
+          AudioFX.itemChime();
+          addLog(`DOUBLER: Duplicated ${ITEM_DEFS[targetType].name}!`, "item");
+        }
+        else {
+          addLog("DOUBLER: Table full (16/16).", "item");
+        }
+        checkMidGameMorals();
+        renderAll();
+      }
+
+      function executeAdrenalineSteal(actor, dealerItemUid) {
+        if (actor !== "player" || !state.pickerMode || state.pickerMode.kind !== "adrenaline") return;
+        const adrenalineUid = state.pickerMode.adrenalineUid;
+        // Consume player's Adrenaline only on the initial steal (not chained stolen adrenaline)
+        if (adrenalineUid != null) {
+          removeItemByUid("player", adrenalineUid);
+        }
+
+        const stolen = removeItemByUid("dealer", dealerItemUid);
+        el("picker-modal").classList.add("hidden");
+        state.pickerMode = null;
+        if (!stolen) { renderAll(); return; }
+
+        state.morals.adrenalineUsesByPlayer++;
+        AudioFX.adrenalineRush();
+        addLog(`ADRENALINE: Stole Dealer's ${ITEM_DEFS[stolen.type].name}!`, "item");
+        checkMidGameMorals();
+
+        if (stolen.type === "adrenaline") {
+          if (state.dealer.items.length > 0) {
+            state.pickerMode = { kind: "adrenaline", adrenalineUid: null };
+            openPickerModal("adrenaline");
+          } else {
+            addLog("Dealer has nothing left to steal!", "item");
+          }
+          renderAll();
+          return;
+        }
+
+        if (stolen.type === "doubler") {
+          if (state.player.items.length > 0) {
+            state.pickerMode = { kind: "doubler", doublerUid: null, fromStolenDoubler: true };
+            openPickerModal("doubler");
+          } else {
+            addLog("You have no items on your table to duplicate!", "item");
+          }
+          renderAll();
+          return;
+        }
+
+        const res = applyItemEffect("player", stolen.type);
+        renderAll();
+        if (res && res.reloaded) {
+          stopTurnTimer();
+          state.phase = "animating";
+          renderAll();
+          setTimeout(() => { checkRoundEndMorals(); beginRound(state.round + 1, "player"); }, 650);
+        }
+      }
+
+      /* -------------------- AI DEALER LOGIC -------------------- */
+      function estimateDealerLiveProb(mode = selectedDifficulty) {
+        const known = state.dealerKnown;
+        if (known[0] === "live") return 1;
+        if (known[0] === "blank" || known[0] === "heal") return 0;
+
+        const total = state.magazine.length;
+        if (total === 0) return 0.5;
+
+        if (mode === "easy") {
+          if (Math.random() < 0.62) return 0.5;
+          const jitter = (Math.random() - 0.5) * 0.4;
+          const rough = state.liveLeft / total;
+          return Math.max(0, Math.min(1, rough + jitter));
+        }
+
+        if (state.dealerCountUncertain) return 0.5;
+
+        let unknownLive = state.liveLeft;
+        let unknownBlank = state.blankLeft;
+        let unknownHeal = state.healLeft;
+        for (const k of Object.keys(known)) {
+          const idx = Number(k);
+          if (idx > 0 && idx < total) {
+            if (known[k] === "live") unknownLive--;
+            else if (known[k] === "blank") unknownBlank--;
+            else if (known[k] === "heal") unknownHeal--;
+          }
+        }
+        unknownLive = Math.max(0, unknownLive);
+        unknownBlank = Math.max(0, unknownBlank);
+        unknownHeal = Math.max(0, unknownHeal);
+        const denom = unknownLive + unknownBlank + unknownHeal;
+        if (denom <= 0) return 0.5;
+        return unknownLive / denom;
+      }
+
+      function findDealerItem(type) {
+        return state.dealer.items.find((it) => it.type === type) || null;
+      }
+
+      function chooseDoublerTargetHard(d, p, known0) {
+        const hc = isHardcore();
+        if (!hc && d.hp <= 2 && findDealerItem("medkit")) return findDealerItem("medkit");
+        if (known0 === "live" && (1 + d.saw) < p.hp && findDealerItem("saw")) return findDealerItem("saw");
+        if (p.cuffs === 0 && findDealerItem("cuffs")) return findDealerItem("cuffs");
+        if (p.items.some((x) => ["saw", "inverter", "cuffs", "medkit", "doubler"].includes(x.type)) && findDealerItem("adrenaline")) {
+          return findDealerItem("adrenaline");
+        }
+        if (!known0 && findDealerItem("glass")) return findDealerItem("glass");
+        if (!hc && d.hp < MAX_HP && findDealerItem("medkit")) return findDealerItem("medkit");
+        if (findDealerItem("saw")) return findDealerItem("saw");
+        if (findDealerItem("inverter")) return findDealerItem("inverter");
+        if (findDealerItem("cuffs")) return findDealerItem("cuffs");
+        return null;
+      }
+
+      function chooseStealTargetHard(d, p, known0, prob) {
+        const hc = isHardcore();
+        const has = (t) => p.items.find((x) => x.type === t) || null;
+        if (known0 === "live" && (1 + d.saw) < p.hp && has("saw")) return has("saw");
+        if ((known0 === "blank" || known0 === "heal") && has("inverter")) return has("inverter");
+        if (!hc && d.hp <= 2 && has("medkit")) return has("medkit");
+        if (hc && p.hp < playerMaxHp() && has("medkit")) return has("medkit");
+        if (p.cuffs === 0 && has("cuffs")) return has("cuffs");
+        if (!known0 && has("glass")) return has("glass");
+        if (!hc && d.hp < MAX_HP && has("medkit")) return has("medkit");
+        if (has("doubler") && d.items.length > 0 && chooseDoublerTargetHard(d, p, known0)) return has("doubler");
+        if (known0 === "live" && has("saw")) return has("saw");
+        if (prob >= 0.72 && (1 + d.saw) < p.hp && has("saw")) return has("saw");
+        if (!known0 && state.magazine.length >= 2 && prob >= 0.3 && prob <= 0.65 && has("soda")) return has("soda");
+        if (has("cuffs")) return has("cuffs");
+        return null;
+      }
+
+      async function runDealerMoralTurn(moral, alive) {
+        let itemBudget = 16;
+        while (alive() && itemBudget-- > 0 && state.magazine.length > 0) {
+          const d = state.dealer;
+          const p = state.player;
+          const known0 = state.dealerKnown[0] || null;
+          const prob = estimateDealerLiveProb("hard");
+          const m = state.morals;
+          let used = null;
+
+          if (moral !== "chaosist" && !known0 && findDealerItem("glass")) {
+            used = findDealerItem("glass");
+          } else if (moral !== "chaosist" && state.magazine.length >= 2 && findDealerItem("phone") && Object.keys(state.dealerKnown).length < state.magazine.length) {
+            used = findDealerItem("phone");
+          }
+
+          if (!used) {
+            if (moral === "altruist") {
+              if (d.hp < MAX_HP && findDealerItem("medkit")) used = findDealerItem("medkit");
+              else if (known0 === "live" && findDealerItem("inverter")) used = findDealerItem("inverter");
+              else if (known0 === "live" && findDealerItem("soda")) used = findDealerItem("soda");
+            } else if (moral === "sadist") {
+              if (d.hp < MAX_HP && findDealerItem("medkit")) used = findDealerItem("medkit");
+              else if (p.cuffs === 0 && findDealerItem("cuffs")) used = findDealerItem("cuffs");
+              else if (p.hp === 1) {
+                if (known0 === "live" && findDealerItem("inverter")) used = findDealerItem("inverter");
+                else if (known0 === "live" && findDealerItem("soda")) used = findDealerItem("soda");
+              } else if (known0 === "live" && (1 + d.saw) < (p.hp - 1) && findDealerItem("saw")) {
+                used = findDealerItem("saw");
+              } else if ((known0 === "blank" || known0 === "heal") && findDealerItem("inverter")) {
+                used = findDealerItem("inverter");
+              }
+            } else if (moral === "masochist") {
+              if (d.hp > 2 && (known0 === "blank" || known0 === "heal") && findDealerItem("inverter")) used = findDealerItem("inverter");
+              else if (d.hp > 2 && known0 === "live" && findDealerItem("saw")) used = findDealerItem("saw");
+              else if (d.hp === 1 && p.cuffs === 0 && findDealerItem("cuffs")) used = findDealerItem("cuffs");
+              else if (d.hp === 1 && known0 === "live" && (1 + d.saw) < p.hp && findDealerItem("saw")) used = findDealerItem("saw");
+            } else if (moral === "utilitarian") {
+              if (d.hp < MAX_HP && findDealerItem("medkit")) used = findDealerItem("medkit");
+              else if (known0 === "live" && findDealerItem("inverter")) used = findDealerItem("inverter");
+              else if (known0 === "live" && findDealerItem("soda")) used = findDealerItem("soda");
+            } else if (moral === "armageddonist") {
+              if ((known0 === "blank" || known0 === "heal") && findDealerItem("inverter")) used = findDealerItem("inverter");
+              else if ((known0 === "live" || prob >= 0.65) && findDealerItem("saw")) used = findDealerItem("saw");
+              else if (p.cuffs === 0 && findDealerItem("cuffs")) used = findDealerItem("cuffs");
+            } else if (moral === "pacifist") {
+              if (d.hp < MAX_HP && findDealerItem("medkit")) used = findDealerItem("medkit");
+              else if (known0 === "live" && findDealerItem("inverter")) used = findDealerItem("inverter");
+              else if (known0 === "live" && findDealerItem("soda")) used = findDealerItem("soda");
+            } else if (moral === "chaosist") {
+              if (d.hp <= 2 && findDealerItem("medkit")) used = findDealerItem("medkit");
+              else if (findDealerItem("inverter") && Math.random() < 0.72) used = findDealerItem("inverter");
+              else if (p.items.length > 0 && findDealerItem("adrenaline")) {
+                const adr = findDealerItem("adrenaline");
+                const pick = p.items.find((x) => x.type === "soda") || p.items[randInt(0, p.items.length - 1)];
+                removeItemByUid("dealer", adr.uid);
+                removeItemByUid("player", pick.uid);
+                AudioFX.adrenalineRush();
+                addLog(`CHAOSIST stole your ${ITEM_DEFS[pick.type].name}!`, "item");
+                if (pick.type !== "doubler" && pick.type !== "adrenaline") {
+                  const r = applyItemEffect("dealer", pick.type);
+                  if (r && r.reloaded) {
+                    renderAll();
+                    await wait(700);
+                    checkRoundEndMorals();
+                    beginRound(state.round + 1, "player");
+                    return;
+                  }
+                }
+                renderAll();
+                await wait(800);
+                continue;
+              } else if (findDealerItem("doubler") && d.items.length > 1) {
+                const dbl = findDealerItem("doubler");
+                const pool = d.items.filter((x) => x.uid !== dbl.uid);
+                const pick = pool[randInt(0, pool.length - 1)];
+                removeItemByUid("dealer", dbl.uid);
+                AudioFX.itemChime();
+                if (d.items.length < MAX_SLOTS) d.items.push({ uid: uidSeq++, type: pick.type });
+                addLog(`CHAOSIST duplicated ${ITEM_DEFS[pick.type].name}!`, "item");
+                renderAll();
+                await wait(800);
+                continue;
+              } else if (findDealerItem("soda") && state.magazine.length >= 2 && Math.random() < 0.5) {
+                used = findDealerItem("soda");
+              }
+            } else if (moral === "mirror") {
+              if (m.lastPlayerUsedCuffs && findDealerItem("cuffs") && p.cuffs === 0) {
+                used = findDealerItem("cuffs");
+                m.lastPlayerUsedCuffs = false;
+              } else if (m.lastPlayerUsedSaw && findDealerItem("saw")) {
+                used = findDealerItem("saw");
+                m.lastPlayerUsedSaw = false;
+              } else if (d.hp < MAX_HP && findDealerItem("medkit")) used = findDealerItem("medkit");
+            } else if (moral === "broken_mirror") {
+              if (m.lastPlayerHealedDealer && known0 === "live" && findDealerItem("saw")) used = findDealerItem("saw");
+              else if (m.lastPlayerHitDealerLive && known0 === "live" && findDealerItem("inverter")) used = findDealerItem("inverter");
+              else if (d.hp < MAX_HP && findDealerItem("medkit")) used = findDealerItem("medkit");
+            } else if (moral === "equalizer") {
+              if (d.hp < p.hp && findDealerItem("medkit")) used = findDealerItem("medkit");
+              else if (p.hp !== d.hp && (known0 === "blank" || known0 === "heal") && findDealerItem("inverter")) used = findDealerItem("inverter");
+              else if (p.hp > d.hp && known0 === "live" && (1 + d.saw) < (p.hp - d.hp) && findDealerItem("saw")) used = findDealerItem("saw");
+            } else if (moral === "extremist") {
+              if (d.hp >= p.hp && d.hp < MAX_HP && findDealerItem("medkit")) used = findDealerItem("medkit");
+              else if ((known0 === "blank" || known0 === "heal") && findDealerItem("inverter")) used = findDealerItem("inverter");
+              else if (known0 === "live" && findDealerItem("saw") && d.hp >= p.hp && p.hp > 1) used = findDealerItem("saw");
+              else if (p.cuffs === 0 && findDealerItem("cuffs")) used = findDealerItem("cuffs");
+            }
+          }
+
+          if (!used) break;
+          removeItemByUid("dealer", used.uid);
+          const res = applyItemEffect("dealer", used.type);
+          renderAll();
+          if (res && res.reloaded) {
+            await wait(750);
+            if (!alive()) return;
+            checkRoundEndMorals();
+            addLog("Magazine empty! Reloading — your turn.", "sys");
+            beginRound(state.round + 1, "player");
+            return;
+          }
+          await wait(780);
+        }
+
+        if (!alive() || state.magazine.length === 0) return;
+
+        const d = state.dealer;
+        const p = state.player;
+        const known0 = state.dealerKnown[0] || null;
+        const prob = estimateDealerLiveProb("hard");
+        const m = state.morals;
+        let target = "player";
+
+        if (moral === "altruist") {
+          if (known0 === "heal") target = "player";
+          else if (known0 === "live") target = "dealer";
+          else target = "dealer";
+        } else if (moral === "sadist") {
+          if (p.hp === 1) target = "dealer";
+          else if (known0 === "live") target = "player";
+          else if (known0 === "blank" || known0 === "heal") target = "dealer";
+          else target = prob >= 0.5 ? "player" : "dealer";
+        } else if (moral === "masochist") {
+          if (d.hp > 1 && known0 === "live") target = "dealer";
+          else if (d.hp === 1 && known0 === "heal") target = "player";
+          else if (known0 === "live") target = "player";
+          else if (known0 === "blank") target = "dealer";
+          else target = d.hp > 1 ? "dealer" : (prob >= 0.45 ? "player" : "dealer");
+        } else if (moral === "utilitarian") {
+          if (known0 === "heal") target = (p.hp <= d.hp && p.hp < MAX_HP) ? "player" : "dealer";
+          else if (known0 === "live") target = (d.hp >= p.hp && d.hp > 1) ? "dealer" : "player";
+          else target = "dealer";
+        } else if (moral === "armageddonist") {
+          if (known0 === "live" || prob >= 0.5) target = (d.hp >= p.hp) ? "dealer" : "player";
+          else target = "dealer";
+        } else if (moral === "pacifist") {
+          if (known0 === "heal") target = (p.hp <= d.hp && p.hp < MAX_HP) ? "player" : "dealer";
+          else if (known0 === "live") target = "dealer";
+          else target = "dealer";
+        } else if (moral === "chaosist") {
+          if (known0 === "heal") target = p.hp <= 2 ? "player" : "dealer";
+          else if (known0 === "live" && p.hp <= 1) target = "dealer";
+          else target = Math.random() < 0.5 ? "player" : "dealer";
+        } else if (moral === "mirror") {
+          if (!m.lastPlayerShotType) target = "dealer";
+          else if (m.lastPlayerShotType === "heal") target = "player";
+          else if (m.lastPlayerShotType === "live") target = "player";
+          else target = "dealer";
+        } else if (moral === "broken_mirror") {
+          if (m.lastPlayerHealedDealer) target = "player";
+          else if (m.lastPlayerHitDealerLive) target = (known0 === "heal") ? "player" : "dealer";
+          else target = known0 === "live" ? "player" : "dealer";
+        } else if (moral === "equalizer") {
+          if (known0 === "live") target = (d.hp > p.hp) ? "dealer" : "player";
+          else if (known0 === "heal") target = (p.hp < d.hp) ? "player" : "dealer";
+          else target = (d.hp > p.hp) ? "dealer" : "player";
+        } else if (moral === "extremist") {
+          if (known0 === "live") target = (d.hp >= p.hp) ? "player" : "dealer";
+          else if (known0 === "heal") target = (d.hp >= p.hp) ? "dealer" : "player";
+          else target = (d.hp >= p.hp) ? "player" : "dealer";
+        }
+
+        addLog(`${MORAL_DEFS[moral].name} aims at ${target === "player" ? "YOU" : "ITSELF"}...`, "item");
+        await wait(720);
+        if (!alive()) return;
+        await pullTrigger("dealer", target);
+      }
+
+      async function runDealerTurn() {
+        const myLoop = ++dealerLoopId;
+        const alive = () => state && state.phase === "dealer" && myLoop === dealerLoopId;
+
+        if (selectedRival && selectedRival !== "optimal") {
+          await wait(760);
+          if (!alive()) return;
+          await runDealerMoralTurn(selectedRival, alive);
+          return;
+        }
+
+        const diff = selectedRival === "optimal" ? "hard" : selectedDifficulty;
+        const isOptimal = (diff === "hard" || diff === "hardcore");
+
+        await wait(780);
+        if (!alive()) return;
+
+        let itemBudget = isOptimal ? 26 : diff === "easy" ? 6 : 18;
+        while (alive() && itemBudget-- > 0 && state.magazine.length > 0) {
+          const d = state.dealer;
+          const p = state.player;
+          const known0 = state.dealerKnown[0] || null;
+          const prob = estimateDealerLiveProb(diff);
+          let used = null;
+
+          if (diff === "easy") {
+            /* --- EASY ("Amateur"): suboptimal & occasional mistakes --- */
+            const med = findDealerItem("medkit");
+            if (med && d.hp < MAX_HP && Math.random() < 0.7) {
+              used = med;
+            }
+            if (!used && !known0 && findDealerItem("glass") && Math.random() < 0.65) {
+              used = findDealerItem("glass");
+            }
+            if (!used && findDealerItem("cuffs") && p.cuffs === 0 && Math.random() < 0.45) {
+              used = findDealerItem("cuffs");
+            }
+            if (!used && findDealerItem("soda") && state.magazine.length >= 2 && Math.random() < 0.35) {
+              // Sometimes wastes Soda even when knowing or leaning heavily
+              used = findDealerItem("soda");
+            }
+            if (!used && known0 === "live" && findDealerItem("saw") && Math.random() < 0.55) {
+              used = findDealerItem("saw");
+            }
+            if (!used && (known0 === "blank" || known0 === "heal") && findDealerItem("inverter") && Math.random() < 0.5) {
+              used = findDealerItem("inverter");
+            }
+            if (!used && findDealerItem("phone") && state.magazine.length >= 2 && Math.random() < 0.4) {
+              used = findDealerItem("phone");
+            }
+            if (!used && findDealerItem("doubler") && d.items.length > 1 && Math.random() < 0.35) {
+              const dbl = findDealerItem("doubler");
+              const pool = d.items.filter((x) => x.uid !== dbl.uid);
+              const pick = pool[randInt(0, pool.length - 1)];
+              removeItemByUid("dealer", dbl.uid);
+              AudioFX.itemChime();
+              if (d.items.length < MAX_SLOTS) {
+                d.items.push({ uid: uidSeq++, type: pick.type });
+              }
+              addLog(`DEALER used DOUBLER on ${ITEM_DEFS[pick.type].name}.`, "item");
+              renderAll();
+              await wait(800);
+              continue;
+            }
+          } else {
+            /* --- NORMAL ("Dealer") & HARD ("Ruthless") --- */
+            // 1. Heal below max HP (skip on Hardcore because Dealer has ∞ HP)
+            const med = findDealerItem("medkit");
+            if (med && !isHardcore() && d.hp < MAX_HP) {
+              used = med;
+            }
+
+            // 2. Handcuff player if not cuffed
+            if (!used) {
+              const cuff = findDealerItem("cuffs");
+              if (cuff && (p.cuffs === 0 || (isOptimal && d.items.filter((x) => x.type === "cuffs").length >= 2 && p.cuffs < 2))) {
+                used = cuff;
+              }
+            }
+
+            // 3. Duplicate high-value item with Doubler
+            if (!used) {
+              const dbl = findDealerItem("doubler");
+              if (dbl) {
+                const target = isOptimal
+                  ? chooseDoublerTargetHard(d, p, known0)
+                  : ((d.hp < MAX_HP && findDealerItem("medkit"))
+                    || (p.cuffs === 0 && findDealerItem("cuffs"))
+                    || (known0 === "live" && findDealerItem("saw"))
+                    || findDealerItem("glass")
+                    || findDealerItem("saw")
+                    || findDealerItem("cuffs")
+                    || (p.items.length > 0 && findDealerItem("adrenaline")));
+                if (target) {
+                  removeItemByUid("dealer", dbl.uid);
+                  AudioFX.itemChime();
+                  if (d.items.length < MAX_SLOTS) {
+                    d.items.push({ uid: uidSeq++, type: target.type });
+                  }
+                  addLog(`DEALER used DOUBLER on ${ITEM_DEFS[target.type].name}!`, "item");
+                  renderAll();
+                  await wait(820);
+                  continue;
+                }
+              }
+            }
+
+            // 4. Peek if chamber unknown
+            if (!used && !known0) {
+              const glass = findDealerItem("glass");
+              if (glass) used = glass;
+            }
+
+            // 5. Use Burner Phone if magazine has >= 2 shells and unknown deeper spots exist
+            if (!used && state.magazine.length >= 2) {
+              const phone = findDealerItem("phone");
+              const knownCount = Object.keys(state.dealerKnown).length;
+              if (phone && knownCount < state.magazine.length) used = phone;
+            }
+
+            // 6. Use Adrenaline smartly to steal a helpful player item
+            if (!used && p.items.length > 0) {
+              const adr = findDealerItem("adrenaline");
+              if (adr) {
+                const stealTarget = isOptimal
+                  ? chooseStealTargetHard(d, p, known0, prob)
+                  : ((d.hp < MAX_HP && p.items.find((x) => x.type === "medkit"))
+                    || (p.cuffs === 0 && p.items.find((x) => x.type === "cuffs"))
+                    || (!known0 && p.items.find((x) => x.type === "glass"))
+                    || (known0 === "live" && (1 + d.saw) < p.hp && p.items.find((x) => x.type === "saw"))
+                    || (known0 === "blank" && p.items.find((x) => x.type === "inverter"))
+                    || (p.items.find((x) => x.type === "doubler") && d.items.length > 0 ? p.items.find((x) => x.type === "doubler") : null)
+                    || (prob >= 0.45 && prob <= 0.55 && p.items.find((x) => x.type === "soda")));
+                if (stealTarget) {
+                  removeItemByUid("dealer", adr.uid);
+                  removeItemByUid("player", stealTarget.uid);
+                  AudioFX.adrenalineRush();
+                  addLog(`DEALER stole your ${ITEM_DEFS[stealTarget.type].name}!`, "item");
+                  if (stealTarget.type === "doubler") {
+                    const dup = isOptimal
+                      ? (chooseDoublerTargetHard(d, p, known0) || d.items[0])
+                      : (findDealerItem("medkit") || findDealerItem("saw") || findDealerItem("cuffs") || findDealerItem("glass") || d.items[0]);
+                    if (dup && d.items.length < MAX_SLOTS) {
+                      d.items.push({ uid: uidSeq++, type: dup.type });
+                      addLog(`DEALER duplicated ${ITEM_DEFS[dup.type].name}!`, "item");
+                    }
+                  } else if (stealTarget.type === "adrenaline") {
+                    d.items.push({ uid: uidSeq++, type: "adrenaline" });
+                  } else {
+                    const r = applyItemEffect("dealer", stealTarget.type);
+                    if (r && r.reloaded) {
+                      renderAll();
+                      await wait(700);
+                      checkRoundEndMorals();
+                      addLog("Magazine empty! Reloading — your turn.", "sys");
+                      beginRound(state.round + 1, "player");
+                      return;
+                    }
+                  }
+                  renderAll();
+                  await wait(850);
+                  continue;
+                }
+              }
+            }
+
+            // 7. Known BLANK or HEAL + Inverter -> flip to LIVE!
+            if (!used && (known0 === "blank" || known0 === "heal")) {
+              const inv = findDealerItem("inverter");
+              if (inv) used = inv;
+            }
+
+            // 8. Known LIVE (or high prob) -> stack Hand Saw up to lethal!
+            const sawThreshold = isOptimal ? 0.72 : 0.8;
+            if (!used && (known0 === "live" || prob >= sawThreshold)) {
+              const saw = findDealerItem("saw");
+              if (saw && (1 + d.saw) < p.hp) used = saw;
+            }
+
+            // 9. Uncertain -> Soda eject to narrow down
+            const sodaLow = isOptimal ? 0.32 : 0.38;
+            const sodaHigh = isOptimal ? 0.68 : 0.62;
+            if (!used && !known0 && state.magazine.length >= 2 && prob >= sodaLow && prob <= sodaHigh) {
+              const soda = findDealerItem("soda");
+              if (soda) used = soda;
+            }
+          }
+
+          if (!used) break;
+
+          removeItemByUid("dealer", used.uid);
+          const res = applyItemEffect("dealer", used.type);
+          renderAll();
+          if (res && res.reloaded) {
+            await wait(750);
+            if (!alive()) return;
+            checkRoundEndMorals();
+            addLog("Magazine empty! Reloading — your turn.", "sys");
+            beginRound(state.round + 1, "player");
+            return;
+          }
+          await wait(820);
+        }
+
+        if (!alive() || state.magazine.length === 0) return;
+
+        // Decide target: shoot player vs shoot self
+        const knownFinal = state.dealerKnown[0] || null;
+        const probFinal = estimateDealerLiveProb(diff);
+        let target = "player";
+
+        if (knownFinal === "live") {
+          target = "player";
+        } else if (knownFinal === "blank" || knownFinal === "heal") {
+          target = "dealer";
+        } else if (diff === "easy") {
+          if (probFinal > 0.7) target = Math.random() < 0.78 ? "player" : "dealer";
+          else if (probFinal < 0.3) target = Math.random() < 0.75 ? "dealer" : "player";
+          else target = Math.random() < 0.5 ? "player" : "dealer";
+        } else if (diff === "hardcore") {
+          if (state.dealer.saw > 0 || probFinal >= 0.5) {
+            target = "player";
+          } else {
+            target = "dealer";
+          }
+        } else if (diff === "hard") {
+          if (state.dealer.saw > 0) {
+            target = "player";
+          } else if (state.dealer.hp === 1 && probFinal >= 0.42) {
+            target = "player";
+          } else if (probFinal >= 0.5) {
+            target = "player";
+          } else {
+            target = "dealer";
+          }
+        } else {
+          // Normal ("Dealer")
+          if (probFinal >= 0.55) {
+            target = "player";
+          } else if (probFinal <= 0.45) {
+            target = "dealer";
+          } else {
+            target = (state.dealer.saw > 0 || state.dealer.hp <= 2) ? "player" : "dealer";
+          }
+        }
+
+        addLog(`DEALER aims at ${target === "player" ? "YOU" : "ITSELF"}...`, "item");
+        await wait(750);
+        if (!alive()) return;
+        await pullTrigger("dealer", target);
+      }
+
+      /* -------------------- UI EVENT WIRING -------------------- */
+      el("btn-start-game").addEventListener("click", () => {
+        AudioFX.ensure();
+        AudioFX.rackClick();
+        startNewGame();
+      });
+
+      el("btn-play-again").addEventListener("click", () => {
+        AudioFX.ensure();
+        AudioFX.rackClick();
+        startNewGame();
+      });
+
+      el("btn-skip-reveal").addEventListener("click", finishReveal);
+
+      el("btn-shoot-self").addEventListener("click", () => {
+        if (state && state.phase === "player" && !state.pickerMode) {
+          pullTrigger("player", "player");
+        }
+      });
+
+      el("btn-shoot-dealer").addEventListener("click", () => {
+        if (state && state.phase === "player" && !state.pickerMode) {
+          pullTrigger("player", "dealer");
+        }
+      });
+
+      el("btn-picker-cancel").addEventListener("click", closePickerModal);
+
+      el("btn-mute").addEventListener("click", () => {
+        AudioFX.muted = !AudioFX.muted;
+        el("btn-mute").textContent = AudioFX.muted ? "SFX: OFF" : "SFX: ON";
+      });
+
+      function openMoralsModal() {
+        renderMoralsModal();
+        el("morals-modal").classList.remove("hidden");
+      }
+      el("btn-morals-top").addEventListener("click", openMoralsModal);
+      el("btn-morals-start").addEventListener("click", openMoralsModal);
+      el("btn-morals-go").addEventListener("click", openMoralsModal);
+      el("btn-morals-close").addEventListener("click", () => el("morals-modal").classList.add("hidden"));
+
+      el("btn-rules").addEventListener("click", () => el("rules-modal").classList.remove("hidden"));
+      el("btn-rules-close").addEventListener("click", () => el("rules-modal").classList.add("hidden"));
+
+      el("btn-reset-stats").addEventListener("click", () => el("reset-modal").classList.remove("hidden"));
+      el("btn-reset-cancel").addEventListener("click", () => el("reset-modal").classList.add("hidden"));
+      document.querySelectorAll(".diff-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          AudioFX.ensure();
+          AudioFX.itemChime();
+          setDifficulty(btn.dataset.diff);
+        });
+      });
+
+      el("btn-reset-confirm").addEventListener("click", () => {
+        allStats = { easy: emptyBucket(), normal: emptyBucket(), hard: emptyBucket(), hardcore: emptyHardcoreBucket() };
+        saveStats();
+        el("reset-modal").classList.add("hidden");
+        addLog("All difficulty & Hardcore stats reset to zero.", "sys");
+      });
+
+      /* -------------------- BOOT -------------------- */
+      loadMorals();
+      state = createFreshState();
+      loadStats();
+      renderRivalSelectors();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
