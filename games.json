@@ -112,6 +112,13 @@
     "category": "puzzle"
   },
   {
+    "file": "luck_shot.html",
+    "title": "Luck Shot",
+    "description": "A gritty, SAW-style turn-based shotgun duel where you chain turns, read hidden shells, and outsmart the dealer with 9 tactical items.",
+    "emoji": "🎲",
+    "category": "strategy, arcade"
+  },
+  {
     "file": "marvel_drafts.html",
     "title": "Marvel Drafts",
     "description": "A 2-player Marvel auction draft and ranked 5v5 showdown game with local tournament brackets.",
