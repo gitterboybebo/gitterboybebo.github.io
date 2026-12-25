@@ -558,14 +558,59 @@
 
     .item-grid {
       display: grid;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-template-columns: repeat(9, minmax(0, 1fr));
       gap: 5px;
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 720px) {
       .item-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
       }
+    }
+
+    @media (max-width: 440px) {
+      .item-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .stack-badge {
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 900;
+      line-height: 1;
+      padding: 1px 4px;
+      border-radius: 3px;
+      background: rgba(12, 16, 12, 0.92);
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      letter-spacing: 0.02em;
+      pointer-events: none;
+    }
+
+    .item-slot.empty-slot {
+      opacity: 0.3;
+      border-style: dashed;
+      border-color: #2f372e;
+      background: rgba(0, 0, 0, 0.28);
+      cursor: default;
+      filter: grayscale(0.65);
+    }
+
+    .item-slot.empty-slot .stack-badge {
+      display: none;
+    }
+
+    .secret-win-card {
+      border-color: #ff6df5 !important;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.92), 0 0 42px rgba(255, 109, 245, 0.28), inset 0 0 28px rgba(126, 242, 102, 0.08) !important;
+    }
+    .secret-win-title {
+      color: #ff9ef8 !important;
+      text-shadow: 0 0 18px rgba(255, 109, 245, 0.65) !important;
     }
 
     .item-slot {
@@ -1668,6 +1713,7 @@
       </div>
       <div class="modal-actions">
         <button class="secondary-btn" id="btn-morals-go" type="button" style="display:none;">MORALS</button>
+        <button class="secondary-btn" id="btn-menu-go" type="button">MAIN MENU</button>
         <button class="primary-btn" id="btn-play-again" type="button">PLAY AGAIN</button>
       </div>
     </div>
@@ -1697,6 +1743,26 @@
     </div>
   </div>
 
+  <!-- Secret Hardcore Victory Modal (shown only when unlocked in-match) -->
+  <div class="modal-backdrop hidden" id="hc-victory-modal">
+    <div class="modal-card secret-win-card" style="max-width:500px;">
+      <h2 class="modal-title secret-win-title">SYSTEM BROKEN</h2>
+      <p class="modal-sub" id="hc-victory-sub">
+        The Dealer was never meant to fall in Hardcore.<br />
+        You pushed past the limit and shattered the machine.
+      </p>
+      <div class="reveal-counts" style="margin-bottom:10px;flex-wrap:wrap;">
+        <span style="color:#ff9ef8;" id="hcv-dmg">DMG: 50</span>
+        <span style="color:var(--green-glow);" id="hcv-best-dmg">BEST DMG: 50</span>
+        <span style="color:var(--amber);" id="hcv-round">ROUND: 1</span>
+      </div>
+      <div class="modal-actions">
+        <button class="secondary-btn" id="btn-hcv-menu" type="button">MAIN MENU</button>
+        <button class="primary-btn" id="btn-hcv-again" type="button">PLAY AGAIN</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Rules Modal -->
   <div class="modal-backdrop hidden" id="rules-modal">
     <div class="modal-card" style="max-width:540px;">
@@ -1710,7 +1776,7 @@
           <li><b>Self + LIVE</b>: 1 dmg (+ Saw bonus), pass turn.</li>
           <li><b>Opponent + BLANK</b>: 0 dmg, pass turn.</li>
           <li><b>Self + HEAL</b>: +1 HP (up to max HP), <b>keep your turn</b>.</li>
-          <li><b>Opponent + HEAL</b>: +1 HP to opponent (0 in Hardcore), pass turn.</li>
+          <li><b>Opponent + HEAL</b>: +1 HP to opponent (-1 DMG in Hardcore, can go negative), pass turn.</li>
           <li><b>60s Timer</b>: Free items don't pause/reset it; hitting 0 forfeits your turn.</li>
         </ul>
         <h4>Round Scaling</h4>
@@ -1727,7 +1793,7 @@
           <li>➕ <b>Medkit</b>: Restore +1 HP (max 5).</li>
           <li>⛓ <b>Handcuffs</b>: Skip the opponent's next actual turn (stacks &amp; persists).</li>
           <li>📱 <b>Burner Phone</b>: Reveal a random deeper shell (or current if 1 left).</li>
-          <li>🔄 <b>Inverter</b>: Cycle LIVE → HEAL, HEAL → LIVE, BLANK → LIVE (HUD counts stay stale until fired/ejected).</li>
+          <li>🔄 <b>Inverter</b>: Cycle LIVE → HEAL, HEAL → LIVE, BLANK → LIVE (LEFT counts update immediately).</li>
           <li>💉 <b>Adrenaline</b>: Steal one opponent item and use it immediately.</li>
           <li>🪞 <b>Doubler</b>: Duplicate one item on your table (at 16/16, replaces its slot).</li>
         </ul>
@@ -1747,8 +1813,14 @@
       const HARDCORE_PLAYER_HP = 3;
       const TURN_TIME_SECONDS = 60;
       const MAX_SLOTS = 16;
+      const HARDCORE_MAX_SLOTS = 32;
+      const HARDCORE_SECRET_WIN_DMG = 50;
       const MAX_SHELLS = 8;
       const STORAGE_KEY = "luck_shot_stats_v1";
+
+      function maxSlots() {
+        return isHardcore() ? HARDCORE_MAX_SLOTS : MAX_SLOTS;
+      }
 
       const MORALS_STORAGE_KEY = "luckShot_morals";
       const MORAL_PAIRS = [
@@ -1836,16 +1908,23 @@
 
       const ITEM_DEFS = {
         glass:      { name: "Glass",      icon: "🔍", desc: "Peek current shell" },
-        soda:       { name: "Soda",       icon: "🥫", desc: "Eject & reveal current" },
-        saw:        { name: "Hand Saw",   icon: "🪚", desc: "+1 dmg next shot (stacks)" },
-        medkit:     { name: "Medkit",     icon: "➕", desc: "Heal +1 HP (max 5)" },
-        cuffs:      { name: "Handcuffs",  icon: "⛓",  desc: "Skip opponent next turn" },
         phone:      { name: "Phone",      icon: "📱", desc: "Reveal random deeper shell" },
+        cuffs:      { name: "Handcuffs",  icon: "⛓",  desc: "Skip opponent next turn" },
+        soda:       { name: "Soda",       icon: "🥫", desc: "Eject & reveal current" },
         inverter:   { name: "Inverter",   icon: "🔄", desc: "LIVE→HEAL, HEAL→LIVE, BLANK→LIVE" },
         adrenaline: { name: "Adrenaline", icon: "💉", desc: "Steal & use dealer item" },
-        doubler:    { name: "Doubler",    icon: "🪞", desc: "Duplicate one of your items" }
+        saw:        { name: "Hand Saw",   icon: "🪚", desc: "+1 dmg next shot (stacks)" },
+        doubler:    { name: "Doubler",    icon: "🪞", desc: "Duplicate one of your items" },
+        medkit:     { name: "Medkit",     icon: "➕", desc: "Heal +1 HP (max 5)" }
       };
-      const ITEM_KEYS = Object.keys(ITEM_DEFS);
+      const ITEM_ORDER = ["glass", "phone", "cuffs", "soda", "inverter", "adrenaline", "saw", "doubler", "medkit"];
+      const ITEM_KEYS = ITEM_ORDER;
+
+      function createEmptyInventory() {
+        const inv = {};
+        for (const k of ITEM_ORDER) inv[k] = 0;
+        return inv;
+      }
 
       /* -------------------- AUDIO SYNTH (Web Audio API) -------------------- */
       const AudioFX = {
@@ -2129,7 +2208,7 @@
         return { wins: 0, losses: 0, bestRound: 1 };
       }
       function emptyHardcoreBucket() {
-        return { bestDamage: 0, bestRound: 1, runs: 0 };
+        return { bestDamage: 0, bestRound: 1, runs: 0, secretVictoryUnlocked: false };
       }
 
       let allStats = {
@@ -2154,7 +2233,8 @@
         return {
           bestDamage: Math.max(0, Number(b && b.bestDamage) || 0),
           bestRound: Math.max(1, Number(b && b.bestRound) || 1),
-          runs: Math.max(0, Number(b && b.runs) || 0)
+          runs: Math.max(0, Number(b && b.runs) || 0),
+          secretVictoryUnlocked: !!(b && b.secretVictoryUnlocked)
         };
       }
 
@@ -2382,8 +2462,8 @@
           dealerCountUncertain: false,
           playerKnown: {}, // index -> 'live' | 'blank' | 'heal'
           dealerKnown: {}, // index -> 'live' | 'blank' | 'heal'
-          player: { hp: pHp, cuffs: 0, saw: 0, items: [] },
-          dealer: { hp: isHardcore() ? Infinity : MAX_HP, cuffs: 0, saw: 0, items: [] },
+          player: { hp: pHp, cuffs: 0, saw: 0, items: createEmptyInventory() },
+          dealer: { hp: isHardcore() ? Infinity : MAX_HP, cuffs: 0, saw: 0, items: createEmptyInventory() },
           pendingAdrenalineChain: false,
           pickerMode: null,
           morals: {
@@ -2484,6 +2564,37 @@
       function actorState(side) { return side === "player" ? state.player : state.dealer; }
       function knownMap(side) { return side === "player" ? state.playerKnown : state.dealerKnown; }
 
+      function totalItems(side) {
+        const inv = actorState(side).items;
+        let sum = 0;
+        for (const k of ITEM_ORDER) sum += (inv[k] || 0);
+        return sum;
+      }
+      function getItemCount(side, type) {
+        return (actorState(side).items[type] || 0);
+      }
+      function hasAnyItem(side) {
+        return totalItems(side) > 0;
+      }
+      function addItem(side, type, delta = 1) {
+        if (!ITEM_DEFS[type]) return false;
+        const cap = maxSlots();
+        const curTotal = totalItems(side);
+        if (curTotal + delta > cap) return false;
+        actorState(side).items[type] = (actorState(side).items[type] || 0) + delta;
+        return true;
+      }
+      function consumeItem(side, type) {
+        const inv = actorState(side).items;
+        if ((inv[type] || 0) <= 0) return false;
+        inv[type]--;
+        return true;
+      }
+      function availableTypes(side) {
+        const inv = actorState(side).items;
+        return ITEM_ORDER.filter((t) => (inv[t] || 0) > 0);
+      }
+
       function shiftKnownMap(map) {
         const next = {};
         for (const k of Object.keys(map)) {
@@ -2574,41 +2685,43 @@
         const isPlayer = side === "player";
         const grid = el(isPlayer ? "player-items" : "dealer-items");
         const countEl = el(isPlayer ? "player-item-count" : "dealer-item-count");
-        const items = actorState(side).items;
-        countEl.textContent = `${items.length} / ${MAX_SLOTS}`;
+        const cap = maxSlots();
+        const total = totalItems(side);
+        countEl.textContent = `${total} / ${cap}`;
         grid.innerHTML = "";
 
         const canPlayerUse = isPlayer && state.phase === "player" && !state.pickerMode;
         const canStealDealer = !isPlayer && state.phase === "player" && state.pickerMode && state.pickerMode.kind === "adrenaline";
 
-        for (let i = 0; i < MAX_SLOTS; i++) {
+        for (const type of ITEM_ORDER) {
+          const cnt = getItemCount(side, type);
+          const def = ITEM_DEFS[type];
           const slot = document.createElement("div");
-          if (i < items.length) {
-            const it = items[i];
-            const def = ITEM_DEFS[it.type];
-            slot.className = "item-slot filled" + (isPlayer ? "" : " dealer-slot");
-            slot.dataset.tip = `${def.name}: ${def.desc}`;
-            slot.innerHTML = `<span class="item-icon">${def.icon}</span><span class="item-name">${def.name}</span>`;
+          slot.className = "item-slot" + (isPlayer ? "" : " dealer-slot") + (cnt > 0 ? " filled" : " empty-slot");
+          slot.dataset.tip = `${def.name} (x${cnt}): ${def.desc}`;
+          slot.innerHTML =
+            `<span class="item-icon">${def.icon}</span>` +
+            `<span class="item-name">${def.name}</span>` +
+            (cnt > 0 ? `<span class="stack-badge">x${cnt}</span>` : "");
 
+          if (cnt > 0) {
             if (canPlayerUse) {
               slot.classList.add("usable");
               slot.setAttribute("role", "button");
               slot.setAttribute("tabindex", "0");
-              slot.addEventListener("click", () => handlePlayerItemClick(it.uid));
+              slot.addEventListener("click", () => handlePlayerItemClick(type));
               slot.addEventListener("keydown", (e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  handlePlayerItemClick(it.uid);
+                  handlePlayerItemClick(type);
                 }
               });
             } else if (canStealDealer) {
               slot.classList.add("stealable");
-              slot.addEventListener("click", () => executeAdrenalineSteal("player", it.uid));
+              slot.addEventListener("click", () => executeAdrenalineSteal("player", type));
             } else if (isPlayer) {
               slot.classList.add("disabled");
             }
-          } else {
-            slot.className = "item-slot" + (isPlayer ? "" : " dealer-slot");
           }
           grid.appendChild(slot);
         }
@@ -2647,11 +2760,8 @@
           el("rem-live").textContent = "?";
           el("rem-blank").textContent = "?";
           el("rem-heal").textContent = "?";
-        } else if (state.playerCountUncertain) {
-          el("rem-live").textContent = state.liveLeft + "?";
-          el("rem-blank").textContent = state.blankLeft + "?";
-          el("rem-heal").textContent = state.healLeft + "?";
         } else {
+          syncShellCounts();
           el("rem-live").textContent = String(state.liveLeft);
           el("rem-blank").textContent = String(state.blankLeft);
           el("rem-heal").textContent = String(state.healLeft);
@@ -2716,6 +2826,7 @@
         renderItems("dealer");
         renderItems("player");
         renderShellStage();
+        renderStats();
 
         const shootEnabled = state.phase === "player" && !state.pickerMode;
         el("btn-shoot-self").disabled = !shootEnabled;
@@ -2792,6 +2903,7 @@
         clearLog();
         el("start-modal").classList.add("hidden");
         el("gameover-modal").classList.add("hidden");
+        el("hc-victory-modal").classList.add("hidden");
         el("picker-modal").classList.add("hidden");
         setShotgunAim("");
         const diffMeta = DIFF_META[selectedDifficulty] || DIFF_META.normal;
@@ -2812,14 +2924,8 @@
         let pDealt = 0;
         let dDealt = 0;
         for (let i = 0; i < count; i++) {
-          if (state.player.items.length < MAX_SLOTS) {
-            state.player.items.push({ uid: uidSeq++, type: ITEM_KEYS[randInt(0, ITEM_KEYS.length - 1)] });
-            pDealt++;
-          }
-          if (state.dealer.items.length < MAX_SLOTS) {
-            state.dealer.items.push({ uid: uidSeq++, type: ITEM_KEYS[randInt(0, ITEM_KEYS.length - 1)] });
-            dDealt++;
-          }
+          if (addItem("player", ITEM_ORDER[randInt(0, ITEM_ORDER.length - 1)], 1)) pDealt++;
+          if (addItem("dealer", ITEM_ORDER[randInt(0, ITEM_ORDER.length - 1)], 1)) dDealt++;
         }
         addLog(`Round ${roundNum} supply: +${pDealt} you / +${dDealt} Dealer.`, "item");
       }
@@ -2888,7 +2994,7 @@
         // Build reveal modal
         el("load-title").textContent = `ROUND ${roundNum} LOAD`;
         el("load-sub").textContent = roundNum >= 2
-          ? `Each side dealt up to ${roundNum} items (cap 16). Shuffling shortly...`
+          ? `Each side dealt up to ${roundNum} items (cap ${maxSlots()}). Shuffling shortly...`
           : "Round 1 starts with 0 items. Shuffling shortly...";
         const wrap = el("reveal-shells");
         wrap.innerHTML = "";
@@ -2935,8 +3041,32 @@
       }
 
       /* -------------------- TURN & RELOAD LOGIC -------------------- */
+      function triggerHardcoreSecretVictory() {
+        dealerLoopId++;
+        stopTurnTimer();
+        state.phase = "gameover";
+        const hc = allStats.hardcore;
+        hc.runs++;
+        hc.secretVictoryUnlocked = true;
+        if (state.hardcoreDamage > hc.bestDamage) hc.bestDamage = state.hardcoreDamage;
+        if (state.round > hc.bestRound) hc.bestRound = state.round;
+        saveStats();
+        checkMatchEndMorals(true);
+        AudioFX.moralUnlock();
+        addLog(`HARDCORE BREACHED: ${state.hardcoreDamage} DMG DEALT. DEALER BROKEN.`, "sys");
+        el("hcv-dmg").textContent = `DMG: ${state.hardcoreDamage}`;
+        el("hcv-best-dmg").textContent = `BEST DMG: ${hc.bestDamage}`;
+        el("hcv-round").textContent = `ROUND: ${state.round}`;
+        el("hc-victory-modal").classList.remove("hidden");
+        renderAll();
+      }
+
       function checkGameOver() {
         if (isHardcore()) {
+          if (state.hardcoreDamage >= HARDCORE_SECRET_WIN_DMG) {
+            triggerHardcoreSecretVictory();
+            return true;
+          }
           if (state.player.hp <= 0) {
             state.player.hp = 0;
             state.phase = "gameover";
@@ -3043,14 +3173,23 @@
         return nextSide;
       }
 
-      function updateCountsAfterPop(poppedType) {
-        if (poppedType === "live") {
-          state.liveLeft = Math.max(0, state.liveLeft - 1);
-        } else if (poppedType === "blank") {
-          state.blankLeft = Math.max(0, state.blankLeft - 1);
-        } else if (poppedType === "heal") {
-          state.healLeft = Math.max(0, state.healLeft - 1);
+      function syncShellCounts() {
+        let live = 0, blank = 0, heal = 0;
+        for (let i = 0; i < state.magazine.length; i++) {
+          const s = state.magazine[i];
+          if (s === "live") live++;
+          else if (s === "blank") blank++;
+          else if (s === "heal") heal++;
         }
+        state.liveLeft = live;
+        state.blankLeft = blank;
+        state.healLeft = heal;
+        state.playerCountUncertain = false;
+        state.dealerCountUncertain = false;
+      }
+
+      function updateCountsAfterPop() {
+        syncShellCounts();
         state.playerKnown = shiftKnownMap(state.playerKnown);
         state.dealerKnown = shiftKnownMap(state.dealerKnown);
       }
@@ -3115,11 +3254,16 @@
           const dmg = 1 + bonus;
           if (isHardcore() && target === "dealer") {
             state.hardcoreDamage += dmg;
+            if (state.hardcoreDamage > allStats.hardcore.bestDamage) {
+              allStats.hardcore.bestDamage = state.hardcoreDamage;
+              saveStats();
+            }
             AudioFX.shotgunBlast();
             triggerFlash("live");
             triggerShake(true);
             setShotgunAim("recoil");
             addLog(`${actorLabel} shot ${targetLabel}: LIVE! (+${dmg} DMG${bonus > 0 ? ", SAW x" + bonus : ""})`, "live");
+            renderStats();
           } else {
             targetObj.hp = Math.max(0, targetObj.hp - dmg);
             AudioFX.shotgunBlast();
@@ -3133,7 +3277,9 @@
           triggerFlash("heal");
           triggerShake(false);
           if (isHardcore() && target === "dealer") {
-            addLog(`${actorLabel} shot ${targetLabel}: HEAL! (Dealer ∞ HP — no effect${bonus > 0 ? ", SAW wasted" : ""})`, "heal");
+            state.hardcoreDamage -= 1;
+            addLog(`${actorLabel} shot ${targetLabel}: HEAL! (DMG -1 → ${state.hardcoreDamage}${bonus > 0 ? ", SAW wasted" : ""})`, "heal");
+            renderStats();
           } else {
             const cap = target === "player" ? playerMaxHp() : MAX_HP;
             const before = targetObj.hp;
@@ -3226,7 +3372,9 @@
             AudioFX.healTone();
             if (actor === "player") state.morals.medkitsUsedByPlayer++;
             if (isHardcore() && actor === "dealer") {
-              addLog("DEALER used MEDKIT (already ∞ HP).", "item");
+              state.hardcoreDamage -= 1;
+              addLog(`DEALER used MEDKIT (DMG -1 → ${state.hardcoreDamage}).`, "item");
+              renderStats();
               return { continueDealer: true };
             }
             const cap = actor === "player" ? playerMaxHp() : MAX_HP;
@@ -3273,13 +3421,14 @@
               checkMidGameMorals();
             }
 
-            // Keep magazine HUD counts intentionally STALE until fired or ejected with Soda
+            // Always keep remaining LIVE / BLANK / HEAL counts exact
+            syncShellCounts();
             addLog(`${actorName} used INVERTER (polarity shifted!).`, "item");
             return { continueDealer: true };
           }
           case "adrenaline": {
             AudioFX.adrenalineRush();
-            if (oppObj.items.length === 0) {
+            if (!hasAnyItem(opp)) {
               addLog(`${actorName} used ADRENALINE — nothing to steal!`, "item");
               return { continueDealer: true };
             }
@@ -3304,46 +3453,33 @@
       }
 
       /* -------------------- PLAYER ITEM HANDLING -------------------- */
-      function removeItemByUid(side, uid) {
-        const list = actorState(side).items;
-        const idx = list.findIndex((x) => x.uid === uid);
-        if (idx === -1) return null;
-        return list.splice(idx, 1)[0];
-      }
-
-      function handlePlayerItemClick(uid) {
+      function handlePlayerItemClick(type) {
         if (state.phase !== "player" || state.pickerMode) return;
-        const idx = state.player.items.findIndex((x) => x.uid === uid);
-        if (idx === -1) return;
-        const it = state.player.items[idx];
+        if (getItemCount("player", type) <= 0) return;
 
-        if (it.type === "doubler") {
-          // Open picker BEFORE consuming so user can cancel if desired;
-          // when they confirm, the Doubler is consumed FIRST (so 16/16 frees 1 slot),
-          // and doubling a Doubler yields (1*2)-1 = same count.
-          state.pickerMode = { kind: "doubler", doublerUid: uid, fromStolenDoubler: false };
+        if (type === "doubler") {
+          state.pickerMode = { kind: "doubler", consumeOwnDoubler: true, fromStolenDoubler: false };
           openPickerModal("doubler");
           renderAll();
           return;
         }
 
-        if (it.type === "adrenaline") {
-          if (state.dealer.items.length === 0) {
-            removeItemByUid("player", uid);
+        if (type === "adrenaline") {
+          if (!hasAnyItem("dealer")) {
+            consumeItem("player", "adrenaline");
             AudioFX.adrenalineRush();
             addLog("ADRENALINE: Dealer has no items to steal!", "item");
             renderAll();
             return;
           }
-          // Open picker; consume Adrenaline upon selection (or allow cancel)
-          state.pickerMode = { kind: "adrenaline", adrenalineUid: uid };
+          state.pickerMode = { kind: "adrenaline", consumeOwnAdrenaline: true };
           openPickerModal("adrenaline");
           renderAll();
           return;
         }
 
-        removeItemByUid("player", uid);
-        const res = applyItemEffect("player", it.type);
+        consumeItem("player", type);
+        const res = applyItemEffect("player", type);
         renderAll();
         if (res && res.reloaded) {
           stopTurnTimer();
@@ -3363,30 +3499,31 @@
         if (kind === "adrenaline") {
           title.textContent = "ADRENALINE — STEAL";
           sub.textContent = "Pick one Dealer item to steal and use immediately:";
-          state.dealer.items.forEach((it) => {
-            const def = ITEM_DEFS[it.type];
+          availableTypes("dealer").forEach((type) => {
+            const def = ITEM_DEFS[type];
+            const cnt = getItemCount("dealer", type);
             const card = document.createElement("button");
             card.type = "button";
             card.className = "picker-item steal";
-            card.innerHTML = `<span class="p-icon">${def.icon}</span><span class="p-name">${def.name}</span><span class="p-desc">${def.desc}</span>`;
-            card.addEventListener("click", () => executeAdrenalineSteal("player", it.uid));
+            card.innerHTML = `<span class="p-icon">${def.icon}</span><span class="p-name">${def.name} (x${cnt})</span><span class="p-desc">${def.desc}</span>`;
+            card.addEventListener("click", () => executeAdrenalineSteal("player", type));
             grid.appendChild(card);
           });
         } else {
           title.textContent = "DOUBLER — DUPLICATE";
           sub.textContent = "Pick one item on YOUR table to duplicate:";
-          state.player.items.forEach((it) => {
-            const def = ITEM_DEFS[it.type];
+          availableTypes("player").forEach((type) => {
+            const def = ITEM_DEFS[type];
+            const cnt = getItemCount("player", type);
             const card = document.createElement("button");
             card.type = "button";
             card.className = "picker-item";
-            card.innerHTML = `<span class="p-icon">${def.icon}</span><span class="p-name">${def.name}</span><span class="p-desc">${def.desc}</span>`;
-            card.addEventListener("click", () => executeDoublerPick(it.uid));
+            card.innerHTML = `<span class="p-icon">${def.icon}</span><span class="p-name">${def.name} (x${cnt})</span><span class="p-desc">${def.desc}</span>`;
+            card.addEventListener("click", () => executeDoublerPick(type));
             grid.appendChild(card);
           });
         }
 
-        // Allow cancelling only if we haven't already consumed a stolen item
         const cancelBtn = el("btn-picker-cancel");
         const isStolenForced = state.pickerMode && state.pickerMode.fromStolenDoubler;
         cancelBtn.style.display = isStolenForced ? "none" : "inline-block";
@@ -3399,57 +3536,49 @@
         renderAll();
       }
 
-      function executeDoublerPick(targetUid) {
+      function executeDoublerPick(targetType) {
         const mode = state.pickerMode;
         if (!mode || mode.kind !== "doubler") return;
-        const targetItem = state.player.items.find((x) => x.uid === targetUid);
-        if (!targetItem) { closePickerModal(); return; }
-        const targetType = targetItem.type;
+        if (getItemCount("player", targetType) <= 0) { closePickerModal(); return; }
 
-        // Consume the player's Doubler FIRST if not from a stolen Dealer Doubler
-        // (Note: at 16/16, removing first frees 1 slot so duplicate takes its spot!
-        //  If player had 1 Doubler and picked itself, remove 1 then add 1 => stays 1!)
-        if (!mode.fromStolenDoubler && mode.doublerUid != null) {
-          removeItemByUid("player", mode.doublerUid);
+        // Consume Doubler FIRST (frees 1 slot at cap; doubling a Doubler yields (1*2)-1 = same count!)
+        if (!mode.fromStolenDoubler && mode.consumeOwnDoubler) {
+          consumeItem("player", "doubler");
         }
 
         el("picker-modal").classList.add("hidden");
         state.pickerMode = null;
 
         state.morals.doublerUsesByPlayer++;
-        if (state.player.items.length < MAX_SLOTS) {
-          state.player.items.push({ uid: uidSeq++, type: targetType });
+        if (addItem("player", targetType, 1)) {
           AudioFX.itemChime();
           addLog(`DOUBLER: Duplicated ${ITEM_DEFS[targetType].name}!`, "item");
-        }
-        else {
-          addLog("DOUBLER: Table full (16/16).", "item");
+        } else {
+          addLog(`DOUBLER: Table full (${maxSlots()}/${maxSlots()}).`, "item");
         }
         checkMidGameMorals();
         renderAll();
       }
 
-      function executeAdrenalineSteal(actor, dealerItemUid) {
+      function executeAdrenalineSteal(actor, stolenType) {
         if (actor !== "player" || !state.pickerMode || state.pickerMode.kind !== "adrenaline") return;
-        const adrenalineUid = state.pickerMode.adrenalineUid;
-        // Consume player's Adrenaline only on the initial steal (not chained stolen adrenaline)
-        if (adrenalineUid != null) {
-          removeItemByUid("player", adrenalineUid);
+        if (modeConsumeAdr(state.pickerMode)) {
+          consumeItem("player", "adrenaline");
         }
 
-        const stolen = removeItemByUid("dealer", dealerItemUid);
+        const ok = consumeItem("dealer", stolenType);
         el("picker-modal").classList.add("hidden");
         state.pickerMode = null;
-        if (!stolen) { renderAll(); return; }
+        if (!ok) { renderAll(); return; }
 
         state.morals.adrenalineUsesByPlayer++;
         AudioFX.adrenalineRush();
-        addLog(`ADRENALINE: Stole Dealer's ${ITEM_DEFS[stolen.type].name}!`, "item");
+        addLog(`ADRENALINE: Stole Dealer's ${ITEM_DEFS[stolenType].name}!`, "item");
         checkMidGameMorals();
 
-        if (stolen.type === "adrenaline") {
-          if (state.dealer.items.length > 0) {
-            state.pickerMode = { kind: "adrenaline", adrenalineUid: null };
+        if (stolenType === "adrenaline") {
+          if (hasAnyItem("dealer")) {
+            state.pickerMode = { kind: "adrenaline", consumeOwnAdrenaline: false };
             openPickerModal("adrenaline");
           } else {
             addLog("Dealer has nothing left to steal!", "item");
@@ -3458,9 +3587,9 @@
           return;
         }
 
-        if (stolen.type === "doubler") {
-          if (state.player.items.length > 0) {
-            state.pickerMode = { kind: "doubler", doublerUid: null, fromStolenDoubler: true };
+        if (stolenType === "doubler") {
+          if (hasAnyItem("player")) {
+            state.pickerMode = { kind: "doubler", consumeOwnDoubler: false, fromStolenDoubler: true };
             openPickerModal("doubler");
           } else {
             addLog("You have no items on your table to duplicate!", "item");
@@ -3469,7 +3598,7 @@
           return;
         }
 
-        const res = applyItemEffect("player", stolen.type);
+        const res = applyItemEffect("player", stolenType);
         renderAll();
         if (res && res.reloaded) {
           stopTurnTimer();
@@ -3477,6 +3606,10 @@
           renderAll();
           setTimeout(() => { checkRoundEndMorals(); beginRound(state.round + 1, "player"); }, 650);
         }
+      }
+
+      function modeConsumeAdr(mode) {
+        return !!(mode && mode.consumeOwnAdrenaline);
       }
 
       /* -------------------- AI DEALER LOGIC -------------------- */
@@ -3517,40 +3650,43 @@
       }
 
       function findDealerItem(type) {
-        return state.dealer.items.find((it) => it.type === type) || null;
+        return getItemCount("dealer", type) > 0 ? type : null;
+      }
+      function findPlayerItem(type) {
+        return getItemCount("player", type) > 0 ? type : null;
       }
 
       function chooseDoublerTargetHard(d, p, known0) {
         const hc = isHardcore();
-        if (!hc && d.hp <= 2 && findDealerItem("medkit")) return findDealerItem("medkit");
-        if (known0 === "live" && (1 + d.saw) < p.hp && findDealerItem("saw")) return findDealerItem("saw");
-        if (p.cuffs === 0 && findDealerItem("cuffs")) return findDealerItem("cuffs");
-        if (p.items.some((x) => ["saw", "inverter", "cuffs", "medkit", "doubler"].includes(x.type)) && findDealerItem("adrenaline")) {
-          return findDealerItem("adrenaline");
+        if (!hc && d.hp <= 2 && findDealerItem("medkit")) return "medkit";
+        if (known0 === "live" && (1 + d.saw) < p.hp && findDealerItem("saw")) return "saw";
+        if (p.cuffs === 0 && findDealerItem("cuffs")) return "cuffs";
+        if (["saw", "inverter", "cuffs", "medkit", "doubler"].some((t) => getItemCount("player", t) > 0) && findDealerItem("adrenaline")) {
+          return "adrenaline";
         }
-        if (!known0 && findDealerItem("glass")) return findDealerItem("glass");
-        if (!hc && d.hp < MAX_HP && findDealerItem("medkit")) return findDealerItem("medkit");
-        if (findDealerItem("saw")) return findDealerItem("saw");
-        if (findDealerItem("inverter")) return findDealerItem("inverter");
-        if (findDealerItem("cuffs")) return findDealerItem("cuffs");
+        if (!known0 && findDealerItem("glass")) return "glass";
+        if (!hc && d.hp < MAX_HP && findDealerItem("medkit")) return "medkit";
+        if (findDealerItem("saw")) return "saw";
+        if (findDealerItem("inverter")) return "inverter";
+        if (findDealerItem("cuffs")) return "cuffs";
         return null;
       }
 
       function chooseStealTargetHard(d, p, known0, prob) {
         const hc = isHardcore();
-        const has = (t) => p.items.find((x) => x.type === t) || null;
-        if (known0 === "live" && (1 + d.saw) < p.hp && has("saw")) return has("saw");
-        if ((known0 === "blank" || known0 === "heal") && has("inverter")) return has("inverter");
-        if (!hc && d.hp <= 2 && has("medkit")) return has("medkit");
-        if (hc && p.hp < playerMaxHp() && has("medkit")) return has("medkit");
-        if (p.cuffs === 0 && has("cuffs")) return has("cuffs");
-        if (!known0 && has("glass")) return has("glass");
-        if (!hc && d.hp < MAX_HP && has("medkit")) return has("medkit");
-        if (has("doubler") && d.items.length > 0 && chooseDoublerTargetHard(d, p, known0)) return has("doubler");
-        if (known0 === "live" && has("saw")) return has("saw");
-        if (prob >= 0.72 && (1 + d.saw) < p.hp && has("saw")) return has("saw");
-        if (!known0 && state.magazine.length >= 2 && prob >= 0.3 && prob <= 0.65 && has("soda")) return has("soda");
-        if (has("cuffs")) return has("cuffs");
+        const has = (t) => findPlayerItem(t);
+        if (known0 === "live" && (1 + d.saw) < p.hp && has("saw")) return "saw";
+        if ((known0 === "blank" || known0 === "heal") && has("inverter")) return "inverter";
+        if (!hc && d.hp <= 2 && has("medkit")) return "medkit";
+        if (hc && p.hp < playerMaxHp() && has("medkit")) return "medkit";
+        if (p.cuffs === 0 && has("cuffs")) return "cuffs";
+        if (!known0 && has("glass")) return "glass";
+        if (!hc && d.hp < MAX_HP && has("medkit")) return "medkit";
+        if (has("doubler") && hasAnyItem("dealer") && chooseDoublerTargetHard(d, p, known0)) return "doubler";
+        if (known0 === "live" && has("saw")) return "saw";
+        if (prob >= 0.72 && (1 + d.saw) < p.hp && has("saw")) return "saw";
+        if (!known0 && state.magazine.length >= 2 && prob >= 0.3 && prob <= 0.65 && has("soda")) return "soda";
+        if (has("cuffs")) return "cuffs";
         return null;
       }
 
@@ -3606,15 +3742,15 @@
             } else if (moral === "chaosist") {
               if (d.hp <= 2 && findDealerItem("medkit")) used = findDealerItem("medkit");
               else if (findDealerItem("inverter") && Math.random() < 0.72) used = findDealerItem("inverter");
-              else if (p.items.length > 0 && findDealerItem("adrenaline")) {
-                const adr = findDealerItem("adrenaline");
-                const pick = p.items.find((x) => x.type === "soda") || p.items[randInt(0, p.items.length - 1)];
-                removeItemByUid("dealer", adr.uid);
-                removeItemByUid("player", pick.uid);
+              else if (hasAnyItem("player") && findDealerItem("adrenaline")) {
+                const pAvail = availableTypes("player");
+                const pickType = getItemCount("player", "soda") > 0 ? "soda" : pAvail[randInt(0, pAvail.length - 1)];
+                consumeItem("dealer", "adrenaline");
+                consumeItem("player", pickType);
                 AudioFX.adrenalineRush();
-                addLog(`CHAOSIST stole your ${ITEM_DEFS[pick.type].name}!`, "item");
-                if (pick.type !== "doubler" && pick.type !== "adrenaline") {
-                  const r = applyItemEffect("dealer", pick.type);
+                addLog(`CHAOSIST stole your ${ITEM_DEFS[pickType].name}!`, "item");
+                if (pickType !== "doubler" && pickType !== "adrenaline") {
+                  const r = applyItemEffect("dealer", pickType);
                   if (r && r.reloaded) {
                     renderAll();
                     await wait(700);
@@ -3626,14 +3762,13 @@
                 renderAll();
                 await wait(800);
                 continue;
-              } else if (findDealerItem("doubler") && d.items.length > 1) {
-                const dbl = findDealerItem("doubler");
-                const pool = d.items.filter((x) => x.uid !== dbl.uid);
-                const pick = pool[randInt(0, pool.length - 1)];
-                removeItemByUid("dealer", dbl.uid);
+              } else if (findDealerItem("doubler") && totalItems("dealer") > 1) {
+                consumeItem("dealer", "doubler");
+                const dAvail = availableTypes("dealer");
+                const pickType = dAvail.length > 0 ? dAvail[randInt(0, dAvail.length - 1)] : "doubler";
                 AudioFX.itemChime();
-                if (d.items.length < MAX_SLOTS) d.items.push({ uid: uidSeq++, type: pick.type });
-                addLog(`CHAOSIST duplicated ${ITEM_DEFS[pick.type].name}!`, "item");
+                addItem("dealer", pickType, 1);
+                addLog(`CHAOSIST duplicated ${ITEM_DEFS[pickType].name}!`, "item");
                 renderAll();
                 await wait(800);
                 continue;
@@ -3665,8 +3800,8 @@
           }
 
           if (!used) break;
-          removeItemByUid("dealer", used.uid);
-          const res = applyItemEffect("dealer", used.type);
+          consumeItem("dealer", used);
+          const res = applyItemEffect("dealer", used);
           renderAll();
           if (res && res.reloaded) {
             await wait(750);
@@ -3793,32 +3928,29 @@
             if (!used && findDealerItem("phone") && state.magazine.length >= 2 && Math.random() < 0.4) {
               used = findDealerItem("phone");
             }
-            if (!used && findDealerItem("doubler") && d.items.length > 1 && Math.random() < 0.35) {
-              const dbl = findDealerItem("doubler");
-              const pool = d.items.filter((x) => x.uid !== dbl.uid);
-              const pick = pool[randInt(0, pool.length - 1)];
-              removeItemByUid("dealer", dbl.uid);
+            if (!used && findDealerItem("doubler") && totalItems("dealer") > 1 && Math.random() < 0.35) {
+              consumeItem("dealer", "doubler");
+              const dAvail = availableTypes("dealer");
+              const pickType = dAvail.length > 0 ? dAvail[randInt(0, dAvail.length - 1)] : "doubler";
               AudioFX.itemChime();
-              if (d.items.length < MAX_SLOTS) {
-                d.items.push({ uid: uidSeq++, type: pick.type });
-              }
-              addLog(`DEALER used DOUBLER on ${ITEM_DEFS[pick.type].name}.`, "item");
+              addItem("dealer", pickType, 1);
+              addLog(`DEALER used DOUBLER on ${ITEM_DEFS[pickType].name}.`, "item");
               renderAll();
               await wait(800);
               continue;
             }
           } else {
             /* --- NORMAL ("Dealer") & HARD ("Ruthless") --- */
-            // 1. Heal below max HP (skip on Hardcore because Dealer has ∞ HP)
+            // 1. Heal below max HP (on Hardcore, Dealer uses Medkit to dock your DMG score!)
             const med = findDealerItem("medkit");
-            if (med && !isHardcore() && d.hp < MAX_HP) {
+            if (med && (isHardcore() || d.hp < MAX_HP)) {
               used = med;
             }
 
             // 2. Handcuff player if not cuffed
             if (!used) {
               const cuff = findDealerItem("cuffs");
-              if (cuff && (p.cuffs === 0 || (isOptimal && d.items.filter((x) => x.type === "cuffs").length >= 2 && p.cuffs < 2))) {
+              if (cuff && (p.cuffs === 0 || (isOptimal && getItemCount("dealer", "cuffs") >= 2 && p.cuffs < 2))) {
                 used = cuff;
               }
             }
@@ -3835,14 +3967,12 @@
                     || findDealerItem("glass")
                     || findDealerItem("saw")
                     || findDealerItem("cuffs")
-                    || (p.items.length > 0 && findDealerItem("adrenaline")));
+                    || (hasAnyItem("player") && findDealerItem("adrenaline")));
                 if (target) {
-                  removeItemByUid("dealer", dbl.uid);
+                  consumeItem("dealer", "doubler");
                   AudioFX.itemChime();
-                  if (d.items.length < MAX_SLOTS) {
-                    d.items.push({ uid: uidSeq++, type: target.type });
-                  }
-                  addLog(`DEALER used DOUBLER on ${ITEM_DEFS[target.type].name}!`, "item");
+                  addItem("dealer", target, 1);
+                  addLog(`DEALER used DOUBLER on ${ITEM_DEFS[target].name}!`, "item");
                   renderAll();
                   await wait(820);
                   continue;
@@ -3864,35 +3994,35 @@
             }
 
             // 6. Use Adrenaline smartly to steal a helpful player item
-            if (!used && p.items.length > 0) {
+            if (!used && hasAnyItem("player")) {
               const adr = findDealerItem("adrenaline");
               if (adr) {
                 const stealTarget = isOptimal
                   ? chooseStealTargetHard(d, p, known0, prob)
-                  : ((d.hp < MAX_HP && p.items.find((x) => x.type === "medkit"))
-                    || (p.cuffs === 0 && p.items.find((x) => x.type === "cuffs"))
-                    || (!known0 && p.items.find((x) => x.type === "glass"))
-                    || (known0 === "live" && (1 + d.saw) < p.hp && p.items.find((x) => x.type === "saw"))
-                    || (known0 === "blank" && p.items.find((x) => x.type === "inverter"))
-                    || (p.items.find((x) => x.type === "doubler") && d.items.length > 0 ? p.items.find((x) => x.type === "doubler") : null)
-                    || (prob >= 0.45 && prob <= 0.55 && p.items.find((x) => x.type === "soda")));
+                  : ((d.hp < MAX_HP && findPlayerItem("medkit"))
+                    || (p.cuffs === 0 && findPlayerItem("cuffs"))
+                    || (!known0 && findPlayerItem("glass"))
+                    || (known0 === "live" && (1 + d.saw) < p.hp && findPlayerItem("saw"))
+                    || (known0 === "blank" && findPlayerItem("inverter"))
+                    || (findPlayerItem("doubler") && hasAnyItem("dealer") ? "doubler" : null)
+                    || (prob >= 0.45 && prob <= 0.55 && findPlayerItem("soda")));
                 if (stealTarget) {
-                  removeItemByUid("dealer", adr.uid);
-                  removeItemByUid("player", stealTarget.uid);
+                  consumeItem("dealer", "adrenaline");
+                  consumeItem("player", stealTarget);
                   AudioFX.adrenalineRush();
-                  addLog(`DEALER stole your ${ITEM_DEFS[stealTarget.type].name}!`, "item");
-                  if (stealTarget.type === "doubler") {
+                  addLog(`DEALER stole your ${ITEM_DEFS[stealTarget].name}!`, "item");
+                  if (stealTarget === "doubler") {
+                    const dAvail = availableTypes("dealer");
                     const dup = isOptimal
-                      ? (chooseDoublerTargetHard(d, p, known0) || d.items[0])
-                      : (findDealerItem("medkit") || findDealerItem("saw") || findDealerItem("cuffs") || findDealerItem("glass") || d.items[0]);
-                    if (dup && d.items.length < MAX_SLOTS) {
-                      d.items.push({ uid: uidSeq++, type: dup.type });
-                      addLog(`DEALER duplicated ${ITEM_DEFS[dup.type].name}!`, "item");
+                      ? (chooseDoublerTargetHard(d, p, known0) || dAvail[0])
+                      : (findDealerItem("medkit") || findDealerItem("saw") || findDealerItem("cuffs") || findDealerItem("glass") || dAvail[0]);
+                    if (dup && addItem("dealer", dup, 1)) {
+                      addLog(`DEALER duplicated ${ITEM_DEFS[dup].name}!`, "item");
                     }
-                  } else if (stealTarget.type === "adrenaline") {
-                    d.items.push({ uid: uidSeq++, type: "adrenaline" });
+                  } else if (stealTarget === "adrenaline") {
+                    addItem("dealer", "adrenaline", 1);
                   } else {
-                    const r = applyItemEffect("dealer", stealTarget.type);
+                    const r = applyItemEffect("dealer", stealTarget);
                     if (r && r.reloaded) {
                       renderAll();
                       await wait(700);
@@ -3933,8 +4063,8 @@
 
           if (!used) break;
 
-          removeItemByUid("dealer", used.uid);
-          const res = applyItemEffect("dealer", used.type);
+          consumeItem("dealer", used);
+          const res = applyItemEffect("dealer", used);
           renderAll();
           if (res && res.reloaded) {
             await wait(750);
@@ -3997,6 +4127,28 @@
 
       /* -------------------- UI EVENT WIRING -------------------- */
       el("btn-start-game").addEventListener("click", () => {
+        AudioFX.ensure();
+        AudioFX.rackClick();
+        startNewGame();
+      });
+
+      function returnToMenu() {
+        dealerLoopId++;
+        stopTurnTimer();
+        if (revealTimer) { clearTimeout(revealTimer); revealTimer = null; }
+        state = createFreshState();
+        el("gameover-modal").classList.add("hidden");
+        el("hc-victory-modal").classList.add("hidden");
+        el("picker-modal").classList.add("hidden");
+        el("load-modal").classList.add("hidden");
+        el("start-modal").classList.remove("hidden");
+        syncDifficultyUI();
+        renderAll();
+      }
+
+      el("btn-menu-go").addEventListener("click", returnToMenu);
+      el("btn-hcv-menu").addEventListener("click", returnToMenu);
+      el("btn-hcv-again").addEventListener("click", () => {
         AudioFX.ensure();
         AudioFX.rackClick();
         startNewGame();
