@@ -1893,6 +1893,89 @@
       border-radius: 6px;
       background: rgba(0, 0, 0, 0.22);
     }
+    .copy-log-btn.copied {
+      border-color: var(--green-glow) !important;
+      color: var(--green-glow) !important;
+      background: rgba(126, 242, 102, 0.18) !important;
+      box-shadow: 0 0 12px rgba(126, 242, 102, 0.35) !important;
+    }
+
+    /* -------------------- 2P MODE & PRIVATE PEEK -------------------- */
+    .mode-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .mode-btn {
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-steel);
+      background: #121712;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .mode-btn:hover {
+      border-color: var(--amber);
+      color: var(--text-main);
+    }
+    .mode-btn.active {
+      border-color: var(--green-glow);
+      background: rgba(126, 242, 102, 0.14);
+      color: var(--green-glow);
+      box-shadow: 0 0 12px rgba(126, 242, 102, 0.2);
+    }
+    .peek-curtain-card {
+      border-color: var(--amber) !important;
+      max-width: 440px !important;
+      text-align: center !important;
+    }
+    .peek-readout {
+      margin: 14px auto;
+      padding: 16px 14px;
+      border-radius: 8px;
+      border: 1.5px dashed #3f4a3d;
+      background: #0b0e0b;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .peek-readout.revealed {
+      border-style: solid;
+      border-color: var(--amber);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(240, 168, 48, 0.28);
+    }
+    .hold-peek-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 7px;
+      border: 1.5px solid var(--amber);
+      background: linear-gradient(180deg, rgba(240,168,48,0.28), rgba(160,96,12,0.22));
+      color: #ffe299;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      margin-bottom: 10px;
+    }
+    .hold-peek-btn:active {
+      background: rgba(240, 168, 48, 0.42);
+      transform: scale(0.985);
+    }
   </style>
 </head>
 <body>
@@ -2055,8 +2138,13 @@
         Balanced 2–8 shell chamber with LIVE, BLANK &amp; HEAL shells.<br />
         60s turn timer. Items are free actions. Player starts every round.
       </p>
-      <div class="diff-label-heading">SELECT DIFFICULTY</div>
-      <div class="diff-selector" data-diff-group="start">
+      <div class="diff-label-heading">GAME MODE</div>
+      <div class="mode-selector" id="mode-selector">
+        <button class="mode-btn active" type="button" data-mode="1p">1P VS DEALER</button>
+        <button class="mode-btn" type="button" data-mode="2p">2P HOTSEAT</button>
+      </div>
+      <div class="diff-label-heading" id="start-diff-heading">SELECT DIFFICULTY</div>
+      <div class="diff-selector" id="start-diff-selector" data-diff-group="start">
         <button class="diff-btn easy" type="button" data-diff="easy">
           <span class="d-label">EASY</span>
           <span class="d-sub">Amateur</span>
@@ -2154,6 +2242,7 @@
       </div>
       <div class="modal-actions">
         <button class="secondary-btn" id="btn-morals-go" type="button" style="display:none;">MORALS</button>
+        <button class="secondary-btn copy-log-btn" id="btn-copy-log-go" type="button">COPY RUN LOG</button>
         <button class="secondary-btn" id="btn-menu-go" type="button">MAIN MENU</button>
         <button class="primary-btn" id="btn-play-again" type="button">PLAY AGAIN</button>
       </div>
@@ -2198,6 +2287,7 @@
         <span style="color:var(--amber);" id="hcv-round">ROUND: 1</span>
       </div>
       <div class="modal-actions">
+        <button class="secondary-btn copy-log-btn" id="btn-copy-log-hcv" type="button">COPY RUN LOG</button>
         <button class="secondary-btn" id="btn-hcv-menu" type="button">MAIN MENU</button>
         <button class="primary-btn" id="btn-hcv-again" type="button">PLAY AGAIN</button>
       </div>
@@ -2321,6 +2411,19 @@
     </div>
   </div>
 
+  <!-- Private Peek Curtain Modal (2P Hotseat) -->
+  <div class="modal-backdrop info-modal-backdrop hidden" id="peek-modal" role="dialog" aria-modal="true">
+    <div class="modal-card peek-curtain-card">
+      <h2 class="modal-title amber" id="peek-title">PRIVATE PEEK</h2>
+      <p class="modal-sub" id="peek-sub">OPPONENT LOOK AWAY.<br />Hold the button below to view privately.</p>
+      <div class="peek-readout" id="peek-readout">HIDDEN — HOLD TO REVEAL</div>
+      <button class="hold-peek-btn" id="btn-hold-peek" type="button">HOLD TO PEEK</button>
+      <div class="modal-actions" style="justify-content:center;">
+        <button class="secondary-btn" id="btn-peek-done" type="button">DONE</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       "use strict";
@@ -2409,6 +2512,9 @@
         unlockedMorals.add(id);
         saveMorals();
         const name = MORAL_DEFS[id].name;
+        if (state && Array.isArray(state.runMoralsUnlocked)) {
+          state.runMoralsUnlocked.push(name);
+        }
         addLog(`MORAL UNLOCKED: ${name}!`, "sys");
         moralToastQueue.push(`MORAL UNLOCKED: ${name} — NOW PLAYABLE AS RIVAL`);
         showNextMoralToast();
@@ -2420,8 +2526,20 @@
       function playerMaxHp() {
         return isHardcore() ? HARDCORE_PLAYER_HP : MAX_HP;
       }
+      let gameMode = "1p"; // "1p" | "2p"
+      function isTwoPlayer() {
+        return gameMode === "2p";
+      }
       function isHardcore() {
-        return !selectedRival && selectedDifficulty === "hardcore";
+        return !isTwoPlayer() && !selectedRival && selectedDifficulty === "hardcore";
+      }
+      function actorLabelOf(side) {
+        if (isTwoPlayer()) return side === "player" ? "P1" : "P2";
+        return side === "player" ? "YOU" : "DEALER";
+      }
+      function currentHumanActor() {
+        if (isTwoPlayer() && state && state.phase === "dealer") return "dealer";
+        return "player";
       }
 
       const ITEM_DEFS = {
@@ -2869,7 +2987,16 @@
       }
 
       function renderStats() {
-        if (isHardcore()) {
+        if (isTwoPlayer()) {
+          title.textContent = won ? "PLAYER 1 WINS" : "PLAYER 2 WINS";
+          title.className = "modal-title";
+          el("gameover-sub").textContent = `2P Hotseat match ended in Round ${state.round}.`;
+          el("go-wins").style.display = "none";
+          el("go-losses").style.display = "none";
+          el("go-dmg").style.display = "none";
+          el("go-best-dmg").style.display = "none";
+          el("go-best").textContent = `ROUND: ${state.round}`;
+        } else if (isHardcore()) {
           el("stat-primary-wrap").style.display = "none";
           el("stat-secondary-wrap").style.display = "none";
           el("stat-dmg-wrap").style.display = "inline";
@@ -2989,6 +3116,27 @@
         const pill = el("diff-pill");
         const sDesc = el("start-diff-desc");
         const gDesc = el("go-diff-desc");
+        document.querySelectorAll(".mode-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.mode === gameMode);
+        });
+        const diffHead = el("start-diff-heading");
+        const diffSel = el("start-diff-selector");
+        if (diffHead) diffHead.style.display = isTwoPlayer() ? "none" : "";
+        if (diffSel) diffSel.style.display = isTwoPlayer() ? "none" : "";
+        if (isTwoPlayer()) {
+          if (pill) {
+            pill.textContent = "2P HOTSEAT";
+            pill.className = "diff-pill normal";
+          }
+          if (sDesc) sDesc.textContent = "Local 2-Player Hotseat (Normal ruleset): 5 HP each, 16-slot cap, reload keeps chain, private peek curtain.";
+          if (gDesc) gDesc.textContent = "Local 2-Player Hotseat (Normal ruleset).";
+          const sr = el("start-rival-section");
+          if (sr) sr.style.display = "none";
+          const bm = el("btn-morals-start");
+          if (bm) bm.style.display = "none";
+          renderStats();
+          return;
+        }
         if (selectedRival && MORAL_DEFS[selectedRival]) {
           const def = MORAL_DEFS[selectedRival];
           if (pill) {
@@ -3042,6 +3190,8 @@
           phase: "idle", // idle | reveal | player | animating | dealer | gameover
           round: 1,
           turn: "player",
+          turnOwner: "player",
+          secretVictoryBannerShown: false,
           magazine: [],
           liveLeft: 0,
           blankLeft: 0,
@@ -3051,6 +3201,9 @@
           transfuseGoodLeft: 0,
           transfuseBadLeft: 0,
           hardcoreDamage: 0,
+          matchResult: null,
+          runLogBuffer: [],
+          runMoralsUnlocked: [],
           playerCountUncertain: false,
           dealerCountUncertain: false,
           playerKnown: {},
@@ -3099,7 +3252,7 @@
       function renderTimer() {
         const pill = el("turn-timer");
         if (!pill) return;
-        const active = state && state.phase === "player";
+        const active = state && (state.phase === "player" || (isTwoPlayer() && state.phase === "dealer"));
         pill.textContent = `⏱ ${Math.max(0, turnSecondsLeft)}s`;
         pill.classList.toggle("inactive", !active);
         pill.classList.toggle("warn", active && turnSecondsLeft <= 10);
@@ -3118,7 +3271,8 @@
         if (resetToFull) turnSecondsLeft = TURN_TIME_SECONDS;
         renderTimer();
         turnTimerId = setInterval(() => {
-          if (!state || state.phase !== "player") {
+          const humanActive = state && (state.phase === "player" || (isTwoPlayer() && state.phase === "dealer"));
+          if (!humanActive) {
             stopTurnTimer();
             return;
           }
@@ -3135,7 +3289,29 @@
 
       function handleTurnTimeout() {
         stopTurnTimer();
-        if (!state || state.phase !== "player") return;
+        const humanActive = state && (state.phase === "player" || (isTwoPlayer() && state.phase === "dealer"));
+        if (!humanActive) return;
+        if (isTwoPlayer()) {
+          const actor = state.phase;
+          const opp = opponentOf(actor);
+          if (state.pickerMode) { el("picker-modal").classList.add("hidden"); state.pickerMode = null; }
+          addLog(`TIME'S UP — ${actorLabelOf(actor)} FORFEITS TURN!`, "live");
+          if (actorState(opp).cuffs > 0) {
+            actorState(opp).cuffs--;
+            AudioFX.cuffClank();
+            addLog(`${actorLabelOf(opp)}'S TURN SKIPPED (CUFFS)!`, "cuff");
+            state.turn = actor;
+            state.turnOwner = actor;
+            state.phase = actor;
+          } else {
+            state.turn = opp;
+            state.turnOwner = opp;
+            state.phase = opp;
+          }
+          renderAll();
+          startTurnTimer(true);
+          return;
+        }
         if (state.pickerMode) {
           el("picker-modal").classList.add("hidden");
           state.pickerMode = null;
@@ -3229,6 +3405,9 @@
 
       /* -------------------- LOGGING -------------------- */
       function addLog(msg, cls = "") {
+        if (state && Array.isArray(state.runLogBuffer)) {
+          state.runLogBuffer.push({ msg: String(msg), cls: String(cls || "") });
+        }
         const list = el("log-list");
         const div = document.createElement("div");
         div.className = "log-entry" + (cls ? " " + cls : "");
@@ -3294,6 +3473,30 @@
         if (aim === "recoil") svg.classList.add("recoil");
       }
 
+      let privatePeekPayload = null;
+      function openPrivatePeekModal(actor, htmlContent) {
+        privatePeekPayload = htmlContent;
+        el("peek-title").textContent = `PRIVATE PEEK — ${actorLabelOf(actor)}`;
+        el("peek-sub").innerHTML = "OPPONENT LOOK AWAY.<br />Hold the button below to view privately.";
+        const rd = el("peek-readout");
+        rd.innerHTML = "HIDDEN — HOLD TO REVEAL";
+        rd.classList.remove("revealed");
+        el("peek-modal").classList.remove("hidden");
+        if (state && (state.phase === "player" || (isTwoPlayer() && state.phase === "dealer"))) {
+          stopTurnTimer();
+        }
+      }
+      function closePrivatePeekModal() {
+        privatePeekPayload = null;
+        const rd = el("peek-readout");
+        rd.innerHTML = "HIDDEN — HOLD TO REVEAL";
+        rd.classList.remove("revealed");
+        el("peek-modal").classList.add("hidden");
+        if (state && (state.phase === "player" || (isTwoPlayer() && state.phase === "dealer"))) {
+          startTurnTimer(false);
+        }
+      }
+
       /* -------------------- RENDERING -------------------- */
       function renderHpPips(containerId, hp, fillClass, maxHp = MAX_HP, infinite = false) {
         const wrap = el(containerId);
@@ -3318,8 +3521,12 @@
         countEl.textContent = `${total} / ${cap}`;
         grid.innerHTML = "";
 
-        const canPlayerUse = isPlayer && state.phase === "player" && !state.pickerMode;
-        const canStealDealer = !isPlayer && state.phase === "player" && state.pickerMode && state.pickerMode.kind === "adrenaline";
+        const activeSide = currentHumanActor();
+        const isActiveHumanSide = isTwoPlayer() ? (state.phase === side) : (isPlayer && state.phase === "player");
+        const canPlayerUse = isActiveHumanSide && !state.pickerMode;
+        const canStealDealer = isTwoPlayer()
+          ? (state.pickerMode && state.pickerMode.kind === "adrenaline" && side === opponentOf(state.pickerMode.actor || activeSide))
+          : (!isPlayer && state.phase === "player" && state.pickerMode && state.pickerMode.kind === "adrenaline");
 
         for (const type of ITEM_ORDER) {
           const cnt = getItemCount(side, type);
@@ -3333,24 +3540,24 @@
             (cnt > 0 ? `<span class="stack-badge">x${cnt}</span>` : "");
 
           if (cnt > 0) {
-            const pickBlocked = (type === "pick") || (type === "itemswitch" && totalItems("player") <= 0);
+            const pickBlocked = (type === "pick") || (type === "itemswitch" && totalItems(side) <= 0);
             if (canPlayerUse && !pickBlocked) {
               slot.classList.add("usable");
               slot.setAttribute("role", "button");
               slot.setAttribute("tabindex", "0");
-              slot.addEventListener("click", () => handlePlayerItemClick(type));
+              slot.addEventListener("click", () => handleActorItemClick(side, type));
               slot.addEventListener("keydown", (e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
-                  handlePlayerItemClick(type);
+                  handleActorItemClick(side, type);
                 }
               });
             } else if (canPlayerUse && pickBlocked) {
               slot.classList.add("disabled");
-              slot.dataset.tip = "Pick (x" + cnt + "): Auto-cancels incoming CUFFED stacks 1:1.";
+              slot.dataset.tip = type === "pick" ? "Pick (x" + cnt + "): Auto-cancels incoming CUFFED stacks 1:1." : "Item Switch: Tray is empty.";
             } else if (canStealDealer) {
               slot.classList.add("stealable");
-              slot.addEventListener("click", () => executeAdrenalineSteal("player", type));
+              slot.addEventListener("click", () => executeAdrenalineSteal(state.pickerMode.actor || activeSide, type));
             } else if (isPlayer) {
               slot.classList.add("disabled");
             }
@@ -3369,14 +3576,16 @@
           const d = document.createElement("div");
           d.className = "shell-dot";
           if (i === 0) d.classList.add("chambered");
-          const known = state.playerKnown[i];
+          const known = isTwoPlayer() ? null : state.playerKnown[i];
           if (known && SHELL_META[known]) d.classList.add("known-" + known);
           pips.appendChild(d);
         }
 
-        const cham = state.playerKnown[0];
+        const cham = isTwoPlayer() ? null : state.playerKnown[0];
         const chamEl = el("intel-chamber");
-        if (cham && SHELL_META[cham]) {
+        if (isTwoPlayer()) {
+          chamEl.innerHTML = 'CHAMBER: <span class="intel-pill intel-unknown">PRIVATE</span>';
+        } else if (cham && SHELL_META[cham]) {
           const m = SHELL_META[cham];
           chamEl.innerHTML = `CHAMBER: <span class="intel-pill intel-${m.cls}">${m.glyph} ${m.label}</span>`;
         } else {
@@ -3440,8 +3649,23 @@
         dZone.classList.toggle("active-turn-dealer", state.phase === "dealer");
         pZone.classList.toggle("active-turn-player", state.phase === "player");
 
+        const dNameEl = document.querySelector("#dealer-zone .fighter-name");
+        const pNameEl = document.querySelector("#player-zone .fighter-name");
+        if (dNameEl) dNameEl.textContent = isTwoPlayer() ? "PLAYER 2" : "THE DEALER";
+        if (pNameEl) pNameEl.textContent = isTwoPlayer() ? "PLAYER 1" : "YOU";
+
         // Status text
-        if (state.phase === "player") {
+        if (isTwoPlayer()) {
+          if (state.phase === "player") {
+            el("player-status").textContent = state.player.saw > 0 ? `P1 TURN — NEXT: ${1 + state.player.saw} DMG` : "P1 TURN";
+            el("dealer-status").textContent = "WAITING...";
+            el("log-turn-indicator").textContent = "P1 TURN";
+          } else if (state.phase === "dealer") {
+            el("player-status").textContent = "WAITING...";
+            el("dealer-status").textContent = state.dealer.saw > 0 ? `P2 TURN — NEXT: ${1 + state.dealer.saw} DMG` : "P2 TURN";
+            el("log-turn-indicator").textContent = "P2 TURN";
+          }
+        } else if (state.phase === "player") {
           el("player-status").textContent = state.player.saw > 0 ? `YOUR TURN — NEXT SHOT: ${1 + state.player.saw} DMG` : "YOUR TURN";
           el("dealer-status").textContent = "WATCHING...";
           el("log-turn-indicator").textContent = "PLAYER TURN";
@@ -3468,9 +3692,15 @@
         renderShellStage();
         renderStats();
 
-        const shootEnabled = state.phase === "player" && !state.pickerMode;
+        const shootEnabled = (state.phase === "player" || (isTwoPlayer() && state.phase === "dealer")) && !state.pickerMode;
         el("btn-shoot-self").disabled = !shootEnabled;
         el("btn-shoot-dealer").disabled = !shootEnabled;
+        if (isTwoPlayer()) {
+          const oppLbl = state.phase === "dealer" ? "SHOOT P1" : "SHOOT P2";
+          el("btn-shoot-dealer").innerHTML = `<span>🎯</span><span>${oppLbl}</span><span class="key-hint">D</span>`;
+        } else {
+          el("btn-shoot-dealer").innerHTML = `<span>🎯</span><span>SHOOT DEALER</span><span class="key-hint">D</span>`;
+        }
         renderTimer();
       }
 
@@ -3550,7 +3780,9 @@
         el("picker-modal").classList.add("hidden");
         setShotgunAim("");
         const diffMeta = DIFF_META[selectedDifficulty] || DIFF_META.normal;
-        if (selectedRival && MORAL_DEFS[selectedRival]) {
+        if (isTwoPlayer()) {
+          addLog("2P HOTSEAT: P1 vs P2. 5 HP each, 16-slot cap. Reload keeps chain.", "sys");
+        } else if (selectedRival && MORAL_DEFS[selectedRival]) {
           addLog(`New duel vs RIVAL ${MORAL_DEFS[selectedRival].name}. 5 HP each.`, "sys");
         } else if (isHardcore()) {
           addLog(`HARDCORE RUN: You 3 HP vs Dealer ∞ HP. Deal max damage!`, "sys");
@@ -3625,6 +3857,7 @@
         }
         state.phase = "reveal";
         state.turn = startingTurn;
+        state.turnOwner = startingTurn;
         state.playerKnown = {};
         state.dealerKnown = {};
         state.playerCountUncertain = false;
@@ -3682,8 +3915,8 @@
         if (revealTimer) { clearTimeout(revealTimer); revealTimer = null; }
         el("load-modal").classList.add("hidden");
         AudioFX.rackClick();
-        if (state.turn === "player") {
-          state.phase = "player";
+        if (state.turn === "player" || isTwoPlayer()) {
+          state.phase = state.turn;
           renderAll();
           startTurnTimer(true);
         } else {
@@ -3698,6 +3931,7 @@
         dealerLoopId++;
         stopTurnTimer();
         state.phase = "gameover";
+        state.matchResult = "SYSTEM BROKEN";
         const hc = allStats.hardcore;
         hc.runs++;
         hc.secretVictoryUnlocked = true;
@@ -3716,13 +3950,21 @@
 
       function checkGameOver() {
         if (isHardcore()) {
-          if (state.hardcoreDamage >= HARDCORE_SECRET_WIN_DMG) {
-            triggerHardcoreSecretVictory();
-            return true;
+          if (state.hardcoreDamage >= HARDCORE_SECRET_WIN_DMG && !state.secretVictoryBannerShown) {
+            state.secretVictoryBannerShown = true;
+            allStats.hardcore.secretVictoryUnlocked = true;
+            if (state.hardcoreDamage > allStats.hardcore.bestDamage) allStats.hardcore.bestDamage = state.hardcoreDamage;
+            saveStats();
+            unlockMoral("optimal");
+            AudioFX.moralUnlock();
+            addLog("SYSTEM BROKEN — OPTIMAL UNLOCKED! Run continues endlessly!", "sys");
+            moralToastQueue.push("SYSTEM BROKEN — OPTIMAL UNLOCKED");
+            showNextMoralToast();
           }
           if (state.player.hp <= 0) {
             state.player.hp = 0;
             state.phase = "gameover";
+            state.matchResult = "LOSS";
             stopTurnTimer();
             const hc = allStats.hardcore;
             hc.runs++;
@@ -3737,10 +3979,32 @@
           return false;
         }
 
+        if (isTwoPlayer()) {
+          if (state.dealer.hp <= 0) {
+            state.dealer.hp = 0;
+            state.phase = "gameover";
+            state.matchResult = "P1 WIN";
+            stopTurnTimer();
+            addLog("PLAYER 2 ELIMINATED. PLAYER 1 WINS!", "sys");
+            showGameOver(true);
+            return true;
+          }
+          if (state.player.hp <= 0) {
+            state.player.hp = 0;
+            state.phase = "gameover";
+            state.matchResult = "P2 WIN";
+            stopTurnTimer();
+            addLog("PLAYER 1 ELIMINATED. PLAYER 2 WINS!", "live");
+            showGameOver(false);
+            return true;
+          }
+          return false;
+        }
         const s = currentStats();
         if (state.dealer.hp <= 0) {
           state.dealer.hp = 0;
           state.phase = "gameover";
+          state.matchResult = "WIN";
           stopTurnTimer();
           s.wins++;
           if (state.round > s.bestRound) s.bestRound = state.round;
@@ -3753,6 +4017,7 @@
         if (state.player.hp <= 0) {
           state.player.hp = 0;
           state.phase = "gameover";
+          state.matchResult = "LOSS";
           stopTurnTimer();
           s.losses++;
           if (state.round > s.bestRound) s.bestRound = state.round;
@@ -4054,18 +4319,20 @@
         }
 
         if (state.magazine.length === 0) {
-          checkRoundEndMorals();
-          addLog("Magazine empty! Reloading — your turn.", "sys");
+          if (!isTwoPlayer()) checkRoundEndMorals();
+          const keepOnReload = isTwoPlayer() ? (state.turnOwner || actor) : "player";
+          addLog(isTwoPlayer() ? `Magazine empty! Reloading — ${actorLabelOf(keepOnReload)} keeps chain.` : "Magazine empty! Reloading — your turn.", "sys");
           await wait(440);
-          beginRound(state.round + 1, "player");
+          beginRound(state.round + 1, keepOnReload);
           return;
         }
 
         const nextSide = resolveNextTurnAfterTrigger(actor, target, lastShell);
         state.turn = nextSide;
+        state.turnOwner = nextSide;
 
-        if (nextSide === "player") {
-          state.phase = "player";
+        if (nextSide === "player" || isTwoPlayer()) {
+          state.phase = nextSide;
           renderAll();
           startTurnTimer(true);
         } else {
@@ -4110,7 +4377,11 @@
             AudioFX.itemChime();
             const cur = state.magazine[0];
             knownMap(actor)[0] = cur;
-            if (actor === "player") {
+            if (isTwoPlayer()) {
+              const sm = shellMeta(cur);
+              addLog(`${actorLabelOf(actor)} checked the chamber (PRIVATE).`, "item");
+              openPrivatePeekModal(actor, `<span class="intel-pill intel-${sm.cls}">${sm.glyph} ${sm.label}</span>`);
+            } else if (actor === "player") {
               const sm = shellMeta(cur);
               addLog(`GLASS: Chambered shell is ${sm.glyph} ${sm.label}!`, sm.cls);
             } else {
@@ -4126,7 +4397,11 @@
             if (!isExactKnown(knownMap(actor)[0])) {
               knownMap(actor)[0] = res;
             }
-            if (actor === "player") {
+            if (isTwoPlayer()) {
+              const label = res === "lethal" ? "LETHAL" : "NON-LETHAL";
+              addLog(`${actorLabelOf(actor)} checked the chamber (PRIVATE).`, "item");
+              openPrivatePeekModal(actor, `<span class="intel-pill intel-${res}">${label}</span>`);
+            } else if (actor === "player") {
               const label = res === "lethal" ? "LETHAL" : "NON-LETHAL";
               addLog(`PRIMER CHECK: Chambered shell is ${label}.`, res === "lethal" ? "live" : "blank");
             } else {
@@ -4222,7 +4497,11 @@
             const idx = len === 1 ? 0 : randInt(1, len - 1);
             const shell = state.magazine[idx];
             knownMap(actor)[idx] = shell;
-            if (actor === "player") {
+            if (isTwoPlayer()) {
+              const sm = shellMeta(shell);
+              addLog(`${actorLabelOf(actor)} checked the chamber (PRIVATE).`, "item");
+              openPrivatePeekModal(actor, `Shell #${idx + 1}: <span class="intel-pill intel-${sm.cls}">${sm.glyph} ${sm.label}</span>`);
+            } else if (actor === "player") {
               const sm = shellMeta(shell);
               addLog(`PHONE: Shell #${idx + 1} is ${sm.glyph} ${sm.label}.`, sm.cls);
             } else {
@@ -4319,62 +4598,66 @@
       }
 
             /* -------------------- PLAYER ITEM HANDLING -------------------- */
-      function handlePlayerItemClick(type) {
-        if (state.phase !== "player" || state.pickerMode) return;
-        if (getItemCount("player", type) <= 0) return;
+      function handleActorItemClick(actor, type) {
+        if (!state || state.pickerMode) return;
+        if (!isTwoPlayer() && (actor !== "player" || state.phase !== "player")) return;
+        if (isTwoPlayer() && state.phase !== actor) return;
+        if (getItemCount(actor, type) <= 0) return;
+        const opp = opponentOf(actor);
 
         if (type === "doubler") {
-          state.pickerMode = { kind: "doubler", consumeOwnDoubler: true, fromStolenDoubler: false };
+          state.pickerMode = { kind: "doubler", actor, consumeOwnDoubler: true, fromStolenDoubler: false };
           openPickerModal("doubler");
           renderAll();
           return;
         }
 
         if (type === "transmute") {
-          state.pickerMode = { kind: "transmute", consumeOwnTransmute: true, fromStolenTransmute: false };
+          state.pickerMode = { kind: "transmute", actor, consumeOwnTransmute: true, fromStolenTransmute: false };
           openPickerModal("transmute");
           renderAll();
           return;
         }
 
         if (type === "itemswitch") {
-          if (!hasAnyItem("player")) {
-            addLog("ITEM SWITCH: Your tray is empty!", "item");
+          if (!hasAnyItem(actor)) {
+            addLog(`${actorLabelOf(actor)} ITEM SWITCH: Tray is empty!`, "item");
             return;
           }
-          state.pickerMode = { kind: "itemswitch_src", consumeOwnSwitch: true, fromStolenSwitch: false };
+          state.pickerMode = { kind: "itemswitch_src", actor, consumeOwnSwitch: true, fromStolenSwitch: false };
           openPickerModal("itemswitch_src");
           renderAll();
           return;
         }
 
         if (type === "adrenaline") {
-          if (!hasAnyItem("dealer")) {
-            consumeItem("player", "adrenaline");
+          if (!hasAnyItem(opp)) {
+            consumeItem(actor, "adrenaline");
             AudioFX.adrenalineRush();
-            addLog("ADRENALINE: Dealer has no items to steal!", "item");
+            addLog(`${actorLabelOf(actor)} ADRENALINE: Opponent has no items to steal!`, "item");
             renderAll();
             return;
           }
-          state.pickerMode = { kind: "adrenaline", consumeOwnAdrenaline: true };
+          state.pickerMode = { kind: "adrenaline", actor, consumeOwnAdrenaline: true };
           openPickerModal("adrenaline");
           renderAll();
           return;
         }
 
         if (type === "pick") {
-          reconcileCuffsAndPicks("player");
+          reconcileCuffsAndPicks(actor);
           renderAll();
           return;
         }
-        consumeItem("player", type);
-        const res = applyItemEffect("player", type);
+        consumeItem(actor, type);
+        const res = applyItemEffect(actor, type);
         renderAll();
         if (res && res.reloaded) {
           stopTurnTimer();
           state.phase = "animating";
           renderAll();
-          setTimeout(() => { checkRoundEndMorals(); beginRound(state.round + 1, "player"); }, 650);
+          const keepOnReload = isTwoPlayer() ? (state.turnOwner || actor) : "player";
+          setTimeout(() => { if (!isTwoPlayer()) checkRoundEndMorals(); beginRound(state.round + 1, keepOnReload); }, 650);
         }
       }
 
@@ -4385,25 +4668,27 @@
         const grid = el("picker-grid");
         grid.innerHTML = "";
 
+        const pActor = (state.pickerMode && state.pickerMode.actor) || currentHumanActor();
+        const pOpp = opponentOf(pActor);
         if (kind === "adrenaline") {
           title.textContent = "ADRENALINE — STEAL";
-          sub.textContent = "Pick one Dealer item to steal and use immediately:";
-          availableTypes("dealer").forEach((type) => {
+          sub.textContent = `Pick one ${actorLabelOf(pOpp)} item to steal and use immediately:`;
+          availableTypes(pOpp).forEach((type) => {
             const def = ITEM_DEFS[type];
-            const cnt = getItemCount("dealer", type);
+            const cnt = getItemCount(pOpp, type);
             const card = document.createElement("button");
             card.type = "button";
             card.className = "picker-item steal";
             card.innerHTML = `<span class="p-icon">${def.icon}</span><span class="p-name">${def.name} (x${cnt})</span><span class="p-desc">${def.desc}</span>`;
-            card.addEventListener("click", () => executeAdrenalineSteal("player", type));
+            card.addEventListener("click", () => executeAdrenalineSteal(pActor, type));
             grid.appendChild(card);
           });
         } else if (kind === "itemswitch_src") {
           title.textContent = "ITEM SWITCH — STEP 1/2";
-          sub.textContent = "Pick one item from YOUR tray to replace:";
-          availableTypes("player").forEach((type) => {
+          sub.textContent = `Pick one item from ${actorLabelOf(pActor)}'s tray to replace:`;
+          availableTypes(pActor).forEach((type) => {
             const def = ITEM_DEFS[type];
-            const cnt = getItemCount("player", type);
+            const cnt = getItemCount(pActor, type);
             const card = document.createElement("button");
             card.type = "button";
             card.className = "picker-item";
@@ -4429,10 +4714,10 @@
           });
         } else if (kind === "transmute") {
           title.textContent = "TRANSMUTE — CONVERT";
-          sub.textContent = "Pick one item to convert into a random item (rolls Transmute = burn):";
-          availableTypes("player").forEach((type) => {
+          sub.textContent = `Pick one item for ${actorLabelOf(pActor)} to transmute (rolls Transmute = burn):`;
+          availableTypes(pActor).forEach((type) => {
             const def = ITEM_DEFS[type];
-            const cnt = getItemCount("player", type);
+            const cnt = getItemCount(pActor, type);
             const card = document.createElement("button");
             card.type = "button";
             card.className = "picker-item";
@@ -4442,10 +4727,10 @@
           });
         } else {
           title.textContent = "DOUBLER — DUPLICATE";
-          sub.textContent = "Pick one item on YOUR table to duplicate:";
-          availableTypes("player").forEach((type) => {
+          sub.textContent = `Pick one item on ${actorLabelOf(pActor)}'s table to duplicate:`;
+          availableTypes(pActor).forEach((type) => {
             const def = ITEM_DEFS[type];
-            const cnt = getItemCount("player", type);
+            const cnt = getItemCount(pActor, type);
             const card = document.createElement("button");
             card.type = "button";
             card.className = "picker-item";
@@ -4470,42 +4755,42 @@
       function executeDoublerPick(targetType) {
         const mode = state.pickerMode;
         if (!mode || mode.kind !== "doubler") return;
-        if (getItemCount("player", targetType) <= 0) { closePickerModal(); return; }
+        const actor = mode.actor || currentHumanActor();
+        if (getItemCount(actor, targetType) <= 0) { closePickerModal(); return; }
 
-        // Consume Doubler FIRST (frees 1 slot at cap; doubling a Doubler yields (1*2)-1 = same count!)
         if (!mode.fromStolenDoubler && mode.consumeOwnDoubler) {
-          consumeItem("player", "doubler");
+          consumeItem(actor, "doubler");
         }
 
         el("picker-modal").classList.add("hidden");
         state.pickerMode = null;
 
-        state.morals.turnMultipliers++;
-        state.morals.retaliationPowerThisTurn = true;
-        if (addItem("player", targetType, 1)) {
-          AudioFX.itemChime();
-          addLog(`DOUBLER: Duplicated ${ITEM_DEFS[targetType].name}!`, "item");
-        } else {
-          addLog(`DOUBLER: Table full (${maxSlots()}/${maxSlots()}).`, "item");
+        if (actor === "player") {
+          state.morals.turnMultipliers++;
+          state.morals.retaliationPowerThisTurn = true;
         }
-        checkMidGameMorals();
+        if (addItem(actor, targetType, 1)) {
+          AudioFX.itemChime();
+          addLog(`${actorLabelOf(actor)} DOUBLER: Duplicated ${ITEM_DEFS[targetType].name}!`, "item");
+        } else {
+          addLog(`${actorLabelOf(actor)} DOUBLER: Table full (${maxSlots()}/${maxSlots()}).`, "item");
+        }
+        if (!isTwoPlayer()) checkMidGameMorals();
         renderAll();
       }
 
       function executeTransmutePick(targetType) {
         const mode = state.pickerMode;
         if (!mode || mode.kind !== "transmute") return;
-        if (getItemCount("player", targetType) <= 0) { closePickerModal(); return; }
+        const actor = mode.actor || currentHumanActor();
+        if (getItemCount(actor, targetType) <= 0) { closePickerModal(); return; }
 
-        // Consume own Transmute charge FIRST (if not stolen via Adrenaline)
         const ownConsumed = !!(mode.consumeOwnTransmute && !mode.fromStolenTransmute);
         if (ownConsumed) {
-          consumeItem("player", "transmute");
+          consumeItem(actor, "transmute");
         }
-
-        // If player picked a different item (or stole Transmute), consume 1 copy of targetType
         if (!(ownConsumed && targetType === "transmute")) {
-          if (!consumeItem("player", targetType)) {
+          if (!consumeItem(actor, targetType)) {
             closePickerModal();
             return;
           }
@@ -4514,37 +4799,36 @@
         el("picker-modal").classList.add("hidden");
         state.pickerMode = null;
 
-        // Self-inclusive random roll from active pool
         const rolled = pickWeightedItem();
         if (rolled === "transmute") {
-          // Burn/consume that Transmute with NO extra replacement (no duplicate, no free refund)
           AudioFX.invertZap();
-          addLog(`TRANSMUTE: ${ITEM_DEFS[targetType].name} rolled Transmute — burned (no replacement).`, "item");
-        } else if (addItem("player", rolled, 1)) {
+          addLog(`${actorLabelOf(actor)} TRANSMUTE: ${ITEM_DEFS[targetType].name} rolled Transmute — burned (no replacement).`, "item");
+        } else if (addItem(actor, rolled, 1)) {
           AudioFX.itemChime();
-          addLog(`TRANSMUTE: ${ITEM_DEFS[targetType].name} → ${ITEM_DEFS[rolled].name}!`, "item");
+          addLog(`${actorLabelOf(actor)} TRANSMUTE: ${ITEM_DEFS[targetType].name} → ${ITEM_DEFS[rolled].name}!`, "item");
         } else {
           const cap = maxSlots();
-          addLog(`UNCOLLECTED (TRANSMUTE): Inventory full (${cap}/${cap}) — dropped ${ITEM_DEFS[rolled].name}.`, "item");
+          addLog(`UNCOLLECTED (TRANSMUTE): ${actorLabelOf(actor)} full (${cap}/${cap}) — dropped ${ITEM_DEFS[rolled].name}.`, "item");
         }
-        checkMidGameMorals();
+        if (!isTwoPlayer()) checkMidGameMorals();
         renderAll();
       }
 
       function executeItemSwitch(srcType, dstType) {
         const mode = state.pickerMode;
         if (!mode || mode.kind !== "itemswitch_dst") return;
-        if (!ITEM_DEFS[srcType] || !ITEM_DEFS[dstType] || getItemCount("player", srcType) <= 0) {
+        const actor = mode.actor || currentHumanActor();
+        if (!ITEM_DEFS[srcType] || !ITEM_DEFS[dstType] || getItemCount(actor, srcType) <= 0) {
           closePickerModal();
           return;
         }
 
         const ownConsumed = !!(mode.consumeOwnSwitch && !mode.fromStolenSwitch);
         if (ownConsumed) {
-          consumeItem("player", "itemswitch");
+          consumeItem(actor, "itemswitch");
         }
         if (!(ownConsumed && srcType === "itemswitch")) {
-          if (!consumeItem("player", srcType)) {
+          if (!consumeItem(actor, srcType)) {
             closePickerModal();
             return;
           }
@@ -4553,14 +4837,14 @@
         el("picker-modal").classList.add("hidden");
         state.pickerMode = null;
 
-        if (addItem("player", dstType, 1)) {
+        if (addItem(actor, dstType, 1)) {
           AudioFX.itemChime();
-          addLog(`ITEM SWITCH: ${ITEM_DEFS[srcType].name} → ${ITEM_DEFS[dstType].name}!`, "item");
+          addLog(`${actorLabelOf(actor)} ITEM SWITCH: ${ITEM_DEFS[srcType].name} → ${ITEM_DEFS[dstType].name}!`, "item");
         } else {
           const cap = maxSlots();
-          addLog(`UNCOLLECTED (ITEM SWITCH): Inventory full (${cap}/${cap}) — dropped ${ITEM_DEFS[dstType].name}.`, "item");
+          addLog(`UNCOLLECTED (ITEM SWITCH): ${actorLabelOf(actor)} full (${cap}/${cap}) — dropped ${ITEM_DEFS[dstType].name}.`, "item");
         }
-        checkMidGameMorals();
+        if (!isTwoPlayer()) checkMidGameMorals();
         renderAll();
       }
 
@@ -5188,6 +5472,123 @@
         renderAll();
       }
 
+      /* -------------------- COMPACT RUN LOG COPY -------------------- */
+      function shortenLogLine(raw) {
+        let s = String(raw || "").trim();
+        if (!s) return null;
+        // Strip filler / UI-only lines
+        if (/^MORAL UNLOCKED:/i.test(s)) return null;
+        if (/^All difficulty & Hardcore stats reset/i.test(s)) return null;
+        if (/^DEALER aims at /i.test(s)) return null;
+        if (/aims at (YOU|ITSELF)\.\.\.$/i.test(s)) return null;
+        if (/^New duel/i.test(s) || /^HARDCORE RUN:/i.test(s)) return null;
+
+        // Shorthand replacements
+        s = s
+          .replace(/YOU → DEALER/g, "YOU→DLR")
+          .replace(/YOU → YOURSELF/g, "YOU→SELF")
+          .replace(/DEALER → YOU/g, "DLR→YOU")
+          .replace(/DEALER → ITSELF/g, "DLR→SELF")
+          .replace(/\bDEALER\b/g, "DLR")
+          .replace(/\bBLANK\b/g, "BLK")
+          .replace(/\bPURPLE LS\b/g, "LS")
+          .replace(/\bBROWN RLS\b/g, "RLS")
+          .replace(/\bBLIGHT-\b/g, "GRAFT-")
+          .replace(/BLIGHT-/g, "GRAFT-")
+          .replace(/\bITEM SWITCH\b/g, "SWITCH")
+          .replace(/\bDOUBLE FEED\b/g, "DBL FEED")
+          .replace(/\bCUFFED\b/g, "CUFF")
+          .replace(/\bcuffed\b/g, "CUFF")
+          .replace(/AUTO-PICK!/g, "PICK")
+          .replace(/\bHAND SAW\b/g, "SAW")
+          .replace(/\bPRIMER CHECK\b/g, "PRIMER")
+          .replace(/\bVAMPIRIC COIL\b/g, "COIL")
+          .replace(/\bGRAFT KIT\b/g, "GRAFT")
+          .replace(/Magazine empty! Reloading — your turn\./g, "RELOAD→YOU");
+        s = s.replace(/\s{2,}/g, " ").trim();
+        return s;
+      }
+
+      function buildCompactRunLog() {
+        const mode = isTwoPlayer()
+          ? "2P Hotseat"
+          : isHardcore()
+            ? "Hardcore"
+            : (selectedRival && MORAL_DEFS[selectedRival] ? `Rival:${MORAL_DEFS[selectedRival].name}` : `Normal (${(DIFF_META[selectedDifficulty] || DIFF_META.normal).label})`);
+        const result = (state && state.matchResult) || (isHardcore() ? (state && state.hardcoreDamage >= HARDCORE_SECRET_WIN_DMG ? "SYSTEM BROKEN" : "LOSS") : (state && state.dealer.hp <= 0 ? "WIN" : "LOSS"));
+        const rounds = state ? state.round : 1;
+        const scorePart = isHardcore()
+          ? `DMG: ${state ? state.hardcoreDamage : 0} | HP: ${state ? state.player.hp : 0}/${playerMaxHp()}`
+          : `HP: YOU ${state ? state.player.hp : 0}/${playerMaxHp()} vs DLR ${state ? state.dealer.hp : 0}/${MAX_HP}`;
+        const morals = (state && state.runMoralsUnlocked && state.runMoralsUnlocked.length > 0)
+          ? state.runMoralsUnlocked.join(", ")
+          : "None";
+
+        const header = `LUCK SHOT | Mode: ${mode} | Result: ${result} | Rounds: ${rounds} | ${scorePart} | Morals: ${morals}`;
+        const lines = [];
+        const buf = (state && Array.isArray(state.runLogBuffer)) ? state.runLogBuffer : [];
+        for (const entry of buf) {
+          const short = shortenLogLine(entry.msg);
+          if (!short) continue;
+          if (lines.length > 0 && lines[lines.length - 1].text === short) {
+            lines[lines.length - 1].count++;
+          } else {
+            lines.push({ text: short, count: 1 });
+          }
+        }
+        const body = lines.map((l) => (l.count > 1 ? `${l.text} x${l.count}` : l.text));
+        return [header, ...body].join("\n");
+      }
+
+      function fallbackCopyText(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function flashCopiedBtn(btn, ok) {
+        if (!btn) return;
+        const orig = btn.dataset.origLabel || btn.textContent;
+        btn.dataset.origLabel = orig;
+        btn.textContent = ok ? "COPIED!" : "COPY FAILED";
+        btn.classList.toggle("copied", ok);
+        if (btn._copyTimer) clearTimeout(btn._copyTimer);
+        btn._copyTimer = setTimeout(() => {
+          btn.textContent = orig;
+          btn.classList.remove("copied");
+        }, 1600);
+      }
+
+      function copyRunLog(btn) {
+        const text = buildCompactRunLog();
+        AudioFX.ensure();
+        AudioFX.itemChime();
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(
+            () => flashCopiedBtn(btn, true),
+            () => flashCopiedBtn(btn, fallbackCopyText(text))
+          );
+        } else {
+          flashCopiedBtn(btn, fallbackCopyText(text));
+        }
+      }
+
+      el("btn-copy-log-go").addEventListener("click", () => copyRunLog(el("btn-copy-log-go")));
+      el("btn-copy-log-hcv").addEventListener("click", () => copyRunLog(el("btn-copy-log-hcv")));
+
       el("btn-menu-go").addEventListener("click", returnToMenu);
       el("btn-hcv-menu").addEventListener("click", returnToMenu);
       el("btn-hcv-again").addEventListener("click", () => {
@@ -5205,15 +5606,15 @@
       el("btn-skip-reveal").addEventListener("click", finishReveal);
 
       el("btn-shoot-self").addEventListener("click", () => {
-        if (state && state.phase === "player" && !state.pickerMode) {
-          pullTrigger("player", "player");
-        }
+        if (!state || state.pickerMode) return;
+        const actor = currentHumanActor();
+        if (state.phase === actor) pullTrigger(actor, actor);
       });
 
       el("btn-shoot-dealer").addEventListener("click", () => {
-        if (state && state.phase === "player" && !state.pickerMode) {
-          pullTrigger("player", "dealer");
-        }
+        if (!state || state.pickerMode) return;
+        const actor = currentHumanActor();
+        if (state.phase === actor) pullTrigger(actor, opponentOf(actor));
       });
 
       el("btn-picker-cancel").addEventListener("click", closePickerModal);
@@ -5414,17 +5815,49 @@
             return;
           }
         }
-        if (!state || state.phase !== "player" || state.pickerMode) return;
-        const modalsOpen = ["start-modal", "load-modal", "picker-modal", "gameover-modal", "hc-victory-modal", "morals-modal", "rules-modal", "reset-modal", "info-modal"]
+        const activeActor = currentHumanActor();
+        if (!state || state.phase !== activeActor || state.pickerMode) return;
+        const modalsOpen = ["start-modal", "load-modal", "picker-modal", "gameover-modal", "hc-victory-modal", "morals-modal", "rules-modal", "reset-modal", "info-modal", "peek-modal"]
           .some((id) => !el(id).classList.contains("hidden"));
         if (modalsOpen) return;
         const k = (e.key || "").toLowerCase();
         if (k === "a" || k === "1") {
-          pullTrigger("player", "player");
+          pullTrigger(activeActor, activeActor);
         } else if (k === "d" || k === "2") {
-          pullTrigger("player", "dealer");
+          pullTrigger(activeActor, opponentOf(activeActor));
         }
       });
+
+      document.querySelectorAll(".mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          AudioFX.ensure();
+          AudioFX.itemChime();
+          gameMode = btn.dataset.mode === "2p" ? "2p" : "1p";
+          if (gameMode === "2p") {
+            selectedRival = null;
+            if (selectedDifficulty === "hardcore") selectedDifficulty = "normal";
+          }
+          syncDifficultyUI();
+        });
+      });
+
+      const holdPeekBtn = el("btn-hold-peek");
+      const showPeek = () => {
+        if (!privatePeekPayload) return;
+        const rd = el("peek-readout");
+        rd.innerHTML = privatePeekPayload;
+        rd.classList.add("revealed");
+      };
+      const hidePeek = () => {
+        const rd = el("peek-readout");
+        rd.innerHTML = "HIDDEN — HOLD TO REVEAL";
+        rd.classList.remove("revealed");
+      };
+      holdPeekBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); showPeek(); });
+      ["pointerup", "pointerleave", "pointercancel", "mouseup", "touchend", "touchcancel"].forEach((ev) => {
+        holdPeekBtn.addEventListener(ev, hidePeek);
+      });
+      el("btn-peek-done").addEventListener("click", closePrivatePeekModal);
 
       /* -------------------- BOOT -------------------- */
       loadMorals();
