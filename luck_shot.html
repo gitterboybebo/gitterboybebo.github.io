@@ -115,6 +115,22 @@
       background: radial-gradient(circle at 50% 48%, rgba(180, 255, 165, 0.65) 0%, rgba(62, 210, 92, 0.32) 38%, rgba(0, 0, 0, 0) 72%);
       opacity: 1;
     }
+    #flash-overlay.flash-purple {
+      background: radial-gradient(circle at 50% 48%, rgba(235, 175, 255, 0.8) 0%, rgba(160, 48, 224, 0.48) 38%, rgba(0, 0, 0, 0) 72%);
+      opacity: 1;
+    }
+    #flash-overlay.flash-brown {
+      background: radial-gradient(circle at 50% 48%, rgba(255, 200, 145, 0.78) 0%, rgba(158, 76, 20, 0.46) 38%, rgba(0, 0, 0, 0) 72%);
+      opacity: 1;
+    }
+    #flash-overlay.flash-transfuse-good {
+      background: radial-gradient(circle at 50% 48%, rgba(214, 255, 79, 0.75) 0%, rgba(118, 156, 0, 0.42) 38%, rgba(0, 0, 0, 0) 72%);
+      opacity: 1;
+    }
+    #flash-overlay.flash-transfuse-bad {
+      background: radial-gradient(circle at 50% 48%, rgba(255, 85, 112, 0.78) 0%, rgba(128, 18, 42, 0.48) 38%, rgba(0, 0, 0, 0) 72%);
+      opacity: 1;
+    }
 
     /* Screen shake */
     @keyframes shake-heavy {
@@ -139,18 +155,23 @@
     .shake-heavy { animation: shake-heavy 0.46s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
     .shake-light { animation: shake-light 0.18s ease-out both; }
 
-    /* App Container */
+    /* App Container — maximize full viewport */
     #app {
       position: relative;
       z-index: 1;
-      width: 100%;
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 8px 12px 14px;
+      width: 100vw;
+      max-width: 100vw;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 8px 12px 10px;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
       gap: 8px;
-      flex: 1;
+      box-sizing: border-box;
+    }
+    @media (min-height: 700px) and (min-width: 760px) {
+      #app { height: 100dvh; overflow-y: auto; }
     }
 
     /* Top Header Bar */
@@ -542,6 +563,12 @@
       box-shadow: 0 0 8px rgba(232, 59, 44, 0.25);
     }
 
+    .badge-df {
+      background: rgba(240, 168, 48, 0.2);
+      border: 1px solid var(--amber);
+      color: #ffe08a;
+      box-shadow: 0 0 8px rgba(240, 168, 48, 0.25);
+    }
     .badge-hidden { display: none; }
 
     /* 16-slot Item Grid */
@@ -558,17 +585,23 @@
 
     .item-grid {
       display: grid;
-      grid-template-columns: repeat(9, minmax(0, 1fr));
-      gap: 5px;
+      grid-template-columns: repeat(16, minmax(0, 1fr));
+      gap: 4px;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 1180px) {
+      .item-grid {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
       .item-grid {
         grid-template-columns: repeat(5, minmax(0, 1fr));
       }
     }
 
-    @media (max-width: 440px) {
+    @media (max-width: 420px) {
       .item-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
@@ -696,9 +729,11 @@
     /* Central Table */
     .table-center {
       display: grid;
-      grid-template-columns: 1.25fr 1fr;
+      grid-template-columns: 1.35fr 1fr;
       gap: 10px;
       align-items: stretch;
+      flex: 1;
+      min-height: 185px;
     }
 
     @media (max-width: 720px) {
@@ -773,6 +808,36 @@
       border-color: #b4ffab;
       box-shadow: 0 0 7px rgba(126, 242, 102, 0.75);
     }
+    .shell-dot.known-purple {
+      background: linear-gradient(180deg, #d77eff 0%, #7d1eb3 70%, #b39240 70%, #6e5824 100%);
+      border-color: #eab8ff;
+      box-shadow: 0 0 7px rgba(201, 91, 255, 0.8);
+    }
+    .shell-dot.known-brown {
+      background: linear-gradient(180deg, #e0924c 0%, #7a3e13 70%, #b39240 70%, #6e5824 100%);
+      border-color: #ffc899;
+      box-shadow: 0 0 7px rgba(201, 123, 59, 0.8);
+    }
+    .shell-dot.known-transfuse_good {
+      background: linear-gradient(180deg, #e0ff70 0%, #698500 70%, #b39240 70%, #6e5824 100%);
+      border-color: #e9ff99;
+      box-shadow: 0 0 7px rgba(214, 255, 79, 0.78);
+    }
+    .shell-dot.known-transfuse_bad {
+      background: linear-gradient(180deg, #ff637d 0%, #731229 70%, #b39240 70%, #6e5824 100%);
+      border-color: #ff99ab;
+      box-shadow: 0 0 7px rgba(255, 85, 112, 0.82);
+    }
+    .shell-dot.known-lethal {
+      background: linear-gradient(180deg, #ff8f60 0%, #992a14 70%, #b39240 70%, #6e5824 100%);
+      border-color: #ffb08c;
+      box-shadow: 0 0 7px rgba(255, 110, 64, 0.72);
+    }
+    .shell-dot.known-nonlethal {
+      background: linear-gradient(180deg, #7fb8d9 0%, #2f546b 70%, #b39240 70%, #6e5824 100%);
+      border-color: #a3d2ed;
+      box-shadow: 0 0 7px rgba(127, 184, 217, 0.65);
+    }
 
     .shell-dot.chambered {
       transform: scale(1.18);
@@ -846,6 +911,36 @@
       color: #a6ff97;
       border: 1px solid var(--green-glow);
     }
+    .intel-purple {
+      background: rgba(201, 91, 255, 0.22);
+      color: #eab8ff;
+      border: 1px solid #d77eff;
+    }
+    .intel-brown {
+      background: rgba(201, 123, 59, 0.24);
+      color: #ffd0a6;
+      border: 1px solid #e0924c;
+    }
+    .intel-transfuse_good {
+      background: rgba(186, 232, 46, 0.22);
+      color: #e6ff94;
+      border: 1px solid #c9f242;
+    }
+    .intel-transfuse_bad {
+      background: rgba(204, 34, 68, 0.26);
+      color: #ffb8c5;
+      border: 1px solid #ff5570;
+    }
+    .intel-lethal {
+      background: rgba(255, 110, 64, 0.24);
+      color: #ffd2c2;
+      border: 1px solid #ff7d52;
+    }
+    .intel-nonlethal {
+      background: rgba(110, 175, 210, 0.22);
+      color: #cce7f7;
+      border: 1px solid #7fb8d9;
+    }
 
     .intel-unknown {
       background: rgba(255, 255, 255, 0.06);
@@ -895,6 +990,26 @@
       border: 2px solid var(--green-glow);
       color: #b7ffac;
     }
+    #eject-toast.toast-purple {
+      background: #230b33;
+      border: 2px solid #d77eff;
+      color: #f0c9ff;
+    }
+    #eject-toast.toast-brown {
+      background: #2b1506;
+      border: 2px solid #e0924c;
+      color: #ffd4ad;
+    }
+    #eject-toast.toast-transfuse_good {
+      background: #1f2604;
+      border: 2px solid #c9f242;
+      color: #e6ff94;
+    }
+    #eject-toast.toast-transfuse_bad {
+      background: #290710;
+      border: 2px solid #ff5570;
+      color: #ffb8c5;
+    }
 
     /* Combat Log */
     .log-panel {
@@ -904,8 +1019,8 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      min-height: 162px;
-      max-height: 196px;
+      min-height: 185px;
+      max-height: 44vh;
     }
 
     .log-header {
@@ -942,6 +1057,10 @@
     .log-entry.live { color: #ff7f73; font-weight: 700; }
     .log-entry.blank { color: #7bb9ff; font-weight: 700; }
     .log-entry.heal { color: #8aff78; font-weight: 700; }
+    .log-entry.purple { color: #e2a2ff; font-weight: 700; }
+    .log-entry.brown { color: #ffba80; font-weight: 700; }
+    .log-entry.transfuse_good { color: #d6ff4f; font-weight: 700; }
+    .log-entry.transfuse_bad { color: #ff6e85; font-weight: 700; }
     .log-entry.item { color: #f4be5f; }
     .log-entry.sys { color: var(--green-glow); font-weight: 700; }
     .log-entry.cuff { color: #cfdce8; font-style: italic; }
@@ -956,20 +1075,33 @@
 
     .shoot-btn {
       font-family: var(--font-mono);
-      font-size: 0.92rem;
+      font-size: 1.06rem;
       font-weight: 900;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      padding: 13px 10px;
-      border-radius: 6px;
+      padding: 17px 14px;
+      border-radius: 7px;
       cursor: pointer;
       border: 2px solid;
-      transition: transform 0.08s ease, box-shadow 0.15s ease, filter 0.15s ease;
+      transition: transform 0.1s ease, box-shadow 0.15s ease, filter 0.15s ease;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 10px;
+      width: 100%;
+    }
+    .shoot-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    .key-hint {
+      font-size: 0.66rem;
+      font-weight: 700;
+      opacity: 0.72;
+      border: 1px solid currentColor;
+      border-radius: 3px;
+      padding: 1px 5px;
+      letter-spacing: 0.04em;
     }
 
     .shoot-btn:active:not(:disabled) {
@@ -1458,6 +1590,309 @@
       background: rgba(199, 59, 189, 0.18);
       box-shadow: 0 0 10px rgba(199, 59, 189, 0.25);
     }
+
+    /* -------------------- INFORMATION CENTER -------------------- */
+    .info-i-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1.5px solid var(--amber);
+      background: rgba(240, 168, 48, 0.12);
+      color: var(--amber);
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(240, 168, 48, 0.22), inset 0 0 6px rgba(240, 168, 48, 0.12);
+      transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease, color 0.14s ease;
+      flex-shrink: 0;
+    }
+    .info-i-btn:hover {
+      background: rgba(240, 168, 48, 0.25);
+      color: #ffe08a;
+      box-shadow: 0 0 14px rgba(240, 168, 48, 0.48);
+      transform: scale(1.06);
+    }
+    .info-i-btn:active {
+      transform: scale(0.95);
+    }
+    .info-i-btn.with-label {
+      width: auto;
+      border-radius: 999px;
+      padding: 0 10px 0 5px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+    .info-i-btn svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+    .info-modal-backdrop {
+      z-index: 650 !important;
+    }
+    .info-modal-card {
+      width: min(820px, 95vw);
+      max-width: 820px !important;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 18px 14px !important;
+      text-align: left !important;
+      border-color: var(--amber) !important;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.92), 0 0 28px rgba(240, 168, 48, 0.16);
+    }
+    .info-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-steel);
+      padding-bottom: 8px;
+    }
+    .info-modal-head-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .info-modal-title {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: var(--amber);
+      text-shadow: 0 0 10px rgba(240, 168, 48, 0.35);
+      margin: 0;
+    }
+    .info-close-x {
+      background: #1a201a;
+      border: 1px solid var(--border-steel);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .info-close-x:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+    .info-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .info-tab-btn {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-steel);
+      background: #131813;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .info-tab-btn:hover {
+      border-color: var(--green-dim);
+      color: var(--text-main);
+    }
+    .info-tab-btn.active {
+      border-color: var(--green-glow);
+      background: rgba(126, 242, 102, 0.14);
+      color: var(--green-glow);
+      box-shadow: 0 0 10px rgba(126, 242, 102, 0.18);
+    }
+    .info-tab-body {
+      overflow-y: auto;
+      padding-right: 4px;
+      flex: 1 1 auto;
+      min-height: 220px;
+    }
+    .info-tab-panel {
+      display: none;
+    }
+    .info-tab-panel.active {
+      display: block;
+    }
+    .info-items-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    @media (max-width: 620px) {
+      .info-items-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .info-item-card {
+      background: #111611;
+      border: 1px solid #2b342a;
+      border-radius: 6px;
+      padding: 8px 10px;
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+    }
+    .info-item-ico {
+      font-size: 1.25rem;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+    .info-item-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .info-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+    .info-item-name {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .rarity-tag {
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+    .rarity-rare {
+      background: rgba(232, 59, 44, 0.2);
+      border: 1px solid rgba(255, 98, 84, 0.65);
+      color: #ff9e94;
+    }
+    .rarity-std {
+      background: rgba(240, 168, 48, 0.14);
+      border: 1px solid rgba(240, 168, 48, 0.45);
+      color: #ffd57a;
+    }
+    .rarity-high {
+      background: rgba(126, 242, 102, 0.14);
+      border: 1px solid rgba(126, 242, 102, 0.45);
+      color: #a7ff94;
+    }
+    .info-item-desc {
+      font-size: 0.72rem;
+      color: #b7c2b3;
+      line-height: 1.32;
+    }
+    .info-callout {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: rgba(240, 168, 48, 0.08);
+      border: 1px solid rgba(240, 168, 48, 0.35);
+      font-size: 0.72rem;
+      color: #f3d28e;
+      line-height: 1.38;
+    }
+    .matrix-wrap {
+      overflow-x: auto;
+    }
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      min-width: 460px;
+    }
+    .matrix-table th,
+    .matrix-table td {
+      border: 1px solid #2f3a2e;
+      padding: 7px 8px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .matrix-table thead th {
+      background: #171d17;
+      color: var(--amber);
+      letter-spacing: 0.06em;
+      font-weight: 800;
+    }
+    .matrix-table tbody th {
+      background: #131813;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .matrix-table tbody tr:nth-child(even) td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .unlocked-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--green-glow);
+      letter-spacing: 0.08em;
+    }
+    .unlocked-moral-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 600px) {
+      .unlocked-moral-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .unlocked-moral-card {
+      background: #111811;
+      border: 1px solid rgba(126, 242, 102, 0.42);
+      border-radius: 6px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .unlocked-moral-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--green-glow);
+    }
+    .unlocked-moral-desc {
+      font-size: 0.72rem;
+      color: #c2cebf;
+      line-height: 1.32;
+    }
+    .unlocked-empty {
+      padding: 20px 12px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      border: 1px dashed #323c31;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.22);
+    }
   </style>
 </head>
 <body>
@@ -1483,7 +1918,7 @@
         </div>
         <button class="icon-btn" id="btn-mute" type="button" aria-label="Toggle sound">SFX: ON</button>
         <button class="icon-btn" id="btn-morals-top" type="button" style="display:none;">MORALS</button>
-        <button class="icon-btn" id="btn-rules" type="button">RULES</button>
+        <button class="info-i-btn" id="btn-info-top" type="button" title="Information Center (Items, Rules, Matrix, Personalities)" aria-label="Open Information Center"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13.25" cy="7.05" r="1.4" fill="currentColor"/><path d="M9.4 10.65h2.9l-1.52 6.35c-.15.62.11.95.62.95.55 0 1.24-.42 1.85-1.15l.48.55c-.96 1.16-2.06 1.78-3.2 1.78-1.26 0-1.95-.82-1.6-2.28l1.14-4.9H8.78l.62-1.3z" fill="currentColor"/></svg></button>
         <button class="icon-btn danger" id="btn-reset-stats" type="button">RESET STATS</button>
       </div>
     </header>
@@ -1507,6 +1942,7 @@
         </div>
         <div class="status-group">
           <span class="badge badge-dmg badge-hidden" id="dealer-dmg-badge">DMG: 0</span>
+          <span class="badge badge-df badge-hidden" id="dealer-df-badge">⏬ DBL FEED +1</span>
           <span class="badge badge-cuff badge-hidden" id="dealer-cuff-badge">⛓ CUFFED x1</span>
           <span class="badge badge-saw badge-hidden" id="dealer-saw-badge">🪚 SAW +1</span>
           <div class="hp-wrap" id="dealer-hp-wrap" aria-label="Dealer HP">
@@ -1527,7 +1963,10 @@
         <div id="eject-toast">EJECTED</div>
         <div class="stage-top">
           <div class="shell-counter" id="shell-counter">0 SHELLS LEFT</div>
-          <div class="shell-pips" id="shell-pips"></div>
+          <div style="display:flex;align-items:center;gap:8px;margin-left:auto;">
+            <div class="shell-pips" id="shell-pips"></div>
+            <button class="info-i-btn with-label" id="btn-info-hud" type="button" title="Open Information Center mid-match" aria-label="Open Information Center mid-match"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13.25" cy="7.05" r="1.4" fill="currentColor"/><path d="M9.4 10.65h2.9l-1.52 6.35c-.15.62.11.95.62.95.55 0 1.24-.42 1.85-1.15l.48.55c-.96 1.16-2.06 1.78-3.2 1.78-1.26 0-1.95-.82-1.6-2.28l1.14-4.9H8.78l.62-1.3z" fill="currentColor"/></svg><span>INFO</span></button>
+          </div>
         </div>
         <div class="shotgun-svg-wrap">
           <svg id="shotgun-svg" viewBox="0 0 300 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Pump-action shotgun">
@@ -1555,7 +1994,7 @@
         </div>
         <div class="stage-intel">
           <div id="intel-chamber">CHAMBER: <span class="intel-pill intel-unknown">UNKNOWN</span></div>
-          <div id="intel-remaining">LEFT: <span id="rem-live" style="color:var(--live-glow)">?</span> L / <span id="rem-blank" style="color:var(--blank-glow)">?</span> B / <span id="rem-heal" style="color:var(--green-glow)">?</span> H</div>
+          <div id="intel-remaining">LEFT: <span id="rem-live" style="color:var(--live-glow)">?</span> ●L / <span id="rem-blank" style="color:var(--blank-glow)">?</span> ○B / <span id="rem-heal" style="color:var(--green-glow)">?</span> +H<span id="rem-special" style="display:none;"> / <span id="rem-purple" style="color:#e2a2ff">0</span> ◆P / <span id="rem-brown" style="color:#ffba80">0</span> ▼Br / <span id="rem-tg" style="color:#d6ff4f">0</span> ✚G+ / <span id="rem-tb" style="color:#ff6e85">0</span> ☣B-</span></div>
         </div>
       </div>
 
@@ -1584,6 +2023,7 @@
           </div>
         </div>
         <div class="status-group">
+          <span class="badge badge-df badge-hidden" id="player-df-badge">⏬ DBL FEED +1</span>
           <span class="badge badge-cuff badge-hidden" id="player-cuff-badge">⛓ CUFFED x1</span>
           <span class="badge badge-saw badge-hidden" id="player-saw-badge">🪚 SAW +1</span>
           <div class="hp-wrap" id="player-hp-wrap" aria-label="Player HP">
@@ -1598,10 +2038,10 @@
       <div class="item-grid" id="player-items"></div>
       <div class="action-row">
         <button class="shoot-btn btn-self" id="btn-shoot-self" type="button">
-          <span>🔫</span><span>SHOOT SELF</span>
+          <span>🔫</span><span>SHOOT SELF</span><span class="key-hint">A</span>
         </button>
         <button class="shoot-btn btn-dealer" id="btn-shoot-dealer" type="button">
-          <span>🎯</span><span>SHOOT DEALER</span>
+          <span>🎯</span><span>SHOOT DEALER</span><span class="key-hint">D</span>
         </button>
       </div>
     </section>
@@ -1641,6 +2081,7 @@
       </div>
       <div class="modal-actions">
         <button class="secondary-btn" id="btn-morals-start" type="button" style="display:none;">MORALS</button>
+        <button class="info-i-btn with-label" id="btn-info-start" type="button" title="Information Center" aria-label="Open Information Center"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13.25" cy="7.05" r="1.4" fill="currentColor"/><path d="M9.4 10.65h2.9l-1.52 6.35c-.15.62.11.95.62.95.55 0 1.24-.42 1.85-1.15l.48.55c-.96 1.16-2.06 1.78-3.2 1.78-1.26 0-1.95-.82-1.6-2.28l1.14-4.9H8.78l.62-1.3z" fill="currentColor"/></svg><span>INFO</span></button>
         <button class="primary-btn" id="btn-start-game" type="button">ENTER THE DUEL</button>
       </div>
     </div>
@@ -1785,21 +2226,97 @@
           <li>Before Round N (starting at R2), deal N random items to each side (max 16 slots).</li>
           <li>Player always starts every new round first. Handcuff stacks on the Dealer persist across rounds.</li>
         </ul>
-        <h4>The 9 Items</h4>
+        <h4>The 16 Items</h4>
         <ul>
-          <li>🔍 <b>Magnifying Glass</b>: Peek at the current shell.</li>
+          <li>🔍 <b>Magnifying Glass</b> (rare): Peek at the current shell.</li>
+          <li>📱 <b>Burner Phone</b> (rare): Reveal a random deeper shell (or current if 1 left).</li>
+          <li>🔎 <b>Primer Check</b>: Check if the chambered shell is <b>LETHAL</b> or <b>NON-LETHAL</b>.</li>
+          <li>⛓ <b>Handcuffs</b> (rare): Skip the opponent's next actual turn (stacks &amp; persists).</li>
+          <li>🔓 <b>Pick</b>: Passive opposite stack—automatically cancels 1 CUFFED stack 1:1 when cuffed or acquired.</li>
           <li>🥫 <b>Soda</b>: Eject and reveal the current shell without firing.</li>
-          <li>🪚 <b>Hand Saw</b>: +1 damage to the next shot (stacks; clears after next trigger pull).</li>
-          <li>➕ <b>Medkit</b>: Restore +1 HP (max 5).</li>
-          <li>⛓ <b>Handcuffs</b>: Skip the opponent's next actual turn (stacks &amp; persists).</li>
-          <li>📱 <b>Burner Phone</b>: Reveal a random deeper shell (or current if 1 left).</li>
-          <li>🔄 <b>Inverter</b>: Cycle LIVE → HEAL, HEAL → LIVE, BLANK → LIVE (LEFT counts update immediately).</li>
+          <li>🔄 <b>Inverter</b>: Shift shell state via chamber lookup table.</li>
+          <li>🩸 <b>Vampiric Coil</b>: Shift shell toward PURPLE (LS) / BROWN (RLS) / LIVE / HEAL / BLANK.</li>
+          <li>🧷 <b>Graft Kit</b>: Mutate shell into <b>GRAFT+</b> (dmg + shooter item) or <b>BLIGHT-</b> (dmg + Dealer item).</li>
+          <li>⏬ <b>Double Feed</b>: Next trigger pull fires +1 additional shell sequentially (stacks).</li>
           <li>💉 <b>Adrenaline</b>: Steal one opponent item and use it immediately.</li>
-          <li>🪞 <b>Doubler</b>: Duplicate one item on your table (at 16/16, replaces its slot).</li>
+          <li>🪚 <b>Hand Saw</b> (STD): +1 damage to all damage-dealing shells. Bonus heals (PURPLE/BROWN) &amp; item drops (GRAFT+/BLIGHT-) grant <code>floor(saw/2)</code> + 50% chance for +1 if odd.</li>
+          <li>🪞 <b>Doubler</b>: Duplicate one item on your table (at cap, replaces its slot).</li>
+          <li>⚗ <b>Transmute</b>: Convert 1 chosen item into a random item (rolling Transmute burns the charge with no replacement).</li>
+          <li>🔀 <b>Item Switch</b> (rare): Pick 1 item in your tray and swap it into any exact item you choose.</li>
+          <li>➕ <b>Medkit</b>: Restore +1 HP (max 5; docks Hardcore DMG if Dealer heals).</li>
         </ul>
       </div>
       <div class="modal-actions">
         <button class="secondary-btn" id="btn-rules-close" type="button">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Information Center Modal -->
+  <div class="modal-backdrop info-modal-backdrop hidden" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="modal-card info-modal-card">
+      <div class="info-modal-head">
+        <div class="info-modal-head-left">
+          <span class="info-i-btn" style="pointer-events:none;width:26px;height:26px;" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13.25" cy="7.05" r="1.4" fill="currentColor"/><path d="M9.4 10.65h2.9l-1.52 6.35c-.15.62.11.95.62.95.55 0 1.24-.42 1.85-1.15l.48.55c-.96 1.16-2.06 1.78-3.2 1.78-1.26 0-1.95-.82-1.6-2.28l1.14-4.9H8.78l.62-1.3z" fill="currentColor"/></svg></span>
+          <h2 class="info-modal-title" id="info-modal-title">INFORMATION CENTER</h2>
+        </div>
+        <button class="info-close-x" id="btn-info-close" type="button" aria-label="Close Information Center">CLOSE [ESC]</button>
+      </div>
+      <div class="info-tabs" role="tablist">
+        <button class="info-tab-btn active" type="button" role="tab" data-info-tab="items">ITEMS</button>
+        <button class="info-tab-btn" type="button" role="tab" data-info-tab="rules">RULES</button>
+        <button class="info-tab-btn" type="button" role="tab" data-info-tab="matrix">TRANSFORM MATRIX</button>
+        <button class="info-tab-btn" type="button" role="tab" data-info-tab="personalities">PERSONALITIES</button>
+      </div>
+      <div class="info-tab-body">
+        <div class="info-tab-panel active" id="info-panel-items">
+          <div class="info-items-grid" id="info-items-grid"></div>
+          <div class="info-callout">
+            <b>Inventory Cap &amp; Overflow:</b> Standard modes cap total items at <b>16</b>; Hardcore Mode caps total items at <b>32</b>. Items are stacked in 16 fixed sorted slots. Any item granted while full is logged as <b>UNCOLLECTED</b> and discarded without stalling your turn.
+          </div>
+        </div>
+        <div class="info-tab-panel" id="info-panel-rules">
+          <div class="rules-list" style="max-height:none;">
+            <h4>Core Loop &amp; Chain-Turn Rules</h4>
+            <ul>
+              <li>Items are <b>FREE ACTIONS</b> and never end your turn.</li>
+              <li><b>Self + BLANK</b>: 0 dmg, <b>keep your turn</b>.</li>
+              <li><b>Opponent + LIVE</b>: 1 dmg (+ Saw bonus), <b>keep your turn</b>.</li>
+              <li><b>Self + LIVE</b>: 1 dmg (+ Saw bonus), pass turn.</li>
+              <li><b>Opponent + BLANK</b>: 0 dmg, pass turn.</li>
+              <li><b>Self + HEAL</b>: +1 HP (up to max HP), <b>keep your turn</b>.</li>
+              <li><b>Opponent + HEAL</b>: +1 HP to opponent (<b>-1 DMG</b> in Hardcore, can go negative), pass turn.</li>
+              <li><b>60s Timer</b>: Free items don't reset the timer; opening this Information Center pauses it safely mid-match.</li>
+            </ul>
+            <h4>Reloads &amp; Scaling</h4>
+            <ul>
+              <li>Normal magazines hold <b>2–8 balanced shells</b> (`LIVE`, `BLANK`, `HEAL`); Hardcore later rounds scale up to <b>12 balanced shells</b>. Round 1 deals 0 items; Round N (from R2) deals N random items to each side.</li>
+              <li>Whenever the magazine empties (firing or <b>Soda</b> eject), it reloads and <b>always returns the turn to the player</b>. Handcuff stacks persist across reloads.</li>
+            </ul>
+            <h4>Hardcore Mode, Pick &amp; Primer Check</h4>
+            <ul>
+              <li><b>Hardcore Mode</b>: Player starts with <b>3 HP</b> vs. Dealer <b>∞ HP</b> (32-item cap). Reach <b>&ge; 50 DMG</b> to trigger <b>SYSTEM BROKEN</b>.</li>
+              <li><b>Pick (Auto 1:1 Anti-Cuff)</b>: Acts as an active opposite stack—automatically cancels 1 <b>CUFFED</b> stack the moment you're cuffed or gain a Pick.</li>
+              <li><b>Primer Check</b>: Reveals strictly <b>LETHAL</b> (`LIVE`, `PURPLE`, `GRAFT+`, `BLIGHT-`) or <b>NON-LETHAL</b> (`BLANK`, `HEAL`, `BROWN`).</li>
+            </ul>
+          </div>
+        </div>
+        <div class="info-tab-panel" id="info-panel-matrix">
+          <div class="matrix-wrap" id="info-matrix-wrap"></div>
+          <div class="info-callout">
+            <b>Special Shell Notes:</b><br/>
+            • <b>PURPLE (Lifesteal):</b> Scales with Hand Saw. Shooting the opponent deals damage and heals the shooter. Shooting <b>yourself</b> behaves like <b>BROWN</b> (prevents self-heal farming).<br/>
+            • <b>BROWN (Reverse LS):</b> Shooting the opponent hurts the shooter and heals the opponent. Self-shots hurt the shooter.<br/>
+            • <b>GRAFT+ / BLIGHT-:</b> <b>GRAFT+</b> deals 1+Saw dmg and grants the shooter 1+bonus random items (<code>floor(saw/2)</code> + 50% odd roll; UNCOLLECTED if full). <b>BLIGHT-</b> deals 1+Saw dmg to your chosen target and grants the <b>Dealer</b> 1+bonus random items; self-inflicted BLIGHT- damage does <b>not</b> count toward Hardcore <code>SYSTEM BROKEN</code> DMG.
+          </div>
+        </div>
+        <div class="info-tab-panel" id="info-panel-personalities">
+          <div class="unlocked-header-bar">
+            <span>UNLOCKED PERSONALITIES</span>
+            <span id="info-moral-counter">0 / 12 UNLOCKED</span>
+          </div>
+          <div id="info-personalities-wrap"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1815,7 +2332,7 @@
       const MAX_SLOTS = 16;
       const HARDCORE_MAX_SLOTS = 32;
       const HARDCORE_SECRET_WIN_DMG = 50;
-      const MAX_SHELLS = 8;
+      const MAX_SHELLS = 12;
       const STORAGE_KEY = "luck_shot_stats_v1";
 
       function maxSlots() {
@@ -1832,18 +2349,18 @@
         { title: "PAIR 6 — THE HP GAP", ids: ["equalizer", "extremist"] }
       ];
       const MORAL_DEFS = {
-        optimal:       { name: "OPTIMAL",       icon: "♛", desc: "Egoist AI: Ruthless item combos for max win odds." },
-        altruist:      { name: "ALTRUIST",      icon: "♡", desc: "Martyr AI: Heals you; shoots itself on confirmed LIVE." },
-        sadist:        { name: "SADIST",        icon: "🗡", desc: "Traps you at 1 HP forever with Soda, Cuffs & Inverter." },
-        masochist:     { name: "MASOCHIST",     icon: "🩸", desc: "Drops itself to 1 HP fast, then refuses to heal." },
-        utilitarian:   { name: "UTILITARIAN",   icon: "⚖", desc: "Maximizes combined table HP; burns Soda on LIVE." },
-        armageddonist: { name: "ARMAGEDDONIST", icon: "☢", desc: "Burns total HP to 0 fast—even shooting itself." },
-        pacifist:      { name: "PACIFIST",      icon: "🕊", desc: "No Hand Saw. Ejects LIVE & inverts LIVE → HEAL." },
-        chaosist:      { name: "CHAOSIST",      icon: "🌀", desc: "Blind flips, steals items, keeps low HP alive." },
-        mirror:        { name: "MIRROR",        icon: "🪞", desc: "Tit-for-Tat: copies your last shot or Saw/Cuffs." },
-        broken_mirror: { name: "BROKEN MIRROR", icon: "⚡", desc: "Inverts your last move: kindness met with violence." },
-        equalizer:     { name: "EQUALIZER",     icon: "═", desc: "Drives |HP gap| to 0: hits leader, heals trailer." },
-        extremist:     { name: "EXTREMIST",     icon: "▲", desc: "Drives |HP gap| to 4 (5-1 or 1-5) aggressively." }
+        optimal:       { name: "OPTIMAL",       icon: "♛", desc: "Egoist AI: Ruthless item combos for max win odds.", hint: "Beat Hardcore Mode (SYSTEM BROKEN / 50+ DMG)." },
+        altruist:      { name: "ALTRUIST",      icon: "♡", desc: "Martyr AI: Heals you; shoots itself on confirmed LIVE.", hint: "Heal Dealer twice in a run and finish the match." },
+        sadist:        { name: "SADIST",        icon: "🗡", desc: "Traps you at 1 HP forever with Soda, Cuffs & Inverter.", hint: "Hold Dealer at 1 HP for 2 turns (or Cuff at 1 HP) & finish them." },
+        masochist:     { name: "MASOCHIST",     icon: "🩸", desc: "Drops itself to 1 HP fast, then refuses to heal.", hint: "Blind-shoot yourself 3x & survive a self LIVE/BROWN hit." },
+        utilitarian:   { name: "UTILITARIAN",   icon: "⚖", desc: "Maximizes combined table HP; burns Soda on LIVE.", hint: "Use Soda, Inverter, Coil, or Graft Kit 3+ times in 1 round before firing." },
+        armageddonist: { name: "ARMAGEDDONIST", icon: "☢", desc: "Burns total HP to 0 fast—even shooting itself.", hint: "Use Double Feed or damage both sides in the same round." },
+        pacifist:      { name: "PACIFIST",      icon: "🕊", desc: "No Hand Saw. Ejects LIVE & inverts LIVE → HEAL.", hint: "Reach Round 4 / win without Hand Saw, or clear 3+ LIVE shells." },
+        chaosist:      { name: "CHAOSIST",      icon: "🌀", desc: "Blind flips, steals items, keeps low HP alive.", hint: "Use Inverter/Coil/Graft Kit blind and fire immediately, twice in one run." },
+        mirror:        { name: "MIRROR",        icon: "🪞", desc: "Tit-for-Tat: copies your last shot or Saw/Cuffs.", hint: "Match Dealer's target choice (self/opp) 4 turns in a row." },
+        broken_mirror: { name: "BROKEN MIRROR", icon: "⚡", desc: "Inverts your last move: kindness met with violence.", hint: "Break a 2+ mirror streak with Cuffs + Saw or Doubler." },
+        equalizer:     { name: "EQUALIZER",     icon: "═", desc: "Drives |HP gap| to 0: hits leader, heals trailer.", hint: "Match Player & Dealer HP on 3 separate rounds." },
+        extremist:     { name: "EXTREMIST",     icon: "▲", desc: "Drives |HP gap| to 4 (5-1 or 1-5) aggressively.", hint: "Stack 3+ multipliers (Saw/Doubler/Double Feed) before firing." }
       };
       const MORAL_IDS = Object.keys(MORAL_DEFS);
 
@@ -1897,6 +2414,7 @@
         showNextMoralToast();
         renderRivalSelectors();
         renderMoralsModal();
+        renderInfoPersonalities();
       }
 
       function playerMaxHp() {
@@ -1907,18 +2425,73 @@
       }
 
       const ITEM_DEFS = {
-        glass:      { name: "Glass",      icon: "🔍", desc: "Peek current shell" },
-        phone:      { name: "Phone",      icon: "📱", desc: "Reveal random deeper shell" },
-        cuffs:      { name: "Handcuffs",  icon: "⛓",  desc: "Skip opponent next turn" },
-        soda:       { name: "Soda",       icon: "🥫", desc: "Eject & reveal current" },
-        inverter:   { name: "Inverter",   icon: "🔄", desc: "LIVE→HEAL, HEAL→LIVE, BLANK→LIVE" },
-        adrenaline: { name: "Adrenaline", icon: "💉", desc: "Steal & use dealer item" },
-        saw:        { name: "Hand Saw",   icon: "🪚", desc: "+1 dmg next shot (stacks)" },
-        doubler:    { name: "Doubler",    icon: "🪞", desc: "Duplicate one of your items" },
-        medkit:     { name: "Medkit",     icon: "➕", desc: "Heal +1 HP (max 5)" }
+        glass:      { name: "Glass",       icon: "🔍", desc: "Peek exact chamber shell (rare)" },
+        phone:      { name: "Phone",       icon: "📱", desc: "Reveal random deeper shell (rare)" },
+        primer:     { name: "Primer",      icon: "🔎", desc: "Check chamber: LETHAL / NON-LETHAL" },
+        cuffs:      { name: "Cuffs",       icon: "⛓",  desc: "Skip opponent next turn (rare)" },
+        pick:       { name: "Pick",        icon: "🔓", desc: "Passive: auto-cancels 1 CUFFED stack 1:1" },
+        soda:       { name: "Soda",        icon: "🥫", desc: "Eject & reveal current shell" },
+        inverter:   { name: "Inverter",    icon: "🔄", desc: "Invert shell via lookup table" },
+        coil:       { name: "Coil",        icon: "🩸", desc: "Vampiric shift (PURPLE/BROWN)" },
+        transfuse:  { name: "Graft Kit",   icon: "🧷", desc: "Mutate shell into GRAFT+ / BLIGHT-" },
+        doublefeed: { name: "Dbl Feed",    icon: "⏬", desc: "Fire +1 shell next trigger (stacks)" },
+        adrenaline: { name: "Adren.",      icon: "💉", desc: "Steal & use dealer item" },
+        saw:        { name: "Hand Saw",    icon: "🪚", desc: "+1 dmg next shot (stacks)" },
+        doubler:    { name: "Doubler",     icon: "🪞", desc: "Duplicate one of your items" },
+        transmute:  { name: "Transmute",   icon: "⚗",  desc: "Convert 1 item into a random item (burns on self-roll)" },
+        itemswitch: { name: "Item Switch", icon: "🔀", desc: "Convert 1 item into any exact chosen item (rare)" },
+        medkit:     { name: "Medkit",      icon: "➕", desc: "Heal +1 HP (max HP)" }
       };
-      const ITEM_ORDER = ["glass", "phone", "cuffs", "soda", "inverter", "adrenaline", "saw", "doubler", "medkit"];
+      const ITEM_ORDER = ["glass", "phone", "primer", "cuffs", "pick", "soda", "inverter", "coil", "transfuse", "doublefeed", "adrenaline", "saw", "doubler", "transmute", "itemswitch", "medkit"];
       const ITEM_KEYS = ITEM_ORDER;
+
+      // Rebalanced weights: Handcuffs, Item Switch, Glass & Phone noticeably rarer
+      const ITEM_WEIGHTS = {
+        glass: 3, phone: 3, primer: 8, cuffs: 2, pick: 6,
+        soda: 8, inverter: 8, coil: 8, transfuse: 8,
+        doublefeed: 7, adrenaline: 6, saw: 6, doubler: 7, transmute: 6, itemswitch: 2, medkit: 6
+      };
+      const WEIGHTED_POOL = [];
+      for (const k of ITEM_ORDER) {
+        const w = ITEM_WEIGHTS[k] || 5;
+        for (let i = 0; i < w; i++) WEIGHTED_POOL.push(k);
+      }
+      function pickWeightedItem() {
+        return WEIGHTED_POOL[randInt(0, WEIGHTED_POOL.length - 1)];
+      }
+
+      // Unified State-Transition Lookup Map (purely based on current shell state; no baseType tracking)
+      const SHELL_TRANSITIONS = {
+        live:           { inverter: "heal",           coil: "purple", transfuse: "transfuse_good" },
+        blank:          { inverter: "live",           coil: "live",   transfuse: "transfuse_good" },
+        heal:           { inverter: "live",           coil: "brown",  transfuse: "transfuse_bad"  },
+        purple:         { inverter: "heal",           coil: "live",   transfuse: "blank"          },
+        brown:          { inverter: "heal",           coil: "heal",   transfuse: "blank"          },
+        transfuse_good: { inverter: "transfuse_bad",  coil: "blank",  transfuse: "transfuse_good" },
+        transfuse_bad:  { inverter: "transfuse_good", coil: "blank",  transfuse: "transfuse_bad"  }
+      };
+
+      const SHELL_META = {
+        live:           { label: "LIVE",       glyph: "●", cls: "live" },
+        blank:          { label: "BLANK",      glyph: "○", cls: "blank" },
+        heal:           { label: "HEAL",       glyph: "+", cls: "heal" },
+        purple:         { label: "PURPLE LS",  glyph: "◆", cls: "purple" },
+        brown:          { label: "BROWN RLS",  glyph: "▼", cls: "brown" },
+        transfuse_good: { label: "GRAFT+",     glyph: "✚", cls: "transfuse_good" },
+        transfuse_bad:  { label: "BLIGHT-",    glyph: "☣", cls: "transfuse_bad" },
+        lethal:         { label: "LETHAL",     glyph: "▲", cls: "lethal" },
+        nonlethal:      { label: "NON-LETHAL", glyph: "▽", cls: "nonlethal" }
+      };
+      function shellMeta(t) { return SHELL_META[t] || SHELL_META.blank; }
+      function isLethalShell(t) {
+        return t === "live" || t === "purple" || t === "transfuse_good" || t === "transfuse_bad";
+      }
+      function primerResult(t) {
+        return isLethalShell(t) ? "lethal" : "nonlethal";
+      }
+      function isExactKnown(v) {
+        return !!(v && v !== "lethal" && v !== "nonlethal" && SHELL_META[v]);
+      }
 
       function createEmptyInventory() {
         const inv = {};
@@ -2263,6 +2836,21 @@
             }
           }
         } catch (e) { /* storage unavailable */ }
+        // Safe legacy migration: scrub any deprecated item keys if saved in older builds
+        try {
+          if (state && state.player && state.player.items) {
+            for (const k of ITEM_ORDER) if (typeof state.player.items[k] !== "number") state.player.items[k] = 0;
+            for (const k of Object.keys(state.player.items)) if (!ITEM_DEFS[k]) delete state.player.items[k];
+          }
+          if (state && state.dealer && state.dealer.items) {
+            for (const k of ITEM_ORDER) if (typeof state.dealer.items[k] !== "number") state.dealer.items[k] = 0;
+            for (const k of Object.keys(state.dealer.items)) if (!ITEM_DEFS[k]) delete state.dealer.items[k];
+          }
+        } catch (e) { /* ignore */ }
+        if (allStats.hardcore && allStats.hardcore.secretVictoryUnlocked && !unlockedMorals.has("optimal")) {
+          unlockedMorals.add("optimal");
+          saveMorals();
+        }
         syncDifficultyUI();
         renderStats();
       }
@@ -2352,7 +2940,12 @@
         if (!container) return;
         container.innerHTML = "";
 
+        let shownAny = false;
         MORAL_PAIRS.forEach((pair) => {
+          const unlockedIds = pair.ids.filter((id) => unlockedMorals.has(id));
+          if (unlockedIds.length === 0) return; // hide pairs with no unlocked morals
+          shownAny = true;
+
           const box = document.createElement("div");
           box.className = "moral-pair";
           const title = document.createElement("div");
@@ -2362,38 +2955,34 @@
 
           const grid = document.createElement("div");
           grid.className = "moral-pair-grid";
-          pair.ids.forEach((id) => {
-            const unlocked = unlockedMorals.has(id);
+          if (unlockedIds.length === 1) grid.style.gridTemplateColumns = "1fr";
+          unlockedIds.forEach((id) => {
             const def = MORAL_DEFS[id];
             const card = document.createElement("div");
-            card.className = "moral-card " + (unlocked ? "unlocked" : "locked");
-            if (unlocked) {
-              card.innerHTML = `
-                <div class="moral-card-head"><span>${def.icon} ${def.name}</span><span>UNLOCKED</span></div>
-                <div class="moral-card-desc">${def.desc}</div>
-              `;
-              const playBtn = document.createElement("button");
-              playBtn.type = "button";
-              playBtn.className = "moral-play-btn";
-              playBtn.textContent = selectedRival === id ? "SELECTED" : "SELECT RIVAL";
-              playBtn.addEventListener("click", () => {
-                AudioFX.ensure();
-                AudioFX.itemChime();
-                setRival(id);
-                el("morals-modal").classList.add("hidden");
-              });
-              card.appendChild(playBtn);
-            } else {
-              card.innerHTML = `
-                <div class="moral-card-head"><span>??? — Secret Moral</span><span class="redacted-stamp">REDACTED</span></div>
-                <div class="moral-card-desc">Discover this moral code during a duel to unlock its Rival AI.</div>
-              `;
-            }
+            card.className = "moral-card unlocked";
+            card.innerHTML = `
+              <div class="moral-card-head"><span>${def.icon} ${def.name}</span><span>UNLOCKED</span></div>
+              <div class="moral-card-desc">${def.desc}</div>
+            `;
+            const playBtn = document.createElement("button");
+            playBtn.type = "button";
+            playBtn.className = "moral-play-btn";
+            playBtn.textContent = selectedRival === id ? "SELECTED" : "SELECT RIVAL";
+            playBtn.addEventListener("click", () => {
+              AudioFX.ensure();
+              AudioFX.itemChime();
+              setRival(id);
+              el("morals-modal").classList.add("hidden");
+            });
+            card.appendChild(playBtn);
             grid.appendChild(card);
           });
           box.appendChild(grid);
           container.appendChild(box);
         });
+        if (!shownAny) {
+          container.innerHTML = '<div class="unlocked-empty">No morals unlocked yet.</div>';
+        }
       }
 
       function syncDifficultyUI() {
@@ -2457,43 +3046,52 @@
           liveLeft: 0,
           blankLeft: 0,
           healLeft: 0,
+          purpleLeft: 0,
+          brownLeft: 0,
+          transfuseGoodLeft: 0,
+          transfuseBadLeft: 0,
           hardcoreDamage: 0,
           playerCountUncertain: false,
           dealerCountUncertain: false,
-          playerKnown: {}, // index -> 'live' | 'blank' | 'heal'
-          dealerKnown: {}, // index -> 'live' | 'blank' | 'heal'
-          player: { hp: pHp, cuffs: 0, saw: 0, items: createEmptyInventory() },
-          dealer: { hp: isHardcore() ? Infinity : MAX_HP, cuffs: 0, saw: 0, items: createEmptyInventory() },
+          playerKnown: {},
+          dealerKnown: {},
+          player: { hp: pHp, cuffs: 0, saw: 0, doubleFeed: 0, items: createEmptyInventory() },
+          dealer: { hp: isHardcore() ? Infinity : MAX_HP, cuffs: 0, saw: 0, doubleFeed: 0, items: createEmptyInventory() },
           pendingAdrenalineChain: false,
           pickerMode: null,
           morals: {
-            healedDealerCount: 0,
-            liveFiredAtDealerCount: 0,
-            liveDmgToDealer: 0,
-            sawUsesByPlayer: 0,
-            sawUsesAgainstDealer: 0,
+            dealerHealedTimes: 0,
+            dealer1HpTurns: 0,
+            cuffedDealerAt1Hp: false,
+            blindSelfShots: 0,
+            survivedSelfLiveOrBrown: false,
+            roundManipCount: 0,
+            playerDamagedThisRound: false,
+            dealerDamagedThisRound: false,
+            usedDoubleFeed: false,
             medkitsUsedByPlayer: 0,
-            healShellsFiredByPlayer: 0,
-            blindInverterFlips: 0,
-            adrenalineUsesByPlayer: 0,
-            doublerUsesByPlayer: 0,
-            dealer1HpRounds: 0,
-            player1HpRounds: 0,
-            combined10Rounds: 0,
+            liveClearedCount: 0,
+            blindFlipPending: false,
+            blindFlipFireCount: 0,
+            mirrorTargetStreak: 0,
+            prevMirrorStreak: 0,
+            retaliationCuffsThisTurn: false,
+            retaliationPowerThisTurn: false,
             equalHpRounds: 0,
-            gap4Rounds: 0,
-            mirrorCount: 0,
-            brokenMirrorCount: 0,
+            turnMultipliers: 0,
+            lastDealerTargetSelf: null,
+            lastPlayerShotType: null,
+            lastPlayerUsedSaw: false,
+            lastPlayerUsedCuffs: false,
+            lastPlayerHitDealerLive: false,
+            lastPlayerHealedDealer: false,
             lastDealerShotType: null,
             lastDealerUsedSaw: false,
             lastDealerUsedCuffs: false,
             lastDealerHitPlayerLive: false,
             lastDealerHealedPlayer: false,
-            lastPlayerShotType: null,
-            lastPlayerUsedSaw: false,
-            lastPlayerUsedCuffs: false,
-            lastPlayerHitDealerLive: false,
-            lastPlayerHealedDealer: false
+            healedDealerCount: 0,
+            sawUsesByPlayer: 0
           }
         };
       }
@@ -2576,12 +3174,26 @@
       function hasAnyItem(side) {
         return totalItems(side) > 0;
       }
+      function reconcileCuffsAndPicks(side) {
+        const obj = actorState(side);
+        const picks = obj.items.pick || 0;
+        const cuffs = obj.cuffs || 0;
+        const cancel = Math.min(picks, cuffs);
+        if (cancel <= 0) return 0;
+        obj.items.pick = picks - cancel;
+        obj.cuffs = cuffs - cancel;
+        AudioFX.cuffClank();
+        const who = side === "player" ? "YOU" : "DEALER";
+        addLog(`AUTO-PICK! ${who} cancelled ${cancel} CUFFED stack${cancel === 1 ? "" : "s"} (cuffs: x${obj.cuffs}, picks: x${obj.items.pick}).`, "cuff");
+        return cancel;
+      }
       function addItem(side, type, delta = 1) {
         if (!ITEM_DEFS[type]) return false;
         const cap = maxSlots();
         const curTotal = totalItems(side);
         if (curTotal + delta > cap) return false;
         actorState(side).items[type] = (actorState(side).items[type] || 0) + delta;
+        if (type === "pick") reconcileCuffsAndPicks(side);
         return true;
       }
       function consumeItem(side, type) {
@@ -2593,6 +3205,17 @@
       function availableTypes(side) {
         const inv = actorState(side).items;
         return ITEM_ORDER.filter((t) => (inv[t] || 0) > 0);
+      }
+      function grantRandomItem(side, sourceLabel = "TRANSFUSE") {
+        const picked = pickWeightedItem();
+        const who = side === "player" ? "YOU" : "DEALER";
+        const cap = maxSlots();
+        if (addItem(side, picked, 1)) {
+          addLog(`${sourceLabel}: ${who} received ${ITEM_DEFS[picked].name}!`, "item");
+          return true;
+        }
+        addLog(`UNCOLLECTED (${sourceLabel}): ${who} full (${cap}/${cap}) — dropped ${ITEM_DEFS[picked].name}.`, "item");
+        return false;
       }
 
       function shiftKnownMap(map) {
@@ -2637,6 +3260,18 @@
         } else if (kind === "heal") {
           ov.className = "flash-heal";
           setTimeout(() => { ov.className = ""; }, 150);
+        } else if (kind === "purple") {
+          ov.className = "flash-purple";
+          setTimeout(() => { ov.className = ""; }, 165);
+        } else if (kind === "brown") {
+          ov.className = "flash-brown";
+          setTimeout(() => { ov.className = ""; }, 165);
+        } else if (kind === "transfuse_good") {
+          ov.className = "flash-transfuse-good";
+          setTimeout(() => { ov.className = ""; }, 165);
+        } else if (kind === "transfuse_bad") {
+          ov.className = "flash-transfuse-bad";
+          setTimeout(() => { ov.className = ""; }, 165);
         } else {
           ov.className = "flash-blank";
           setTimeout(() => { ov.className = ""; }, 90);
@@ -2644,17 +3279,10 @@
       }
 
       function showEjectToast(type) {
+        const m = shellMeta(type);
         const t = el("eject-toast");
-        if (type === "live") {
-          t.textContent = "EJECTED: LIVE";
-          t.className = "show toast-live";
-        } else if (type === "heal") {
-          t.textContent = "EJECTED: HEAL";
-          t.className = "show toast-heal";
-        } else {
-          t.textContent = "EJECTED: BLANK";
-          t.className = "show toast-blank";
-        }
+        t.textContent = `EJECTED: ${m.glyph} ${m.label}`;
+        t.className = `show toast-${m.cls}`;
         setTimeout(() => { t.className = ""; }, 1100);
       }
 
@@ -2705,7 +3333,8 @@
             (cnt > 0 ? `<span class="stack-badge">x${cnt}</span>` : "");
 
           if (cnt > 0) {
-            if (canPlayerUse) {
+            const pickBlocked = (type === "pick") || (type === "itemswitch" && totalItems("player") <= 0);
+            if (canPlayerUse && !pickBlocked) {
               slot.classList.add("usable");
               slot.setAttribute("role", "button");
               slot.setAttribute("tabindex", "0");
@@ -2716,6 +3345,9 @@
                   handlePlayerItemClick(type);
                 }
               });
+            } else if (canPlayerUse && pickBlocked) {
+              slot.classList.add("disabled");
+              slot.dataset.tip = "Pick (x" + cnt + "): Auto-cancels incoming CUFFED stacks 1:1.";
             } else if (canStealDealer) {
               slot.classList.add("stealable");
               slot.addEventListener("click", () => executeAdrenalineSteal("player", type));
@@ -2738,20 +3370,15 @@
           d.className = "shell-dot";
           if (i === 0) d.classList.add("chambered");
           const known = state.playerKnown[i];
-          if (known === "live") d.classList.add("known-live");
-          if (known === "blank") d.classList.add("known-blank");
-          if (known === "heal") d.classList.add("known-heal");
+          if (known && SHELL_META[known]) d.classList.add("known-" + known);
           pips.appendChild(d);
         }
 
         const cham = state.playerKnown[0];
         const chamEl = el("intel-chamber");
-        if (cham === "live") {
-          chamEl.innerHTML = 'CHAMBER: <span class="intel-pill intel-live">LIVE</span>';
-        } else if (cham === "blank") {
-          chamEl.innerHTML = 'CHAMBER: <span class="intel-pill intel-blank">BLANK</span>';
-        } else if (cham === "heal") {
-          chamEl.innerHTML = 'CHAMBER: <span class="intel-pill intel-heal">HEAL</span>';
+        if (cham && SHELL_META[cham]) {
+          const m = SHELL_META[cham];
+          chamEl.innerHTML = `CHAMBER: <span class="intel-pill intel-${m.cls}">${m.glyph} ${m.label}</span>`;
         } else {
           chamEl.innerHTML = 'CHAMBER: <span class="intel-pill intel-unknown">UNKNOWN</span>';
         }
@@ -2760,11 +3387,18 @@
           el("rem-live").textContent = "?";
           el("rem-blank").textContent = "?";
           el("rem-heal").textContent = "?";
+          el("rem-special").style.display = "none";
         } else {
           syncShellCounts();
           el("rem-live").textContent = String(state.liveLeft);
           el("rem-blank").textContent = String(state.blankLeft);
           el("rem-heal").textContent = String(state.healLeft);
+          const hasSpecial = (state.purpleLeft > 0 || state.brownLeft > 0 || state.transfuseGoodLeft > 0 || state.transfuseBadLeft > 0);
+          el("rem-special").style.display = hasSpecial ? "inline" : "none";
+          el("rem-purple").textContent = String(state.purpleLeft);
+          el("rem-brown").textContent = String(state.brownLeft);
+          el("rem-tg").textContent = String(state.transfuseGoodLeft);
+          el("rem-tb").textContent = String(state.transfuseBadLeft);
         }
       }
 
@@ -2785,6 +3419,9 @@
         const dSaw = el("dealer-saw-badge");
         dSaw.classList.toggle("badge-hidden", state.dealer.saw <= 0);
         dSaw.textContent = `🪚 SAW +${state.dealer.saw}`;
+        const dDf = el("dealer-df-badge");
+        dDf.classList.toggle("badge-hidden", state.dealer.doubleFeed <= 0);
+        dDf.textContent = `⏬ DBL FEED +${state.dealer.doubleFeed}`;
 
         const pCuff = el("player-cuff-badge");
         pCuff.classList.toggle("badge-hidden", state.player.cuffs <= 0);
@@ -2793,6 +3430,9 @@
         const pSaw = el("player-saw-badge");
         pSaw.classList.toggle("badge-hidden", state.player.saw <= 0);
         pSaw.textContent = `🪚 SAW +${state.player.saw}`;
+        const pDf = el("player-df-badge");
+        pDf.classList.toggle("badge-hidden", state.player.doubleFeed <= 0);
+        pDf.textContent = `⏬ DBL FEED +${state.player.doubleFeed}`;
 
         // Active zone glow
         const dZone = el("dealer-zone");
@@ -2834,62 +3474,65 @@
         renderTimer();
       }
 
-      /* -------------------- MORAL ACHIEVEMENT CHECKS -------------------- */
+      /* -------------------- MORAL ACHIEVEMENT CHECKS (ACTION-SPECIFIC) -------------------- */
+      function moralProgressLabel(id) {
+        if (!state || !state.morals) return "";
+        const m = state.morals;
+        if (id === "altruist") return `${Math.min(2, m.dealerHealedTimes)}/2`;
+        if (id === "mirror") return `${Math.min(4, m.mirrorTargetStreak)}/4`;
+        if (id === "equalizer") return `${Math.min(3, m.equalHpRounds)}/3`;
+        if (id === "extremist") return `${Math.min(3, m.turnMultipliers)}/3`;
+        if (id === "utilitarian") return `${Math.min(3, m.roundManipCount)}/3`;
+        if (id === "chaosist") return `${Math.min(2, m.blindFlipFireCount)}/2`;
+        if (id === "masochist") return `${Math.min(3, m.blindSelfShots)}/3`;
+        if (id === "pacifist") return `${Math.min(3, m.liveClearedCount)}/3`;
+        if (id === "sadist") return `${Math.min(2, m.dealer1HpTurns)}/2`;
+        return "";
+      }
+
       function checkMidGameMorals() {
         if (!state || !state.morals) return;
         const m = state.morals;
-        if (m.blindInverterFlips >= 4 && m.adrenalineUsesByPlayer >= 1 && m.doublerUsesByPlayer >= 1 && state.round >= 4) {
-          unlockMoral("chaosist");
-        }
-        if (state.round >= 4 && m.liveDmgToDealer === 0 && m.sawUsesByPlayer === 0) {
-          unlockMoral("pacifist");
-        }
-        if (m.mirrorCount >= 4) unlockMoral("mirror");
-        if (m.brokenMirrorCount >= 4) unlockMoral("broken_mirror");
+        if (m.mirrorTargetStreak >= 4) unlockMoral("mirror");
+        if (m.turnMultipliers >= 3) unlockMoral("extremist");
+        if (m.roundManipCount >= 3) unlockMoral("utilitarian");
+        if (m.blindFlipFireCount >= 2) unlockMoral("chaosist");
+        if (m.blindSelfShots >= 3 && m.survivedSelfLiveOrBrown) unlockMoral("masochist");
+        if (m.liveClearedCount >= 3 || (state.round >= 4 && m.sawUsesByPlayer === 0)) unlockMoral("pacifist");
+        if (m.usedDoubleFeed || (m.playerDamagedThisRound && m.dealerDamagedThisRound)) unlockMoral("armageddonist");
       }
 
       function checkRoundEndMorals() {
         if (!state || !state.morals) return;
         const m = state.morals;
         const hc = isHardcore();
-        const pHp = state.player.hp;
-        const dHp = state.dealer.hp;
-
-        if (!hc && dHp === 1) {
-          m.dealer1HpRounds++;
-          if (m.dealer1HpRounds >= 4) unlockMoral("sadist");
-        }
-        if (pHp === 1) {
-          m.player1HpRounds++;
-          if (m.player1HpRounds >= 4) unlockMoral("masochist");
-        }
-        if (!hc && (pHp + dHp) === 10) {
-          m.combined10Rounds++;
-          if (m.combined10Rounds >= 3) unlockMoral("utilitarian");
-        }
-        if (!hc && pHp === dHp) {
+        if (!hc && state.player.hp === state.dealer.hp) {
           m.equalHpRounds++;
-          if (m.equalHpRounds >= 4) unlockMoral("equalizer");
+          if (m.equalHpRounds >= 3) unlockMoral("equalizer");
         }
-        if (!hc && Math.abs(pHp - dHp) === 4) {
-          m.gap4Rounds++;
-          if (m.gap4Rounds >= 2) unlockMoral("extremist");
+        if (m.playerDamagedThisRound && m.dealerDamagedThisRound) {
+          unlockMoral("armageddonist");
         }
+        m.roundManipCount = 0;
+        m.playerDamagedThisRound = false;
+        m.dealerDamagedThisRound = false;
+        checkMidGameMorals();
       }
 
       function checkMatchEndMorals(playerWon) {
         if (!state || !state.morals) return;
         const m = state.morals;
-        const hc = isHardcore();
-
-        if (playerWon && state.player.hp === 5 && m.healedDealerCount === 0) {
+        if (isHardcore() && state.hardcoreDamage >= HARDCORE_SECRET_WIN_DMG) {
           unlockMoral("optimal");
         }
-        if (!playerWon && m.healedDealerCount >= 1 && m.liveFiredAtDealerCount === 0 && m.sawUsesAgainstDealer === 0) {
+        if (m.dealerHealedTimes >= 2) {
           unlockMoral("altruist");
         }
-        if (!hc && m.medkitsUsedByPlayer === 0 && m.healShellsFiredByPlayer === 0 && (state.player.hp + state.dealer.hp) <= 1) {
-          unlockMoral("armageddonist");
+        if (playerWon && !isHardcore() && (m.dealer1HpTurns >= 2 || m.cuffedDealerAt1Hp)) {
+          unlockMoral("sadist");
+        }
+        if (playerWon && m.liveClearedCount >= 3) {
+          unlockMoral("pacifist");
         }
         checkMidGameMorals();
       }
@@ -2924,8 +3567,8 @@
         let pDealt = 0;
         let dDealt = 0;
         for (let i = 0; i < count; i++) {
-          if (addItem("player", ITEM_ORDER[randInt(0, ITEM_ORDER.length - 1)], 1)) pDealt++;
-          if (addItem("dealer", ITEM_ORDER[randInt(0, ITEM_ORDER.length - 1)], 1)) dDealt++;
+          if (addItem("player", pickWeightedItem(), 1)) pDealt++;
+          if (addItem("dealer", pickWeightedItem(), 1)) dDealt++;
         }
         addLog(`Round ${roundNum} supply: +${pDealt} you / +${dDealt} Dealer.`, "item");
       }
@@ -2949,8 +3592,18 @@
         [3, 4, 1], [4, 3, 1], [3, 3, 2], [3, 3, 2], [2, 4, 2], [4, 2, 2]
       ];
 
+      // Hardcore later-round balanced pools scaling up to 12 shells [live, blank, heal]
+      const HARDCORE_LATER_ROUND_LOADS = [
+        [2, 2, 1], [3, 2, 1], [2, 3, 1], [3, 2, 2],
+        [3, 3, 2], [4, 2, 2], [3, 4, 2], [4, 3, 2],
+        [4, 4, 2], [4, 3, 3], [5, 3, 2], [5, 4, 2],
+        [4, 4, 3], [5, 4, 3], [4, 5, 3], [6, 4, 2]
+      ];
+
       function generateMagazine(roundNum = 1) {
-        const pool = roundNum <= 1 ? ROUND_1_LOADS : LATER_ROUND_LOADS;
+        const pool = roundNum <= 1
+          ? ROUND_1_LOADS
+          : (isHardcore() ? HARDCORE_LATER_ROUND_LOADS : LATER_ROUND_LOADS);
         const [live, blank, heal] = pool[randInt(0, pool.length - 1)];
         const arr = [];
         for (let i = 0; i < live; i++) arr.push("live");
@@ -2976,6 +3629,8 @@
         state.dealerKnown = {};
         state.playerCountUncertain = false;
         state.dealerCountUncertain = false;
+        state.player.doubleFeed = 0;
+        state.dealer.doubleFeed = 0;
 
         if (roundNum >= 2) {
           dealItemsForRound(roundNum);
@@ -2984,9 +3639,7 @@
         stopTurnTimer();
         const { arr, live, blank, heal } = generateMagazine(roundNum);
         state.magazine = arr;
-        state.liveLeft = live;
-        state.blankLeft = blank;
-        state.healLeft = heal;
+        syncShellCounts();
 
         AudioFX.shellLoad();
         addLog(`Round ${roundNum}: ${live} LIVE, ${blank} BLANK, ${heal} HEAL loaded.`, "sys");
@@ -3155,7 +3808,7 @@
         // Self + LIVE -> pass
         // Opp + BLANK -> pass
         const shotSelf = (actor === target);
-        const keepTurn = (shotSelf && (shellType === "blank" || shellType === "heal")) || (!shotSelf && shellType === "live");
+        const keepTurn = (shotSelf && (shellType === "blank" || shellType === "heal")) || (!shotSelf && (shellType === "live" || shellType === "purple" || shellType === "transfuse_good"));
         let nextSide = actor;
 
         if (!keepTurn) {
@@ -3174,16 +3827,24 @@
       }
 
       function syncShellCounts() {
-        let live = 0, blank = 0, heal = 0;
+        let live = 0, blank = 0, heal = 0, purple = 0, brown = 0, tg = 0, tb = 0;
         for (let i = 0; i < state.magazine.length; i++) {
           const s = state.magazine[i];
           if (s === "live") live++;
           else if (s === "blank") blank++;
           else if (s === "heal") heal++;
+          else if (s === "purple") purple++;
+          else if (s === "brown") brown++;
+          else if (s === "transfuse_good") tg++;
+          else if (s === "transfuse_bad") tb++;
         }
         state.liveLeft = live;
         state.blankLeft = blank;
         state.healLeft = heal;
+        state.purpleLeft = purple;
+        state.brownLeft = brown;
+        state.transfuseGoodLeft = tg;
+        state.transfuseBadLeft = tb;
         state.playerCountUncertain = false;
         state.dealerCountUncertain = false;
       }
@@ -3194,120 +3855,213 @@
         state.dealerKnown = shiftKnownMap(state.dealerKnown);
       }
 
-      async function pullTrigger(actor, target) {
-        if (state.magazine.length === 0) return;
-        stopTurnTimer();
-        state.phase = "animating";
-        state.pickerMode = null;
-        renderAll();
+      function applyDamageEvent(victim, shooter, dmg, countHardcore = true) {
+        if (dmg <= 0) return;
+        const vObj = actorState(victim);
+        if (victim === "player") state.morals.playerDamagedThisRound = true;
+        if (victim === "dealer") state.morals.dealerDamagedThisRound = true;
 
-        // Aim animation
-        setShotgunAim(target === "dealer" ? "dealer" : "player");
-        await wait(240);
-
-        const shell = state.magazine.shift();
-        const actorObj = actorState(actor);
-        const targetObj = actorState(target);
-        const bonus = actorObj.saw;
-        actorObj.saw = 0; // Hand Saw always wears off immediately after trigger pull
-
-        updateCountsAfterPop(shell);
-
-        const m = state.morals;
-        if (actor === "player") {
-          if (shell === "heal") m.healShellsFiredByPlayer++;
-          if (target === "dealer") {
-            if (shell === "heal") m.healedDealerCount++;
-            if (shell === "live") {
-              m.liveFiredAtDealerCount++;
-              m.liveDmgToDealer += (1 + bonus);
-            }
-            if (bonus > 0) m.sawUsesAgainstDealer++;
-            if (shell === "heal" && m.lastDealerHitPlayerLive) {
-              m.brokenMirrorCount++;
-              m.lastDealerHitPlayerLive = false;
-            } else if (shell === "live" && m.lastDealerHealedPlayer) {
-              m.brokenMirrorCount++;
-              m.lastDealerHealedPlayer = false;
-            }
-          }
-          if (m.lastDealerShotType && shell === m.lastDealerShotType) {
-            m.mirrorCount++;
-            m.lastDealerShotType = null;
-          }
-          m.lastPlayerShotType = shell;
-          m.lastPlayerUsedSaw = bonus > 0;
-          m.lastPlayerHitDealerLive = (target === "dealer" && shell === "live");
-          m.lastPlayerHealedDealer = (target === "dealer" && shell === "heal");
-          checkMidGameMorals();
-        } else {
-          m.lastDealerShotType = shell;
-          m.lastDealerHitPlayerLive = (target === "player" && shell === "live");
-          m.lastDealerHealedPlayer = (target === "player" && shell === "heal");
-          m.lastDealerUsedSaw = bonus > 0;
-        }
-
-        const actorLabel = actor === "player" ? "YOU" : "DEALER";
-        const targetLabel = target === "player" ? (actor === "player" ? "YOURSELF" : "YOU") : (actor === "dealer" ? "ITSELF" : "DEALER");
-
-        if (shell === "live") {
-          const dmg = 1 + bonus;
-          if (isHardcore() && target === "dealer") {
+        if (isHardcore() && victim === "dealer") {
+          if (countHardcore) {
             state.hardcoreDamage += dmg;
             if (state.hardcoreDamage > allStats.hardcore.bestDamage) {
               allStats.hardcore.bestDamage = state.hardcoreDamage;
               saveStats();
             }
-            AudioFX.shotgunBlast();
-            triggerFlash("live");
-            triggerShake(true);
-            setShotgunAim("recoil");
-            addLog(`${actorLabel} shot ${targetLabel}: LIVE! (+${dmg} DMG${bonus > 0 ? ", SAW x" + bonus : ""})`, "live");
             renderStats();
-          } else {
-            targetObj.hp = Math.max(0, targetObj.hp - dmg);
-            AudioFX.shotgunBlast();
-            triggerFlash("live");
-            triggerShake(true);
-            setShotgunAim("recoil");
-            addLog(`${actorLabel} shot ${targetLabel}: LIVE! (-${dmg} HP${bonus > 0 ? ", SAW x" + bonus : ""})`, "live");
           }
-        } else if (shell === "heal") {
+        } else {
+          const maxV = victim === "player" ? playerMaxHp() : MAX_HP;
+          vObj.hp = Math.max(0, Math.min(maxV, vObj.hp - dmg));
+        }
+      }
+
+      function applyHealEvent(target, amt) {
+        if (amt <= 0) return;
+        const tObj = actorState(target);
+        if (target === "dealer") state.morals.dealerHealedTimes++;
+        if (isHardcore() && target === "dealer") {
+          state.hardcoreDamage -= amt;
+          renderStats();
+        } else {
+          const cap = target === "player" ? playerMaxHp() : MAX_HP;
+          tObj.hp = Math.min(cap, tObj.hp + amt);
+        }
+      }
+
+      function sawBonusDrops(sawStacks) {
+        if (sawStacks <= 0) return 0;
+        const guaranteed = Math.floor(sawStacks / 2);
+        const oddBonus = (sawStacks % 2 === 1 && Math.random() < 0.5) ? 1 : 0;
+        return guaranteed + oddBonus;
+      }
+
+      function resolveSingleTarget(actor, target, shellType, bonus) {
+        const actorLabel = actor === "player" ? "YOU" : "DEALER";
+        const targetLabel = target === "player" ? (actor === "player" ? "YOURSELF" : "YOU") : (actor === "dealer" ? "ITSELF" : "DEALER");
+        const power = 1 + bonus;
+        const sawTxt = bonus > 0 ? `, SAW x${bonus}` : "";
+
+        if (shellType === "live") {
+          applyDamageEvent(target, actor, power, true);
+          AudioFX.shotgunBlast();
+          triggerFlash("live");
+          triggerShake(true);
+          setShotgunAim("recoil");
+          addLog(`${actorLabel} → ${targetLabel}: ● LIVE! (${isHardcore() && target === "dealer" ? "+" + power + " DMG" : "-" + power + " HP"}${sawTxt})`, "live");
+        } else if (shellType === "heal") {
+          applyHealEvent(target, 1);
           AudioFX.healShot();
           triggerFlash("heal");
           triggerShake(false);
-          if (isHardcore() && target === "dealer") {
-            state.hardcoreDamage -= 1;
-            addLog(`${actorLabel} shot ${targetLabel}: HEAL! (DMG -1 → ${state.hardcoreDamage}${bonus > 0 ? ", SAW wasted" : ""})`, "heal");
-            renderStats();
+          addLog(`${actorLabel} → ${targetLabel}: + HEAL! (${isHardcore() && target === "dealer" ? "DMG -1" : "+1 HP"}${bonus > 0 ? ", SAW wasted" : ""})`, "heal");
+        } else if (shellType === "purple") {
+          AudioFX.shotgunBlast();
+          triggerFlash("purple");
+          triggerShake(true);
+          setShotgunAim("recoil");
+          if (actor === target) {
+            // Self-shot behaves like BROWN to prevent free self-heal farming
+            applyDamageEvent(actor, actor, power, !(isHardcore() && actor === "dealer"));
+            addLog(`${actorLabel} → ${targetLabel}: ◆ PURPLE self-hit! (-${power} HP${sawTxt})`, "purple");
           } else {
-            const cap = target === "player" ? playerMaxHp() : MAX_HP;
-            const before = targetObj.hp;
-            targetObj.hp = Math.min(cap, targetObj.hp + 1);
-            addLog(`${actorLabel} shot ${targetLabel}: HEAL! (${before} → ${targetObj.hp} HP${bonus > 0 ? ", SAW wasted" : ""})`, "heal");
+            const lsHeal = 1 + sawBonusDrops(bonus);
+            applyDamageEvent(target, actor, power, true);
+            applyHealEvent(actor, lsHeal);
+            addLog(`${actorLabel} → ${targetLabel}: ◆ PURPLE LS! (${power} DMG + ${lsHeal} Lifesteal${sawTxt})`, "purple");
           }
+        } else if (shellType === "brown") {
+          AudioFX.shotgunBlast();
+          triggerFlash("brown");
+          triggerShake(true);
+          setShotgunAim("recoil");
+          if (actor === target) {
+            applyDamageEvent(actor, actor, power, !(isHardcore() && actor === "dealer"));
+            addLog(`${actorLabel} → ${targetLabel}: ▼ BROWN self-hit! (-${power} HP${sawTxt})`, "brown");
+          } else {
+            const rlsHeal = 1 + sawBonusDrops(bonus);
+            applyDamageEvent(actor, target, power, !(isHardcore() && actor === "dealer"));
+            applyHealEvent(target, rlsHeal);
+            addLog(`${actorLabel} → ${targetLabel}: ▼ BROWN RLS! (Shooter -${power}, Target +${rlsHeal}${sawTxt})`, "brown");
+          }
+        } else if (shellType === "transfuse_good") {
+          AudioFX.shotgunBlast();
+          triggerFlash("transfuse_good");
+          triggerShake(true);
+          setShotgunAim("recoil");
+          const drops = 1 + sawBonusDrops(bonus);
+          applyDamageEvent(target, actor, power, !(isHardcore() && actor === target));
+          addLog(`${actorLabel} → ${targetLabel}: ✚ GRAFT+! (${isHardcore() && target === "dealer" ? "+" + power + " DMG" : "-" + power + " HP"}, +${drops} item${drops === 1 ? "" : "s"}${sawTxt})`, "transfuse_good");
+          for (let i = 0; i < drops; i++) grantRandomItem(actor, "GRAFT+");
+        } else if (shellType === "transfuse_bad") {
+          AudioFX.shotgunBlast();
+          triggerFlash("transfuse_bad");
+          triggerShake(true);
+          setShotgunAim("recoil");
+          const drops = 1 + sawBonusDrops(bonus);
+          const countHc = !(actor === "player" && target === "player");
+          applyDamageEvent(target, actor, power, countHc);
+          addLog(`${actorLabel} → ${targetLabel}: ☣ BLIGHT-! (${isHardcore() && target === "dealer" ? "+" + power + " DMG" : "-" + power + " HP"}, Dealer +${drops} item${drops === 1 ? "" : "s"}${sawTxt})`, "transfuse_bad");
+          for (let i = 0; i < drops; i++) grantRandomItem("dealer", "BLIGHT-");
         } else {
           AudioFX.dryFire();
           triggerFlash("blank");
           triggerShake(false);
-          addLog(`${actorLabel} shot ${targetLabel}: BLANK.`, "blank");
+          addLog(`${actorLabel} → ${targetLabel}: ○ BLANK.`, "blank");
+        }
+      }
+
+      async function pullTrigger(actor, target) {
+        if (state.magazine.length === 0 || state.phase === "gameover") return;
+        stopTurnTimer();
+        state.phase = "animating";
+        state.pickerMode = null;
+        renderAll();
+
+        const actorObj = actorState(actor);
+        const bonus = actorObj.saw;
+        const volleyTotal = Math.min(state.magazine.length, 1 + (actorObj.doubleFeed || 0));
+        const usedDoubleFeed = (actorObj.doubleFeed || 0) > 0;
+
+        actorObj.saw = 0;
+        actorObj.doubleFeed = 0;
+
+        if (usedDoubleFeed && volleyTotal > 1) {
+          addLog(`${actor === "player" ? "YOU" : "DEALER"} unleash DOUBLE FEED (${volleyTotal} shells)!`, "item");
+          if (actor === "player") state.morals.usedDoubleFeed = true;
         }
 
-        renderAll();
-        await wait(650);
-        setShotgunAim("");
+        let lastShell = "blank";
+        for (let shotIdx = 0; shotIdx < volleyTotal; shotIdx++) {
+          if (!state || state.phase === "gameover" || state.magazine.length === 0) break;
 
-        if (checkGameOver()) return;
+          const peekedChamber = isExactKnown(knownMap(actor)[0]);
+          setShotgunAim(target === "dealer" ? "dealer" : "player");
+          await wait(shotIdx === 0 ? 220 : 280);
+
+          const shell = state.magazine.shift();
+          lastShell = shell;
+          updateCountsAfterPop();
+
+          const m = state.morals;
+          if (actor === "player") {
+            const shotSelf = (target === "player");
+            if (m.blindFlipPending) {
+              m.blindFlipPending = false;
+              m.blindFlipFireCount++;
+            }
+            if (shotSelf && !peekedChamber) {
+              m.blindSelfShots++;
+              if (shell === "live" || shell === "brown" || shell === "purple" || shell === "transfuse_bad") {
+                m.survivedSelfLiveOrBrown = true;
+              }
+            }
+            if (shotIdx === 0 && m.lastDealerTargetSelf !== null) {
+              if (shotSelf === m.lastDealerTargetSelf) {
+                m.mirrorTargetStreak++;
+              } else {
+                if (m.prevMirrorStreak >= 2 && m.retaliationCuffsThisTurn && m.retaliationPowerThisTurn) {
+                  unlockMoral("broken_mirror");
+                }
+                m.mirrorTargetStreak = 0;
+              }
+              m.prevMirrorStreak = m.mirrorTargetStreak;
+            }
+            m.retaliationCuffsThisTurn = false;
+            m.retaliationPowerThisTurn = false;
+            m.turnMultipliers = 0;
+            m.lastPlayerShotType = shell;
+            m.lastPlayerUsedSaw = bonus > 0;
+            m.lastPlayerHitDealerLive = (target === "dealer" && isLethalShell(shell));
+            m.lastPlayerHealedDealer = (target === "dealer" && shell === "heal");
+          } else {
+            if (shotIdx === 0) m.lastDealerTargetSelf = (target === "dealer");
+            m.lastDealerShotType = shell;
+            m.lastDealerHitPlayerLive = (target === "player" && isLethalShell(shell));
+            m.lastDealerHealedPlayer = (target === "player" && shell === "heal");
+            m.lastDealerUsedSaw = bonus > 0;
+            if (!isHardcore() && state.dealer.hp === 1) m.dealer1HpTurns++;
+          }
+
+          resolveSingleTarget(actor, target, shell, shotIdx === 0 ? bonus : 0);
+          checkMidGameMorals();
+          renderAll();
+          await wait(520);
+          setShotgunAim("");
+
+          // Stop volley immediately on KO or Hardcore SYSTEM BROKEN (>= 50 DMG)
+          if (checkGameOver()) return;
+        }
 
         if (state.magazine.length === 0) {
           checkRoundEndMorals();
           addLog("Magazine empty! Reloading — your turn.", "sys");
-          await wait(450);
+          await wait(440);
           beginRound(state.round + 1, "player");
           return;
         }
 
-        const nextSide = resolveNextTurnAfterTrigger(actor, target, shell);
+        const nextSide = resolveNextTurnAfterTrigger(actor, target, lastShell);
         state.turn = nextSide;
 
         if (nextSide === "player") {
@@ -3321,7 +4075,29 @@
         }
       }
 
-      /* -------------------- ITEM EFFECTS -------------------- */
+            /* -------------------- ITEM EFFECTS -------------------- */
+      function applyChamberMutation(actor, itemType) {
+        if (state.magazine.length === 0) return null;
+        const prev = state.magazine[0];
+        const row = SHELL_TRANSITIONS[prev];
+        const next = row ? row[itemType] : prev;
+        state.magazine[0] = next;
+
+        // Re-evaluate/overwrite any stored peeked or Primer Check readout on chamber 0
+        ["playerKnown", "dealerKnown"].forEach((k) => {
+          const curK = state[k][0];
+          if (!curK) return;
+          if (curK === "lethal" || curK === "nonlethal") {
+            state[k][0] = primerResult(next);
+          } else {
+            state[k][0] = next;
+          }
+        });
+
+        syncShellCounts();
+        return { prev, next };
+      }
+
       function applyItemEffect(actor, type, opts = {}) {
         const opp = opponentOf(actor);
         const actorObj = actorState(actor);
@@ -3330,22 +4106,47 @@
 
         switch (type) {
           case "glass": {
+            if (state.magazine.length === 0) return { continueDealer: true };
             AudioFX.itemChime();
             const cur = state.magazine[0];
             knownMap(actor)[0] = cur;
             if (actor === "player") {
-              addLog(`GLASS: Chambered shell is ${cur.toUpperCase()}!`, cur);
+              const sm = shellMeta(cur);
+              addLog(`GLASS: Chambered shell is ${sm.glyph} ${sm.label}!`, sm.cls);
             } else {
               addLog("DEALER used Magnifying Glass.", "item");
             }
             return { continueDealer: true };
           }
+          case "primer": {
+            if (state.magazine.length === 0) return { continueDealer: true };
+            AudioFX.itemChime();
+            const cur = state.magazine[0];
+            const res = primerResult(cur);
+            if (!isExactKnown(knownMap(actor)[0])) {
+              knownMap(actor)[0] = res;
+            }
+            if (actor === "player") {
+              const label = res === "lethal" ? "LETHAL" : "NON-LETHAL";
+              addLog(`PRIMER CHECK: Chambered shell is ${label}.`, res === "lethal" ? "live" : "blank");
+            } else {
+              addLog("DEALER ran Primer Check.", "item");
+            }
+            return { continueDealer: true };
+          }
           case "soda": {
+            if (state.magazine.length === 0) return { reloaded: true };
             AudioFX.rackClick();
             const ejected = state.magazine.shift();
-            updateCountsAfterPop(ejected);
+            updateCountsAfterPop();
             showEjectToast(ejected);
-            addLog(`${actorName} racked SODA: ejected ${ejected.toUpperCase()}!`, ejected);
+            const sm = shellMeta(ejected);
+            if (actor === "player") {
+              state.morals.roundManipCount++;
+              if (ejected === "live" || ejected === "purple") state.morals.liveClearedCount++;
+              checkMidGameMorals();
+            }
+            addLog(`${actorName} racked SODA: ejected ${sm.glyph} ${sm.label}!`, sm.cls);
             if (state.magazine.length === 0) {
               renderAll();
               return { reloaded: true };
@@ -3357,15 +4158,24 @@
             actorObj.saw++;
             if (actor === "player") {
               state.morals.sawUsesByPlayer++;
-              if (state.morals.lastDealerUsedSaw) {
-                state.morals.mirrorCount++;
-                state.morals.lastDealerUsedSaw = false;
-              }
+              state.morals.turnMultipliers++;
+              state.morals.retaliationPowerThisTurn = true;
               checkMidGameMorals();
             } else {
               state.morals.lastDealerUsedSaw = true;
             }
             addLog(`${actorName} used HAND SAW (next shot: ${1 + actorObj.saw} DMG).`, "item");
+            return { continueDealer: true };
+          }
+          case "doublefeed": {
+            AudioFX.rackClick();
+            actorObj.doubleFeed = (actorObj.doubleFeed || 0) + 1;
+            if (actor === "player") {
+              state.morals.turnMultipliers++;
+              state.morals.usedDoubleFeed = true;
+              checkMidGameMorals();
+            }
+            addLog(`${actorName} loaded DOUBLE FEED (next volley: ${1 + actorObj.doubleFeed} shells).`, "item");
             return { continueDealer: true };
           }
           case "medkit": {
@@ -3386,44 +4196,78 @@
           case "cuffs": {
             AudioFX.cuffClank();
             oppObj.cuffs++;
-            if (actor === "player") state.morals.lastPlayerUsedCuffs = true;
-            else state.morals.lastDealerUsedCuffs = true;
+            if (actor === "player") {
+              state.morals.lastPlayerUsedCuffs = true;
+              state.morals.retaliationCuffsThisTurn = true;
+              if (!isHardcore() && state.dealer.hp === 1) state.morals.cuffedDealerAt1Hp = true;
+            } else state.morals.lastDealerUsedCuffs = true;
             addLog(`${actorName} cuffed ${opp === "player" ? "YOU" : "DEALER"} (x${oppObj.cuffs}).`, "cuff");
+            reconcileCuffsAndPicks(opp);
+            return { continueDealer: true };
+          }
+          case "pick": {
+            if (actorObj.cuffs <= 0) {
+              addLog(`${actorName}: Not cuffed — PICK has no target.`, "item");
+              return { continueDealer: true };
+            }
+            AudioFX.cuffClank();
+            actorObj.cuffs = Math.max(0, actorObj.cuffs - 1);
+            addLog(`${actorName} used PICK (-1 CUFFED stack → x${actorObj.cuffs}).`, "cuff");
             return { continueDealer: true };
           }
           case "phone": {
+            if (state.magazine.length === 0) return { continueDealer: true };
             AudioFX.itemChime();
             const len = state.magazine.length;
             const idx = len === 1 ? 0 : randInt(1, len - 1);
             const shell = state.magazine[idx];
             knownMap(actor)[idx] = shell;
             if (actor === "player") {
-              addLog(`PHONE: Shell #${idx + 1} is ${shell.toUpperCase()}.`, shell);
+              const sm = shellMeta(shell);
+              addLog(`PHONE: Shell #${idx + 1} is ${sm.glyph} ${sm.label}.`, sm.cls);
             } else {
               addLog("DEALER checked Burner Phone.", "item");
             }
             return { continueDealer: true };
           }
           case "inverter": {
+            if (state.magazine.length === 0) return { continueDealer: true };
+            const pKnewExact = isExactKnown(state.playerKnown[0]);
             AudioFX.invertZap();
-            const prev = state.magazine[0];
-            // Exact rule: LIVE -> HEAL, HEAL -> LIVE, BLANK -> LIVE
-            const next = prev === "live" ? "heal" : "live";
-            state.magazine[0] = next;
-
-            const pKnew = !!state.playerKnown[0];
-            const dKnew = !!state.dealerKnown[0];
-            if (pKnew) state.playerKnown[0] = next;
-            if (dKnew) state.dealerKnown[0] = next;
-
-            if (actor === "player" && !pKnew) {
-              state.morals.blindInverterFlips++;
+            const res = applyChamberMutation(actor, "inverter");
+            if (actor === "player" && res) {
+              state.morals.roundManipCount++;
+              if (!pKnewExact) state.morals.blindFlipPending = true;
+              if ((res.prev === "live" || res.prev === "purple") && res.next === "heal") state.morals.liveClearedCount++;
               checkMidGameMorals();
             }
-
-            // Always keep remaining LIVE / BLANK / HEAL counts exact
-            syncShellCounts();
-            addLog(`${actorName} used INVERTER (polarity shifted!).`, "item");
+            addLog(`${actorName} used INVERTER (chamber shifted!).`, "item");
+            return { continueDealer: true };
+          }
+          case "coil": {
+            if (state.magazine.length === 0) return { continueDealer: true };
+            const pKnewExact = isExactKnown(state.playerKnown[0]);
+            AudioFX.invertZap();
+            const res = applyChamberMutation(actor, "coil");
+            if (actor === "player" && res) {
+              state.morals.roundManipCount++;
+              if (!pKnewExact) state.morals.blindFlipPending = true;
+              checkMidGameMorals();
+            }
+            addLog(`${actorName} triggered VAMPIRIC COIL!`, "purple");
+            return { continueDealer: true };
+          }
+          case "transfuse": {
+            if (state.magazine.length === 0) return { continueDealer: true };
+            const pKnewExact = isExactKnown(state.playerKnown[0]);
+            AudioFX.invertZap();
+            const res = applyChamberMutation(actor, "transfuse");
+            if (actor === "player" && res) {
+              state.morals.roundManipCount++;
+              if (!pKnewExact) state.morals.blindFlipPending = true;
+              checkMidGameMorals();
+            }
+            addLog(`${actorName} used GRAFT KIT!`, "transfuse_good");
             return { continueDealer: true };
           }
           case "adrenaline": {
@@ -3448,11 +4292,33 @@
             }
             return { continueDealer: true };
           }
+          case "transmute": {
+            AudioFX.itemChime();
+            if (actor === "player") {
+              state.pickerMode = { kind: "transmute", consumeOwnTransmute: false, fromStolenTransmute: !!opts.fromStolenTransmute };
+              openPickerModal("transmute");
+              return { waitPicker: true };
+            }
+            return { continueDealer: true };
+          }
+          case "itemswitch": {
+            AudioFX.itemChime();
+            if (actor === "player") {
+              if (!hasAnyItem("player")) {
+                addLog("ITEM SWITCH: Your tray is empty!", "item");
+                return { continueDealer: true };
+              }
+              state.pickerMode = { kind: "itemswitch_src", consumeOwnSwitch: false, fromStolenSwitch: !!opts.fromStolenSwitch };
+              openPickerModal("itemswitch_src");
+              return { waitPicker: true };
+            }
+            return { continueDealer: true };
+          }
         }
         return { continueDealer: true };
       }
 
-      /* -------------------- PLAYER ITEM HANDLING -------------------- */
+            /* -------------------- PLAYER ITEM HANDLING -------------------- */
       function handlePlayerItemClick(type) {
         if (state.phase !== "player" || state.pickerMode) return;
         if (getItemCount("player", type) <= 0) return;
@@ -3460,6 +4326,24 @@
         if (type === "doubler") {
           state.pickerMode = { kind: "doubler", consumeOwnDoubler: true, fromStolenDoubler: false };
           openPickerModal("doubler");
+          renderAll();
+          return;
+        }
+
+        if (type === "transmute") {
+          state.pickerMode = { kind: "transmute", consumeOwnTransmute: true, fromStolenTransmute: false };
+          openPickerModal("transmute");
+          renderAll();
+          return;
+        }
+
+        if (type === "itemswitch") {
+          if (!hasAnyItem("player")) {
+            addLog("ITEM SWITCH: Your tray is empty!", "item");
+            return;
+          }
+          state.pickerMode = { kind: "itemswitch_src", consumeOwnSwitch: true, fromStolenSwitch: false };
+          openPickerModal("itemswitch_src");
           renderAll();
           return;
         }
@@ -3478,6 +4362,11 @@
           return;
         }
 
+        if (type === "pick") {
+          reconcileCuffsAndPicks("player");
+          renderAll();
+          return;
+        }
         consumeItem("player", type);
         const res = applyItemEffect("player", type);
         renderAll();
@@ -3509,6 +4398,48 @@
             card.addEventListener("click", () => executeAdrenalineSteal("player", type));
             grid.appendChild(card);
           });
+        } else if (kind === "itemswitch_src") {
+          title.textContent = "ITEM SWITCH — STEP 1/2";
+          sub.textContent = "Pick one item from YOUR tray to replace:";
+          availableTypes("player").forEach((type) => {
+            const def = ITEM_DEFS[type];
+            const cnt = getItemCount("player", type);
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "picker-item";
+            card.innerHTML = `<span class="p-icon">${def.icon}</span><span class="p-name">${def.name} (x${cnt})</span><span class="p-desc">${def.desc}</span>`;
+            card.addEventListener("click", () => {
+              state.pickerMode = Object.assign({}, state.pickerMode, { kind: "itemswitch_dst", srcType: type });
+              openPickerModal("itemswitch_dst");
+            });
+            grid.appendChild(card);
+          });
+        } else if (kind === "itemswitch_dst") {
+          const srcType = (state.pickerMode && state.pickerMode.srcType) || "";
+          title.textContent = "ITEM SWITCH — STEP 2/2";
+          sub.textContent = `Choose the EXACT item to replace ${ITEM_DEFS[srcType] ? ITEM_DEFS[srcType].name : "target"} with:`;
+          ITEM_ORDER.forEach((type) => {
+            const def = ITEM_DEFS[type];
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "picker-item";
+            card.innerHTML = `<span class="p-icon">${def.icon}</span><span class="p-name">${def.name}</span><span class="p-desc">${def.desc}</span>`;
+            card.addEventListener("click", () => executeItemSwitch(srcType, type));
+            grid.appendChild(card);
+          });
+        } else if (kind === "transmute") {
+          title.textContent = "TRANSMUTE — CONVERT";
+          sub.textContent = "Pick one item to convert into a random item (rolls Transmute = burn):";
+          availableTypes("player").forEach((type) => {
+            const def = ITEM_DEFS[type];
+            const cnt = getItemCount("player", type);
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "picker-item";
+            card.innerHTML = `<span class="p-icon">${def.icon}</span><span class="p-name">${def.name} (x${cnt})</span><span class="p-desc">${def.desc}</span>`;
+            card.addEventListener("click", () => executeTransmutePick(type));
+            grid.appendChild(card);
+          });
         } else {
           title.textContent = "DOUBLER — DUPLICATE";
           sub.textContent = "Pick one item on YOUR table to duplicate:";
@@ -3525,7 +4456,7 @@
         }
 
         const cancelBtn = el("btn-picker-cancel");
-        const isStolenForced = state.pickerMode && state.pickerMode.fromStolenDoubler;
+        const isStolenForced = state.pickerMode && (state.pickerMode.fromStolenDoubler || state.pickerMode.fromStolenTransmute || state.pickerMode.fromStolenSwitch);
         cancelBtn.style.display = isStolenForced ? "none" : "inline-block";
         modal.classList.remove("hidden");
       }
@@ -3549,12 +4480,85 @@
         el("picker-modal").classList.add("hidden");
         state.pickerMode = null;
 
-        state.morals.doublerUsesByPlayer++;
+        state.morals.turnMultipliers++;
+        state.morals.retaliationPowerThisTurn = true;
         if (addItem("player", targetType, 1)) {
           AudioFX.itemChime();
           addLog(`DOUBLER: Duplicated ${ITEM_DEFS[targetType].name}!`, "item");
         } else {
           addLog(`DOUBLER: Table full (${maxSlots()}/${maxSlots()}).`, "item");
+        }
+        checkMidGameMorals();
+        renderAll();
+      }
+
+      function executeTransmutePick(targetType) {
+        const mode = state.pickerMode;
+        if (!mode || mode.kind !== "transmute") return;
+        if (getItemCount("player", targetType) <= 0) { closePickerModal(); return; }
+
+        // Consume own Transmute charge FIRST (if not stolen via Adrenaline)
+        const ownConsumed = !!(mode.consumeOwnTransmute && !mode.fromStolenTransmute);
+        if (ownConsumed) {
+          consumeItem("player", "transmute");
+        }
+
+        // If player picked a different item (or stole Transmute), consume 1 copy of targetType
+        if (!(ownConsumed && targetType === "transmute")) {
+          if (!consumeItem("player", targetType)) {
+            closePickerModal();
+            return;
+          }
+        }
+
+        el("picker-modal").classList.add("hidden");
+        state.pickerMode = null;
+
+        // Self-inclusive random roll from active pool
+        const rolled = pickWeightedItem();
+        if (rolled === "transmute") {
+          // Burn/consume that Transmute with NO extra replacement (no duplicate, no free refund)
+          AudioFX.invertZap();
+          addLog(`TRANSMUTE: ${ITEM_DEFS[targetType].name} rolled Transmute — burned (no replacement).`, "item");
+        } else if (addItem("player", rolled, 1)) {
+          AudioFX.itemChime();
+          addLog(`TRANSMUTE: ${ITEM_DEFS[targetType].name} → ${ITEM_DEFS[rolled].name}!`, "item");
+        } else {
+          const cap = maxSlots();
+          addLog(`UNCOLLECTED (TRANSMUTE): Inventory full (${cap}/${cap}) — dropped ${ITEM_DEFS[rolled].name}.`, "item");
+        }
+        checkMidGameMorals();
+        renderAll();
+      }
+
+      function executeItemSwitch(srcType, dstType) {
+        const mode = state.pickerMode;
+        if (!mode || mode.kind !== "itemswitch_dst") return;
+        if (!ITEM_DEFS[srcType] || !ITEM_DEFS[dstType] || getItemCount("player", srcType) <= 0) {
+          closePickerModal();
+          return;
+        }
+
+        const ownConsumed = !!(mode.consumeOwnSwitch && !mode.fromStolenSwitch);
+        if (ownConsumed) {
+          consumeItem("player", "itemswitch");
+        }
+        if (!(ownConsumed && srcType === "itemswitch")) {
+          if (!consumeItem("player", srcType)) {
+            closePickerModal();
+            return;
+          }
+        }
+
+        el("picker-modal").classList.add("hidden");
+        state.pickerMode = null;
+
+        if (addItem("player", dstType, 1)) {
+          AudioFX.itemChime();
+          addLog(`ITEM SWITCH: ${ITEM_DEFS[srcType].name} → ${ITEM_DEFS[dstType].name}!`, "item");
+        } else {
+          const cap = maxSlots();
+          addLog(`UNCOLLECTED (ITEM SWITCH): Inventory full (${cap}/${cap}) — dropped ${ITEM_DEFS[dstType].name}.`, "item");
         }
         checkMidGameMorals();
         renderAll();
@@ -3571,7 +4575,7 @@
         state.pickerMode = null;
         if (!ok) { renderAll(); return; }
 
-        state.morals.adrenalineUsesByPlayer++;
+        state.morals.roundManipCount = state.morals.roundManipCount;
         AudioFX.adrenalineRush();
         addLog(`ADRENALINE: Stole Dealer's ${ITEM_DEFS[stolenType].name}!`, "item");
         checkMidGameMorals();
@@ -3598,6 +4602,28 @@
           return;
         }
 
+        if (stolenType === "transmute") {
+          if (hasAnyItem("player")) {
+            state.pickerMode = { kind: "transmute", consumeOwnTransmute: false, fromStolenTransmute: true };
+            openPickerModal("transmute");
+          } else {
+            addLog("You have no items on your table to transmute!", "item");
+          }
+          renderAll();
+          return;
+        }
+
+        if (stolenType === "itemswitch") {
+          if (hasAnyItem("player")) {
+            state.pickerMode = { kind: "itemswitch_src", consumeOwnSwitch: false, fromStolenSwitch: true };
+            openPickerModal("itemswitch_src");
+          } else {
+            addLog("Your tray is empty — nothing to switch!", "item");
+          }
+          renderAll();
+          return;
+        }
+
         const res = applyItemEffect("player", stolenType);
         renderAll();
         if (res && res.reloaded) {
@@ -3615,8 +4641,8 @@
       /* -------------------- AI DEALER LOGIC -------------------- */
       function estimateDealerLiveProb(mode = selectedDifficulty) {
         const known = state.dealerKnown;
-        if (known[0] === "live") return 1;
-        if (known[0] === "blank" || known[0] === "heal") return 0;
+        if (known[0] === "live" || known[0] === "purple" || known[0] === "transfuse_good" || known[0] === "lethal") return 1;
+        if (known[0] === "blank" || known[0] === "heal" || known[0] === "brown" || known[0] === "nonlethal") return 0;
 
         const total = state.magazine.length;
         if (total === 0) return 0.5;
@@ -3980,8 +5006,8 @@
               }
             }
 
-            // 4. Peek if chamber unknown
-            if (!used && !known0) {
+            // 4. Peek if chamber unknown (or only Primer-checked)
+            if (!used && !isExactKnown(known0)) {
               const glass = findDealerItem("glass");
               if (glass) used = glass;
             }
@@ -4039,10 +5065,24 @@
               }
             }
 
-            // 7. Known BLANK or HEAL + Inverter -> flip to LIVE!
-            if (!used && (known0 === "blank" || known0 === "heal")) {
-              const inv = findDealerItem("inverter");
-              if (inv) used = inv;
+            // 7. Tactical items: Primer, Coil, Inverter, Transfuse, Double Feed (Pick auto-cancels cuffs)
+            if (!used && !known0 && findDealerItem("primer")) {
+              used = findDealerItem("primer");
+            }
+            if (!used && known0 === "live" && findDealerItem("coil")) {
+              used = findDealerItem("coil"); // LIVE -> PURPLE lifesteal
+            }
+            if (!used && (known0 === "brown" || known0 === "transfuse_bad") && findDealerItem("inverter")) {
+              used = findDealerItem("inverter"); // shift bad round away
+            }
+            if (!used && (known0 === "blank" || known0 === "heal") && findDealerItem("inverter")) {
+              used = findDealerItem("inverter");
+            }
+            if (!used && known0 === "blank" && findDealerItem("transfuse")) {
+              used = findDealerItem("transfuse"); // BLANK -> GRAFT+
+            }
+            if (!used && (known0 === "live" || known0 === "purple" || known0 === "transfuse_good") && state.magazine.length >= 2 && findDealerItem("doublefeed") && d.doubleFeed < 1) {
+              used = findDealerItem("doublefeed");
             }
 
             // 8. Known LIVE (or high prob) -> stack Hand Saw up to lethal!
@@ -4084,9 +5124,11 @@
         const probFinal = estimateDealerLiveProb(diff);
         let target = "player";
 
-        if (knownFinal === "live") {
+        if (knownFinal === "live" || knownFinal === "purple" || knownFinal === "transfuse_good" || knownFinal === "lethal") {
           target = "player";
-        } else if (knownFinal === "blank" || knownFinal === "heal") {
+        } else if (knownFinal === "brown" || knownFinal === "transfuse_bad") {
+          target = "player";
+        } else if (knownFinal === "blank" || knownFinal === "heal" || knownFinal === "nonlethal") {
           target = "dealer";
         } else if (diff === "easy") {
           if (probFinal > 0.7) target = Math.random() < 0.78 ? "player" : "dealer";
@@ -4190,7 +5232,153 @@
       el("btn-morals-go").addEventListener("click", openMoralsModal);
       el("btn-morals-close").addEventListener("click", () => el("morals-modal").classList.add("hidden"));
 
-      el("btn-rules").addEventListener("click", () => el("rules-modal").classList.remove("hidden"));
+      /* -------------------- INFORMATION CENTER -------------------- */
+      let activeInfoTab = "items";
+
+      function rarityMeta(type) {
+        const w = ITEM_WEIGHTS[type] || 6;
+        if (w <= 3) return { label: "RARE", cls: "rarity-rare" };
+        if (w >= 8) return { label: "HIGH", cls: "rarity-high" };
+        return { label: "STD", cls: "rarity-std" };
+      }
+
+      function renderInfoItems() {
+        const grid = el("info-items-grid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        for (const type of ITEM_ORDER) {
+          const def = ITEM_DEFS[type];
+          const r = rarityMeta(type);
+          const extra = type === "pick"
+            ? " Triggers automatically as an opposite stack."
+            : type === "doublefeed"
+              ? " Stops volley immediately on KO or SYSTEM BROKEN."
+              : type === "primer"
+                ? " Outputs strictly LETHAL or NON-LETHAL."
+                : type === "transfuse"
+                  ? " Overflow drops are logged as UNCOLLECTED."
+                  : type === "saw"
+                    ? " Boosts all damage shells; heals/item drops +floor(saw/2) (+50% odd)."
+                    : type === "transmute"
+                      ? " Rolling Transmute burns it with no replacement."
+                      : type === "itemswitch"
+                        ? " Pick target + exact output item; disabled on empty tray."
+                        : "";
+          const card = document.createElement("div");
+          card.className = "info-item-card";
+          card.innerHTML =
+            `<div class="info-item-ico">${def.icon}</div>` +
+            `<div class="info-item-meta">` +
+              `<div class="info-item-top">` +
+                `<span class="info-item-name">${def.name}</span>` +
+                `<span class="rarity-tag ${r.cls}">${r.label}</span>` +
+              `</div>` +
+              `<div class="info-item-desc">${def.desc}${extra}</div>` +
+            `</div>`;
+          grid.appendChild(card);
+        }
+      }
+
+      function renderInfoMatrix() {
+        const wrap = el("info-matrix-wrap");
+        if (!wrap) return;
+        const rows = ["live", "blank", "heal", "purple", "brown", "transfuse_good", "transfuse_bad"];
+        const cols = [
+          { key: "inverter", label: "🔄 INVERTER" },
+          { key: "coil", label: "🩸 VAMPIRIC COIL" },
+          { key: "transfuse", label: "🧷 GRAFT KIT" }
+        ];
+        let tbl = '<table class="matrix-table"><thead><tr><th>INPUT \ ITEM</th>';
+        for (const c of cols) tbl += `<th>${c.label}</th>`;
+        tbl += '</tr></thead><tbody>';
+        for (const rowKey of rows) {
+          const rm = shellMeta(rowKey);
+          tbl += `<tr><th><span class="intel-pill intel-${rm.cls}">${rm.glyph} ${rm.label}</span></th>`;
+          for (const c of cols) {
+            const outKey = SHELL_TRANSITIONS[rowKey][c.key];
+            const om = shellMeta(outKey);
+            tbl += `<td><span class="intel-pill intel-${om.cls}">${om.glyph} ${om.label}</span></td>`;
+          }
+          tbl += '</tr>';
+        }
+        tbl += '</tbody></table>';
+        wrap.innerHTML = tbl;
+      }
+
+      function renderInfoPersonalities() {
+        const counter = el("info-moral-counter");
+        const wrap = el("info-personalities-wrap");
+        if (!counter || !wrap) return;
+        const unlockedList = MORAL_IDS.filter((id) => unlockedMorals.has(id));
+        counter.textContent = `${unlockedList.length} / 12 UNLOCKED`;
+        if (unlockedList.length === 0) {
+          wrap.innerHTML = '<div class="unlocked-empty">No personalities unlocked yet. Keep playing to discover them.</div>';
+          return;
+        }
+        const grid = document.createElement("div");
+        grid.className = "unlocked-moral-grid";
+        for (const id of unlockedList) {
+          const def = MORAL_DEFS[id];
+          const card = document.createElement("div");
+          card.className = "unlocked-moral-card";
+          card.innerHTML =
+            `<div class="unlocked-moral-top">` +
+              `<span>${def.icon} ${def.name}</span>` +
+              `<span style="font-size:0.62rem;color:var(--amber);">UNLOCKED</span>` +
+            `</div>` +
+            `<div class="unlocked-moral-desc">${def.desc}</div>`;
+          grid.appendChild(card);
+        }
+        wrap.innerHTML = "";
+        wrap.appendChild(grid);
+      }
+
+      function setInfoTab(tab) {
+        activeInfoTab = tab;
+        document.querySelectorAll(".info-tab-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.infoTab === tab);
+        });
+        ["items", "rules", "matrix", "personalities"].forEach((t) => {
+          const p = el("info-panel-" + t);
+          if (p) p.classList.toggle("active", t === tab);
+        });
+        if (tab === "items") renderInfoItems();
+        if (tab === "matrix") renderInfoMatrix();
+        if (tab === "personalities") renderInfoPersonalities();
+      }
+
+      function openInfoModal(tab = activeInfoTab) {
+        if (state && state.phase === "player") {
+          stopTurnTimer();
+        }
+        setInfoTab(tab);
+        el("info-modal").classList.remove("hidden");
+      }
+
+      function closeInfoModal() {
+        const m = el("info-modal");
+        if (m.classList.contains("hidden")) return;
+        m.classList.add("hidden");
+        if (state && state.phase === "player") {
+          startTurnTimer(false);
+        }
+      }
+
+      el("btn-info-top").addEventListener("click", () => { AudioFX.ensure(); AudioFX.itemChime(); openInfoModal(); });
+      el("btn-info-hud").addEventListener("click", () => { AudioFX.ensure(); AudioFX.itemChime(); openInfoModal(); });
+      el("btn-info-start").addEventListener("click", () => { AudioFX.ensure(); AudioFX.itemChime(); openInfoModal(); });
+      el("btn-info-close").addEventListener("click", closeInfoModal);
+      el("info-modal").addEventListener("click", (e) => {
+        if (e.target === el("info-modal")) closeInfoModal();
+      });
+      document.querySelectorAll(".info-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          AudioFX.ensure();
+          AudioFX.itemChime();
+          setInfoTab(btn.dataset.infoTab);
+        });
+      });
+
       el("btn-rules-close").addEventListener("click", () => el("rules-modal").classList.add("hidden"));
 
       el("btn-reset-stats").addEventListener("click", () => el("reset-modal").classList.remove("hidden"));
@@ -4208,6 +5396,34 @@
         saveStats();
         el("reset-modal").classList.add("hidden");
         addLog("All difficulty & Hardcore stats reset to zero.", "sys");
+      });
+
+      /* -------------------- KEYBOARD SHORTCUTS -------------------- */
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (!el("info-modal").classList.contains("hidden")) {
+            closeInfoModal();
+            return;
+          }
+          if (!el("rules-modal").classList.contains("hidden")) {
+            el("rules-modal").classList.add("hidden");
+            return;
+          }
+          if (!el("morals-modal").classList.contains("hidden")) {
+            el("morals-modal").classList.add("hidden");
+            return;
+          }
+        }
+        if (!state || state.phase !== "player" || state.pickerMode) return;
+        const modalsOpen = ["start-modal", "load-modal", "picker-modal", "gameover-modal", "hc-victory-modal", "morals-modal", "rules-modal", "reset-modal", "info-modal"]
+          .some((id) => !el(id).classList.contains("hidden"));
+        if (modalsOpen) return;
+        const k = (e.key || "").toLowerCase();
+        if (k === "a" || k === "1") {
+          pullTrigger("player", "player");
+        } else if (k === "d" || k === "2") {
+          pullTrigger("player", "dealer");
+        }
       });
 
       /* -------------------- BOOT -------------------- */
