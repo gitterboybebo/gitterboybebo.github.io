@@ -22,8 +22,8 @@
       --amber-dim: #7a5418;
       --live-red: #e83b2c;
       --live-glow: #ff594a;
-      --blank-blue: #2f8fff;
-      --blank-glow: #63aeff;
+      --blank-blue: #6e7378;
+      --blank-glow: #858a90;
       --text-main: #d8e0d4;
       --text-muted: #7f8a7c;
       --border-steel: #2e362c;
@@ -96,39 +96,41 @@
       pointer-events: none;
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100vh;
       z-index: 80;
       opacity: 0;
-      transition: opacity 0.08s ease-out;
+      transition: opacity 0.16s ease-out;
     }
 
     #flash-overlay.flash-live {
-      background: radial-gradient(circle at 50% 48%, rgba(255, 210, 130, 0.95) 0%, rgba(232, 59, 44, 0.65) 35%, rgba(0, 0, 0, 0) 75%);
+      background: linear-gradient(180deg, rgba(255, 232, 190, 0.96) 0%, rgba(255, 128, 72, 0.92) 55%, rgba(210, 32, 24, 0.90) 100%);
       opacity: 1;
     }
 
     #flash-overlay.flash-blank {
-      background: radial-gradient(circle at 50% 48%, rgba(210, 230, 255, 0.42) 0%, rgba(47, 143, 255, 0.22) 38%, rgba(0, 0, 0, 0) 70%);
-      opacity: 1;
+      background: transparent;
+      opacity: 0;
     }
 
     #flash-overlay.flash-heal {
-      background: radial-gradient(circle at 50% 48%, rgba(180, 255, 165, 0.65) 0%, rgba(62, 210, 92, 0.32) 38%, rgba(0, 0, 0, 0) 72%);
+      background: linear-gradient(180deg, rgba(210, 255, 200, 0.88) 0%, rgba(78, 224, 108, 0.82) 100%);
       opacity: 1;
     }
     #flash-overlay.flash-purple {
-      background: radial-gradient(circle at 50% 48%, rgba(235, 175, 255, 0.8) 0%, rgba(160, 48, 224, 0.48) 38%, rgba(0, 0, 0, 0) 72%);
+      background: linear-gradient(180deg, rgba(244, 206, 255, 0.92) 0%, rgba(164, 54, 228, 0.88) 100%);
       opacity: 1;
     }
     #flash-overlay.flash-brown {
-      background: radial-gradient(circle at 50% 48%, rgba(255, 200, 145, 0.78) 0%, rgba(158, 76, 20, 0.46) 38%, rgba(0, 0, 0, 0) 72%);
+      background: linear-gradient(180deg, rgba(255, 220, 178, 0.92) 0%, rgba(176, 86, 24, 0.88) 100%);
       opacity: 1;
     }
     #flash-overlay.flash-transfuse-good {
-      background: radial-gradient(circle at 50% 48%, rgba(214, 255, 79, 0.75) 0%, rgba(118, 156, 0, 0.42) 38%, rgba(0, 0, 0, 0) 72%);
+      background: linear-gradient(180deg, rgba(236, 255, 148, 0.92) 0%, rgba(118, 172, 12, 0.88) 100%);
       opacity: 1;
     }
     #flash-overlay.flash-transfuse-bad {
-      background: radial-gradient(circle at 50% 48%, rgba(255, 85, 112, 0.78) 0%, rgba(128, 18, 42, 0.48) 38%, rgba(0, 0, 0, 0) 72%);
+      background: linear-gradient(180deg, rgba(255, 142, 162, 0.92) 0%, rgba(154, 18, 46, 0.90) 100%);
       opacity: 1;
     }
 
@@ -152,8 +154,26 @@
       100% { transform: translate(0, 0); }
     }
 
+    @keyframes shake-saw-1 {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-4px, 3px) rotate(-0.3deg); }
+      40% { transform: translate(4px, -3px) rotate(0.3deg); }
+      65% { transform: translate(-3px, -2px) rotate(-0.2deg); }
+      85% { transform: translate(2px, 1px); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+    @keyframes shake-mid {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      18% { transform: translate(-6px, 4px) rotate(-0.45deg); }
+      38% { transform: translate(6px, -4px) rotate(0.45deg); }
+      60% { transform: translate(-4px, -2px) rotate(-0.25deg); }
+      82% { transform: translate(2px, 2px); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
     .shake-heavy { animation: shake-heavy 0.46s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
-    .shake-light { animation: shake-light 0.18s ease-out both; }
+    .shake-mid { animation: shake-mid 0.30s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+    .shake-saw-1 { animation: shake-saw-1 0.24s ease-out both; }
+    .shake-light { animation: shake-light 0.16s ease-out both; }
 
     /* App Container — maximize full viewport */
     #app {
@@ -798,9 +818,9 @@
     }
 
     .shell-dot.known-blank {
-      background: linear-gradient(180deg, #63aeff 0%, #1c5fb8 70%, #b39240 70%, #6e5824 100%);
-      border-color: #9ecbff;
-      box-shadow: 0 0 7px rgba(47, 143, 255, 0.7);
+      background: linear-gradient(180deg, #7a7f85 0%, #4d5156 70%, #b39240 70%, #6e5824 100%);
+      border-color: #8c9196;
+      box-shadow: 0 0 4px rgba(110, 115, 120, 0.45);
     }
 
     .shell-dot.known-heal {
@@ -901,9 +921,9 @@
     }
 
     .intel-blank {
-      background: rgba(47, 143, 255, 0.2);
-      color: #8fc4ff;
-      border: 1px solid var(--blank-blue);
+      background: rgba(110, 115, 120, 0.22);
+      color: #a6abb0;
+      border: 1px solid #6e7378;
     }
 
     .intel-heal {
@@ -980,9 +1000,9 @@
     }
 
     #eject-toast.toast-blank {
-      background: #091d36;
-      border: 2px solid var(--blank-glow);
-      color: #a6d1ff;
+      background: #1b1d20;
+      border: 2px solid #7a7a7a;
+      color: #b4b8bc;
     }
 
     #eject-toast.toast-heal {
@@ -1055,7 +1075,7 @@
 
     .log-entry { color: #b7c2b3; }
     .log-entry.live { color: #ff7f73; font-weight: 700; }
-    .log-entry.blank { color: #7bb9ff; font-weight: 700; }
+    .log-entry.blank { color: #8c9196; font-weight: 700; }
     .log-entry.heal { color: #8aff78; font-weight: 700; }
     .log-entry.purple { color: #e2a2ff; font-weight: 700; }
     .log-entry.brown { color: #ffba80; font-weight: 700; }
@@ -1115,15 +1135,15 @@
     }
 
     .btn-self {
-      background: linear-gradient(180deg, #1b3656 0%, #0e1e33 100%);
-      border-color: var(--blank-blue);
-      color: #b7d9ff;
-      box-shadow: 0 4px 12px rgba(47, 143, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      background: linear-gradient(180deg, #2d3033 0%, #181a1c 100%);
+      border-color: #6e7378;
+      color: #c2c6ca;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .btn-self:hover:not(:disabled) {
-      box-shadow: 0 0 18px rgba(47, 143, 255, 0.45);
-      filter: brightness(1.12);
+      box-shadow: 0 0 14px rgba(122, 122, 122, 0.35);
+      filter: brightness(1.1);
     }
 
     .btn-dealer {
@@ -1268,9 +1288,9 @@
     }
 
     .big-shell.blank {
-      background: linear-gradient(180deg, #6bb3ff 0%, #1c5fb8 68%, #d4af4c 68%, #7a5e20 100%);
-      border-color: #a8d2ff;
-      box-shadow: 0 0 10px rgba(47, 143, 255, 0.65);
+      background: linear-gradient(180deg, #82878c 0%, #52565b 68%, #a68c42 68%, #634f1d 100%);
+      border-color: #93989e;
+      box-shadow: 0 0 6px rgba(110, 115, 120, 0.45);
     }
 
     .big-shell.heal {
@@ -1782,7 +1802,7 @@
       border: 1px solid rgba(255, 98, 84, 0.65);
       color: #ff9e94;
     }
-    .rarity-std {
+    .rarity-std, .rarity-common {
       background: rgba(240, 168, 48, 0.14);
       border: 1px solid rgba(240, 168, 48, 0.45);
       color: #ffd57a;
@@ -1976,11 +1996,438 @@
       background: rgba(240, 168, 48, 0.42);
       transform: scale(0.985);
     }
+
+    /* -------------------- BLOOD SHOP, OD, VIGNETTE, BIG SHOTGUN -------------------- */
+    .shotgun-stage {
+      padding: 12px 14px 10px !important;
+      min-height: 264px !important;
+      justify-content: space-between !important;
+    }
+    .shotgun-svg-wrap {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0;
+    }
+    @media (max-width: 640px) {
+      .shotgun-stage {
+        min-height: 215px !important;
+      }
+    }
+    #shotgun-svg {
+      width: min(460px, 92%) !important;
+      max-width: 460px !important;
+      height: auto !important;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.78));
+    }
+    #low-hp-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 42%, rgba(190, 18, 28, 0.34) 78%, rgba(220, 16, 26, 0.62) 100%);
+      transition: opacity 0.35s ease;
+    }
+    body.low-hp-pulse #low-hp-vignette {
+      opacity: 1;
+      animation: lowHpPulse 1.55s ease-in-out infinite;
+    }
+    @keyframes lowHpPulse {
+      0%, 100% { opacity: 0.48; }
+      50% { opacity: 0.96; }
+    }
+    .badge-od {
+      background: rgba(255, 70, 110, 0.16);
+      border: 1px solid #ff5a7a;
+      color: #ff9cb0;
+    }
+    .badge-od-skip {
+      background: rgba(255, 34, 68, 0.3);
+      border: 1px solid #ff3355;
+      color: #ffc2cc;
+      box-shadow: 0 0 10px rgba(255, 34, 68, 0.35);
+    }
+    .badge-wager {
+      background: rgba(255, 198, 56, 0.18);
+      border: 1px solid #ffbe3b;
+      color: #ffe399;
+    }
+
+    /* Hover Item Caption Bar */
+    .item-caption-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 26px;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border: 1px solid #2b3429;
+      background: rgba(10, 14, 10, 0.86);
+      border-radius: 3px;
+      font-size: 0.72rem;
+      line-height: 1.25;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.55);
+    }
+    .item-caption-bar .cap-idle {
+      color: var(--text-muted);
+      font-style: italic;
+      letter-spacing: 0.03em;
+    }
+    .item-caption-bar .cap-name {
+      font-weight: 800;
+      color: var(--amber);
+      letter-spacing: 0.04em;
+    }
+    .item-caption-bar .cap-rarity {
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 2px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .item-caption-bar .cap-desc {
+      color: #c8d2c4;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Played Bullets Order Strip (opposite unshot bullets) */
+    .played-strip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      margin-top: 2px;
+      min-height: 18px;
+      z-index: 2;
+    }
+    .played-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .played-pips {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      min-height: 14px;
+    }
+    .played-dot {
+      width: 9px;
+      height: 16px;
+      border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      opacity: 0.92;
+      box-shadow: inset 0 -4px 0 #7a6328;
+    }
+    .played-dot.s-live { background: linear-gradient(180deg, #ff594a 0%, #a32015 68%, #9c8036 68%, #5e4b1e 100%); border-color: #ff9c94; }
+    .played-dot.s-blank { background: linear-gradient(180deg, #7a7a7a 0%, #4e5256 68%, #8f7736 68%, #52421b 100%); border-color: #8c9196; }
+    .played-dot.s-heal { background: linear-gradient(180deg, #8cff75 0%, #248a34 68%, #9c8036 68%, #5e4b1e 100%); border-color: #baffab; }
+    .played-dot.s-purple { background: linear-gradient(180deg, #e2a2ff 0%, #6d26a3 68%, #9c8036 68%, #5e4b1e 100%); border-color: #f0ccff; }
+    .played-dot.s-brown { background: linear-gradient(180deg, #ffba80 0%, #8a4419 68%, #9c8036 68%, #5e4b1e 100%); border-color: #ffd5ad; }
+    .played-dot.s-transfuse_good { background: linear-gradient(180deg, #d6ff4f 0%, #4e7d0b 68%, #9c8036 68%, #5e4b1e 100%); border-color: #ebff9c; }
+    .played-dot.s-transfuse_bad { background: linear-gradient(180deg, #ff5570 0%, #7d1226 68%, #9c8036 68%, #5e4b1e 100%); border-color: #ff9cac; }
+    .played-empty {
+      font-size: 0.62rem;
+      color: #556052;
+      font-style: italic;
+    }
+
+    /* Shell Eject Arc Layer */
+    #shell-eject-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 6;
+    }
+    .ejecting-casing {
+      position: absolute;
+      left: 44%;
+      top: 46%;
+      width: 12px;
+      height: 22px;
+      border-radius: 2px;
+      border: 1px solid #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+      transform-origin: center;
+      animation: shellEjectArc 0.68s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    }
+    .ejecting-casing.s-live { background: linear-gradient(180deg, #ff594a 0%, #b52418 66%, #d4af4c 66%, #6e5824 100%); border-color: #ff9c94; }
+    .ejecting-casing.s-blank { background: linear-gradient(180deg, #7a7a7a 0%, #4e5256 66%, #a68c42 66%, #5c491e 100%); border-color: #8c9196; }
+    .ejecting-casing.s-heal { background: linear-gradient(180deg, #8cff75 0%, #248a34 66%, #d4af4c 66%, #6e5824 100%); border-color: #baffab; }
+    .ejecting-casing.s-purple { background: linear-gradient(180deg, #e2a2ff 0%, #6d26a3 66%, #d4af4c 66%, #6e5824 100%); border-color: #f0ccff; }
+    .ejecting-casing.s-brown { background: linear-gradient(180deg, #ffba80 0%, #8a4419 66%, #d4af4c 66%, #6e5824 100%); border-color: #ffd5ad; }
+    .ejecting-casing.s-transfuse_good { background: linear-gradient(180deg, #d6ff4f 0%, #4e7d0b 66%, #d4af4c 66%, #6e5824 100%); border-color: #ebff9c; }
+    .ejecting-casing.s-transfuse_bad { background: linear-gradient(180deg, #ff5570 0%, #7d1226 66%, #d4af4c 66%, #6e5824 100%); border-color: #ff9cac; }
+    @keyframes shellEjectArc {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      35% { transform: translate(42px, -58px) rotate(190deg) scale(1.12); opacity: 1; }
+      72% { transform: translate(92px, -18px) rotate(420deg) scale(0.96); opacity: 0.9; }
+      100% { transform: translate(128px, 68px) rotate(620deg) scale(0.75); opacity: 0; }
+    }
+
+    /* Hardcore End-of-Run Stamps (PAID / DEFAULTED + NEW PB) */
+    .run-stamps-wrap {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin: -2px 0 10px;
+      pointer-events: none;
+      flex-wrap: wrap;
+    }
+    .run-stamps-wrap.active {
+      display: flex;
+    }
+    .run-stamp {
+      display: inline-block;
+      padding: 4px 12px;
+      font-weight: 900;
+      font-size: 0.92rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border-width: 3px;
+      border-style: double;
+      border-radius: 4px;
+      box-shadow: 0 0 14px rgba(0, 0, 0, 0.7), inset 0 0 8px rgba(0, 0, 0, 0.35);
+      animation: stampSlam 0.36s cubic-bezier(0.18, 0.89, 0.32, 1.28) both;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+    .run-stamp.stamp-paid {
+      color: #7ef266;
+      border-color: #7ef266;
+      background: rgba(14, 38, 16, 0.86);
+      transform: rotate(-8deg);
+    }
+    .run-stamp.stamp-defaulted {
+      color: #ff594a;
+      border-color: #ff594a;
+      background: rgba(46, 12, 12, 0.88);
+      transform: rotate(7deg);
+    }
+    .run-stamp.stamp-pb {
+      color: #ffd35c;
+      border-color: #ffbe3b;
+      background: rgba(44, 30, 8, 0.9);
+      transform: rotate(6deg);
+      animation-delay: 0.14s;
+    }
+    @keyframes stampSlam {
+      0% { transform: scale(2.1) rotate(-14deg); opacity: 0; }
+      70% { transform: scale(0.94) rotate(-5deg); opacity: 1; }
+      100% { opacity: 1; }
+    }
+
+    .blood-shop-btn {
+      border-color: #ff4766 !important;
+      color: #ff8fa3 !important;
+      background: rgba(204, 24, 56, 0.16) !important;
+    }
+    .blood-shop-btn:hover {
+      background: rgba(204, 24, 56, 0.3) !important;
+      box-shadow: 0 0 12px rgba(255, 71, 102, 0.35) !important;
+    }
+    .blood-shop-card {
+      position: relative;
+      overflow: hidden;
+      width: min(760px, 95vw) !important;
+      max-width: 760px !important;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      text-align: left !important;
+      background:
+        linear-gradient(180deg, rgba(96, 6, 16, 0.95) 0%, rgba(34, 4, 9, 0.97) 28%, rgba(16, 3, 6, 0.99) 100%) !important;
+      border: 2px solid #d4152e !important;
+      box-shadow:
+        0 24px 66px rgba(0, 0, 0, 0.96),
+        0 0 38px rgba(212, 21, 46, 0.42),
+        inset 0 10px 24px rgba(230, 24, 48, 0.24),
+        inset 0 1px 0 rgba(255, 130, 145, 0.55) !important;
+    }
+    /* Drippy crimson streaks along top edge of Blood Shop */
+    .blood-shop-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 22px;
+      pointer-events: none;
+      z-index: 2;
+      background:
+        radial-gradient(ellipse 10px 18px at 6% 0%, #c90f28 70%, transparent 72%),
+        radial-gradient(ellipse 6px 26px at 14% 0%, #a80820 70%, transparent 72%),
+        radial-gradient(ellipse 14px 12px at 26% 0%, #d41834 70%, transparent 72%),
+        radial-gradient(ellipse 7px 30px at 38% 0%, #99061a 70%, transparent 72%),
+        radial-gradient(ellipse 12px 16px at 54% 0%, #c90f28 70%, transparent 72%),
+        radial-gradient(ellipse 6px 24px at 68% 0%, #b00a22 70%, transparent 72%),
+        radial-gradient(ellipse 15px 14px at 81% 0%, #d41834 70%, transparent 72%),
+        radial-gradient(ellipse 8px 28px at 93% 0%, #9e071c 70%, transparent 72%),
+        linear-gradient(180deg, rgba(212, 20, 44, 0.85) 0%, rgba(120, 4, 18, 0.15) 45%, transparent 100%);
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.7));
+    }
+    .blood-shop-card .info-modal-head {
+      position: relative;
+      z-index: 3;
+      border-bottom-color: rgba(212, 21, 46, 0.55) !important;
+    }
+    .blood-shop-card .shop-item-card {
+      background: linear-gradient(180deg, rgba(44, 7, 13, 0.92), rgba(20, 4, 7, 0.96)) !important;
+      border-color: #7d1526 !important;
+      box-shadow: inset 0 1px 0 rgba(255, 86, 108, 0.18);
+    }
+    .blood-shop-card .shop-item-card.owned {
+      border-color: rgba(255, 92, 114, 0.7) !important;
+      box-shadow: inset 0 0 14px rgba(212, 21, 46, 0.2);
+    }
+    .blood-shop-card .blood-bank-bar {
+      background: linear-gradient(90deg, rgba(168, 12, 34, 0.34), rgba(92, 6, 18, 0.42)) !important;
+      border-color: #d4152e !important;
+      box-shadow: inset 0 1px 0 rgba(255, 112, 132, 0.28);
+    }
+    .blood-bank-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: rgba(204, 24, 56, 0.12);
+      border: 1px solid rgba(255, 71, 102, 0.45);
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #ffb8c4;
+    }
+    .blood-shop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      overflow-y: auto;
+      padding-right: 4px;
+      flex: 1 1 auto;
+    }
+    @media (max-width: 640px) {
+      .blood-shop-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .shop-item-card {
+      background: #141114;
+      border: 1px solid #3d282e;
+      border-radius: 6px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .shop-item-card.owned {
+      border-color: rgba(126, 242, 102, 0.42);
+    }
+    .shop-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .shop-item-rank {
+      color: var(--amber);
+      font-size: 0.66rem;
+    }
+    .shop-item-desc {
+      font-size: 0.7rem;
+      color: #c2b8ba;
+      line-height: 1.3;
+    }
+    .shop-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .shop-buy-btn {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 4px;
+      border: 1px solid #ff5a7a;
+      background: rgba(204, 24, 56, 0.24);
+      color: #ffd0d8;
+      cursor: pointer;
+    }
+    .shop-buy-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    .shop-toggle-btn {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid #455243;
+      background: #1a1f1a;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .shop-toggle-btn.on {
+      border-color: var(--green-glow);
+      color: var(--green-glow);
+      background: rgba(126, 242, 102, 0.14);
+    }
+    .wager-box {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 190, 59, 0.45);
+      background: rgba(240, 168, 48, 0.08);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .wager-input {
+      width: 82px;
+      padding: 4px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--amber);
+      background: #0d100d;
+      color: #ffe299;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
   <div class="crt-overlay"></div>
   <div id="flash-overlay"></div>
+  <div id="low-hp-vignette" aria-hidden="true"></div>
   <div id="moral-toast" role="status" aria-live="polite"></div>
 
   <div id="app">
@@ -2000,6 +2447,7 @@
           <span>BEST:<b id="stat-best">R1</b></span>
         </div>
         <button class="icon-btn" id="btn-mute" type="button" aria-label="Toggle sound">SFX: ON</button>
+        <button class="icon-btn blood-shop-btn" id="btn-blood-shop-top" type="button" style="display:none;">BLOOD SHOP</button>
         <button class="icon-btn" id="btn-morals-top" type="button" style="display:none;">MORALS</button>
         <button class="info-i-btn" id="btn-info-top" type="button" title="Information Center (Items, Rules, Matrix, Personalities)" aria-label="Open Information Center"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13.25" cy="7.05" r="1.4" fill="currentColor"/><path d="M9.4 10.65h2.9l-1.52 6.35c-.15.62.11.95.62.95.55 0 1.24-.42 1.85-1.15l.48.55c-.96 1.16-2.06 1.78-3.2 1.78-1.26 0-1.95-.82-1.6-2.28l1.14-4.9H8.78l.62-1.3z" fill="currentColor"/></svg></button>
         <button class="icon-btn danger" id="btn-reset-stats" type="button">RESET STATS</button>
@@ -2024,6 +2472,9 @@
           </div>
         </div>
         <div class="status-group">
+          <span class="badge badge-wager badge-hidden" id="dealer-wager-badge">WAGER: 0</span>
+          <span class="badge badge-od" id="dealer-od-badge">OD: 33%</span>
+          <span class="badge badge-od-skip badge-hidden" id="dealer-od-skip-badge">⚠ OD SKIP x1</span>
           <span class="badge badge-dmg badge-hidden" id="dealer-dmg-badge">DMG: 0</span>
           <span class="badge badge-df badge-hidden" id="dealer-df-badge">⏬ DBL FEED +1</span>
           <span class="badge badge-cuff badge-hidden" id="dealer-cuff-badge">⛓ CUFFED x1</span>
@@ -2043,12 +2494,12 @@
     <!-- Center Shotgun + Combat Log -->
     <section class="table-center">
       <div class="shotgun-stage" id="shotgun-stage">
+        <div id="shell-eject-layer" aria-hidden="true"></div>
         <div id="eject-toast">EJECTED</div>
         <div class="stage-top">
           <div class="shell-counter" id="shell-counter">0 SHELLS LEFT</div>
           <div style="display:flex;align-items:center;gap:8px;margin-left:auto;">
             <div class="shell-pips" id="shell-pips"></div>
-            <button class="info-i-btn with-label" id="btn-info-hud" type="button" title="Open Information Center mid-match" aria-label="Open Information Center mid-match"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13.25" cy="7.05" r="1.4" fill="currentColor"/><path d="M9.4 10.65h2.9l-1.52 6.35c-.15.62.11.95.62.95.55 0 1.24-.42 1.85-1.15l.48.55c-.96 1.16-2.06 1.78-3.2 1.78-1.26 0-1.95-.82-1.6-2.28l1.14-4.9H8.78l.62-1.3z" fill="currentColor"/></svg><span>INFO</span></button>
           </div>
         </div>
         <div class="shotgun-svg-wrap">
@@ -2079,6 +2530,10 @@
           <div id="intel-chamber">CHAMBER: <span class="intel-pill intel-unknown">UNKNOWN</span></div>
           <div id="intel-remaining">LEFT: <span id="rem-live" style="color:var(--live-glow)">?</span> ●L / <span id="rem-blank" style="color:var(--blank-glow)">?</span> ○B / <span id="rem-heal" style="color:var(--green-glow)">?</span> +H<span id="rem-special" style="display:none;"> / <span id="rem-purple" style="color:#e2a2ff">0</span> ◆P / <span id="rem-brown" style="color:#ffba80">0</span> ▼Br / <span id="rem-tg" style="color:#d6ff4f">0</span> ✚G+ / <span id="rem-tb" style="color:#ff6e85">0</span> ☣B-</span></div>
         </div>
+        <div class="played-strip-row" style="margin-top:8px;padding-top:6px;border-top:1px dashed rgba(127,138,124,0.28);">
+          <span class="played-label">SPENT:</span>
+          <div class="played-pips" id="played-pips"><span class="played-empty">—</span></div>
+        </div>
       </div>
 
       <div class="log-panel">
@@ -2107,6 +2562,8 @@
         </div>
         <div class="status-group">
           <span class="badge badge-df badge-hidden" id="player-df-badge">⏬ DBL FEED +1</span>
+          <span class="badge badge-od" id="player-od-badge">OD: 33%</span>
+          <span class="badge badge-od-skip badge-hidden" id="player-od-skip-badge">⚠ OD SKIP x1</span>
           <span class="badge badge-cuff badge-hidden" id="player-cuff-badge">⛓ CUFFED x1</span>
           <span class="badge badge-saw badge-hidden" id="player-saw-badge">🪚 SAW +1</span>
           <div class="hp-wrap" id="player-hp-wrap" aria-label="Player HP">
@@ -2119,6 +2576,7 @@
         <span id="player-item-count">0 / 16</span>
       </div>
       <div class="item-grid" id="player-items"></div>
+      <div class="item-caption-bar" id="item-caption-bar" aria-live="polite"><span class="cap-idle">Hover an item to inspect</span></div>
       <div class="action-row">
         <button class="shoot-btn btn-self" id="btn-shoot-self" type="button">
           <span>🔫</span><span>SHOOT SELF</span><span class="key-hint">A</span>
@@ -2168,6 +2626,7 @@
         <div class="rival-grid" id="start-rival-grid"></div>
       </div>
       <div class="modal-actions">
+        <button class="secondary-btn blood-shop-btn" id="btn-blood-shop-start" type="button" style="display:none;">BLOOD SHOP</button>
         <button class="secondary-btn" id="btn-morals-start" type="button" style="display:none;">MORALS</button>
         <button class="info-i-btn with-label" id="btn-info-start" type="button" title="Information Center" aria-label="Open Information Center"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13.25" cy="7.05" r="1.4" fill="currentColor"/><path d="M9.4 10.65h2.9l-1.52 6.35c-.15.62.11.95.62.95.55 0 1.24-.42 1.85-1.15l.48.55c-.96 1.16-2.06 1.78-3.2 1.78-1.26 0-1.95-.82-1.6-2.28l1.14-4.9H8.78l.62-1.3z" fill="currentColor"/></svg><span>INFO</span></button>
         <button class="primary-btn" id="btn-start-game" type="button">ENTER THE DUEL</button>
@@ -2208,6 +2667,7 @@
   <div class="modal-backdrop hidden" id="gameover-modal">
     <div class="modal-card">
       <h2 class="modal-title" id="gameover-title">VICTORY</h2>
+      <div class="run-stamps-wrap" id="go-stamps-wrap" aria-live="polite"></div>
       <p class="modal-sub" id="gameover-sub">The Dealer collapsed onto the steel floor.</p>
       <div class="reveal-counts" style="margin-bottom:8px;flex-wrap:wrap;">
         <span style="color:var(--green-glow)" id="go-wins">WINS: 0</span>
@@ -2241,6 +2701,7 @@
         <div class="rival-grid" id="go-rival-grid"></div>
       </div>
       <div class="modal-actions">
+        <button class="secondary-btn blood-shop-btn" id="btn-blood-shop-go" type="button" style="display:none;">BLOOD SHOP</button>
         <button class="secondary-btn" id="btn-morals-go" type="button" style="display:none;">MORALS</button>
         <button class="secondary-btn copy-log-btn" id="btn-copy-log-go" type="button">COPY RUN LOG</button>
         <button class="secondary-btn" id="btn-menu-go" type="button">MAIN MENU</button>
@@ -2329,7 +2790,7 @@
           <li>🧷 <b>Graft Kit</b>: Mutate shell into <b>GRAFT+</b> (dmg + shooter item) or <b>BLIGHT-</b> (dmg + Dealer item).</li>
           <li>⏬ <b>Double Feed</b>: Next trigger pull fires +1 additional shell sequentially (stacks).</li>
           <li>💉 <b>Adrenaline</b>: Steal one opponent item and use it immediately.</li>
-          <li>🪚 <b>Hand Saw</b> (STD): +1 damage to all damage-dealing shells. Bonus heals (PURPLE/BROWN) &amp; item drops (GRAFT+/BLIGHT-) grant <code>floor(saw/2)</code> + 50% chance for +1 if odd.</li>
+          <li>🪚 <b>Hand Saw</b> (COMMON): +1 damage to all damage-dealing shells. Bonus heals (PURPLE/BROWN) &amp; item drops (GRAFT+/BLIGHT-) grant <code>floor(saw/2)</code> + 50% chance for +1 if odd.</li>
           <li>🪞 <b>Doubler</b>: Duplicate one item on your table (at cap, replaces its slot).</li>
           <li>⚗ <b>Transmute</b>: Convert 1 chosen item into a random item (rolling Transmute burns the charge with no replacement).</li>
           <li>🔀 <b>Item Switch</b> (rare): Pick 1 item in your tray and swap it into any exact item you choose.</li>
@@ -2424,6 +2885,36 @@
     </div>
   </div>
 
+  <!-- Hardcore Blood Shop Modal -->
+  <div class="modal-backdrop info-modal-backdrop hidden" id="blood-shop-modal" role="dialog" aria-modal="true">
+    <div class="modal-card blood-shop-card">
+      <div class="info-modal-head">
+        <div class="info-modal-head-left">
+          <h2 class="info-modal-title" style="color:#ff7088;text-shadow:0 0 12px rgba(255,71,102,0.4);">BLOOD SHOP (HARDCORE ONLY)</h2>
+        </div>
+        <button class="info-close-x" id="btn-blood-shop-close" type="button">CLOSE [ESC]</button>
+      </div>
+      <div class="blood-bank-bar">
+        <span>BANKED DMG: <b id="shop-bank-val" style="color:#fff;">0</b></span>
+        <span style="font-size:0.66rem;color:#c9a9b0;">Earn DMG every 1P Hardcore run • Toggle upgrades ON/OFF anytime</span>
+      </div>
+      <div class="blood-shop-grid" id="blood-shop-grid"></div>
+      <div class="wager-box">
+        <div>
+          <b style="color:#ffe299;">PRE-RUN WAGER</b>
+          <span style="color:#c9b88e;font-size:0.64rem;margin-left:6px;">Target DMG = Wager</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+          <input class="wager-input" id="wager-input" type="number" min="0" value="0" aria-label="Wager DMG amount" />
+          <button class="shop-toggle-btn" type="button" id="wager-btn-0">0</button>
+          <button class="shop-toggle-btn" type="button" id="wager-btn-25">25%</button>
+          <button class="shop-toggle-btn" type="button" id="wager-btn-50">50%</button>
+          <button class="shop-toggle-btn" type="button" id="wager-btn-max">MAX</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       "use strict";
@@ -2432,6 +2923,140 @@
       const MAX_HP = 5;
       const HARDCORE_PLAYER_HP = 3;
       const TURN_TIME_SECONDS = 60;
+      /* -------------------- HARDCORE BLOOD SHOP (PERSISTENT) -------------------- */
+      const BLOOD_SHOP_KEY = "luckShot_bloodShop_v1";
+      const BLOOD_SHOP_DEFS = [
+        { id: "maxHp",          name: "Max Health",          prices: [8, 15, 25, 35, 50, 65, 85], desc: "+1 Max HP per rank (3 → 10 HP in Hardcore)." },
+        { id: "maxItems",       name: "Max Items",           prices: [10, 20, 30, 45],            desc: "+8 tray slots per rank (32 → 64 slots)." },
+        { id: "guaranteedInv",  name: "Guaranteed Inverter", prices: [35],                        desc: "At least 1 item per round supply drop is always an Inverter." },
+        { id: "firstReadEye",   name: "First-Read Eye",      prices: [12, 25, 40, 60, 85],        desc: "Auto-reveals first N shells (Primer style) after each reload." },
+        { id: "bloodDividend",  name: "Blood Dividend",      prices: [40],                        desc: "Every 10 DMG dealt in one run spawns 1 free RARE item." },
+        { id: "desperationDraw",name: "Desperation Draw",    prices: [25],                        desc: "On reload at exactly 1 HP, gain +1 free Medkit/Soda/COMMON item." },
+        { id: "wagerInsurance", name: "Wager Insurance",     prices: [15, 35],                    desc: "Reduces lost wager currency: R1 -25%, R2 -50%." },
+        { id: "permaSaw",       name: "Perma-Saw",           prices: [60],                        desc: "+1 effective sawStack against Dealer on every shot (DMG + saw/2)." }
+      ];
+      let pendingWager = 0;
+      let bloodShop = {
+        bloodCurrency: 0,
+        ranks: {},
+        enabled: {}
+      };
+      for (const u of BLOOD_SHOP_DEFS) {
+        bloodShop.ranks[u.id] = 0;
+        bloodShop.enabled[u.id] = true;
+      }
+
+      function loadBloodShop() {
+        try {
+          const raw = localStorage.getItem(BLOOD_SHOP_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p === "object") {
+              bloodShop.bloodCurrency = Math.max(0, Math.floor(Number(p.bloodCurrency) || 0));
+              for (const u of BLOOD_SHOP_DEFS) {
+                const r = Math.floor(Number(p.ranks && p.ranks[u.id]) || 0);
+                bloodShop.ranks[u.id] = Math.max(0, Math.min(u.prices.length, r));
+                bloodShop.enabled[u.id] = (p.enabled && typeof p.enabled[u.id] === "boolean") ? p.enabled[u.id] : true;
+              }
+            }
+          }
+        } catch (e) { /* storage unavailable */ }
+      }
+      function saveBloodShop() {
+        try {
+          localStorage.setItem(BLOOD_SHOP_KEY, JSON.stringify(bloodShop));
+        } catch (e) { /* storage unavailable */ }
+      }
+      function shopRank(id) {
+        if (!isHardcore()) return 0;
+        if (!bloodShop.enabled[id]) return 0;
+        return bloodShop.ranks[id] || 0;
+      }
+      function activeShopSummary() {
+        const list = [];
+        for (const u of BLOOD_SHOP_DEFS) {
+          const r = shopRank(u.id);
+          if (r > 0) list.push(u.prices.length > 1 ? `${u.name}+${r}` : u.name);
+        }
+        return list;
+      }
+      function clampWagerInput() {
+        const inp = el("wager-input");
+        const val = Math.max(0, Math.min(bloodShop.bloodCurrency, Math.floor(Number(inp ? inp.value : pendingWager) || 0)));
+        pendingWager = val;
+        if (inp) inp.value = String(val);
+      }
+      function renderBloodShop() {
+        const bankEl = el("shop-bank-val");
+        if (bankEl) bankEl.textContent = String(bloodShop.bloodCurrency);
+        clampWagerInput();
+        const grid = el("blood-shop-grid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        for (const u of BLOOD_SHOP_DEFS) {
+          const rank = bloodShop.ranks[u.id] || 0;
+          const maxR = u.prices.length;
+          const nextCost = rank < maxR ? u.prices[rank] : null;
+          const isOn = !!bloodShop.enabled[u.id];
+          const card = document.createElement("div");
+          card.className = "shop-item-card" + (rank > 0 ? " owned" : "");
+          card.innerHTML =
+            `<div class="shop-item-head"><span>${u.name}</span><span class="shop-item-rank">${rank} / ${maxR}</span></div>` +
+            `<div class="shop-item-desc">${u.desc}</div>`;
+          const actions = document.createElement("div");
+          actions.className = "shop-item-actions";
+          if (nextCost !== null) {
+            const buyBtn = document.createElement("button");
+            buyBtn.type = "button";
+            buyBtn.className = "shop-buy-btn";
+            buyBtn.textContent = `BUY (${nextCost} DMG)`;
+            buyBtn.disabled = bloodShop.bloodCurrency < nextCost;
+            buyBtn.addEventListener("click", () => {
+              if (bloodShop.bloodCurrency < nextCost) return;
+              bloodShop.bloodCurrency -= nextCost;
+              bloodShop.ranks[u.id] = rank + 1;
+              bloodShop.enabled[u.id] = true;
+              AudioFX.ensure();
+              AudioFX.moralUnlock();
+              saveBloodShop();
+              renderBloodShop();
+              renderAll();
+            });
+            actions.appendChild(buyBtn);
+          } else {
+            const maxTag = document.createElement("span");
+            maxTag.style.cssText = "font-family:var(--font-mono);font-size:0.62rem;font-weight:800;color:var(--green-glow);";
+            maxTag.textContent = "MAXED";
+            actions.appendChild(maxTag);
+          }
+          if (rank > 0) {
+            const tgl = document.createElement("button");
+            tgl.type = "button";
+            tgl.className = "shop-toggle-btn" + (isOn ? " on" : "");
+            tgl.textContent = isOn ? "ON" : "OFF";
+            tgl.addEventListener("click", () => {
+              bloodShop.enabled[u.id] = !bloodShop.enabled[u.id];
+              AudioFX.ensure();
+              AudioFX.itemChime();
+              saveBloodShop();
+              renderBloodShop();
+              renderAll();
+            });
+            actions.appendChild(tgl);
+          }
+          card.appendChild(actions);
+          grid.appendChild(card);
+        }
+      }
+      function openBloodShop() {
+        renderBloodShop();
+        el("blood-shop-modal").classList.remove("hidden");
+      }
+      function closeBloodShop() {
+        clampWagerInput();
+        el("blood-shop-modal").classList.add("hidden");
+      }
+
       const MAX_SLOTS = 16;
       const HARDCORE_MAX_SLOTS = 32;
       const HARDCORE_SECRET_WIN_DMG = 50;
@@ -2439,7 +3064,7 @@
       const STORAGE_KEY = "luck_shot_stats_v1";
 
       function maxSlots() {
-        return isHardcore() ? HARDCORE_MAX_SLOTS : MAX_SLOTS;
+        return isHardcore() ? (HARDCORE_MAX_SLOTS + shopRank("maxItems") * 8) : MAX_SLOTS;
       }
 
       const MORALS_STORAGE_KEY = "luckShot_morals";
@@ -2524,7 +3149,7 @@
       }
 
       function playerMaxHp() {
-        return isHardcore() ? HARDCORE_PLAYER_HP : MAX_HP;
+        return isHardcore() ? (HARDCORE_PLAYER_HP + shopRank("maxHp")) : MAX_HP;
       }
       let gameMode = "1p"; // "1p" | "2p"
       function isTwoPlayer() {
@@ -2685,6 +3310,26 @@
           noise.connect(filter).connect(nGain).connect(this.out());
           noise.start(t);
           noise.stop(t + 0.55);
+        },
+        heartbeat() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const beat = (offset, f0, f1, peak) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(f0, t + offset);
+            osc.frequency.exponentialRampToValueAtTime(f1, t + offset + 0.14);
+            g.gain.setValueAtTime(0.0001, t + offset);
+            g.gain.linearRampToValueAtTime(peak, t + offset + 0.025);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + offset + 0.19);
+            osc.connect(g).connect(this.out());
+            osc.start(t + offset);
+            osc.stop(t + offset + 0.21);
+          };
+          beat(0, 62, 34, 0.24);
+          beat(0.18, 54, 30, 0.17);
         },
         dryFire() {
           const ctx = this.ensure();
@@ -3158,6 +3803,11 @@
             btn.classList.toggle("active", btn.dataset.diff === selectedDifficulty);
           });
         }
+        const showShop = isHardcore();
+        ["btn-blood-shop-top", "btn-blood-shop-start", "btn-blood-shop-go"].forEach((id) => {
+          const b = el(id);
+          if (b) b.style.display = showShop ? "inline-block" : "none";
+        });
         renderRivalSelectors();
         renderStats();
       }
@@ -3185,7 +3835,7 @@
       let dealerLoopId = 0;
 
       function createFreshState() {
-        const pHp = isHardcore() ? HARDCORE_PLAYER_HP : MAX_HP;
+        const pHp = playerMaxHp();
         return {
           phase: "idle", // idle | reveal | player | animating | dealer | gameover
           round: 1,
@@ -3208,8 +3858,16 @@
           dealerCountUncertain: false,
           playerKnown: {},
           dealerKnown: {},
-          player: { hp: pHp, cuffs: 0, saw: 0, doubleFeed: 0, items: createEmptyInventory() },
-          dealer: { hp: isHardcore() ? Infinity : MAX_HP, cuffs: 0, saw: 0, doubleFeed: 0, items: createEmptyInventory() },
+          playedShells: [],
+          runWager: 0,
+          wagerOutcomeText: "",
+          wagerStatus: "",
+          hcPrevBestDamage: isHardcore() ? (allStats.hardcore.bestDamage || 0) : 0,
+          hcIsNewPb: false,
+          lastDividendTier: 0,
+          dealerMood: "",
+          player: { hp: pHp, cuffs: 0, saw: 0, doubleFeed: 0, overdoseChance: 0.33, overdoseSkips: 0, items: createEmptyInventory() },
+          dealer: { hp: isHardcore() ? Infinity : MAX_HP, cuffs: 0, saw: 0, doubleFeed: 0, overdoseChance: 0.33, overdoseSkips: 0, items: createEmptyInventory() },
           pendingAdrenalineChain: false,
           pickerMode: null,
           morals: {
@@ -3413,10 +4071,11 @@
         div.className = "log-entry" + (cls ? " " + cls : "");
         div.textContent = "> " + msg;
         list.appendChild(div);
-        while (list.children.length > 70) {
-          list.removeChild(list.firstChild);
+        if (typeof list.scrollTo === "function") {
+          list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
+        } else {
+          list.scrollTop = list.scrollHeight;
         }
-        list.scrollTop = list.scrollHeight;
       }
 
       function clearLog() {
@@ -3424,11 +4083,47 @@
       }
 
       /* -------------------- EFFECTS -------------------- */
-      function triggerShake(heavy) {
+      let heartbeatInterval = null;
+      function syncHeartbeatLoop(active) {
+        if (active) {
+          if (!heartbeatInterval) {
+            AudioFX.heartbeat();
+            heartbeatInterval = setInterval(() => {
+              if (!document.body.classList.contains("low-hp-pulse") || AudioFX.muted) {
+                if (!document.body.classList.contains("low-hp-pulse")) syncHeartbeatLoop(false);
+                return;
+              }
+              AudioFX.heartbeat();
+            }, 1550);
+          }
+        } else if (heartbeatInterval) {
+          clearInterval(heartbeatInterval);
+          heartbeatInterval = null;
+        }
+      }
+
+      function spawnEjectShell(shellType) {
+        const layer = el("shell-eject-layer");
+        if (!layer) return;
+        const c = document.createElement("div");
+        c.className = `ejecting-casing s-${shellType || "blank"}`;
+        layer.appendChild(c);
+        setTimeout(() => { if (c.parentNode) c.parentNode.removeChild(c); }, 720);
+      }
+
+      function triggerShake(mode) {
         const app = el("app");
-        app.classList.remove("shake-heavy", "shake-light");
+        app.classList.remove("shake-heavy", "shake-mid", "shake-saw-1", "shake-light");
         void app.offsetWidth;
-        app.classList.add(heavy ? "shake-heavy" : "shake-light");
+        if (mode === "saw2" || mode === true) {
+          app.classList.add("shake-heavy");
+        } else if (mode === "saw1") {
+          app.classList.add("shake-saw-1");
+        } else if (mode === "mid") {
+          app.classList.add("shake-mid");
+        } else {
+          app.classList.add("shake-light");
+        }
       }
 
       function triggerFlash(kind) {
@@ -3512,6 +4207,18 @@
         }
       }
 
+      function setItemCaption(type) {
+        const bar = el("item-caption-bar");
+        if (!bar) return;
+        if (!type || !ITEM_DEFS[type]) {
+          bar.innerHTML = '<span class="cap-idle">Hover an item to inspect</span>';
+          return;
+        }
+        const def = ITEM_DEFS[type];
+        const r = rarityMeta(type);
+        bar.innerHTML = `<span class="cap-name">${def.name}</span><span class="cap-rarity ${r.cls}">${r.label}</span><span class="cap-desc">${def.desc}</span>`;
+      }
+
       function renderItems(side) {
         const isPlayer = side === "player";
         const grid = el(isPlayer ? "player-items" : "dealer-items");
@@ -3538,6 +4245,12 @@
             `<span class="item-icon">${def.icon}</span>` +
             `<span class="item-name">${def.name}</span>` +
             (cnt > 0 ? `<span class="stack-badge">x${cnt}</span>` : "");
+          if (isPlayer) {
+            slot.addEventListener("mouseenter", () => setItemCaption(type));
+            slot.addEventListener("focus", () => setItemCaption(type));
+            slot.addEventListener("mouseleave", () => setItemCaption(null));
+            slot.addEventListener("blur", () => setItemCaption(null));
+          }
 
           if (cnt > 0) {
             const pickBlocked = (type === "pick") || (type === "itemswitch" && totalItems(side) <= 0);
@@ -3569,6 +4282,22 @@
       function renderShellStage() {
         const total = state.magazine.length;
         el("shell-counter").textContent = `${total} SHELL${total === 1 ? "" : "S"} LEFT`;
+
+        const playedEl = el("played-pips");
+        if (playedEl) {
+          playedEl.innerHTML = "";
+          const hist = state.playedShells || [];
+          if (hist.length === 0) {
+            playedEl.innerHTML = '<span class="played-empty">—</span>';
+          } else {
+            for (const sh of hist) {
+              const pd = document.createElement("div");
+              pd.className = `played-dot s-${sh}`;
+              pd.title = (SHELL_META[sh] && SHELL_META[sh].label) || sh;
+              playedEl.appendChild(pd);
+            }
+          }
+        }
 
         const pips = el("shell-pips");
         pips.innerHTML = "";
@@ -3621,6 +4350,21 @@
         dDmg.classList.toggle("badge-hidden", !isHardcore());
         dDmg.textContent = `DMG: ${state.hardcoreDamage}`;
 
+        const dWager = el("dealer-wager-badge");
+        dWager.classList.toggle("badge-hidden", !(isHardcore() && state.runWager > 0));
+        dWager.textContent = `WAGER: ${state.runWager}`;
+        el("dealer-od-badge").textContent = `OD: ${Math.round((state.dealer.overdoseChance || 0.33) * 100)}%`;
+        const dOdSkip = el("dealer-od-skip-badge");
+        dOdSkip.classList.toggle("badge-hidden", (state.dealer.overdoseSkips || 0) <= 0);
+        dOdSkip.textContent = `⚠ OD SKIP x${state.dealer.overdoseSkips || 0}`;
+        el("player-od-badge").textContent = `OD: ${Math.round((state.player.overdoseChance || 0.33) * 100)}%`;
+        const pOdSkip = el("player-od-skip-badge");
+        pOdSkip.classList.toggle("badge-hidden", (state.player.overdoseSkips || 0) <= 0);
+        pOdSkip.textContent = `⚠ OD SKIP x${state.player.overdoseSkips || 0}`;
+        const isLowHp = !!(state.player && state.player.hp === 1 && state.phase !== "idle" && state.phase !== "gameover");
+        document.body.classList.toggle("low-hp-pulse", isLowHp);
+        syncHeartbeatLoop(isLowHp);
+
         const dCuff = el("dealer-cuff-badge");
         dCuff.classList.toggle("badge-hidden", state.dealer.cuffs <= 0);
         dCuff.textContent = `⛓ CUFFED x${state.dealer.cuffs}`;
@@ -3666,8 +4410,9 @@
             el("log-turn-indicator").textContent = "P2 TURN";
           }
         } else if (state.phase === "player") {
-          el("player-status").textContent = state.player.saw > 0 ? `YOUR TURN — NEXT SHOT: ${1 + state.player.saw} DMG` : "YOUR TURN";
-          el("dealer-status").textContent = "WATCHING...";
+          const effSaw = state.player.saw + (isHardcore() ? shopRank("permaSaw") : 0);
+          el("player-status").textContent = effSaw > 0 ? `YOUR TURN — NEXT SHOT: ${1 + effSaw} DMG` : "YOUR TURN";
+          el("dealer-status").textContent = state.dealerMood ? state.dealerMood : "WATCHING...";
           el("log-turn-indicator").textContent = "PLAYER TURN";
         } else if (state.phase === "dealer") {
           el("player-status").textContent = "HOLD STEADY...";
@@ -3773,6 +4518,12 @@
         stopTurnTimer();
         if (revealTimer) { clearTimeout(revealTimer); revealTimer = null; }
         state = createFreshState();
+        if (isHardcore()) {
+          clampWagerInput();
+          state.runWager = pendingWager;
+          pendingWager = 0;
+          if (el("wager-input")) el("wager-input").value = "0";
+        }
         clearLog();
         el("start-modal").classList.add("hidden");
         el("gameover-modal").classList.add("hidden");
@@ -3798,10 +4549,13 @@
         const count = roundNum;
         let pDealt = 0;
         let dDealt = 0;
+        const forceInv = isHardcore() && shopRank("guaranteedInv") > 0;
         for (let i = 0; i < count; i++) {
-          if (addItem("player", pickWeightedItem(), 1)) pDealt++;
+          const pItem = (forceInv && i === 0) ? "inverter" : pickWeightedItem();
+          if (addItem("player", pItem, 1)) pDealt++;
           if (addItem("dealer", pickWeightedItem(), 1)) dDealt++;
         }
+        if (forceInv) addLog("BLOOD SHOP: Guaranteed Inverter supplied.", "item");
         addLog(`Round ${roundNum} supply: +${pDealt} you / +${dDealt} Dealer.`, "item");
       }
 
@@ -3833,10 +4587,19 @@
       ];
 
       function generateMagazine(roundNum = 1) {
-        const pool = roundNum <= 1
-          ? ROUND_1_LOADS
-          : (isHardcore() ? HARDCORE_LATER_ROUND_LOADS : LATER_ROUND_LOADS);
-        const [live, blank, heal] = pool[randInt(0, pool.length - 1)];
+        let live, blank, heal;
+        if (isHardcore()) {
+          // Steady ramp up to 12 shells (R1=3 -> R2=4 -> ... -> R10+=12) and hold at 12
+          const targetTotal = Math.min(12, Math.max(3, 2 + roundNum));
+          heal = targetTotal >= 9 ? 3 : (targetTotal >= 5 ? 2 : 1);
+          const remaining = targetTotal - heal;
+          const jitter = Math.random() < 0.35 ? (Math.random() < 0.5 ? -1 : 1) : 0;
+          live = Math.max(1, Math.min(remaining - 1, Math.ceil(remaining / 2) + jitter));
+          blank = Math.max(1, remaining - live);
+        } else {
+          const pool = roundNum <= 1 ? ROUND_1_LOADS : LATER_ROUND_LOADS;
+          [live, blank, heal] = pool[randInt(0, pool.length - 1)];
+        }
         const arr = [];
         for (let i = 0; i < live; i++) arr.push("live");
         for (let i = 0; i < blank; i++) arr.push("blank");
@@ -3872,10 +4635,34 @@
         stopTurnTimer();
         const { arr, live, blank, heal } = generateMagazine(roundNum);
         state.magazine = arr;
+        state.playedShells = [];
         syncShellCounts();
 
         AudioFX.shellLoad();
         addLog(`Round ${roundNum}: ${live} LIVE, ${blank} BLANK, ${heal} HEAL loaded.`, "sys");
+
+        if (isHardcore()) {
+          const eyeRank = shopRank("firstReadEye");
+          if (eyeRank > 0) {
+            const count = Math.min(eyeRank, state.magazine.length);
+            const parts = [];
+            for (let i = 0; i < count; i++) {
+              const pr = primerResult(state.magazine[i]);
+              state.playerKnown[i] = pr;
+              parts.push(`#${i + 1} ${pr === "lethal" ? "LETHAL" : "NON-LETHAL"}`);
+            }
+            addLog(`FIRST-READ EYE: ${parts.join(", ")}.`, "item");
+          }
+          if (shopRank("desperationDraw") > 0 && state.player.hp === 1) {
+            const drawPool = ["medkit", "soda", "primer", "inverter", "coil", "transfuse", "doublefeed", "saw", "doubler", "transmute"];
+            const picked = drawPool[randInt(0, drawPool.length - 1)];
+            if (addItem("player", picked, 1)) {
+              addLog(`DESPERATION DRAW (1 HP): +1 ${ITEM_DEFS[picked].name}!`, "item");
+            } else {
+              addLog(`UNCOLLECTED (DESPERATION DRAW): Tray full — dropped ${ITEM_DEFS[picked].name}.`, "item");
+            }
+          }
+        }
 
         // Build reveal modal
         el("load-title").textContent = `ROUND ${roundNum} LOAD`;
@@ -3968,11 +4755,33 @@
             stopTurnTimer();
             const hc = allStats.hardcore;
             hc.runs++;
+            state.hcIsNewPb = state.hardcoreDamage > (state.hcPrevBestDamage || 0) && state.hardcoreDamage > 0;
             if (state.hardcoreDamage > hc.bestDamage) hc.bestDamage = state.hardcoreDamage;
             if (state.round > hc.bestRound) hc.bestRound = state.round;
             saveStats();
+            // Persistent Blood Shop payout + Wager resolution
+            const earnedDmg = Math.max(0, state.hardcoreDamage);
+            bloodShop.bloodCurrency += earnedDmg;
+            state.wagerStatus = "";
+            if (state.runWager > 0) {
+              if (state.hardcoreDamage >= state.runWager) {
+                bloodShop.bloodCurrency += state.runWager;
+                state.wagerStatus = "paid";
+                state.wagerOutcomeText = `WAGER WON (+${state.runWager})`;
+                addLog(`WAGER WON (+${state.runWager} DMG currency)!`, "heal");
+              } else {
+                const insR = shopRank("wagerInsurance");
+                const insPct = insR >= 2 ? 0.5 : (insR === 1 ? 0.25 : 0);
+                const loss = Math.round(state.runWager * (1 - insPct));
+                bloodShop.bloodCurrency = Math.max(0, bloodShop.bloodCurrency - loss);
+                state.wagerStatus = "defaulted";
+                state.wagerOutcomeText = `WAGER LOST (-${loss})`;
+                addLog(`WAGER LOST (-${loss} DMG currency${insPct > 0 ? ", insured" : ""}).`, "live");
+              }
+            }
+            saveBloodShop();
             checkMatchEndMorals(false);
-            addLog(`FLATLINE. HARDCORE SCORE: ${state.hardcoreDamage} DMG.`, "live");
+            addLog(`FLATLINE. HARDCORE SCORE: ${state.hardcoreDamage} DMG (+${earnedDmg} banked → ${bloodShop.bloodCurrency}).`, "live");
             showGameOver(false);
             return true;
           }
@@ -4061,6 +4870,21 @@
           el("go-losses").textContent = `LOSSES: ${s.losses}`;
           el("go-best").textContent = `BEST: R${s.bestRound}`;
         }
+        const stampsWrap = el("go-stamps-wrap");
+        if (stampsWrap) {
+          stampsWrap.innerHTML = "";
+          if (isHardcore()) {
+            if (state.wagerStatus === "paid") {
+              stampsWrap.innerHTML += '<span class="run-stamp stamp-paid">PAID</span>';
+            } else if (state.wagerStatus === "defaulted") {
+              stampsWrap.innerHTML += '<span class="run-stamp stamp-defaulted">DEFAULTED</span>';
+            }
+            if (state.hcIsNewPb) {
+              stampsWrap.innerHTML += '<span class="run-stamp stamp-pb">NEW PB</span>';
+            }
+          }
+          stampsWrap.classList.toggle("active", stampsWrap.children.length > 0);
+        }
         syncDifficultyUI();
         el("gameover-modal").classList.remove("hidden");
         renderAll();
@@ -4079,10 +4903,15 @@
         if (!keepTurn) {
           const opp = opponentOf(actor);
           const oppObj = actorState(opp);
-          if (oppObj.cuffs > 0) {
+          if ((oppObj.overdoseSkips || 0) > 0) {
+            oppObj.overdoseSkips--;
+            AudioFX.cuffClank();
+            addLog(`${actorLabelOf(opp)} TURN SKIPPED (OVERDOSE — UNPICKABLE)!`, "live");
+            nextSide = actor;
+          } else if (oppObj.cuffs > 0) {
             oppObj.cuffs--;
             AudioFX.cuffClank();
-            addLog(`${opp === "player" ? "YOUR" : "DEALER'S"} TURN SKIPPED (CUFFS)!`, "cuff");
+            addLog(`${actorLabelOf(opp)} TURN SKIPPED (CUFFS)!`, "cuff");
             nextSide = actor;
           } else {
             nextSide = opp;
@@ -4133,6 +4962,19 @@
               allStats.hardcore.bestDamage = state.hardcoreDamage;
               saveStats();
             }
+            if (shopRank("bloodDividend") > 0 && state.hardcoreDamage >= 10) {
+              const tier = Math.floor(state.hardcoreDamage / 10);
+              while (state.lastDividendTier < tier) {
+                state.lastDividendTier++;
+                const rarePool = ITEM_ORDER.filter((k) => (ITEM_WEIGHTS[k] || 6) <= 3);
+                const picked = rarePool[randInt(0, rarePool.length - 1)];
+                if (addItem("player", picked, 1)) {
+                  addLog(`BLOOD DIVIDEND (${state.lastDividendTier * 10} DMG): +1 RARE ${ITEM_DEFS[picked].name}!`, "item");
+                } else {
+                  addLog(`UNCOLLECTED (BLOOD DIVIDEND): Tray full — dropped ${ITEM_DEFS[picked].name}.`, "item");
+                }
+              }
+            }
             renderStats();
           }
         } else {
@@ -4167,12 +5009,14 @@
         const power = 1 + bonus;
         const sawTxt = bonus > 0 ? `, SAW x${bonus}` : "";
 
+        const dmgShake = bonus >= 2 ? "saw2" : (bonus === 1 ? "saw1" : "mid");
         if (shellType === "live") {
           applyDamageEvent(target, actor, power, true);
           AudioFX.shotgunBlast();
           triggerFlash("live");
-          triggerShake(true);
+          triggerShake(dmgShake);
           setShotgunAim("recoil");
+          if (!isTwoPlayer()) state.dealerMood = target === "dealer" ? "frowning" : "smiling";
           addLog(`${actorLabel} → ${targetLabel}: ● LIVE! (${isHardcore() && target === "dealer" ? "+" + power + " DMG" : "-" + power + " HP"}${sawTxt})`, "live");
         } else if (shellType === "heal") {
           applyHealEvent(target, 1);
@@ -4183,7 +5027,7 @@
         } else if (shellType === "purple") {
           AudioFX.shotgunBlast();
           triggerFlash("purple");
-          triggerShake(true);
+          triggerShake(dmgShake);
           setShotgunAim("recoil");
           if (actor === target) {
             // Self-shot behaves like BROWN to prevent free self-heal farming
@@ -4193,12 +5037,13 @@
             const lsHeal = 1 + sawBonusDrops(bonus);
             applyDamageEvent(target, actor, power, true);
             applyHealEvent(actor, lsHeal);
-            addLog(`${actorLabel} → ${targetLabel}: ◆ PURPLE LS! (${power} DMG + ${lsHeal} Lifesteal${sawTxt})`, "purple");
+            if (!isTwoPlayer()) state.dealerMood = target === "dealer" ? "frowning" : "smiling";
+          addLog(`${actorLabel} → ${targetLabel}: ◆ PURPLE LS! (${power} DMG + ${lsHeal} Lifesteal${sawTxt})`, "purple");
           }
         } else if (shellType === "brown") {
           AudioFX.shotgunBlast();
           triggerFlash("brown");
-          triggerShake(true);
+          triggerShake(dmgShake);
           setShotgunAim("recoil");
           if (actor === target) {
             applyDamageEvent(actor, actor, power, !(isHardcore() && actor === "dealer"));
@@ -4212,16 +5057,17 @@
         } else if (shellType === "transfuse_good") {
           AudioFX.shotgunBlast();
           triggerFlash("transfuse_good");
-          triggerShake(true);
+          triggerShake(dmgShake);
           setShotgunAim("recoil");
           const drops = 1 + sawBonusDrops(bonus);
           applyDamageEvent(target, actor, power, !(isHardcore() && actor === target));
+          if (!isTwoPlayer()) state.dealerMood = target === "dealer" ? "frowning" : "smiling";
           addLog(`${actorLabel} → ${targetLabel}: ✚ GRAFT+! (${isHardcore() && target === "dealer" ? "+" + power + " DMG" : "-" + power + " HP"}, +${drops} item${drops === 1 ? "" : "s"}${sawTxt})`, "transfuse_good");
           for (let i = 0; i < drops; i++) grantRandomItem(actor, "GRAFT+");
         } else if (shellType === "transfuse_bad") {
           AudioFX.shotgunBlast();
           triggerFlash("transfuse_bad");
-          triggerShake(true);
+          triggerShake(dmgShake);
           setShotgunAim("recoil");
           const drops = 1 + sawBonusDrops(bonus);
           const countHc = !(actor === "player" && target === "player");
@@ -4230,8 +5076,9 @@
           for (let i = 0; i < drops; i++) grantRandomItem("dealer", "BLIGHT-");
         } else {
           AudioFX.dryFire();
-          triggerFlash("blank");
-          triggerShake(false);
+          // No muzzle flash on BLANK; keep subtle micro screen-shake.
+          triggerShake("light");
+          if (!isTwoPlayer() && actor === "player" && target === "dealer") state.dealerMood = "smiling";
           addLog(`${actorLabel} → ${targetLabel}: ○ BLANK.`, "blank");
         }
       }
@@ -4244,7 +5091,8 @@
         renderAll();
 
         const actorObj = actorState(actor);
-        const bonus = actorObj.saw;
+        const permaBonus = (isHardcore() && actor === "player" && target === "dealer") ? shopRank("permaSaw") : 0;
+        const bonus = actorObj.saw + permaBonus;
         const volleyTotal = Math.min(state.magazine.length, 1 + (actorObj.doubleFeed || 0));
         const usedDoubleFeed = (actorObj.doubleFeed || 0) > 0;
 
@@ -4262,10 +5110,12 @@
 
           const peekedChamber = isExactKnown(knownMap(actor)[0]);
           setShotgunAim(target === "dealer" ? "dealer" : "player");
-          await wait(shotIdx === 0 ? 220 : 280);
+          await wait(shotIdx === 0 ? 180 : 300);
 
           const shell = state.magazine.shift();
           lastShell = shell;
+          state.playedShells.push(shell);
+          spawnEjectShell(shell);
           updateCountsAfterPop();
 
           const m = state.morals;
@@ -4413,6 +5263,8 @@
             if (state.magazine.length === 0) return { reloaded: true };
             AudioFX.rackClick();
             const ejected = state.magazine.shift();
+            state.playedShells.push(ejected);
+            spawnEjectShell(ejected);
             updateCountsAfterPop();
             showEjectToast(ejected);
             const sm = shellMeta(ejected);
@@ -4631,14 +5483,20 @@
         }
 
         if (type === "adrenaline") {
+          consumeItem(actor, "adrenaline");
+          if (rollAdrenalineOverdose(actor)) {
+            renderAll();
+            setTimeout(() => passTurnAfterOverdose(actor), 450);
+            return;
+          }
           if (!hasAnyItem(opp)) {
-            consumeItem(actor, "adrenaline");
             AudioFX.adrenalineRush();
             addLog(`${actorLabelOf(actor)} ADRENALINE: Opponent has no items to steal!`, "item");
             renderAll();
             return;
           }
-          state.pickerMode = { kind: "adrenaline", actor, consumeOwnAdrenaline: true };
+          if (!isTwoPlayer() && actor === "player") state.dealerMood = "frowning";
+          state.pickerMode = { kind: "adrenaline", actor, consumeOwnAdrenaline: false };
           openPickerModal("adrenaline");
           renderAll();
           return;
@@ -5303,8 +6161,10 @@
               if (phone && knownCount < state.magazine.length) used = phone;
             }
 
-            // 6. Use Adrenaline smartly to steal a helpful player item
-            if (!used && hasAnyItem("player")) {
+            // 6. Use Adrenaline with OVERDOSE fear/hesitation (>=53% reluctant, >=73% strongly avoid unless desperate)
+            const dOd = d.overdoseChance || 0.33;
+            const allowDealerAdr = dOd < 0.53 || (dOd < 0.73 && Math.random() < 0.35) || (d.hp <= 1 && !findDealerItem("medkit") && !findDealerItem("cuffs"));
+            if (!used && allowDealerAdr && hasAnyItem("player")) {
               const adr = findDealerItem("adrenaline");
               if (adr) {
                 const stealTarget = isOptimal
@@ -5318,6 +6178,12 @@
                     || (prob >= 0.45 && prob <= 0.55 && findPlayerItem("soda")));
                 if (stealTarget) {
                   consumeItem("dealer", "adrenaline");
+                  if (rollAdrenalineOverdose("dealer")) {
+                    renderAll();
+                    await wait(620);
+                    passTurnAfterOverdose("dealer");
+                    return;
+                  }
                   consumeItem("player", stealTarget);
                   AudioFX.adrenalineRush();
                   addLog(`DEALER stole your ${ITEM_DEFS[stealTarget].name}!`, "item");
@@ -5472,6 +6338,39 @@
         renderAll();
       }
 
+      function rollAdrenalineOverdose(actor) {
+        const obj = actorState(actor);
+        const chance = obj.overdoseChance || 0.33;
+        if (Math.random() < chance) {
+          obj.overdoseSkips = (obj.overdoseSkips || 0) + 1;
+          AudioFX.cuffClank();
+          triggerFlash("live");
+          triggerShake(true);
+          if (!isTwoPlayer()) state.dealerMood = actor === "player" ? "smiling" : "frowning";
+          addLog(`${actorLabelOf(actor)} OVERDOSE! (${Math.round(chance * 100)}% — unpickable turn skip)`, "live");
+          return true;
+        }
+        obj.overdoseChance = chance + 0.10;
+        addLog(`${actorLabelOf(actor)} survived Adrenaline (OD now ${Math.round(obj.overdoseChance * 100)}%).`, "item");
+        return false;
+      }
+      function passTurnAfterOverdose(actor) {
+        const opp = opponentOf(actor);
+        actorState(actor).overdoseSkips = Math.max(0, (actorState(actor).overdoseSkips || 1) - 1);
+        stopTurnTimer();
+        state.turn = opp;
+        state.turnOwner = opp;
+        if (opp === "player" || isTwoPlayer()) {
+          state.phase = opp;
+          renderAll();
+          startTurnTimer(true);
+        } else {
+          state.phase = "dealer";
+          renderAll();
+          runDealerTurn();
+        }
+      }
+
       /* -------------------- COMPACT RUN LOG COPY -------------------- */
       function shortenLogLine(raw) {
         let s = String(raw || "").trim();
@@ -5524,7 +6423,10 @@
           ? state.runMoralsUnlocked.join(", ")
           : "None";
 
-        const header = `LUCK SHOT | Mode: ${mode} | Result: ${result} | Rounds: ${rounds} | ${scorePart} | Morals: ${morals}`;
+        const shopList = activeShopSummary();
+        const shopPart = isHardcore() ? ` | Shop: ${shopList.length ? shopList.join(", ") : "None"}` : "";
+        const wagerPart = isHardcore() ? ` | Wager: ${state && state.wagerOutcomeText ? state.wagerOutcomeText : (state && state.runWager > 0 ? state.runWager + " DMG" : "None")}` : "";
+        const header = `LUCK SHOT | Mode: ${mode} | Result: ${result} | Rounds: ${rounds} | ${scorePart}${shopPart}${wagerPart} | Morals: ${morals}`;
         const lines = [];
         const buf = (state && Array.isArray(state.runLogBuffer)) ? state.runLogBuffer : [];
         for (const entry of buf) {
@@ -5640,7 +6542,7 @@
         const w = ITEM_WEIGHTS[type] || 6;
         if (w <= 3) return { label: "RARE", cls: "rarity-rare" };
         if (w >= 8) return { label: "HIGH", cls: "rarity-high" };
-        return { label: "STD", cls: "rarity-std" };
+        return { label: "COMMON", cls: "rarity-common" };
       }
 
       function renderInfoItems() {
@@ -5766,7 +6668,6 @@
       }
 
       el("btn-info-top").addEventListener("click", () => { AudioFX.ensure(); AudioFX.itemChime(); openInfoModal(); });
-      el("btn-info-hud").addEventListener("click", () => { AudioFX.ensure(); AudioFX.itemChime(); openInfoModal(); });
       el("btn-info-start").addEventListener("click", () => { AudioFX.ensure(); AudioFX.itemChime(); openInfoModal(); });
       el("btn-info-close").addEventListener("click", closeInfoModal);
       el("info-modal").addEventListener("click", (e) => {
@@ -5802,6 +6703,10 @@
       /* -------------------- KEYBOARD SHORTCUTS -------------------- */
       window.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
+          if (!el("blood-shop-modal").classList.contains("hidden")) {
+            closeBloodShop();
+            return;
+          }
           if (!el("info-modal").classList.contains("hidden")) {
             closeInfoModal();
             return;
@@ -5817,7 +6722,7 @@
         }
         const activeActor = currentHumanActor();
         if (!state || state.phase !== activeActor || state.pickerMode) return;
-        const modalsOpen = ["start-modal", "load-modal", "picker-modal", "gameover-modal", "hc-victory-modal", "morals-modal", "rules-modal", "reset-modal", "info-modal", "peek-modal"]
+        const modalsOpen = ["start-modal", "load-modal", "picker-modal", "gameover-modal", "hc-victory-modal", "morals-modal", "rules-modal", "reset-modal", "info-modal", "peek-modal", "blood-shop-modal"]
           .some((id) => !el(id).classList.contains("hidden"));
         if (modalsOpen) return;
         const k = (e.key || "").toLowerCase();
@@ -5859,7 +6764,19 @@
       });
       el("btn-peek-done").addEventListener("click", closePrivatePeekModal);
 
+      el("btn-blood-shop-top").addEventListener("click", () => { AudioFX.ensure(); AudioFX.itemChime(); openBloodShop(); });
+      el("btn-blood-shop-start").addEventListener("click", () => { AudioFX.ensure(); AudioFX.itemChime(); openBloodShop(); });
+      el("btn-blood-shop-go").addEventListener("click", () => { AudioFX.ensure(); AudioFX.itemChime(); openBloodShop(); });
+      el("btn-blood-shop-close").addEventListener("click", closeBloodShop);
+      el("blood-shop-modal").addEventListener("click", (e) => { if (e.target === el("blood-shop-modal")) closeBloodShop(); });
+      el("wager-input").addEventListener("input", clampWagerInput);
+      el("wager-btn-0").addEventListener("click", () => { pendingWager = 0; el("wager-input").value = "0"; });
+      el("wager-btn-25").addEventListener("click", () => { pendingWager = Math.floor(bloodShop.bloodCurrency * 0.25); el("wager-input").value = String(pendingWager); });
+      el("wager-btn-50").addEventListener("click", () => { pendingWager = Math.floor(bloodShop.bloodCurrency * 0.5); el("wager-input").value = String(pendingWager); });
+      el("wager-btn-max").addEventListener("click", () => { pendingWager = bloodShop.bloodCurrency; el("wager-input").value = String(pendingWager); });
+
       /* -------------------- BOOT -------------------- */
+      loadBloodShop();
       loadMorals();
       state = createFreshState();
       loadStats();
