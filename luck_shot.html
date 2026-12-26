@@ -1784,6 +1784,7 @@
       border: 1px solid rgba(240, 168, 48, 0.45);
       color: #ffd57a;
     }
+    .rarity-uncommon,
     .rarity-high {
       background: rgba(126, 242, 102, 0.14);
       border: 1px solid rgba(126, 242, 102, 0.45);
@@ -2063,6 +2064,7 @@
       background: rgba(154, 48, 224, 0.24);
       border: 1px solid rgba(196, 108, 255, 0.55);
     }
+    .item-cat-label.cat-uncommon,
     .item-cat-label.cat-high {
       color: #ffe299;
       background: rgba(240, 168, 48, 0.18);
@@ -2124,6 +2126,42 @@
       border: 1px solid #ff3b58;
       box-shadow: 0 0 6px rgba(255, 38, 68, 0.45);
       flex-shrink: 0;
+    }
+
+
+    .info-sector-head {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin: 10px 0 6px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .info-sector-head.sec-rare { color: #f3c4ff; background: rgba(154, 48, 224, 0.22); border: 1px solid rgba(196, 108, 255, 0.45); }
+    .info-sector-head.sec-uncommon { color: #ffe299; background: rgba(240, 168, 48, 0.18); border: 1px solid rgba(240, 168, 48, 0.42); }
+    .info-sector-head.sec-common { color: #b7ffab; background: rgba(126, 242, 102, 0.14); border: 1px solid rgba(126, 242, 102, 0.36); }
+    .info-hc-sector {
+      margin-top: 12px;
+      padding: 10px;
+      border: 1.5px solid #d4152e;
+      border-radius: 6px;
+      background: linear-gradient(180deg, rgba(84, 8, 20, 0.36), rgba(28, 4, 9, 0.5));
+      box-shadow: inset 0 0 18px rgba(212, 21, 46, 0.18);
+    }
+    .info-hc-sector .info-sector-head {
+      margin-top: 0;
+      color: #ffccd5;
+      background: rgba(180, 14, 38, 0.45);
+      border: 1px solid #ff3b58;
+    }
+    .info-hc-sector .info-item-card {
+      border-color: rgba(212, 21, 46, 0.65);
+      background: linear-gradient(180deg, rgba(46, 7, 14, 0.85), rgba(22, 4, 8, 0.92));
     }
 
     /* Hover Item Caption Bar */
@@ -2852,7 +2890,7 @@
         <ul>
           <li>🔍 <b>Magnifying Glass</b> (rare): Peek at the current shell.</li>
           <li>📱 <b>Burner Phone</b> (rare): Reveal a random deeper shell (or current if 1 left).</li>
-          <li>🔎 <b>Primer Check</b>: Check if the chambered shell is <b>LETHAL</b> or <b>NON-LETHAL</b>.</li>
+          <li>🔎 <b>Breech Check</b>: Check if the chambered shell is <b>LETHAL</b> or <b>NON-LETHAL</b>.</li>
           <li>⛓ <b>Handcuffs</b> (rare): Skip the opponent's next actual turn (stacks &amp; persists).</li>
           <li>🔓 <b>Pick</b>: Passive opposite stack—automatically cancels 1 CUFFED stack 1:1 when cuffed or acquired.</li>
           <li>🥫 <b>Soda</b>: Eject and reveal the current shell without firing.</li>
@@ -2892,34 +2930,42 @@
       </div>
       <div class="info-tab-body">
         <div class="info-tab-panel active" id="info-panel-items">
-          <div class="info-items-grid" id="info-items-grid"></div>
+          <div id="info-items-grid"></div>
+          <div class="info-hc-sector" id="info-hc-sector" style="display:none;">
+            <div class="info-sector-head">HARDCORE EXCLUSIVE (HC)</div>
+            <div class="info-items-grid" id="info-hc-items-grid"></div>
+          </div>
           <div class="info-callout">
-            <b>Inventory Cap &amp; Overflow:</b> Standard modes cap total items at <b>16</b>; Hardcore Mode caps total items at <b>32</b>. Items are stacked in 16 fixed sorted slots. Any item granted while full is logged as <b>UNCOLLECTED</b> and discarded without stalling your turn.
+            <b>Inventory Cap &amp; Overflow:</b> Standard modes cap total items at <b>16</b>; Hardcore starts at <b>32</b> (up to <b>64</b> via Blood Shop). Unowned items stay hidden from the tray. Overflow drops are logged as <b>UNCOLLECTED</b>.
           </div>
         </div>
         <div class="info-tab-panel" id="info-panel-rules">
           <div class="rules-list" style="max-height:none;">
-            <h4>Core Loop &amp; Chain-Turn Rules</h4>
+            <h4>Terminology: Upcoming Shot vs. Chamber</h4>
+            <ul>
+              <li><b>Upcoming Shot (<code>magazine[0]</code>):</b> The single next bullet about to be fired or ejected. <b>Glass</b>, <b>Breech Check</b>, <b>Soda</b>, <b>Inverter</b>, <b>Vamp Coil</b>, and <b>Graft Kit</b> affect <b>only the upcoming shot</b>.</li>
+              <li><b>Chamber (<code>magazine[0..N-1]</code>):</b> <b>All unshot bullets</b> currently loaded until the next reload. <b>Phone</b>, <b>Burner Phone</b>, <b>Optimiser</b>, and <b>Block Lens</b> inspect or reorder the full chamber.</li>
+            </ul>
+            <h4>Core Loop, Lethality &amp; Turn Passing</h4>
             <ul>
               <li>Items are <b>FREE ACTIONS</b> and never end your turn.</li>
-              <li><b>Self + BLANK</b>: 0 dmg, <b>keep your turn</b>.</li>
-              <li><b>Opponent + LIVE</b>: 1 dmg (+ Saw bonus), <b>keep your turn</b>.</li>
-              <li><b>Self + LIVE</b>: 1 dmg (+ Saw bonus), pass turn.</li>
-              <li><b>Opponent + BLANK</b>: 0 dmg, pass turn.</li>
-              <li><b>Self + HEAL</b>: +1 HP (up to max HP), <b>keep your turn</b>.</li>
-              <li><b>Opponent + HEAL</b>: +1 HP to opponent (<b>-1 DMG</b> in Hardcore, can go negative), pass turn.</li>
-              <li><b>60s Timer</b>: Free items don't reset the timer; opening this Information Center pauses it safely mid-match.</li>
+              <li><b>Lethality:</b> <b>Only <code>HEAL</code> and <code>BLANK</code> are non-lethal.</b> Every other shell (<code>LIVE</code>, <code>PURPLE (LS)</code>, <code>BROWN</code>, <code>GRAFT+</code>, <code>GRAFT-</code>) is <b>lethal</b>.</li>
+              <li><b>Turn Passing:</b> Shooting the <b>opponent</b> with any <b>lethal</b> shell <b>keeps your turn</b>; shooting yourself with it passes. Shooting <b>yourself</b> with any <b>non-lethal</b> shell (<code>BLANK</code> / <code>HEAL</code>) <b>keeps your turn</b>; shooting the opponent passes.</li>
+              <li><b>60s Timer:</b> Free items don't reset the timer; opening this Information Center pauses it safely mid-match.</li>
             </ul>
-            <h4>Reloads &amp; Scaling</h4>
+            <h4>Reloads, Spawns &amp; Phone Tiers</h4>
             <ul>
-              <li>Normal magazines hold <b>2–8 balanced shells</b> (`LIVE`, `BLANK`, `HEAL`); Hardcore later rounds scale up to <b>12 balanced shells</b>. Round 1 deals 0 items; Round N (from R2) deals N random items to each side.</li>
-              <li>Whenever the magazine empties (firing or <b>Soda</b> eject), it reloads and <b>always returns the turn to the player</b>. Handcuff stacks persist across reloads.</li>
+              <li>Normal / 2P magazines hold <b>2–8 balanced shells</b> (<code>LIVE</code>, <code>BLANK</code>, <code>HEAL</code> only on reloads); <b>special shells</b> (<code>PURPLE</code>, <code>BROWN</code>, <code>GRAFT+</code>, <code>GRAFT-</code>) only <b>reload-spawn</b> in <b>1P Hardcore</b>, though they remain summonable via <b>Graft Kit</b> / <b>Vamp Coil</b> in all modes.</li>
+              <li><b>1P Hardcore</b> ramps steadily up to <b>12 shells</b> (R10+) and continues endlessly past 50 DMG. In <b>2P Hotseat</b>, reloads keep the turn chain with <code>turnOwner</code>.</li>
+              <li><b>Phone (RARE, all modes)</b> reveals the exact shell type; <b>Burner Phone (COMMON, HC only)</b> reveals only <code>LETHAL</code> / <code>NON-LETHAL</code>.</li>
             </ul>
-            <h4>Hardcore Mode, Pick &amp; Primer Check</h4>
+            <h4>Hardcore Mechanics, Breech Check &amp; Pick</h4>
             <ul>
-              <li><b>Hardcore Mode</b>: Player starts with <b>3 HP</b> vs. Dealer <b>∞ HP</b> (32-item cap). Reach <b>&ge; 50 DMG</b> to trigger <b>SYSTEM BROKEN</b>.</li>
-              <li><b>Pick (Auto 1:1 Anti-Cuff)</b>: Acts as an active opposite stack—automatically cancels 1 <b>CUFFED</b> stack the moment you're cuffed or gain a Pick.</li>
-              <li><b>Primer Check</b>: Reveals strictly <b>LETHAL</b> (`LIVE`, `PURPLE`, `GRAFT+`, `BLIGHT-`) or <b>NON-LETHAL</b> (`BLANK`, `HEAL`, `BROWN`).</li>
+              <li><b>Pick (Auto 1:1 Anti-Cuff):</b> Automatically cancels 1 <b>CUFFED</b> stack on pickup or cuff. Does <b>not</b> cancel <code>OVERDOSE</code> skips.</li>
+              <li><b>Breech Check:</b> Checks the <b>upcoming shot</b> (<code>magazine[0]</code>) strictly for <code>LETHAL</code> vs. <code>NON-LETHAL</code>.</li>
+              <li><b>Adrenaline (HC):</b> <code>OVERDOSE</code> only rolls and stuns at the exact moment you use Adrenaline.</li>
+              <li><b>Optimiser (HC):</b> Freezes POV-known slots and sorts unknowns largest-first (<code>PURPLE → GRAFT+ → LIVE → BLANK → HEAL → GRAFT- → BROWN</code>). <code>Doubler</code> allowed. Dealer mutation fades player intel to unknown.</li>
+              <li><b>Block Lens (HC):</b> Scans past the current contiguous block to reveal the <b>next block's type</b> (or the single remaining type if only one block exists).</li>
             </ul>
           </div>
         </div>
@@ -2929,7 +2975,7 @@
             <b>Special Shell Notes:</b><br/>
             • <b>PURPLE (Lifesteal):</b> Scales with Hand Saw. Shooting the opponent deals damage and heals the shooter. Shooting <b>yourself</b> behaves like <b>BROWN</b> (prevents self-heal farming).<br/>
             • <b>BROWN (Reverse LS):</b> Shooting the opponent hurts the shooter and heals the opponent. Self-shots hurt the shooter.<br/>
-            • <b>GRAFT+ / BLIGHT-:</b> <b>GRAFT+</b> deals 1+Saw dmg and grants the shooter 1+bonus random items (<code>floor(saw/2)</code> + 50% odd roll; UNCOLLECTED if full). <b>BLIGHT-</b> deals 1+Saw dmg to your chosen target and grants the <b>Dealer</b> 1+bonus random items; self-inflicted BLIGHT- damage does <b>not</b> count toward Hardcore <code>SYSTEM BROKEN</code> DMG.
+            • <b>GRAFT+ / GRAFT-:</b> <b>GRAFT+</b> deals 1+Saw dmg and grants the shooter 1+bonus random items (<code>floor(saw/2)</code> + 50% odd roll; UNCOLLECTED if full). <b>BLIGHT- (GRAFT-)</b> deals 1+Saw dmg and grants the <b>Dealer</b> 1+bonus random items.<br/>• <b>Upcoming Shot Only:</b> <b>Inverter</b>, <b>Vamp Coil</b>, and <b>Graft Kit</b> mutate <b>only the upcoming shot</b> (<code>magazine[0]</code>), never the rest of the chamber.<br/>• <b>Key Rules:</b> <b>Inverter</b> flips <code>LIVE↔BLANK</code>, <code>PURPLE↔BROWN</code>, <code>GRAFT+↔GRAFT-</code>. <b>Vamp Coil</b> turns <code>PURPLE (LS)</code> / <code>BROWN (RLS)</code> → <b><code>BLANK</code></b>. <b>Graft Kit</b> converts <code>BLANK→LIVE</code> and <code>GRAFT+/GRAFT-→BLANK</code>.
           </div>
         </div>
         <div class="info-tab-panel" id="info-panel-personalities">
@@ -3000,7 +3046,7 @@
         { id: "maxHp",          name: "Max Health",          prices: [8, 15, 25, 35, 50, 65, 85], desc: "+1 Max HP per rank (3 → 10 HP in Hardcore)." },
         { id: "maxItems",       name: "Max Items",           prices: [10, 20, 30, 45],            desc: "+8 tray slots per rank (32 → 64 slots)." },
         { id: "guaranteedInv",  name: "Guaranteed Inverter", prices: [35],                        desc: "At least 1 item per round supply drop is always an Inverter." },
-        { id: "firstReadEye",   name: "First-Read Eye",      prices: [12, 25, 40, 60, 85],        desc: "Auto-reveals first N shells (Primer style) after each reload." },
+        { id: "firstReadEye",   name: "First-Read Eye",      prices: [12, 25, 40, 60, 85],        desc: "Auto-reveals first N shells (Breech Check style) after each reload." },
         { id: "bloodDividend",  name: "Blood Dividend",      prices: [40],                        desc: "Every 10 DMG dealt in one run spawns 1 free RARE item." },
         { id: "desperationDraw",name: "Desperation Draw",    prices: [25],                        desc: "On reload at exactly 1 HP, gain +1 free Medkit/Soda/COMMON item." },
         { id: "wagerInsurance", name: "Wager Insurance",     prices: [15, 35],                    desc: "Reduces lost wager currency: R1 -25%, R2 -50%." },
@@ -3248,20 +3294,20 @@
       }
 
       const ITEM_DEFS = {
-        glass:       { name: "Glass",        icon: "🔍", desc: "Peek exact chamber shell (rare)" },
-        phone:       { name: "Phone",        icon: "📱", desc: "Reveal exact type of random unshot shell (rare)" },
-        burnerphone: { name: "Burner",       icon: "📞", desc: "Reveal LETHAL / NON-LETHAL of random shell (HC)" },
-        primer:      { name: "Primer",       icon: "🔎", desc: "Check chamber: LETHAL / NON-LETHAL" },
-        quantumiser: { name: "Quantumiser",  icon: "⚛",  desc: "POV-lock known slots, sort unknowns largest-first (HC)" },
-        quantumlens: { name: "Quantum Lens", icon: "🔭", desc: "Reveal next contiguous block type (HC)" },
+        glass:       { name: "Glass",        icon: "🔍", desc: "Peek exact type of the upcoming shot (magazine[0])" },
+        phone:       { name: "Phone",        icon: "📱", desc: "Reveal exact type of a random shell in the chamber (all modes)" },
+        burnerphone: { name: "Burner Phone", icon: "📞", desc: "Reveal LETHAL / NON-LETHAL of a random shell in the chamber (HC)" },
+        primer:      { name: "Breech Check", icon: "🔎", desc: "Check upcoming shot (magazine[0]): LETHAL / NON-LETHAL" },
+        quantumiser: { name: "Optimiser",  icon: "⚛",  desc: "Reorder chamber: lock POV-known slots, sort unknowns largest-first (HC)" },
+        quantumlens: { name: "Block Lens", icon: "🔭", desc: "Scan chamber past current block to reveal next block type (HC)" },
         cuffs:       { name: "Cuffs",        icon: "⛓",  desc: "Skip opponent next turn (rare)" },
         pick:        { name: "Pick",         icon: "🔓", desc: "Passive: auto-cancels 1 CUFFED stack 1:1" },
-        soda:        { name: "Soda",         icon: "🥫", desc: "Eject & reveal current shell" },
-        inverter:    { name: "Inverter",     icon: "🔄", desc: "Invert shell via lookup table" },
-        coil:        { name: "Coil",         icon: "🩸", desc: "Vampiric shift (PURPLE/BROWN)" },
-        transfuse:   { name: "Graft Kit",    icon: "🧷", desc: "Mutate shell into GRAFT+ / BLIGHT-" },
+        soda:        { name: "Soda",         icon: "🥫", desc: "Eject & reveal the upcoming shot (magazine[0])" },
+        inverter:    { name: "Inverter",     icon: "🔄", desc: "Upcoming shot only: LIVE↔BLANK, PURPLE↔BROWN, GRAFT+↔GRAFT-" },
+        coil:        { name: "Coil",         icon: "🩸", desc: "Upcoming shot only: LIVE→PURPLE, HEAL→BROWN, PURPLE/BROWN→BLANK" },
+        transfuse:   { name: "Graft Kit",    icon: "🧷", desc: "Upcoming shot only: BLANK→LIVE, GRAFT+/GRAFT-→BLANK, LIVE→GRAFT+, HEAL→BLIGHT-" },
         doublefeed:  { name: "Dbl Feed",     icon: "⏬", desc: "Fire +1 shell next trigger (stacks)" },
-        adrenaline:  { name: "Adren.",       icon: "💉", desc: "Steal & use opponent item (HC)" },
+        adrenaline:  { name: "Adrenaline",   icon: "💉", desc: "Steal & use opponent item (OVERDOSE rolls only on use, HC)" },
         saw:         { name: "Hand Saw",     icon: "🪚", desc: "+1 dmg next shot (stacks)" },
         doubler:     { name: "Doubler",      icon: "🪞", desc: "Duplicate one of your items" },
         transmute:   { name: "Transmute",    icon: "⚗",  desc: "Convert 1 item into a random item (burns on self-roll)" },
@@ -3271,7 +3317,7 @@
       const ITEM_ORDER = ["glass", "phone", "burnerphone", "primer", "quantumiser", "quantumlens", "cuffs", "pick", "soda", "inverter", "coil", "transfuse", "doublefeed", "adrenaline", "saw", "doubler", "transmute", "itemswitch", "medkit"];
       const ITEM_KEYS = ITEM_ORDER;
 
-      // Rebalanced weights: Handcuffs, Item Switch, Glass, Phone & Quantumiser noticeably rarer
+      // Rebalanced weights: Handcuffs, Item Switch, Glass, Phone & Optimiser noticeably rarer
       const ITEM_WEIGHTS = {
         glass: 3, phone: 3, burnerphone: 6, primer: 8, quantumiser: 3, quantumlens: 6,
         cuffs: 2, pick: 6, soda: 8, inverter: 8, coil: 8, transfuse: 8,
@@ -3289,13 +3335,13 @@
 
       // Unified State-Transition Lookup Map (purely based on current shell state; no baseType tracking)
       const SHELL_TRANSITIONS = {
-        live:           { inverter: "heal",           coil: "purple", transfuse: "transfuse_good" },
-        blank:          { inverter: "live",           coil: "live",   transfuse: "transfuse_good" },
+        live:           { inverter: "blank",          coil: "purple", transfuse: "transfuse_good" },
+        blank:          { inverter: "live",           coil: "live",   transfuse: "live"           },
         heal:           { inverter: "live",           coil: "brown",  transfuse: "transfuse_bad"  },
-        purple:         { inverter: "heal",           coil: "live",   transfuse: "blank"          },
-        brown:          { inverter: "heal",           coil: "heal",   transfuse: "blank"          },
-        transfuse_good: { inverter: "transfuse_bad",  coil: "blank",  transfuse: "transfuse_good" },
-        transfuse_bad:  { inverter: "transfuse_good", coil: "blank",  transfuse: "transfuse_bad"  }
+        purple:         { inverter: "brown",          coil: "blank",  transfuse: "blank"          },
+        brown:          { inverter: "purple",         coil: "blank",  transfuse: "blank"          },
+        transfuse_good: { inverter: "transfuse_bad",  coil: "blank",  transfuse: "blank"          },
+        transfuse_bad:  { inverter: "transfuse_good", coil: "blank",  transfuse: "blank"          }
       };
 
       const SHELL_META = {
@@ -4321,7 +4367,7 @@
           ? (state.pickerMode && state.pickerMode.kind === "adrenaline" && side === opponentOf(state.pickerMode.actor || activeSide))
           : (!isPlayer && state.phase === "player" && state.pickerMode && state.pickerMode.kind === "adrenaline");
 
-        const groups = { RARE: [], HIGH: [], COMMON: [] };
+        const groups = { RARE: [], UNCOMMON: [], COMMON: [] };
         for (const type of ITEM_ORDER) {
           if (!isItemAllowedInMode(type)) continue; // Ghost-slot purge outside 1P Hardcore
           const cnt = getItemCount(side, type);
@@ -4332,7 +4378,7 @@
         }
 
         let renderedAny = false;
-        for (const catKey of ["RARE", "HIGH", "COMMON"]) {
+        for (const catKey of ["RARE", "UNCOMMON", "COMMON"]) {
           const list = groups[catKey];
           if (!list.length) continue;
           renderedAny = true;
@@ -4774,7 +4820,13 @@
         syncShellCounts();
 
         AudioFX.shellLoad();
-        addLog(`Round ${roundNum}: ${live} LIVE, ${blank} BLANK, ${heal} HEAL loaded.`, "sys");
+        const loadedCounts = {};
+        for (const sh of arr) loadedCounts[sh] = (loadedCounts[sh] || 0) + 1;
+        const loadParts = [];
+        for (const k of ["live", "blank", "heal", "purple", "brown", "transfuse_good", "transfuse_bad"]) {
+          if (loadedCounts[k]) loadParts.push(`${loadedCounts[k]} ${SHELL_META[k].label}`);
+        }
+        addLog(`Round ${roundNum} chamber: ${loadParts.join(", ")} loaded.`, "sys");
 
         if (isHardcore()) {
           const eyeRank = shopRank("firstReadEye");
@@ -5369,7 +5421,7 @@
               openPrivatePeekModal(actor, `<span class="intel-pill intel-${sm.cls}">${sm.glyph} ${sm.label}</span>`);
             } else if (actor === "player") {
               const sm = shellMeta(cur);
-              addLog(`GLASS: Chambered shell is ${sm.glyph} ${sm.label}!`, sm.cls);
+              addLog(`GLASS: Upcoming shot is ${sm.glyph} ${sm.label}!`, sm.cls);
             } else {
               addLog("DEALER used Magnifying Glass.", "item");
             }
@@ -5389,9 +5441,9 @@
               openPrivatePeekModal(actor, `<span class="intel-pill intel-${res}">${label}</span>`);
             } else if (actor === "player") {
               const label = res === "lethal" ? "LETHAL" : "NON-LETHAL";
-              addLog(`PRIMER CHECK: Chambered shell is ${label}.`, res === "lethal" ? "live" : "blank");
+              addLog(`BREECH CHECK: Upcoming shot is ${label}.`, res === "lethal" ? "live" : "blank");
             } else {
-              addLog("DEALER ran Primer Check.", "item");
+              addLog("DEALER ran Breech Check.", "item");
             }
             return { continueDealer: true };
           }
@@ -5517,7 +5569,7 @@
           }
           case "quantumiser": {
             if (state.magazine.length <= 1) {
-              addLog("QUANTUMISER: Reordered unknown chambers (largest groups first).", "item");
+              addLog("OPTIMISER: Reordered unknown slots in the chamber (largest groups first).", "item");
               return { continueDealer: true };
             }
             AudioFX.invertZap();
@@ -5548,9 +5600,15 @@
               }
             }
             state.magazine = result;
+            if (actor === "dealer") {
+              // Dealer mutation fades all stored player intel back to unknown (no new positions leaked).
+              state.playerKnown = {};
+              addLog("DEALER used OPTIMISER — your stored intel faded to UNKNOWN.", "item");
+            } else {
+              // Player POV-lock keeps existing HUD peek markers untouched.
+              addLog("OPTIMISER: Reordered unknown slots in the chamber (largest groups first).", "item");
+            }
             syncShellCounts();
-            // Intentionally do NOT refresh, clear, or re-reveal any HUD peek markers.
-            addLog("QUANTUMISER: Reordered unknown chambers (largest groups first).", "item");
             return { continueDealer: true };
           }
           case "quantumlens": {
@@ -5569,13 +5627,13 @@
             const sm = shellMeta(targetType);
             if (actor === "player") {
               if (nextIdx !== -1) {
-                addLog(`QUANTUM LENS: Next block is ${sm.label}.`, sm.cls);
+                addLog(`BLOCK LENS: Next block in chamber is ${sm.label}.`, sm.cls);
               } else {
-                addLog(`QUANTUM LENS: Only one block left — ${sm.label}.`, sm.cls);
+                addLog(`BLOCK LENS: Only one block left in chamber — ${sm.label}.`, sm.cls);
               }
             } else {
               knownMap(actor)[targetIdx] = targetType;
-              addLog("DEALER used Quantum Lens.", "item");
+              addLog("DEALER used Block Lens.", "item");
             }
             return { continueDealer: true };
           }
@@ -5590,7 +5648,7 @@
               if ((res.prev === "live" || res.prev === "purple") && res.next === "heal") state.morals.liveClearedCount++;
               checkMidGameMorals();
             }
-            addLog(`${actorName} used INVERTER (chamber shifted!).`, "item");
+            addLog(`${actorName} used INVERTER (upcoming shot shifted!).`, "item");
             return { continueDealer: true };
           }
           case "coil": {
@@ -5603,7 +5661,7 @@
               if (!pKnewExact) state.morals.blindFlipPending = true;
               checkMidGameMorals();
             }
-            addLog(`${actorName} triggered VAMPIRIC COIL!`, "purple");
+            addLog(`${actorName} triggered VAMP COIL (upcoming shot shifted!).`, "purple");
             return { continueDealer: true };
           }
           case "transfuse": {
@@ -5616,7 +5674,7 @@
               if (!pKnewExact) state.morals.blindFlipPending = true;
               checkMidGameMorals();
             }
-            addLog(`${actorName} used GRAFT KIT!`, "transfuse_good");
+            addLog(`${actorName} used GRAFT KIT (upcoming shot shifted!).`, "transfuse_good");
             return { continueDealer: true };
           }
           case "adrenaline": {
@@ -6372,7 +6430,7 @@
               if (glass) used = glass;
             }
 
-            // 5. Use Phone / Burner Phone / Quantum Lens / Quantumiser in Hardcore
+            // 5. Use Phone / Burner Phone / Block Lens / Optimiser in Hardcore
             if (!used && state.magazine.length >= 2) {
               const phone = findDealerItem("phone") || findDealerItem("burnerphone");
               const knownCount = Object.keys(state.dealerKnown).filter((k) => isExactKnown(state.dealerKnown[k])).length;
@@ -6620,7 +6678,7 @@
           .replace(/\bcuffed\b/g, "CUFF")
           .replace(/AUTO-PICK!/g, "PICK")
           .replace(/\bHAND SAW\b/g, "SAW")
-          .replace(/\bPRIMER CHECK\b/g, "PRIMER")
+          .replace(/\bPRIMER CHECK\b/g, "BREECH").replace(/\bBREECH CHECK\b/g, "BREECH").replace(/\bOPTIMISER\b/g, "OPT").replace(/\bBLOCK LENS\b/g, "BLENS").replace(/\bBURNER PHONE\b/g, "BURNER").replace(/\bBLIGHT-\b/g, "GRAFT-")
           .replace(/\bVAMPIRIC COIL\b/g, "COIL")
           .replace(/\bGRAFT KIT\b/g, "GRAFT")
           .replace(/Magazine empty! Reloading — your turn\./g, "RELOAD→YOU");
@@ -6758,47 +6816,101 @@
       /* -------------------- INFORMATION CENTER -------------------- */
       let activeInfoTab = "items";
 
+      const ITEM_RARITY = {
+        // RARE
+        quantumiser: "RARE", phone: "RARE", doubler: "RARE", itemswitch: "RARE",
+        // UNCOMMON
+        glass: "UNCOMMON", saw: "UNCOMMON", cuffs: "UNCOMMON", adrenaline: "UNCOMMON",
+        inverter: "UNCOMMON", transfuse: "UNCOMMON", quantumlens: "UNCOMMON", coil: "UNCOMMON",
+        // COMMON
+        soda: "COMMON", pick: "COMMON", primer: "COMMON", burnerphone: "COMMON",
+        doublefeed: "COMMON", transmute: "COMMON", medkit: "COMMON"
+      };
       function rarityMeta(type) {
-        const w = ITEM_WEIGHTS[type] || 6;
-        if (w <= 3) return { label: "RARE", cls: "rarity-rare" };
-        if (w >= 8) return { label: "HIGH", cls: "rarity-high" };
+        const tier = ITEM_RARITY[type] || "COMMON";
+        if (tier === "RARE") return { label: "RARE", cls: "rarity-rare" };
+        if (tier === "UNCOMMON") return { label: "UNCOMMON", cls: "rarity-uncommon" };
         return { label: "COMMON", cls: "rarity-common" };
       }
 
+      function buildInfoItemCard(type) {
+        const def = ITEM_DEFS[type];
+        const r = rarityMeta(type);
+        const extra = type === "pick"
+          ? " Triggers automatically as an opposite stack (cannot cancel OVERDOSE)."
+          : type === "doublefeed"
+            ? " Staggered ~300ms volley; stops on KO."
+            : type === "primer"
+              ? " Strictly LETHAL vs NON-LETHAL (only HEAL & BLANK are non-lethal)."
+              : type === "transfuse"
+                ? " Overflow drops logged as UNCOLLECTED."
+                : type === "saw"
+                  ? " Boosts all damage shells; heals/drops +floor(saw/2) (+50% odd)."
+                  : type === "transmute"
+                    ? " Rolling Transmute burns it with no replacement."
+                    : type === "itemswitch"
+                      ? " Pick target + exact output item; disabled on empty tray."
+                      : type === "quantumiser"
+                        ? " Affects the whole chamber. Tie-break: PURPLE → GRAFT+ → LIVE → BLANK → HEAL → GRAFT- → BROWN. Doubler allowed; Dealer use fades player intel."
+                        : type === "quantumlens"
+                          ? " Scans past current contiguous block to reveal next block type."
+                          : "";
+        const card = document.createElement("div");
+        card.className = "info-item-card";
+        card.innerHTML =
+          `<div class="info-item-ico">${def.icon}</div>` +
+          `<div class="info-item-meta">` +
+            `<div class="info-item-top">` +
+              `<span class="info-item-name">${def.name}</span>` +
+              `<span class="rarity-tag ${r.cls}">${r.label}</span>` +
+            `</div>` +
+            `<div class="info-item-desc">${def.desc}${extra}</div>` +
+          `</div>`;
+        return card;
+      }
+
       function renderInfoItems() {
-        const grid = el("info-items-grid");
-        if (!grid) return;
-        grid.innerHTML = "";
+        const container = el("info-items-grid");
+        const hcSector = el("info-hc-sector");
+        const hcGrid = el("info-hc-items-grid");
+        if (!container) return;
+        container.innerHTML = "";
+
+        const buckets = { RARE: [], UNCOMMON: [], COMMON: [] };
+        const hcItems = [];
         for (const type of ITEM_ORDER) {
-          const def = ITEM_DEFS[type];
-          const r = rarityMeta(type);
-          const extra = type === "pick"
-            ? " Triggers automatically as an opposite stack."
-            : type === "doublefeed"
-              ? " Stops volley immediately on KO or SYSTEM BROKEN."
-              : type === "primer"
-                ? " Outputs strictly LETHAL or NON-LETHAL."
-                : type === "transfuse"
-                  ? " Overflow drops are logged as UNCOLLECTED."
-                  : type === "saw"
-                    ? " Boosts all damage shells; heals/item drops +floor(saw/2) (+50% odd)."
-                    : type === "transmute"
-                      ? " Rolling Transmute burns it with no replacement."
-                      : type === "itemswitch"
-                        ? " Pick target + exact output item; disabled on empty tray."
-                        : "";
-          const card = document.createElement("div");
-          card.className = "info-item-card";
-          card.innerHTML =
-            `<div class="info-item-ico">${def.icon}</div>` +
-            `<div class="info-item-meta">` +
-              `<div class="info-item-top">` +
-                `<span class="info-item-name">${def.name}</span>` +
-                `<span class="rarity-tag ${r.cls}">${r.label}</span>` +
-              `</div>` +
-              `<div class="info-item-desc">${def.desc}${extra}</div>` +
-            `</div>`;
-          grid.appendChild(card);
+          if (isHcExclusive(type)) {
+            hcItems.push(type);
+          } else {
+            const tier = rarityMeta(type).label;
+            (buckets[tier] || buckets.COMMON).push(type);
+          }
+        }
+
+        for (const tier of ["RARE", "UNCOMMON", "COMMON"]) {
+          if (!buckets[tier].length) continue;
+          const head = document.createElement("div");
+          head.className = `info-sector-head sec-${tier.toLowerCase()}`;
+          head.textContent = tier;
+          container.appendChild(head);
+          const subGrid = document.createElement("div");
+          subGrid.className = "info-items-grid";
+          for (const type of buckets[tier]) {
+            subGrid.appendChild(buildInfoItemCard(type));
+          }
+          container.appendChild(subGrid);
+        }
+
+        if (hcSector && hcGrid) {
+          hcGrid.innerHTML = "";
+          if (isHardcore()) {
+            hcSector.style.display = "block";
+            for (const type of hcItems) {
+              hcGrid.appendChild(buildInfoItemCard(type));
+            }
+          } else {
+            hcSector.style.display = "none";
+          }
         }
       }
 
@@ -6871,6 +6983,7 @@
       }
 
       function openInfoModal(tab = activeInfoTab) {
+        renderInfoItems();
         if (state && state.phase === "player") {
           stopTurnTimer();
         }
