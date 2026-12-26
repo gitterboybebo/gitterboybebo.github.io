@@ -104,7 +104,7 @@
     }
 
     #flash-overlay.flash-live {
-      background: linear-gradient(180deg, rgba(255, 232, 190, 0.96) 0%, rgba(255, 128, 72, 0.92) 55%, rgba(210, 32, 24, 0.90) 100%);
+      background: linear-gradient(180deg, rgba(255, 72, 66, 0.96) 0%, rgba(218, 22, 22, 0.94) 55%, rgba(145, 8, 8, 0.92) 100%);
       opacity: 1;
     }
 
@@ -114,23 +114,23 @@
     }
 
     #flash-overlay.flash-heal {
-      background: linear-gradient(180deg, rgba(210, 255, 200, 0.88) 0%, rgba(78, 224, 108, 0.82) 100%);
+      background: linear-gradient(180deg, rgba(140, 255, 117, 0.92) 0%, rgba(36, 138, 52, 0.90) 100%);
       opacity: 1;
     }
     #flash-overlay.flash-purple {
-      background: linear-gradient(180deg, rgba(244, 206, 255, 0.92) 0%, rgba(164, 54, 228, 0.88) 100%);
+      background: linear-gradient(180deg, rgba(226, 162, 255, 0.94) 0%, rgba(109, 38, 163, 0.92) 100%);
       opacity: 1;
     }
     #flash-overlay.flash-brown {
-      background: linear-gradient(180deg, rgba(255, 220, 178, 0.92) 0%, rgba(176, 86, 24, 0.88) 100%);
+      background: linear-gradient(180deg, rgba(168, 102, 46, 0.94) 0%, rgba(96, 48, 16, 0.92) 100%);
       opacity: 1;
     }
     #flash-overlay.flash-transfuse-good {
-      background: linear-gradient(180deg, rgba(236, 255, 148, 0.92) 0%, rgba(118, 172, 12, 0.88) 100%);
+      background: linear-gradient(180deg, rgba(214, 255, 79, 0.94) 0%, rgba(92, 146, 10, 0.92) 100%);
       opacity: 1;
     }
     #flash-overlay.flash-transfuse-bad {
-      background: linear-gradient(180deg, rgba(255, 142, 162, 0.92) 0%, rgba(154, 18, 46, 0.90) 100%);
+      background: linear-gradient(180deg, rgba(255, 85, 112, 0.94) 0%, rgba(125, 18, 38, 0.92) 100%);
       opacity: 1;
     }
 
@@ -1391,33 +1391,10 @@
       margin-bottom: 3px;
     }
 
-    /* Tooltip on hover */
-    .item-slot[data-tip]:hover::after {
-      content: attr(data-tip);
-      position: fixed;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0c0f0c;
-      color: #e6efe2;
-      border: 1px solid var(--amber);
-      border-radius: 4px;
-      padding: 5px 10px;
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      z-index: 95;
-      pointer-events: none;
-      max-width: 92vw;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.85);
-    }
-
-    @media (hover: none) {
-      .item-slot[data-tip]:hover::after {
-        display: none;
-      }
+    /* Touch-friendly tap targets (no floating tooltip covering buttons) */
+    .item-slot, .shoot-btn, .picker-item, .icon-btn, .diff-btn, .mode-btn, .shop-toggle-btn {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
     /* Moral Unlock Toast */
     #moral-toast {
@@ -2053,6 +2030,100 @@
       background: rgba(255, 198, 56, 0.18);
       border: 1px solid #ffbe3b;
       color: #ffe399;
+    }
+
+
+
+    /* Categorized Backpack (RARE / HIGH / COMMON) & HC crimson border */
+    .item-grid {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 5px !important;
+    }
+    .item-cat-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .item-cat-label {
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 5px;
+      border-radius: 3px;
+      min-width: 48px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .item-cat-label.cat-rare {
+      color: #f3c4ff;
+      background: rgba(154, 48, 224, 0.24);
+      border: 1px solid rgba(196, 108, 255, 0.55);
+    }
+    .item-cat-label.cat-high {
+      color: #ffe299;
+      background: rgba(240, 168, 48, 0.18);
+      border: 1px solid rgba(240, 168, 48, 0.48);
+    }
+    .item-cat-label.cat-common {
+      color: #b7ffab;
+      background: rgba(126, 242, 102, 0.14);
+      border: 1px solid rgba(126, 242, 102, 0.42);
+    }
+    .item-cat-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      flex: 1 1 auto;
+    }
+    .item-cat-items .item-slot {
+      min-width: 66px;
+      flex: 0 0 auto;
+    }
+    .item-slot.hc-item {
+      border-color: #d4152e !important;
+      box-shadow: inset 0 0 10px rgba(212, 21, 46, 0.22), 0 0 7px rgba(212, 21, 46, 0.30) !important;
+    }
+    .item-slot.hc-item:hover {
+      border-color: #ff3b58 !important;
+      box-shadow: inset 0 0 12px rgba(255, 38, 68, 0.32), 0 0 10px rgba(255, 38, 68, 0.48) !important;
+    }
+    .tray-empty-msg {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 6px 4px;
+      letter-spacing: 0.05em;
+    }
+
+    /* Hardcore-exclusive UI cues */
+    .hc-corner-pip {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ff2644;
+      box-shadow: 0 0 6px rgba(255, 38, 68, 0.9), 0 0 2px #fff;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .cap-hc-badge {
+      font-size: 0.58rem;
+      font-weight: 900;
+      padding: 1px 4px;
+      border-radius: 2px;
+      letter-spacing: 0.08em;
+      color: #ffccd5;
+      background: rgba(180, 14, 38, 0.82);
+      border: 1px solid #ff3b58;
+      box-shadow: 0 0 6px rgba(255, 38, 68, 0.45);
+      flex-shrink: 0;
     }
 
     /* Hover Item Caption Bar */
@@ -3167,40 +3238,53 @@
         return "player";
       }
 
+      const HC_EXCLUSIVE_ITEMS = new Set(["adrenaline", "burnerphone", "quantumiser", "quantumlens"]);
+      const QUANTUM_PRIORITY = ["purple", "transfuse_good", "live", "blank", "heal", "transfuse_bad", "brown"];
+      function isHcExclusive(type) {
+        return HC_EXCLUSIVE_ITEMS.has(type);
+      }
+      function isItemAllowedInMode(type) {
+        return !isHcExclusive(type) || isHardcore();
+      }
+
       const ITEM_DEFS = {
-        glass:      { name: "Glass",       icon: "🔍", desc: "Peek exact chamber shell (rare)" },
-        phone:      { name: "Phone",       icon: "📱", desc: "Reveal random deeper shell (rare)" },
-        primer:     { name: "Primer",      icon: "🔎", desc: "Check chamber: LETHAL / NON-LETHAL" },
-        cuffs:      { name: "Cuffs",       icon: "⛓",  desc: "Skip opponent next turn (rare)" },
-        pick:       { name: "Pick",        icon: "🔓", desc: "Passive: auto-cancels 1 CUFFED stack 1:1" },
-        soda:       { name: "Soda",        icon: "🥫", desc: "Eject & reveal current shell" },
-        inverter:   { name: "Inverter",    icon: "🔄", desc: "Invert shell via lookup table" },
-        coil:       { name: "Coil",        icon: "🩸", desc: "Vampiric shift (PURPLE/BROWN)" },
-        transfuse:  { name: "Graft Kit",   icon: "🧷", desc: "Mutate shell into GRAFT+ / BLIGHT-" },
-        doublefeed: { name: "Dbl Feed",    icon: "⏬", desc: "Fire +1 shell next trigger (stacks)" },
-        adrenaline: { name: "Adren.",      icon: "💉", desc: "Steal & use dealer item" },
-        saw:        { name: "Hand Saw",    icon: "🪚", desc: "+1 dmg next shot (stacks)" },
-        doubler:    { name: "Doubler",     icon: "🪞", desc: "Duplicate one of your items" },
-        transmute:  { name: "Transmute",   icon: "⚗",  desc: "Convert 1 item into a random item (burns on self-roll)" },
-        itemswitch: { name: "Item Switch", icon: "🔀", desc: "Convert 1 item into any exact chosen item (rare)" },
-        medkit:     { name: "Medkit",      icon: "➕", desc: "Heal +1 HP (max HP)" }
+        glass:       { name: "Glass",        icon: "🔍", desc: "Peek exact chamber shell (rare)" },
+        phone:       { name: "Phone",        icon: "📱", desc: "Reveal exact type of random unshot shell (rare)" },
+        burnerphone: { name: "Burner",       icon: "📞", desc: "Reveal LETHAL / NON-LETHAL of random shell (HC)" },
+        primer:      { name: "Primer",       icon: "🔎", desc: "Check chamber: LETHAL / NON-LETHAL" },
+        quantumiser: { name: "Quantumiser",  icon: "⚛",  desc: "POV-lock known slots, sort unknowns largest-first (HC)" },
+        quantumlens: { name: "Quantum Lens", icon: "🔭", desc: "Reveal next contiguous block type (HC)" },
+        cuffs:       { name: "Cuffs",        icon: "⛓",  desc: "Skip opponent next turn (rare)" },
+        pick:        { name: "Pick",         icon: "🔓", desc: "Passive: auto-cancels 1 CUFFED stack 1:1" },
+        soda:        { name: "Soda",         icon: "🥫", desc: "Eject & reveal current shell" },
+        inverter:    { name: "Inverter",     icon: "🔄", desc: "Invert shell via lookup table" },
+        coil:        { name: "Coil",         icon: "🩸", desc: "Vampiric shift (PURPLE/BROWN)" },
+        transfuse:   { name: "Graft Kit",    icon: "🧷", desc: "Mutate shell into GRAFT+ / BLIGHT-" },
+        doublefeed:  { name: "Dbl Feed",     icon: "⏬", desc: "Fire +1 shell next trigger (stacks)" },
+        adrenaline:  { name: "Adren.",       icon: "💉", desc: "Steal & use opponent item (HC)" },
+        saw:         { name: "Hand Saw",     icon: "🪚", desc: "+1 dmg next shot (stacks)" },
+        doubler:     { name: "Doubler",      icon: "🪞", desc: "Duplicate one of your items" },
+        transmute:   { name: "Transmute",    icon: "⚗",  desc: "Convert 1 item into a random item (burns on self-roll)" },
+        itemswitch:  { name: "Item Switch",  icon: "🔀", desc: "Convert 1 item into any exact chosen item (rare)" },
+        medkit:      { name: "Medkit",       icon: "➕", desc: "Heal +1 HP (max HP)" }
       };
-      const ITEM_ORDER = ["glass", "phone", "primer", "cuffs", "pick", "soda", "inverter", "coil", "transfuse", "doublefeed", "adrenaline", "saw", "doubler", "transmute", "itemswitch", "medkit"];
+      const ITEM_ORDER = ["glass", "phone", "burnerphone", "primer", "quantumiser", "quantumlens", "cuffs", "pick", "soda", "inverter", "coil", "transfuse", "doublefeed", "adrenaline", "saw", "doubler", "transmute", "itemswitch", "medkit"];
       const ITEM_KEYS = ITEM_ORDER;
 
-      // Rebalanced weights: Handcuffs, Item Switch, Glass & Phone noticeably rarer
+      // Rebalanced weights: Handcuffs, Item Switch, Glass, Phone & Quantumiser noticeably rarer
       const ITEM_WEIGHTS = {
-        glass: 3, phone: 3, primer: 8, cuffs: 2, pick: 6,
-        soda: 8, inverter: 8, coil: 8, transfuse: 8,
+        glass: 3, phone: 3, burnerphone: 6, primer: 8, quantumiser: 3, quantumlens: 6,
+        cuffs: 2, pick: 6, soda: 8, inverter: 8, coil: 8, transfuse: 8,
         doublefeed: 7, adrenaline: 6, saw: 6, doubler: 7, transmute: 6, itemswitch: 2, medkit: 6
       };
-      const WEIGHTED_POOL = [];
-      for (const k of ITEM_ORDER) {
-        const w = ITEM_WEIGHTS[k] || 5;
-        for (let i = 0; i < w; i++) WEIGHTED_POOL.push(k);
-      }
       function pickWeightedItem() {
-        return WEIGHTED_POOL[randInt(0, WEIGHTED_POOL.length - 1)];
+        const pool = [];
+        for (const k of ITEM_ORDER) {
+          if (!isItemAllowedInMode(k)) continue;
+          const w = ITEM_WEIGHTS[k] || 5;
+          for (let i = 0; i < w; i++) pool.push(k);
+        }
+        return pool[randInt(0, pool.length - 1)];
       }
 
       // Unified State-Transition Lookup Map (purely based on current shell state; no baseType tracking)
@@ -3227,7 +3311,8 @@
       };
       function shellMeta(t) { return SHELL_META[t] || SHELL_META.blank; }
       function isLethalShell(t) {
-        return t === "live" || t === "purple" || t === "transfuse_good" || t === "transfuse_bad";
+        // ONLY heal and blank are non-lethal; every other shell type is lethal.
+        return t === "live" || t === "purple" || t === "brown" || t === "transfuse_good" || t === "transfuse_bad";
       }
       function primerResult(t) {
         return isLethalShell(t) ? "lethal" : "nonlethal";
@@ -4210,13 +4295,14 @@
       function setItemCaption(type) {
         const bar = el("item-caption-bar");
         if (!bar) return;
-        if (!type || !ITEM_DEFS[type]) {
+        if (!type || !ITEM_DEFS[type] || !isItemAllowedInMode(type)) {
           bar.innerHTML = '<span class="cap-idle">Hover an item to inspect</span>';
           return;
         }
         const def = ITEM_DEFS[type];
         const r = rarityMeta(type);
-        bar.innerHTML = `<span class="cap-name">${def.name}</span><span class="cap-rarity ${r.cls}">${r.label}</span><span class="cap-desc">${def.desc}</span>`;
+        const hcBadge = (isHardcore() && isHcExclusive(type)) ? '<span class="cap-hc-badge">HC</span>' : '';
+        bar.innerHTML = `${hcBadge}<span class="cap-name">${def.name}</span><span class="cap-rarity ${r.cls}">${r.label}</span><span class="cap-desc">${def.desc}</span>`;
       }
 
       function renderItems(side) {
@@ -4235,24 +4321,52 @@
           ? (state.pickerMode && state.pickerMode.kind === "adrenaline" && side === opponentOf(state.pickerMode.actor || activeSide))
           : (!isPlayer && state.phase === "player" && state.pickerMode && state.pickerMode.kind === "adrenaline");
 
+        const groups = { RARE: [], HIGH: [], COMMON: [] };
         for (const type of ITEM_ORDER) {
+          if (!isItemAllowedInMode(type)) continue; // Ghost-slot purge outside 1P Hardcore
           const cnt = getItemCount(side, type);
-          const def = ITEM_DEFS[type];
-          const slot = document.createElement("div");
-          slot.className = "item-slot" + (isPlayer ? "" : " dealer-slot") + (cnt > 0 ? " filled" : " empty-slot");
-          slot.dataset.tip = `${def.name} (x${cnt}): ${def.desc}`;
-          slot.innerHTML =
-            `<span class="item-icon">${def.icon}</span>` +
-            `<span class="item-name">${def.name}</span>` +
-            (cnt > 0 ? `<span class="stack-badge">x${cnt}</span>` : "");
-          if (isPlayer) {
+          if (cnt <= 0) continue; // Hide unowned items completely from backpack
+          const r = rarityMeta(type);
+          const bucket = groups[r.label] ? r.label : "COMMON";
+          groups[bucket].push({ type, cnt });
+        }
+
+        let renderedAny = false;
+        for (const catKey of ["RARE", "HIGH", "COMMON"]) {
+          const list = groups[catKey];
+          if (!list.length) continue;
+          renderedAny = true;
+
+          const row = document.createElement("div");
+          row.className = "item-cat-row";
+          const lbl = document.createElement("span");
+          lbl.className = `item-cat-label cat-${catKey.toLowerCase()}`;
+          lbl.textContent = catKey;
+          row.appendChild(lbl);
+
+          const wrap = document.createElement("div");
+          wrap.className = "item-cat-items";
+
+          for (const { type, cnt } of list) {
+            const def = ITEM_DEFS[type];
+            const isHc = isHardcore() && isHcExclusive(type);
+            const slot = document.createElement("div");
+            slot.className = "item-slot filled" + (isPlayer ? "" : " dealer-slot") + (isHc ? " hc-item" : "");
+            slot.removeAttribute("data-tip");
+            const hcPip = isHc ? '<span class="hc-corner-pip" title="Hardcore Exclusive"></span>' : '';
+            slot.innerHTML =
+              hcPip +
+              `<span class="item-icon">${def.icon}</span>` +
+              `<span class="item-name">${def.name}</span>` +
+              `<span class="stack-badge">x${cnt}</span>`;
+            // Mouse hover, keyboard focus, and touch tap all inspect via #item-caption-bar only
             slot.addEventListener("mouseenter", () => setItemCaption(type));
             slot.addEventListener("focus", () => setItemCaption(type));
+            slot.addEventListener("pointerdown", () => setItemCaption(type));
+            slot.addEventListener("touchstart", () => setItemCaption(type), { passive: true });
             slot.addEventListener("mouseleave", () => setItemCaption(null));
             slot.addEventListener("blur", () => setItemCaption(null));
-          }
 
-          if (cnt > 0) {
             const pickBlocked = (type === "pick") || (type === "itemswitch" && totalItems(side) <= 0);
             if (canPlayerUse && !pickBlocked) {
               slot.classList.add("usable");
@@ -4267,15 +4381,25 @@
               });
             } else if (canPlayerUse && pickBlocked) {
               slot.classList.add("disabled");
-              slot.dataset.tip = type === "pick" ? "Pick (x" + cnt + "): Auto-cancels incoming CUFFED stacks 1:1." : "Item Switch: Tray is empty.";
+              slot.addEventListener("click", () => setItemCaption(type));
             } else if (canStealDealer) {
               slot.classList.add("stealable");
               slot.addEventListener("click", () => executeAdrenalineSteal(state.pickerMode.actor || activeSide, type));
             } else if (isPlayer) {
               slot.classList.add("disabled");
             }
+            wrap.appendChild(slot);
           }
-          grid.appendChild(slot);
+
+          row.appendChild(wrap);
+          grid.appendChild(row);
+        }
+
+        if (!renderedAny) {
+          const empty = document.createElement("div");
+          empty.className = "tray-empty-msg";
+          empty.textContent = "— EMPTY —";
+          grid.appendChild(empty);
         }
       }
 
@@ -4604,6 +4728,17 @@
         for (let i = 0; i < live; i++) arr.push("live");
         for (let i = 0; i < blank; i++) arr.push("blank");
         for (let i = 0; i < heal; i++) arr.push("heal");
+        // Hardcore-only natural reload spawning of PURPLE / BROWN / GRAFT+ / GRAFT-
+        if (isHardcore() && roundNum >= 2 && arr.length >= 4) {
+          const specialPool = ["purple", "brown", "transfuse_good", "transfuse_bad"];
+          const mutCount = Math.random() < 0.55 ? 1 : (arr.length >= 7 && Math.random() < 0.45 ? 2 : 0);
+          for (let m = 0; m < mutCount; m++) {
+            const pickIdx = randInt(0, arr.length - 1);
+            if (arr[pickIdx] === "live" || arr[pickIdx] === "blank") {
+              arr[pickIdx] = specialPool[randInt(0, specialPool.length - 1)];
+            }
+          }
+        }
         // Fisher-Yates shuffle
         for (let i = arr.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
@@ -4897,7 +5032,8 @@
         // Self + LIVE -> pass
         // Opp + BLANK -> pass
         const shotSelf = (actor === target);
-        const keepTurn = (shotSelf && (shellType === "blank" || shellType === "heal")) || (!shotSelf && (shellType === "live" || shellType === "purple" || shellType === "transfuse_good"));
+        const isLethal = isLethalShell(shellType);
+        const keepTurn = shotSelf ? !isLethal : isLethal;
         let nextSide = actor;
 
         if (!keepTurn) {
@@ -5346,7 +5482,7 @@
             if (state.magazine.length === 0) return { continueDealer: true };
             AudioFX.itemChime();
             const len = state.magazine.length;
-            const idx = len === 1 ? 0 : randInt(1, len - 1);
+            const idx = randInt(0, len - 1);
             const shell = state.magazine[idx];
             knownMap(actor)[idx] = shell;
             if (isTwoPlayer()) {
@@ -5357,7 +5493,89 @@
               const sm = shellMeta(shell);
               addLog(`PHONE: Shell #${idx + 1} is ${sm.glyph} ${sm.label}.`, sm.cls);
             } else {
+              addLog("DEALER checked Phone.", "item");
+            }
+            return { continueDealer: true };
+          }
+          case "burnerphone": {
+            if (state.magazine.length === 0) return { continueDealer: true };
+            AudioFX.itemChime();
+            const len = state.magazine.length;
+            const idx = randInt(0, len - 1);
+            const shell = state.magazine[idx];
+            const res = primerResult(shell);
+            if (!isExactKnown(knownMap(actor)[idx])) {
+              knownMap(actor)[idx] = res;
+            }
+            const label = res === "lethal" ? "LETHAL" : "NON-LETHAL";
+            if (actor === "player") {
+              addLog(`BURNER PHONE: Shell #${idx + 1} is ${label}.`, res === "lethal" ? "live" : "blank");
+            } else {
               addLog("DEALER checked Burner Phone.", "item");
+            }
+            return { continueDealer: true };
+          }
+          case "quantumiser": {
+            if (state.magazine.length <= 1) {
+              addLog("QUANTUMISER: Reordered unknown chambers (largest groups first).", "item");
+              return { continueDealer: true };
+            }
+            AudioFX.invertZap();
+            const mag = state.magazine;
+            const kMap = knownMap(actor);
+            const result = new Array(mag.length).fill(null);
+            const openIndices = [];
+            const unknownCounts = {};
+            for (let i = 0; i < mag.length; i++) {
+              if (isExactKnown(kMap[i])) {
+                result[i] = mag[i]; // Freeze POV-known shell in place
+              } else {
+                openIndices.push(i);
+                const sh = mag[i];
+                unknownCounts[sh] = (unknownCounts[sh] || 0) + 1;
+              }
+            }
+            const sortedTypes = Object.keys(unknownCounts).sort((a, b) => {
+              const diff = unknownCounts[b] - unknownCounts[a];
+              if (diff !== 0) return diff;
+              return QUANTUM_PRIORITY.indexOf(a) - QUANTUM_PRIORITY.indexOf(b);
+            });
+            let cursor = 0;
+            for (const sh of sortedTypes) {
+              const cnt = unknownCounts[sh];
+              for (let c = 0; c < cnt; c++) {
+                result[openIndices[cursor++]] = sh;
+              }
+            }
+            state.magazine = result;
+            syncShellCounts();
+            // Intentionally do NOT refresh, clear, or re-reveal any HUD peek markers.
+            addLog("QUANTUMISER: Reordered unknown chambers (largest groups first).", "item");
+            return { continueDealer: true };
+          }
+          case "quantumlens": {
+            if (state.magazine.length === 0) return { continueDealer: true };
+            AudioFX.itemChime();
+            const curType = state.magazine[0];
+            let nextIdx = -1;
+            for (let i = 1; i < state.magazine.length; i++) {
+              if (state.magazine[i] !== curType) {
+                nextIdx = i;
+                break;
+              }
+            }
+            const targetIdx = nextIdx !== -1 ? nextIdx : 0;
+            const targetType = state.magazine[targetIdx];
+            const sm = shellMeta(targetType);
+            if (actor === "player") {
+              if (nextIdx !== -1) {
+                addLog(`QUANTUM LENS: Next block is ${sm.label}.`, sm.cls);
+              } else {
+                addLog(`QUANTUM LENS: Only one block left — ${sm.label}.`, sm.cls);
+              }
+            } else {
+              knownMap(actor)[targetIdx] = targetType;
+              addLog("DEALER used Quantum Lens.", "item");
             }
             return { continueDealer: true };
           }
@@ -5561,7 +5779,7 @@
           const srcType = (state.pickerMode && state.pickerMode.srcType) || "";
           title.textContent = "ITEM SWITCH — STEP 2/2";
           sub.textContent = `Choose the EXACT item to replace ${ITEM_DEFS[srcType] ? ITEM_DEFS[srcType].name : "target"} with:`;
-          ITEM_ORDER.forEach((type) => {
+          ITEM_ORDER.filter((t) => isItemAllowedInMode(t)).forEach((type) => {
             const def = ITEM_DEFS[type];
             const card = document.createElement("button");
             card.type = "button";
@@ -6154,11 +6372,13 @@
               if (glass) used = glass;
             }
 
-            // 5. Use Burner Phone if magazine has >= 2 shells and unknown deeper spots exist
+            // 5. Use Phone / Burner Phone / Quantum Lens / Quantumiser in Hardcore
             if (!used && state.magazine.length >= 2) {
-              const phone = findDealerItem("phone");
-              const knownCount = Object.keys(state.dealerKnown).length;
+              const phone = findDealerItem("phone") || findDealerItem("burnerphone");
+              const knownCount = Object.keys(state.dealerKnown).filter((k) => isExactKnown(state.dealerKnown[k])).length;
               if (phone && knownCount < state.magazine.length) used = phone;
+              else if (findDealerItem("quantumlens") && state.magazine.length >= 2) used = findDealerItem("quantumlens");
+              else if (findDealerItem("quantumiser") && knownCount < state.magazine.length && Math.random() < 0.55) used = findDealerItem("quantumiser");
             }
 
             // 6. Use Adrenaline with OVERDOSE fear/hesitation (>=53% reluctant, >=73% strongly avoid unless desperate)
