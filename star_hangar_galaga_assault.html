@@ -664,6 +664,62 @@
           hpBonus: 1,
           odMult: 1.45,
           pattern: 'rapid'
+        },
+        {
+          id: 'tempest',
+          name: 'Tempest Wing',
+          cost: 1250,
+          color: '#22d3ee',
+          accent: '#cffafe',
+          desc: 'Sweeps the screen with a wide 5-way blaster fan.',
+          dmgMult: 0.68,
+          fireMult: 0.96,
+          speedMult: 1.06,
+          hpBonus: 1,
+          odMult: 1.1,
+          pattern: 'fan5'
+        },
+        {
+          id: 'phantom',
+          name: 'Phantom Blade',
+          cost: 1750,
+          color: '#c084fc',
+          accent: '#f3e8ff',
+          desc: 'Ultra-agile craft firing twin piercing rail lances.',
+          dmgMult: 1.08,
+          fireMult: 1.06,
+          speedMult: 1.3,
+          hpBonus: 1,
+          odMult: 1.2,
+          pattern: 'twin_pierce'
+        },
+        {
+          id: 'titan',
+          name: 'Titan Bastion',
+          cost: 2400,
+          color: '#fb923c',
+          accent: '#ffedd5',
+          desc: 'Colossal hull (+4 HP) with triple heavy cannons.',
+          dmgMult: 1.32,
+          fireMult: 0.86,
+          speedMult: 0.9,
+          hpBonus: 4,
+          odMult: 1.05,
+          pattern: 'triple_heavy'
+        },
+        {
+          id: 'hyperion',
+          name: 'Hyperion Apex',
+          cost: 3400,
+          color: '#2dd4bf',
+          accent: '#ccfbf1',
+          desc: 'Flagship (+2 HP, +60% Overdrive) firing a quad-wing barrage.',
+          dmgMult: 1.02,
+          fireMult: 1.25,
+          speedMult: 1.18,
+          hpBonus: 2,
+          odMult: 1.6,
+          pattern: 'apex'
         }
       ];
 
@@ -1134,36 +1190,44 @@
         waveTime = 0;
         diveTimer = Math.max(0.7, 1.9 - w * 0.06);
         const isBossWave = w % 4 === 0;
+        const bossKind = isBossWave ? ((Math.floor(w / 4) % 2 === 1) ? 'dreadnought' : 'carrier') : null;
 
-        waveBannerText = isBossWave ? `WAVE ${w} — DREADNOUGHT` : `WAVE ${w}`;
-        waveBannerSub = isBossWave ? 'Mini-Boss Incoming!' : 'Formation Approaching';
+        waveBannerText = isBossWave
+          ? (bossKind === 'carrier' ? `WAVE ${w} — HIVE CARRIER` : `WAVE ${w} — DREADNOUGHT`)
+          : `WAVE ${w}`;
+        waveBannerSub = isBossWave
+          ? (bossKind === 'carrier' ? 'Alien Mothership Incoming!' : 'Mini-Boss Incoming!')
+          : 'Formation Approaching';
         waveBannerTimer = 2.4;
 
         const cols = Math.min(9, 6 + Math.floor(w / 2));
         const rows = Math.min(4, 2 + Math.floor((w + 1) / 3));
         const spacingX = Math.min(54, (width - 90) / Math.max(1, cols - 1));
         const startX = width / 2 - ((cols - 1) * spacingX) / 2;
-        const startY = isBossWave ? 130 : 78;
+        const startY = isBossWave ? 136 : 78;
 
         const hpScale = 1 + (w - 1) * 0.24;
 
         if (isBossWave) {
-          const bossHp = Math.round(28 * hpScale);
+          const isCarrier = bossKind === 'carrier';
+          const bossHp = Math.round((isCarrier ? 36 : 28) * hpScale);
           enemies.push({
             type: 'boss',
+            bossKind,
             x: width / 2,
             y: -60,
             homeX: width / 2,
-            homeY: 74,
+            homeY: 76,
             state: 'entering',
             hp: bossHp,
             maxHp: bossHp,
-            radius: 32,
-            color: '#fb7185',
-            shootTimer: 1.4,
+            radius: isCarrier ? 38 : 32,
+            color: isCarrier ? '#a855f7' : '#fb7185',
+            shootTimer: 1.35,
+            spawnTimer: isCarrier ? 4.2 : 999,
             phase: 0,
-            scoreVal: 450 + w * 80,
-            creditVal: 22 + w * 5
+            scoreVal: (isCarrier ? 620 : 450) + w * 90,
+            creditVal: (isCarrier ? 30 : 22) + w * 6
           });
         }
 
@@ -1286,6 +1350,30 @@
           playerBullets.push(
             { x: x - 6, y, vx: jitter, vy: -speed * 1.08, dmg, r: 3.2, color: ship.color, pierce: 0 },
             { x: x + 6, y, vx: -jitter, vy: -speed * 1.08, dmg, r: 3.2, color: ship.color, pierce: 0 }
+          );
+        } else if (ship.pattern === 'fan5') {
+          const angles = [-210, -105, 0, 105, 210];
+          angles.forEach((vx, idx) => {
+            const oy = idx === 2 ? -5 : (idx === 1 || idx === 3 ? -2 : 2);
+            playerBullets.push({ x: x + (idx - 2) * 5, y: y + oy, vx, vy: -speed * 0.94, dmg, r: 3.3, color: ship.color, pierce: 0 });
+          });
+        } else if (ship.pattern === 'twin_pierce') {
+          playerBullets.push(
+            { x: x - 9, y: y - 4, vx: 0, vy: -speed * 1.18, dmg, r: 3.8, color: ship.color, pierce: 2 },
+            { x: x + 9, y: y - 4, vx: 0, vy: -speed * 1.18, dmg, r: 3.8, color: ship.color, pierce: 2 }
+          );
+        } else if (ship.pattern === 'triple_heavy') {
+          playerBullets.push(
+            { x, y: y - 6, vx: 0, vy: -speed * 0.92, dmg: dmg * 1.1, r: 5.4, color: ship.color, pierce: 0 },
+            { x: x - 14, y, vx: -55, vy: -speed * 0.88, dmg, r: 4.8, color: ship.color, pierce: 0 },
+            { x: x + 14, y, vx: 55, vy: -speed * 0.88, dmg, r: 4.8, color: ship.color, pierce: 0 }
+          );
+        } else if (ship.pattern === 'apex') {
+          playerBullets.push(
+            { x: x - 7, y: y - 5, vx: 0, vy: -speed * 1.12, dmg, r: 3.8, color: ship.color, pierce: 1 },
+            { x: x + 7, y: y - 5, vx: 0, vy: -speed * 1.12, dmg, r: 3.8, color: ship.color, pierce: 1 },
+            { x: x - 15, y, vx: -135, vy: -speed * 0.98, dmg: dmg * 0.88, r: 3.3, color: ship.color, pierce: 0 },
+            { x: x + 15, y, vx: 135, vy: -speed * 0.98, dmg: dmg * 0.88, r: 3.3, color: ship.color, pierce: 0 }
           );
         }
       }
@@ -1448,25 +1536,72 @@
                 e.state = 'formation';
               }
             } else {
-              e.phase += dt * 1.4;
+              const isCarrier = e.bossKind === 'carrier';
+              e.phase += dt * (isCarrier ? 1.15 : 1.4);
               e.x = width / 2 + Math.sin(e.phase) * Math.max(40, width * 0.34);
-              e.y = e.homeY + Math.sin(e.phase * 2) * 10;
+              e.y = e.homeY + (isCarrier ? Math.sin(e.phase * 2) * 18 : Math.sin(e.phase * 2) * 10);
               e.shootTimer -= dt;
               if (e.shootTimer <= 0) {
-                const spread = [-0.32, 0, 0.32];
-                const spd = 210 + wave * 6;
-                spread.forEach((ang) => {
-                  const baseAng = Math.atan2(player.y - e.y, player.x - e.x) + ang;
-                  enemyBullets.push({
-                    x: e.x,
-                    y: e.y + 22,
-                    vx: Math.cos(baseAng) * spd,
-                    vy: Math.sin(baseAng) * spd,
-                    r: 4.5,
-                    color: '#fb7185'
+                const spd = (isCarrier ? 195 : 210) + wave * 6;
+                if (isCarrier) {
+                  const fan = [-0.52, -0.26, 0, 0.26, 0.52];
+                  fan.forEach((ang) => {
+                    const baseAng = Math.PI / 2 + ang;
+                    enemyBullets.push({
+                      x: e.x,
+                      y: e.y + 24,
+                      vx: Math.cos(baseAng) * spd,
+                      vy: Math.sin(baseAng) * spd,
+                      r: 4.8,
+                      color: '#ef4444'
+                    });
                   });
-                });
-                e.shootTimer = Math.max(0.85, 1.75 - wave * 0.04);
+                  e.shootTimer = Math.max(1.05, 1.95 - wave * 0.04);
+                } else {
+                  const spread = [-0.32, 0, 0.32];
+                  spread.forEach((ang) => {
+                    const baseAng = Math.atan2(player.y - e.y, player.x - e.x) + ang;
+                    enemyBullets.push({
+                      x: e.x,
+                      y: e.y + 22,
+                      vx: Math.cos(baseAng) * spd,
+                      vy: Math.sin(baseAng) * spd,
+                      r: 4.8,
+                      color: '#ef4444'
+                    });
+                  });
+                  e.shootTimer = Math.max(0.85, 1.75 - wave * 0.04);
+                }
+              }
+              if (isCarrier) {
+                e.spawnTimer -= dt;
+                if (e.spawnTimer <= 0 && enemies.length < 18) {
+                  const hpScale = 1 + (wave - 1) * 0.24;
+                  const droneHp = Math.max(1, Math.round(1.4 * hpScale));
+                  [-1, 1].forEach((side) => {
+                    enemies.push({
+                      type: 'drone',
+                      x: e.x + side * 30,
+                      y: e.y + 12,
+                      homeX: Math.max(36, Math.min(width - 36, e.x + side * 80)),
+                      homeY: 165,
+                      state: 'diving',
+                      hp: droneHp,
+                      maxHp: droneHp,
+                      radius: 13,
+                      color: '#c084fc',
+                      diveT: 0.05,
+                      diveStartX: e.x + side * 30,
+                      diveStartY: e.y + 12,
+                      diveDir: side,
+                      diveShotDone: false,
+                      scoreVal: 30,
+                      creditVal: 3
+                    });
+                  });
+                  spawnParticles(e.x, e.y + 12, '#e879f9', 8, 120);
+                  e.spawnTimer = Math.max(3.6, 5.4 - wave * 0.06);
+                }
               }
             }
           } else if (e.state === 'entering') {
@@ -1504,8 +1639,8 @@
                 y: e.y + 10,
                 vx: Math.cos(ang) * spd,
                 vy: Math.sin(ang) * spd,
-                r: 3.8,
-                color: '#fbbf24'
+                r: 4.2,
+                color: '#ef4444'
               });
             }
 
@@ -1579,7 +1714,7 @@
         }
 
         // Salvage Credit Drops
-        const magnetRadius = 44 + (saveData.upgrades.magnet || 0) * 18;
+        const magnetRadius = 56 + (saveData.upgrades.magnet || 0) * 18;
         for (let i = drops.length - 1; i >= 0; i--) {
           const d = drops[i];
           const dx = player.x - d.x;
@@ -1587,14 +1722,14 @@
           const dist = Math.hypot(dx, dy);
 
           if (dist < magnetRadius) {
-            const pull = 360 * dt;
+            const pull = 400 * dt;
             d.x += (dx / Math.max(1, dist)) * pull;
             d.y += (dy / Math.max(1, dist)) * pull;
           } else {
             d.y += d.vy * dt;
           }
 
-          if (dist < 22) {
+          if (dist < 34) {
             runCredits += d.val;
             Sound.pickup();
             spawnPopup(d.x, d.y, `+${d.val} CR`, '#fbbf24');
@@ -1669,13 +1804,43 @@
           ctx.lineTo(-4, 11);
           ctx.lineTo(-15, 14);
           ctx.lineTo(-10, 8);
-        } else if (ship.id === 'spreadwing') {
-          ctx.moveTo(0, -16);
-          ctx.lineTo(20, 8);
-          ctx.lineTo(12, 13);
-          ctx.lineTo(0, 7);
-          ctx.lineTo(-12, 13);
-          ctx.lineTo(-20, 8);
+        } else if (ship.id === 'spreadwing' || ship.id === 'tempest') {
+          const span = ship.id === 'tempest' ? 24 : 20;
+          ctx.moveTo(0, -17);
+          ctx.lineTo(span, 7);
+          ctx.lineTo(span * 0.58, 13);
+          ctx.lineTo(0, 6);
+          ctx.lineTo(-span * 0.58, 13);
+          ctx.lineTo(-span, 7);
+        } else if (ship.id === 'phantom') {
+          ctx.moveTo(0, -22);
+          ctx.lineTo(7, -2);
+          ctx.lineTo(19, 10);
+          ctx.lineTo(8, 13);
+          ctx.lineTo(0, 6);
+          ctx.lineTo(-8, 13);
+          ctx.lineTo(-19, 10);
+          ctx.lineTo(-7, -2);
+        } else if (ship.id === 'titan') {
+          ctx.moveTo(-6, -20);
+          ctx.lineTo(6, -20);
+          ctx.lineTo(18, -4);
+          ctx.lineTo(22, 12);
+          ctx.lineTo(10, 14);
+          ctx.lineTo(-10, 14);
+          ctx.lineTo(-22, 12);
+          ctx.lineTo(-18, -4);
+        } else if (ship.id === 'hyperion') {
+          ctx.moveTo(0, -23);
+          ctx.lineTo(10, -4);
+          ctx.lineTo(23, 6);
+          ctx.lineTo(16, 14);
+          ctx.lineTo(6, 9);
+          ctx.lineTo(0, 15);
+          ctx.lineTo(-6, 9);
+          ctx.lineTo(-16, 14);
+          ctx.lineTo(-23, 6);
+          ctx.lineTo(-10, -4);
         } else {
           ctx.moveTo(0, -18);
           ctx.lineTo(15, 10);
@@ -1711,33 +1876,74 @@
         ctx.translate(e.x, e.y);
 
         if (e.type === 'boss') {
-          ctx.fillStyle = '#be123c';
-          ctx.strokeStyle = '#fda4af';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(0, 24);
-          ctx.lineTo(32, 4);
-          ctx.lineTo(26, -18);
-          ctx.lineTo(10, -24);
-          ctx.lineTo(-10, -24);
-          ctx.lineTo(-26, -18);
-          ctx.lineTo(-32, 4);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
+          if (e.bossKind === 'carrier') {
+            ctx.fillStyle = '#6d28d9';
+            ctx.strokeStyle = '#e879f9';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(-40, 2);
+            ctx.lineTo(-28, -20);
+            ctx.lineTo(28, -20);
+            ctx.lineTo(40, 2);
+            ctx.lineTo(26, 22);
+            ctx.lineTo(12, 16);
+            ctx.lineTo(0, 26);
+            ctx.lineTo(-12, 16);
+            ctx.lineTo(-26, 22);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
 
-          ctx.fillStyle = '#fef08a';
-          ctx.beginPath();
-          ctx.arc(0, 0, 7, 0, Math.PI * 2);
-          ctx.fill();
+            // Side drone hangar bays
+            ctx.fillStyle = '#1e1b4b';
+            ctx.fillRect(-30, -2, 12, 14);
+            ctx.fillRect(18, -2, 12, 14);
 
-          // Boss HP Bar
-          const barW = 60;
-          const pct = Math.max(0, e.hp / e.maxHp);
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-          ctx.fillRect(-barW / 2, -34, barW, 6);
-          ctx.fillStyle = '#fb7185';
-          ctx.fillRect(-barW / 2, -34, barW * pct, 6);
+            // Glowing mothership core
+            ctx.fillStyle = '#f0abfc';
+            ctx.beginPath();
+            ctx.arc(0, 2, 8.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            // Boss HP Bar
+            const barW = 74;
+            const pct = Math.max(0, e.hp / e.maxHp);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.fillRect(-barW / 2, -36, barW, 6);
+            ctx.fillStyle = '#e879f9';
+            ctx.fillRect(-barW / 2, -36, barW * pct, 6);
+          } else {
+            ctx.fillStyle = '#be123c';
+            ctx.strokeStyle = '#fda4af';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, 24);
+            ctx.lineTo(32, 4);
+            ctx.lineTo(26, -18);
+            ctx.lineTo(10, -24);
+            ctx.lineTo(-10, -24);
+            ctx.lineTo(-26, -18);
+            ctx.lineTo(-32, 4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(0, 0, 7, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Boss HP Bar
+            const barW = 60;
+            const pct = Math.max(0, e.hp / e.maxHp);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.fillRect(-barW / 2, -34, barW, 6);
+            ctx.fillStyle = '#fb7185';
+            ctx.fillRect(-barW / 2, -34, barW * pct, 6);
+          }
         } else {
           ctx.fillStyle = e.color;
           ctx.strokeStyle = '#f8fafc';
@@ -1791,17 +1997,28 @@
         }
 
         if (gameState === 'playing' && player) {
-          // Drops
+          // Drops (Bigger, easy-to-see gold coins)
           for (let i = 0; i < drops.length; i++) {
             const d = drops[i];
             ctx.fillStyle = '#fbbf24';
             ctx.beginPath();
-            ctx.arc(d.x, d.y, 5, 0, Math.PI * 2);
+            ctx.arc(d.x, d.y, 10, 0, Math.PI * 2);
             ctx.fill();
             ctx.strokeStyle = '#fef3c7';
-            ctx.lineWidth = 1;
+            ctx.lineWidth = 1.8;
             ctx.stroke();
+            ctx.strokeStyle = '#b45309';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, 6.8, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = '#78350f';
+            ctx.font = '900 10px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('$', d.x, d.y + 0.5);
           }
+          ctx.textBaseline = 'alphabetic';
 
           // Player Bullets
           for (let i = 0; i < playerBullets.length; i++) {
@@ -1812,12 +2029,19 @@
             ctx.fill();
           }
 
-          // Enemy Bullets
+          // Enemy Bullets (All bright red with crisp white-hot core)
           for (let i = 0; i < enemyBullets.length; i++) {
             const b = enemyBullets[i];
-            ctx.fillStyle = b.color;
+            ctx.fillStyle = '#ef4444';
             ctx.beginPath();
             ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#fca5a5';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+            ctx.fillStyle = '#fee2e2';
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r * 0.38, 0, Math.PI * 2);
             ctx.fill();
           }
 
