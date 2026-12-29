@@ -203,7 +203,7 @@
     {
       "file": "post/redstone_logic_lab.html",
       "title": "Redstone Logic Lab",
-      "description": "An endless grid-based redstone and digital circuitry playground with logic gates, storage blocks, sign labels, tutorials, and shareable schematics.",
+      "description": "An endless grid-based redstone and digital circuitry playground with multi-input gates, colored wires, custom Black Box chips, tutorials, autosave, and shareable RLL1 schematics.",
       "emoji": "⚡",
       "category": "puzzle, sandbox"
     }
