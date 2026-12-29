@@ -199,5 +199,13 @@
       "category": "strategy, arcade"
     }
   ],
-  "post": []
+  "post": [
+    {
+      "file": "post/redstone_logic_lab.html",
+      "title": "Redstone Logic Lab",
+      "description": "An endless grid-based redstone and digital circuitry playground with logic gates, storage blocks, sign labels, tutorials, and shareable schematics.",
+      "emoji": "⚡",
+      "category": "puzzle, sandbox"
+    }
+  ]
 }
