@@ -1,198 +1,203 @@
-[
-  {
-    "file": "blockudoku.html",
-    "title": "Blockudoku",
-    "description": "Drag and place polyomino block shapes onto a 9x9 grid to clear rows, columns, and 3x3 squares.",
-    "emoji": "🟦",
-    "category": "puzzle"
-  },
-  {
-    "file": "chronocraft_redstone_ruin.html",
-    "title": "ChronoCraft: Redstone & Ruin",
-    "description": "Budget 3 daily time slots to forage the surface, brave turn-based cave skirmishes, engineer Redstone automation, and survive the night before Phantoms descend.",
-    "emoji": "⏳",
-    "category": "survival"
-  },
-  {
-    "file": "circuit_loop_factory.html",
-    "title": "Circuit Loop Factory",
-    "description": "Route, split, paint, and fuse glowing geometric shapes on an automated conveyor grid to fulfill escalating order targets.",
-    "emoji": "⚡",
-    "category": "automation"
-  },
-  {
-    "file": "color_switcher_one_tap_color_matching_reflex_game.html",
-    "title": "Color Switcher - One-Tap Color Matching Reflex Game",
-    "description": "Tap to bounce your ball through spinning multi-colored rings and match colors to climb endlessly in this free browser game.",
-    "emoji": "🌈",
-    "category": "arcade"
-  },
-  {
-    "file": "crown_of_21_imperial_logistics.html",
-    "title": "Crown of 21: Imperial Logistics",
-    "description": "Rule a 5-district starter realm and take over all 21 territories by routing supply lines, manipulating taxes and trade dependency, or marching supplied armies.",
-    "emoji": "👑",
-    "category": "strategy"
-  },
-  {
-    "file": "deadzone_hex_extraction_rpg.html",
-    "title": "Deadzone Hex: Extraction RPG",
-    "description": "Explore a 36-hex diameter wasteland, pack RE4-style grid loot by owner and level, and chain Persona-style 1-More critical turns in non-grid tactical extraction battles.",
-    "emoji": "🎒",
-    "category": "rpg"
-  },
-  {
-    "file": "drift_circuit.html",
-    "title": "Drift Circuit",
-    "description": "Hold left or right to drift around sharp asphalt corners and set your fastest 3-lap record.",
-    "emoji": "🏎️",
-    "category": "racing"
-  },
-  {
-    "file": "flappy_sky_retro_arcade.html",
-    "title": "Flappy Sky — Retro Arcade",
-    "description": "A polished, single-file HTML5 Canvas Flappy Bird arcade game featuring multi-layer parallax backgrounds, Day/Night themes, procedural Web Audio sound effects, and Bronze to Platinum medal rewards.",
-    "emoji": "🐤",
-    "category": "arcade"
-  },
-  {
-    "file": "grav_flip.html",
-    "title": "Grav-Flip",
-    "description": "A fast-paced neon arcade runner where you flip gravity to dodge spikes and blocks between the floor and ceiling.",
-    "emoji": "⚡",
-    "category": "arcade"
-  },
-  {
-    "file": "gravity_well.html",
-    "title": "Gravity Well",
-    "description": "Bend enemy trajectories with black holes and command orbiting weapon satellites to protect your star from deep-space swarms.",
-    "emoji": "🪐",
-    "category": "tower defense"
-  },
-  {
-    "file": "helix_jump.html",
-    "title": "Helix Jump",
-    "description": "Drag left or right to rotate the tower and drop a bouncing ball through safe gaps without hitting red hazard zones.",
-    "emoji": "🌀",
-    "category": "arcade"
-  },
-  {
-    "file": "highway_rush.html",
-    "title": "Highway Rush",
-    "description": "Swipe left or right between highway lanes to weave past speeding traffic and grab nitro boosts.",
-    "emoji": "🚗",
-    "category": "racing"
-  },
-  {
-    "file": "hill_buggy.html",
-    "title": "Hill Buggy",
-    "description": "Balance gas and brake to climb steep procedural hills and collect fuel cans without flipping over.",
-    "emoji": "🚙",
-    "category": "racing"
-  },
-  {
-    "file": "jetpack_dash.html",
-    "title": "Jetpack Dash",
-    "description": "Hold to fire your jetpack and release to drop while dodging rotating laser gates and collecting coins.",
-    "emoji": "🚀",
-    "category": "popular"
-  },
-  {
-    "file": "knife_hit.html",
-    "title": "Knife Hit",
-    "description": "Tap to throw knives into a spinning wooden log without hitting the blades already stuck in it.",
-    "emoji": "🗡️",
-    "category": "arcade"
-  },
-  {
-    "file": "lights_out.html",
-    "title": "Lights Out",
-    "description": "Tap glowing tiles to toggle adjacent lights and turn off the entire 5x5 grid in as few moves as possible.",
-    "emoji": "💡",
-    "category": "puzzle"
-  },
-  {
-    "file": "luck_shot.html",
-    "title": "Luck Shot",
-    "description": "A gritty, SAW-style turn-based shotgun duel where you chain turns, read hidden shells, and outsmart the dealer with 9 tactical items.",
-    "emoji": "🎲",
-    "category": "strategy, arcade"
-  },
-  {
-    "file": "marvel_drafts.html",
-    "title": "Marvel Drafts",
-    "description": "A 2-player Marvel auction draft and ranked 5v5 showdown game with local tournament brackets.",
-    "emoji": "🦸",
-    "category": "arcade"
-  },
-  {
-    "file": "mastermind.html",
-    "title": "Mastermind",
-    "description": "Crack the secret 4-color code in 8 guesses using deduction clues in this touch-friendly logic puzzle.",
-    "emoji": "🔐",
-    "category": "puzzle"
-  },
-  {
-    "file": "mcu_multiverse_clash.html",
-    "title": "MCU Multiverse Clash",
-    "description": "Strategic 200-card MCU battle game with directional 6-type effectiveness, 1vAI and 1v1 local modes, and a full character codex.",
-    "emoji": "🛡️",
-    "category": "arcade"
-  },
-  {
-    "file": "neon_hex_grid_td.html",
-    "title": "Neon Hex-Grid TD",
-    "description": "Build glowing geometric mazes, merge elemental towers, and bend enemy paths across a reactive neon hex grid.",
-    "emoji": "⬡",
-    "category": "tower defense"
-  },
-  {
-    "file": "ore_forge.html",
-    "title": "Ore Forge",
-    "description": "Tap to mine random ores and forge custom pickaxes using any combination and quantity of materials.",
-    "emoji": "⛏️",
-    "category": "popular"
-  },
-  {
-    "file": "outrun_chase.html",
-    "title": "Outrun Chase",
-    "description": "Steer your getaway car across an open desert to make pursuing police cruisers crash into each other.",
-    "emoji": "🚓",
-    "category": "racing"
-  },
-  {
-    "file": "pipe_plumber.html",
-    "title": "Pipe Plumber",
-    "description": "Tap to rotate pipes and connect the water valve to the drain before the timer runs out.",
-    "emoji": "🔧",
-    "category": "puzzle"
-  },
-  {
-    "file": "potion_merge_cauldron.html",
-    "title": "Potion Merge Cauldron",
-    "description": "Drag and merge botanical ingredients on an alchemist grid to brew rare elixirs, fulfill guild orders, and expand your magical workshop.",
-    "emoji": "🧪",
-    "category": "merge"
-  },
-  {
-    "file": "star_hangar_galaga_assault.html",
-    "title": "Star Hangar: Galaga Assault",
-    "description": "Blast formation swarms and dive-bombing aliens in nonstop arcade runs, then upgrade your ship and unlock new vessels in the hangar between runs.",
-    "emoji": "🚀",
-    "category": "shooter"
-  },
-  {
-    "file": "turret_merge_rampart.html",
-    "title": "Turret Merge Rampart",
-    "description": "Buy cannons, drag identical turrets together mid-wave to evolve devastating weapons, and defend your fortress wall against endless enemy waves.",
-    "emoji": "🏰",
-    "category": "tower defense"
-  },
-  {
-    "file": "word_search_swipe.html",
-    "title": "Word Search Swipe",
-    "description": "Swipe across letters horizontally, vertically, and diagonally to find hidden themed words.",
-    "emoji": "🔤",
-    "category": "puzzle"
-  }
-]
+{
+  "games": [
+    {
+      "file": "blockudoku.html",
+      "title": "Blockudoku",
+      "description": "Drag and place polyomino block shapes onto a 9x9 grid to clear rows, columns, and 3x3 squares.",
+      "emoji": "🟦",
+      "category": "puzzle"
+    },
+    {
+      "file": "circuit_loop_factory.html",
+      "title": "Circuit Loop Factory",
+      "description": "Route, split, paint, and fuse glowing geometric shapes on an automated conveyor grid to fulfill escalating order targets.",
+      "emoji": "⚡",
+      "category": "automation"
+    },
+    {
+      "file": "color_switcher_one_tap_color_matching_reflex_game.html",
+      "title": "Color Switcher - One-Tap Color Matching Reflex Game",
+      "description": "Tap to bounce your ball through spinning multi-colored rings and match colors to climb endlessly in this free browser game.",
+      "emoji": "🌈",
+      "category": "arcade"
+    },
+    {
+      "file": "drift_circuit.html",
+      "title": "Drift Circuit",
+      "description": "Hold left or right to drift around sharp asphalt corners and set your fastest 3-lap record.",
+      "emoji": "🏎️",
+      "category": "racing"
+    },
+    {
+      "file": "flappy_sky_retro_arcade.html",
+      "title": "Flappy Sky — Retro Arcade",
+      "description": "A polished, single-file HTML5 Canvas Flappy Bird arcade game featuring multi-layer parallax backgrounds, Day/Night themes, procedural Web Audio sound effects, and Bronze to Platinum medal rewards.",
+      "emoji": "🐤",
+      "category": "arcade"
+    },
+    {
+      "file": "grav_flip.html",
+      "title": "Grav-Flip",
+      "description": "A fast-paced neon arcade runner where you flip gravity to dodge spikes and blocks between the floor and ceiling.",
+      "emoji": "⚡",
+      "category": "arcade"
+    },
+    {
+      "file": "helix_jump.html",
+      "title": "Helix Jump",
+      "description": "Drag left or right to rotate the tower and drop a bouncing ball through safe gaps without hitting red hazard zones.",
+      "emoji": "🌀",
+      "category": "arcade"
+    },
+    {
+      "file": "highway_rush.html",
+      "title": "Highway Rush",
+      "description": "Swipe left or right between highway lanes to weave past speeding traffic and grab nitro boosts.",
+      "emoji": "🚗",
+      "category": "racing"
+    },
+    {
+      "file": "hill_buggy.html",
+      "title": "Hill Buggy",
+      "description": "Balance gas and brake to climb steep procedural hills and collect fuel cans without flipping over.",
+      "emoji": "🚙",
+      "category": "racing"
+    },
+    {
+      "file": "jetpack_dash.html",
+      "title": "Jetpack Dash",
+      "description": "Hold to fire your jetpack and release to drop while dodging rotating laser gates and collecting coins.",
+      "emoji": "🚀",
+      "category": "popular"
+    },
+    {
+      "file": "knife_hit.html",
+      "title": "Knife Hit",
+      "description": "Tap to throw knives into a spinning wooden log without hitting the blades already stuck in it.",
+      "emoji": "🗡️",
+      "category": "arcade"
+    },
+    {
+      "file": "lights_out.html",
+      "title": "Lights Out",
+      "description": "Tap glowing tiles to toggle adjacent lights and turn off the entire 5x5 grid in as few moves as possible.",
+      "emoji": "💡",
+      "category": "puzzle"
+    },
+    {
+      "file": "marvel_drafts.html",
+      "title": "Marvel Drafts",
+      "description": "A 2-player Marvel auction draft and ranked 5v5 showdown game with local tournament brackets.",
+      "emoji": "🦸",
+      "category": "arcade"
+    },
+    {
+      "file": "mastermind.html",
+      "title": "Mastermind",
+      "description": "Crack the secret 4-color code in 8 guesses using deduction clues in this touch-friendly logic puzzle.",
+      "emoji": "🔐",
+      "category": "puzzle"
+    },
+    {
+      "file": "mcu_multiverse_clash.html",
+      "title": "MCU Multiverse Clash",
+      "description": "Strategic 200-card MCU battle game with directional 6-type effectiveness, 1vAI and 1v1 local modes, and a full character codex.",
+      "emoji": "🛡️",
+      "category": "arcade"
+    },
+    {
+      "file": "neon_hex_grid_td.html",
+      "title": "Neon Hex-Grid TD",
+      "description": "Build glowing geometric mazes, merge elemental towers, and bend enemy paths across a reactive neon hex grid.",
+      "emoji": "⬡",
+      "category": "tower defense"
+    },
+    {
+      "file": "ore_forge.html",
+      "title": "Ore Forge",
+      "description": "Tap to mine random ores and forge custom pickaxes using any combination and quantity of materials.",
+      "emoji": "⛏️",
+      "category": "popular"
+    },
+    {
+      "file": "outrun_chase.html",
+      "title": "Outrun Chase",
+      "description": "Steer your getaway car across an open desert to make pursuing police cruisers crash into each other.",
+      "emoji": "🚓",
+      "category": "racing"
+    },
+    {
+      "file": "pipe_plumber.html",
+      "title": "Pipe Plumber",
+      "description": "Tap to rotate pipes and connect the water valve to the drain before the timer runs out.",
+      "emoji": "🔧",
+      "category": "puzzle"
+    },
+    {
+      "file": "potion_merge_cauldron.html",
+      "title": "Potion Merge Cauldron",
+      "description": "Drag and merge botanical ingredients on an alchemist grid to brew rare elixirs, fulfill guild orders, and expand your magical workshop.",
+      "emoji": "🧪",
+      "category": "merge"
+    },
+    {
+      "file": "star_hangar_galaga_assault.html",
+      "title": "Star Hangar: Galaga Assault",
+      "description": "Blast formation swarms and dive-bombing aliens in nonstop arcade runs, then upgrade your ship and unlock new vessels in the hangar between runs.",
+      "emoji": "🚀",
+      "category": "shooter"
+    },
+    {
+      "file": "turret_merge_rampart.html",
+      "title": "Turret Merge Rampart",
+      "description": "Buy cannons, drag identical turrets together mid-wave to evolve devastating weapons, and defend your fortress wall against endless enemy waves.",
+      "emoji": "🏰",
+      "category": "tower defense"
+    },
+    {
+      "file": "word_search_swipe.html",
+      "title": "Word Search Swipe",
+      "description": "Swipe across letters horizontally, vertically, and diagonally to find hidden themed words.",
+      "emoji": "🔤",
+      "category": "puzzle"
+    }
+  ],
+  "elite": [
+    {
+      "file": "elite/chronocraft_redstone_ruin.html",
+      "title": "ChronoCraft: Redstone & Ruin",
+      "description": "Budget 3 daily time slots to forage the surface, brave turn-based cave skirmishes, engineer Redstone automation, and survive the night before Phantoms descend.",
+      "emoji": "⏳",
+      "category": "survival"
+    },
+    {
+      "file": "elite/crown_of_21_imperial_logistics.html",
+      "title": "Crown of 21: Imperial Logistics",
+      "description": "Rule a 5-district starter realm and take over all 21 territories by routing supply lines, manipulating taxes and trade dependency, or marching supplied armies.",
+      "emoji": "👑",
+      "category": "strategy"
+    },
+    {
+      "file": "elite/deadzone_hex_extraction_rpg.html",
+      "title": "Deadzone Hex: Extraction RPG",
+      "description": "Explore a 36-hex diameter wasteland, pack RE4-style grid loot by owner and level, and chain Persona-style 1-More critical turns in non-grid tactical extraction battles.",
+      "emoji": "🎒",
+      "category": "rpg"
+    },
+    {
+      "file": "elite/gravity_well.html",
+      "title": "Gravity Well",
+      "description": "Bend enemy trajectories with black holes and command orbiting weapon satellites to protect your star from deep-space swarms.",
+      "emoji": "🪐",
+      "category": "tower defense"
+    },
+    {
+      "file": "elite/luck_shot.html",
+      "title": "Luck Shot",
+      "description": "A gritty, SAW-style turn-based shotgun duel where you chain turns, read hidden shells, and outsmart the dealer with 9 tactical items.",
+      "emoji": "🎲",
+      "category": "strategy, arcade"
+    }
+  ],
+  "post": []
+}
