@@ -1,0 +1,2760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Redstone Logic Lab</title>
+  <meta name="description" content="An endless grid-based redstone and digital circuitry playground with logic gates, storage blocks, sign labels, tutorials, and shareable schematics." />
+  <meta name="emoji" content="⚡" />
+  <meta name="category" content="Puzzle, Sandbox" />
+  <style>
+    :root {
+      --bg: #12151c;
+      --panel: #1a1f2a;
+      --panel-elev: #232a38;
+      --border: #2f384a;
+      --text: #e6ecf5;
+      --muted: #8b98b0;
+      --red-on: #ff4438;
+      --amber: #ffb830;
+      --cyan: #38bdf8;
+      --green: #34d399;
+      --accent: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    /* Header / Top Toolbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 10px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-icon {
+      width: 23px;
+      height: 23px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #ff5447, #b91c1c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .btn, select {
+      appearance: none;
+      background: var(--panel-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+      font-family: inherit;
+    }
+
+    select {
+      padding-right: 22px;
+      background-image: linear-gradient(45deg, transparent 50%, #9aa7bd 50%), linear-gradient(135deg, #9aa7bd 50%, transparent 50%);
+      background-position: calc(100% - 11px) calc(50% - 1px), calc(100% - 6px) calc(50% - 1px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+
+    .btn:hover, select:hover {
+      background-color: #2c3547;
+      border-color: #46536d;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn.active {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--accent);
+      color: #fecaca;
+    }
+
+    .btn.accent-blue.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+      color: #bae6fd;
+    }
+
+    .btn.accent-green {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #a7f3d0;
+    }
+
+    .btn.danger:hover {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    .speed-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--panel-elev);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px 7px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .speed-wrap input[type="range"] {
+      width: 52px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Main Stage */
+    .stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    canvas#grid {
+      display: block;
+      touch-action: none;
+      cursor: grab;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Floating Status / Truth Table Inspector */
+    .inspector {
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      width: 224px;
+      background: rgba(26, 31, 42, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      pointer-events: auto;
+      z-index: 10;
+    }
+
+    .inspector.hidden {
+      display: none;
+    }
+
+    .inspector-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .inspector-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .inspector-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--panel-elev);
+      color: var(--muted);
+    }
+
+    .inspector-badge.on {
+      background: rgba(255, 68, 56, 0.22);
+      color: #ff9c95;
+      border: 1px solid rgba(255, 68, 56, 0.45);
+    }
+
+    .inspector-desc {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+      margin: 0 0 8px 0;
+    }
+
+    .truth-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .truth-table th {
+      background: #232a38;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 3px 6px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .truth-table td {
+      padding: 3px 6px;
+      text-align: center;
+      border-bottom: 1px solid rgba(47, 56, 74, 0.5);
+    }
+
+    .truth-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .truth-table tr.active-row {
+      background: rgba(255, 68, 56, 0.16);
+      color: #ffe4e2;
+      font-weight: 700;
+    }
+
+    .pin-hint {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(47, 56, 74, 0.6);
+    }
+
+    .close-ins {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 0 2px;
+      line-height: 1;
+    }
+
+    .close-ins:hover {
+      color: var(--text);
+    }
+
+    /* Interactive Tutorial Floating Card */
+    .tutorial-card {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      width: 296px;
+      max-width: calc(100% - 24px);
+      background: rgba(23, 28, 39, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      z-index: 15;
+    }
+
+    .tutorial-card.hidden {
+      display: none;
+    }
+
+    .tutorial-card.done {
+      border-color: rgba(52, 211, 153, 0.7);
+    }
+
+    .tut-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .tut-step-pill {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #7dd3fc;
+    }
+
+    .tut-progress {
+      height: 4px;
+      background: #273144;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .tut-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #34d399);
+      width: 16%;
+      transition: width 0.25s ease;
+    }
+
+    .tut-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin: 0 0 4px 0;
+      color: var(--text);
+    }
+
+    .tut-desc {
+      font-size: 11.5px;
+      color: #b7c3d8;
+      line-height: 1.45;
+      margin: 0 0 8px 0;
+    }
+
+    .tut-status {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: rgba(148, 163, 184, 0.12);
+      color: #cbd5e1;
+      margin-bottom: 9px;
+    }
+
+    .tut-status.passed {
+      background: rgba(52, 211, 153, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .tut-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* Pill hint on top-left */
+    .hud-pill {
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      background: rgba(26, 31, 42, 0.86);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .hud-pill b {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Component Palette Dock */
+    .dock {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 10px;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      overflow-x: auto;
+      flex-shrink: 0;
+      scrollbar-width: thin;
+      scrollbar-color: #364156 transparent;
+    }
+
+    .dock::-webkit-scrollbar {
+      height: 5px;
+    }
+
+    .dock::-webkit-scrollbar-thumb {
+      background: #364156;
+      border-radius: 99px;
+    }
+
+    .dock-sep {
+      width: 1px;
+      height: 36px;
+      background: var(--border);
+      flex-shrink: 0;
+      margin: 0 2px;
+    }
+
+    .tool-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 52px;
+      height: 50px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-elev);
+      color: var(--text);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.08s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .tool-btn:hover {
+      background: #2b3446;
+      border-color: #4a5772;
+    }
+
+    .tool-btn:active {
+      transform: scale(0.95);
+    }
+
+    .tool-btn.selected {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #ff5247;
+      box-shadow: 0 0 0 1px rgba(255, 82, 71, 0.35), 0 0 12px rgba(255, 68, 56, 0.22);
+    }
+
+    .tool-icon {
+      width: 24px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .tool-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: #c7d2e4;
+      white-space: nowrap;
+    }
+
+    .tool-btn.selected .tool-label {
+      color: #ffffff;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 10, 14, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 18px 20px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal.wide {
+      max-width: 580px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .modal h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .modal p {
+      margin: 0 0 12px 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .field-input, .field-area {
+      width: 100%;
+      background: #12161f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .field-input:focus, .field-area:focus {
+      border-color: var(--cyan);
+    }
+
+    .field-area {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      resize: vertical;
+      min-height: 58px;
+    }
+
+    .color-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .swatch.active {
+      border-color: #fff;
+      transform: scale(1.08);
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 14px 0 6px 0;
+    }
+
+    .save-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .schem-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .schem-card {
+      background: #141923;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .schem-thumb {
+      width: 100%;
+      height: 86px;
+      object-fit: cover;
+      background: #0e1118;
+      display: block;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .schem-meta {
+      padding: 7px 8px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .schem-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .schem-date {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .schem-btns {
+      display: flex;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .schem-btns .btn {
+      padding: 3px 6px;
+      font-size: 10.5px;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 18px 8px;
+      background: #141923;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+    }
+
+    .toast {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: rgba(20, 25, 34, 0.94);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 30;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 720px) {
+      .inspector {
+        width: 192px;
+        top: 8px;
+        right: 8px;
+        padding: 8px 10px;
+      }
+      .hud-pill {
+        display: none;
+      }
+      .tool-btn {
+        min-width: 48px;
+        height: 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <span>Redstone Logic Lab</span>
+      </div>
+
+      <div class="toolbar-group">
+        <select id="presetSelect" aria-label="Circuit Preset">
+          <option value="full_adder">Preset: Full Adder</option>
+          <option value="half_adder">Preset: Half Adder</option>
+          <option value="sr_latch">Preset: SR Latch Memory</option>
+          <option value="t_flip_flop">Preset: T Flip-Flop Toggle</option>
+          <option value="clock_blinker">Preset: Clock &amp; Blinker</option>
+          <option value="gate_gallery">Preset: Gate Gallery</option>
+          <option value="empty">Preset: Empty Grid</option>
+        </select>
+
+        <button class="btn active" id="playBtn" title="Play / Pause Simulation (Space)">⏸ Pause</button>
+        <button class="btn" id="stepBtn" title="Advance 1 Tick (S)">⏭ Step</button>
+
+        <label class="speed-wrap" title="Simulation Speed (Ticks/sec)">
+          <span id="tpsLabel">10 TPS</span>
+          <input id="speedSlider" type="range" min="1" max="20" value="10" />
+        </label>
+      </div>
+
+      <div class="toolbar-group">
+        <button class="btn accent-blue" id="tutorialBtn" title="Open Interactive Build Tutorial">🎓 Tutorial</button>
+        <button class="btn" id="schemBtn" title="Save, Load &amp; Share Schematics">💾 Schematics</button>
+        <button class="btn" id="rotateToolBtn" title="Rotate Placement Direction (R)">↻ <span id="dirLabel">Right</span></button>
+        <button class="btn" id="centerBtn" title="Re-center View (Home)">⌖ Center</button>
+        <button class="btn" id="inspectorToggleBtn" title="Toggle Logic Inspector">ⓘ Info</button>
+        <button class="btn" id="undoBtn" title="Undo (Ctrl+Z)">↶</button>
+        <button class="btn" id="muteBtn" title="Toggle Sound">🔊</button>
+        <button class="btn danger" id="clearBtn" title="Clear Grid">🗑</button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage">
+      <canvas id="grid"></canvas>
+
+      <div class="hud-pill" id="hudPill">
+        <span><b>Drag / Wheel</b> Pan &amp; Zoom</span>
+        <span><b>R</b> Rotate</span>
+        <span><b>Right-click</b> Erase</span>
+        <span>Pos <b id="coordCounter">0, 0</b></span>
+        <span>Tick <b id="tickCounter">0</b></span>
+      </div>
+
+      <aside class="inspector" id="inspector">
+        <div class="inspector-head">
+          <span class="inspector-title" id="insTitle">Full Adder</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="inspector-badge" id="insBadge">Info</span>
+            <button class="close-ins" id="insCloseBtn" aria-label="Hide Inspector">×</button>
+          </div>
+        </div>
+        <p class="inspector-desc" id="insDesc">Select any component from the dock or tap a block on the grid to inspect its live pins and truth table.</p>
+        <div id="insBody"></div>
+      </aside>
+
+      <!-- Interactive Tutorial Panel -->
+      <aside class="tutorial-card hidden" id="tutorialCard">
+        <div class="tut-top">
+          <span class="tut-step-pill" id="tutStepPill">Step 1 of 6</span>
+          <button class="close-ins" id="tutCloseBtn" aria-label="Close Tutorial">×</button>
+        </div>
+        <div class="tut-progress"><div class="tut-progress-fill" id="tutProgressFill"></div></div>
+        <h4 class="tut-title" id="tutTitle">Power a Lamp</h4>
+        <p class="tut-desc" id="tutDesc">Place a Lever, connect it with Wire to a Lamp, then flip the Lever ON.</p>
+        <div class="tut-status" id="tutStatus">Waiting for circuit...</div>
+        <div class="tut-actions">
+          <button class="btn" id="tutPrevBtn">← Prev</button>
+          <button class="btn" id="tutResetBtn" title="Clear Grid for This Step">Clear Grid</button>
+          <button class="btn active" id="tutNextBtn">Next →</button>
+        </div>
+      </aside>
+
+      <div class="toast" id="toast"></div>
+    </main>
+
+    <nav class="dock" id="dock" aria-label="Component Palette"></nav>
+  </div>
+
+  <!-- Sign Editor Modal -->
+  <div class="modal-backdrop" id="signModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Edit Sign Label</h3>
+        <button class="close-ins" id="closeSignModalBtn">×</button>
+      </div>
+      <p>Signs are visual-only overlays—they take no space and don't block wires or power.</p>
+      <input type="text" class="field-input" id="signTextInput" maxlength="40" placeholder="e.g. INPUT A, SUM, CARRY OUT..." />
+      <div class="color-row" id="signColorRow"></div>
+      <div class="modal-actions">
+        <button class="btn danger" id="deleteSignBtn">Delete Sign</button>
+        <button class="btn" id="cancelSignBtn">Cancel</button>
+        <button class="btn active" id="saveSignBtn">Save Sign</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schematics Save/Load/Share Modal -->
+  <div class="modal-backdrop" id="schemModal">
+    <div class="modal wide">
+      <div class="modal-head">
+        <h3>Schematics Library</h3>
+        <button class="close-ins" id="closeSchemModalBtn">×</button>
+      </div>
+
+      <div class="section-label" style="margin-top:0;">Save Current Build Locally</div>
+      <div class="save-row">
+        <input type="text" class="field-input" id="schemNameInput" maxlength="36" placeholder="Name your schematic..." />
+        <button class="btn active" id="saveSchemBtn" style="white-space:nowrap;">💾 Save</button>
+      </div>
+
+      <div class="section-label">Saved Schematics (This Browser)</div>
+      <div class="schem-grid" id="schemList"></div>
+
+      <div class="section-label">Shareable Code (Export / Import)</div>
+      <textarea class="field-area" id="shareCodeBox" placeholder="Click 'Export Code' or paste an RLL1:... share code here..."></textarea>
+      <div class="modal-actions" style="justify-content:space-between;flex-wrap:wrap;">
+        <div style="display:flex;gap:6px;">
+          <button class="btn" id="exportCodeBtn">Export Current Code</button>
+          <button class="btn" id="copyCodeBtn">Copy Code</button>
+        </div>
+        <button class="btn accent-green" id="importCodeBtn">Load Code</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear confirmation modal -->
+  <div class="modal-backdrop" id="clearModal">
+    <div class="modal">
+      <h3>Clear the entire grid?</h3>
+      <p>This removes all blocks, wires, and signs from the playground. You can still bring them back with Undo.</p>
+      <div class="modal-actions">
+        <button class="btn" id="cancelClearBtn">Cancel</button>
+        <button class="btn danger active" id="confirmClearBtn">Clear Grid</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // ---------- Constants ----------
+      const STORAGE_KEY = "redstone_logic_lab_schematics_v1";
+      const SIGN_COLORS = ["#e6ecf5", "#ffb830", "#38bdf8", "#34d399", "#ff6b5b", "#c084fc"];
+      const DIRS = [
+        { dx: 1, dy: 0, name: "Right", arrow: "→" },
+        { dx: 0, dy: 1, name: "Down", arrow: "↓" },
+        { dx: -1, dy: 0, name: "Left", arrow: "←" },
+        { dx: 0, dy: -1, name: "Up", arrow: "↑" }
+      ];
+
+      const TOOLS = [
+        { id: "interact", label: "Interact", group: "tools", icon: "👆", desc: "Flip levers, press buttons, edit signs, cycle repeater delay, or drag empty space to pan." },
+        { id: "rotate", label: "Rotate", group: "tools", icon: "↻", desc: "Tap any directional block (gate, repeater, latch) to turn it 90° clockwise." },
+        { id: "erase", label: "Erase", group: "tools", icon: "✖", desc: "Remove blocks (or signs if no block is underneath). Right-click erases in any mode." },
+        { id: "sign", label: "Sign", group: "tools", icon: "sign", desc: "Visual-only text label. Takes no space and has zero effect on wires or power." },
+
+        { id: "lever", label: "Lever", group: "input", icon: "switch", desc: "Toggleable switch. Powers adjacent wires and blocks in all 4 directions when ON." },
+        { id: "button", label: "Button", group: "input", icon: "btn", desc: "Momentary pulse switch. Turns ON for 6 ticks when tapped." },
+        { id: "clock", label: "Clock", group: "input", icon: "clk", desc: "Auto-oscillator. Pulses ON/OFF every 4 ticks to drive blinking lights or latches." },
+
+        { id: "wire", label: "Wire", group: "wire", icon: "wire", desc: "Redstone wire. Carries power endlessly across any distance without fading." },
+        { id: "repeater", label: "Repeater", group: "wire", icon: "rep", desc: "Directional diode. Allows power only one way and adds 1–4 ticks of delay (tap to cycle)." },
+        { id: "bridge", label: "Bridge", group: "wire", icon: "bridge", desc: "Isolated crossover. Vertical and horizontal wires pass through without touching." },
+
+        { id: "not", label: "NOT", group: "gate", icon: "NOT", desc: "Inverter. Outputs ON when its back input is OFF.", truth: { headers: ["IN", "OUT"], rows: [[0,1],[1,0]] }, pins: "In: Back · Out: Front" },
+        { id: "and", label: "AND", group: "gate", icon: "AND", desc: "Outputs ON only when both side inputs (L and R) are ON.", truth: { headers: ["L", "R", "OUT"], rows: [[0,0,0],[0,1,0],[1,0,0],[1,1,1]] }, pins: "In: L & R · Out: Front" },
+        { id: "or", label: "OR", group: "gate", icon: "OR", desc: "Outputs ON when at least one side input (L or R) is ON.", truth: { headers: ["L", "R", "OUT"], rows: [[0,0,0],[0,1,1],[1,0,1],[1,1,1]] }, pins: "In: L & R · Out: Front" },
+        { id: "xor", label: "XOR", group: "gate", icon: "XOR", desc: "Exclusive OR. Outputs ON when side inputs (L and R) are different.", truth: { headers: ["L", "R", "OUT"], rows: [[0,0,0],[0,1,1],[1,0,1],[1,1,0]] }, pins: "In: L & R · Out: Front" },
+        { id: "nand", label: "NAND", group: "gate", icon: "NAND", desc: "Inverted AND. Outputs OFF only when both side inputs are ON.", truth: { headers: ["L", "R", "OUT"], rows: [[0,0,1],[0,1,1],[1,0,1],[1,1,0]] }, pins: "In: L & R · Out: Front" },
+        { id: "nor", label: "NOR", group: "gate", icon: "NOR", desc: "Inverted OR. Outputs ON only when both side inputs are OFF.", truth: { headers: ["L", "R", "OUT"], rows: [[0,0,1],[0,1,0],[1,0,0],[1,1,0]] }, pins: "In: L & R · Out: Front" },
+
+        { id: "sr_latch", label: "SR Latch", group: "storage", icon: "SR", desc: "Set-Reset memory block. Left (S) sets bit to 1; Right (R) resets bit to 0.", truth: { headers: ["S", "R", "Q"], rows: [[0,0,"hold"],[1,0,1],[0,1,0],[1,1,"hold"]] }, pins: "S: Left · R: Right · Q: Front" },
+        { id: "t_ff", label: "T-FF", group: "storage", icon: "TFF", desc: "Toggle flip-flop. Every rising pulse (0→1) on the back flips the stored bit.", truth: { headers: ["CLK↑", "Q"], rows: [["0→1","!Q"],["idle","hold"]] }, pins: "In: Back · Q: Front" },
+        { id: "d_latch", label: "D-Latch", group: "storage", icon: "DL", desc: "Data storage cell. Copies Back (D) while Right (EN) is ON; holds value when OFF.", truth: { headers: ["EN", "D", "Q"], rows: [[0,"X","hold"],[1,0,0],[1,1,1]] }, pins: "D: Back · EN: Right · Q: Front" },
+
+        { id: "lamp", label: "Lamp", group: "output", icon: "lamp", desc: "Redstone lamp. Glows warm amber when powered from any adjacent side." }
+      ];
+
+      const TOOL_MAP = Object.fromEntries(TOOLS.map(t => [t.id, t]));
+      const DIRECTIONAL_TYPES = new Set(["repeater", "not", "and", "or", "xor", "nand", "nor", "sr_latch", "t_ff", "d_latch"]);
+      const TWO_SIDE_GATES = new Set(["and", "or", "xor", "nand", "nor", "sr_latch"]);
+      const OMNI_SOURCES = new Set(["lever", "button", "clock"]);
+
+      // ---------- Audio Engine ----------
+      let audioCtx = null;
+      let muted = false;
+
+      function ensureAudio() {
+        if (muted) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration = 0.06, type = "triangle", gainVal = 0.055) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      const sfx = {
+        place: () => playTone(260, 0.05, "square", 0.03),
+        erase: () => playTone(150, 0.06, "sawtooth", 0.03),
+        leverOn: () => { playTone(520, 0.04, "triangle", 0.06); setTimeout(() => playTone(680, 0.04, "triangle", 0.05), 35); },
+        leverOff: () => { playTone(440, 0.04, "triangle", 0.06); setTimeout(() => playTone(310, 0.04, "triangle", 0.05), 35); },
+        button: () => playTone(760, 0.05, "square", 0.04),
+        rotate: () => playTone(410, 0.035, "sine", 0.04),
+        lampOn: () => playTone(880, 0.08, "sine", 0.02),
+        success: () => { playTone(523, 0.08, "triangle", 0.07); setTimeout(() => playTone(659, 0.08, "triangle", 0.07), 85); setTimeout(() => playTone(784, 0.14, "triangle", 0.07), 170); }
+      };
+
+      // ---------- State ----------
+      let grid = new Map();  // "x,y" -> electrical cell
+      let signs = new Map(); // "x,y" -> { text, color } (visual-only overlay layer)
+      let undoStack = [];
+      let selectedTool = "interact";
+      let placeDir = 0;
+      let running = true;
+      let tps = 10;
+      let tickCount = 0;
+      let inspectorVisible = true;
+      let hoverCell = null;
+      let inspectedCell = null;
+
+      // Camera
+      let camX = 14;
+      let camY = 6.5;
+      let cellSize = 40;
+      const MIN_CELL = 14;
+      const MAX_CELL = 96;
+
+      // Pointer / Gestures
+      let isPointerDown = false;
+      let isPanning = false;
+      let panStartClientX = 0;
+      let panStartClientY = 0;
+      let panStartCamX = 0;
+      let panStartCamY = 0;
+      let activePointers = new Map();
+      let lastPinchDist = null;
+      let dragPaintAction = null;
+      let lastPaintedKey = "";
+      let simAccumulator = 0;
+      let lastFrameTime = 0;
+
+      // Sign modal state
+      let editingSignPos = null;
+      let editingSignColor = SIGN_COLORS[0];
+
+      // Tutorial state
+      let tutorialOpen = false;
+      let tutStepIdx = 0;
+      let tutCompleted = new Set();
+
+      const canvas = document.getElementById("grid");
+      const ctx = canvas.getContext("2d");
+      const stage = document.getElementById("stage");
+
+      function keyOf(x, y) { return `${x},${y}`; }
+      function parseKey(k) {
+        const i = k.indexOf(",");
+        return { x: Number(k.slice(0, i)), y: Number(k.slice(i + 1)) };
+      }
+      function getCell(x, y) { return grid.get(keyOf(x, y)) || null; }
+      function setCell(x, y, val) {
+        if (val) grid.set(keyOf(x, y), val);
+        else grid.delete(keyOf(x, y));
+      }
+      function getSign(x, y) { return signs.get(keyOf(x, y)) || null; }
+      function setSign(x, y, val) {
+        if (val && val.text && val.text.trim()) {
+          signs.set(keyOf(x, y), { text: val.text.trim().slice(0, 40), color: val.color || SIGN_COLORS[0] });
+        } else {
+          signs.delete(keyOf(x, y));
+        }
+      }
+
+      function makeCell(type, dir = 0, extra = {}) {
+        return Object.assign({
+          type,
+          dir: DIRECTIONAL_TYPES.has(type) ? (dir % 4 + 4) % 4 : 0,
+          on: false,
+          hOn: false,
+          vOn: false,
+          inA: false,
+          inB: false,
+          prevIn: false,
+          q: false,
+          timer: 0,
+          period: 4,
+          delay: 2,
+          queue: [false, false, false, false]
+        }, extra);
+      }
+
+      function pushUndo() {
+        undoStack.push({
+          grid: JSON.stringify(Array.from(grid.entries())),
+          signs: JSON.stringify(Array.from(signs.entries()))
+        });
+        if (undoStack.length > 35) undoStack.shift();
+      }
+
+      function undo() {
+        if (!undoStack.length) {
+          showToast("Nothing to undo");
+          return;
+        }
+        const snap = undoStack.pop();
+        grid = new Map(JSON.parse(snap.grid));
+        signs = new Map(JSON.parse(snap.signs));
+        recomputeSignalsOnly();
+        sfx.rotate();
+        updateInspector();
+        checkTutorialStep();
+      }
+
+      // ---------- Simulation Engine ----------
+      function getRelVec(dir, rel) {
+        let d = dir;
+        if (rel === "right") d = (dir + 1) % 4;
+        else if (rel === "back") d = (dir + 2) % 4;
+        else if (rel === "left") d = (dir + 3) % 4;
+        return DIRS[d];
+      }
+
+      function isNeighborPowering(nx, ny, fromDx, fromDy) {
+        const n = getCell(nx, ny);
+        if (!n) return false;
+        if (n.type === "wire") return n.on;
+        if (n.type === "bridge") return fromDx !== 0 ? n.hOn : n.vOn;
+        if (OMNI_SOURCES.has(n.type)) return n.on;
+        if (DIRECTIONAL_TYPES.has(n.type)) {
+          const out = DIRS[n.dir];
+          if (out.dx === -fromDx && out.dy === -fromDy) return n.on;
+        }
+        return false;
+      }
+
+      function computeWirePower() {
+        for (const c of grid.values()) {
+          if (c.type === "wire") c.on = false;
+          else if (c.type === "bridge") { c.hOn = false; c.vOn = false; }
+        }
+
+        const queue = [];
+        function seed(x, y, fromDir) {
+          const t = getCell(x, y);
+          if (!t) return;
+          if (t.type === "wire") {
+            if (!t.on) { t.on = true; queue.push({ x, y, axis: "any" }); }
+          } else if (t.type === "bridge") {
+            if (fromDir === 0 || fromDir === 2) {
+              if (!t.hOn) { t.hOn = true; queue.push({ x, y, axis: "h" }); }
+            } else {
+              if (!t.vOn) { t.vOn = true; queue.push({ x, y, axis: "v" }); }
+            }
+          }
+        }
+
+        for (const [k, c] of grid.entries()) {
+          if (!c.on) continue;
+          if (c.type === "wire" || c.type === "bridge" || c.type === "lamp") continue;
+          const { x, y } = parseKey(k);
+          if (OMNI_SOURCES.has(c.type)) {
+            for (let d = 0; d < 4; d++) seed(x + DIRS[d].dx, y + DIRS[d].dy, d);
+          } else if (DIRECTIONAL_TYPES.has(c.type)) {
+            const v = DIRS[c.dir];
+            seed(x + v.dx, y + v.dy, c.dir);
+          }
+        }
+
+        let head = 0;
+        while (head < queue.length) {
+          const item = queue[head++];
+          if (item.axis === "any") {
+            for (let d = 0; d < 4; d++) seed(item.x + DIRS[d].dx, item.y + DIRS[d].dy, d);
+          } else if (item.axis === "h") {
+            seed(item.x + 1, item.y, 0);
+            seed(item.x - 1, item.y, 2);
+          } else if (item.axis === "v") {
+            seed(item.x, item.y + 1, 1);
+            seed(item.x, item.y - 1, 3);
+          }
+        }
+      }
+
+      function readRelInput(x, y, dir, rel) {
+        const v = getRelVec(dir, rel);
+        return isNeighborPowering(x + v.dx, y + v.dy, v.dx, v.dy);
+      }
+
+      function recomputeSignalsOnly() {
+        computeWirePower();
+        for (const [k, c] of grid.entries()) {
+          const { x, y } = parseKey(k);
+          if (c.type === "lamp") {
+            let pow = false;
+            for (let d = 0; d < 4; d++) {
+              if (isNeighborPowering(x + DIRS[d].dx, y + DIRS[d].dy, DIRS[d].dx, DIRS[d].dy)) { pow = true; break; }
+            }
+            c.on = pow;
+          } else if (TWO_SIDE_GATES.has(c.type)) {
+            c.inA = readRelInput(x, y, c.dir, "left");
+            c.inB = readRelInput(x, y, c.dir, "right");
+          } else if (c.type === "d_latch") {
+            c.inA = readRelInput(x, y, c.dir, "back");
+            c.inB = readRelInput(x, y, c.dir, "right");
+          } else if (c.type === "not" || c.type === "repeater" || c.type === "t_ff") {
+            c.inA = readRelInput(x, y, c.dir, "back");
+          }
+        }
+      }
+
+      function stepSimulation() {
+        tickCount++;
+
+        for (const c of grid.values()) {
+          if (c.type === "button" && c.on) {
+            c.timer--;
+            if (c.timer <= 0) { c.on = false; c.timer = 0; }
+          } else if (c.type === "clock") {
+            c.timer++;
+            if (c.timer >= c.period) { c.timer = 0; c.on = !c.on; }
+          }
+        }
+
+        computeWirePower();
+
+        const nextUpdates = [];
+        let anyLampTurnedOn = false;
+
+        for (const [k, c] of grid.entries()) {
+          const { x, y } = parseKey(k);
+          if (c.type === "lamp") {
+            let pow = false;
+            for (let d = 0; d < 4; d++) {
+              if (isNeighborPowering(x + DIRS[d].dx, y + DIRS[d].dy, DIRS[d].dx, DIRS[d].dy)) { pow = true; break; }
+            }
+            if (pow && !c.on) anyLampTurnedOn = true;
+            nextUpdates.push({ c, on: pow });
+          } else if (c.type === "repeater") {
+            const inp = readRelInput(x, y, c.dir, "back");
+            const newQ = c.queue.slice();
+            newQ.unshift(inp);
+            if (newQ.length > 4) newQ.length = 4;
+            nextUpdates.push({ c, inA: inp, queue: newQ, on: Boolean(newQ[Math.max(0, Math.min(3, c.delay - 1))]) });
+          } else if (c.type === "not") {
+            const inp = readRelInput(x, y, c.dir, "back");
+            nextUpdates.push({ c, inA: inp, on: !inp });
+          } else if (c.type === "and") {
+            const a = readRelInput(x, y, c.dir, "left");
+            const b = readRelInput(x, y, c.dir, "right");
+            nextUpdates.push({ c, inA: a, inB: b, on: a && b });
+          } else if (c.type === "or") {
+            const a = readRelInput(x, y, c.dir, "left");
+            const b = readRelInput(x, y, c.dir, "right");
+            nextUpdates.push({ c, inA: a, inB: b, on: a || b });
+          } else if (c.type === "xor") {
+            const a = readRelInput(x, y, c.dir, "left");
+            const b = readRelInput(x, y, c.dir, "right");
+            nextUpdates.push({ c, inA: a, inB: b, on: a !== b });
+          } else if (c.type === "nand") {
+            const a = readRelInput(x, y, c.dir, "left");
+            const b = readRelInput(x, y, c.dir, "right");
+            nextUpdates.push({ c, inA: a, inB: b, on: !(a && b) });
+          } else if (c.type === "nor") {
+            const a = readRelInput(x, y, c.dir, "left");
+            const b = readRelInput(x, y, c.dir, "right");
+            nextUpdates.push({ c, inA: a, inB: b, on: !(a || b) });
+          } else if (c.type === "sr_latch") {
+            const s = readRelInput(x, y, c.dir, "left");
+            const r = readRelInput(x, y, c.dir, "right");
+            let q = c.q;
+            if (s && !r) q = true;
+            else if (r && !s) q = false;
+            nextUpdates.push({ c, inA: s, inB: r, q, on: q });
+          } else if (c.type === "t_ff") {
+            const inp = readRelInput(x, y, c.dir, "back");
+            let q = c.q;
+            if (inp && !c.prevIn) q = !q;
+            nextUpdates.push({ c, inA: inp, prevIn: inp, q, on: q });
+          } else if (c.type === "d_latch") {
+            const dVal = readRelInput(x, y, c.dir, "back");
+            const en = readRelInput(x, y, c.dir, "right");
+            const q = en ? dVal : c.q;
+            nextUpdates.push({ c, inA: dVal, inB: en, q, on: q });
+          }
+        }
+
+        for (const u of nextUpdates) {
+          if (u.inA !== undefined) u.c.inA = u.inA;
+          if (u.inB !== undefined) u.c.inB = u.inB;
+          if (u.prevIn !== undefined) u.c.prevIn = u.prevIn;
+          if (u.q !== undefined) u.c.q = u.q;
+          if (u.queue !== undefined) u.c.queue = u.queue;
+          u.c.on = u.on;
+        }
+
+        computeWirePower();
+
+        if (anyLampTurnedOn && running) sfx.lampOn();
+        document.getElementById("tickCounter").textContent = tickCount;
+        if (inspectedCell) updateInspector();
+        if (tutorialOpen) checkTutorialStep();
+      }
+
+      // ---------- Interactive Tutorial Challenges ----------
+      const TUTORIAL_STEPS = [
+        {
+          title: "1. Power a Lamp",
+          desc: "Place a Lever and a Lamp, connect them with Wire, then flip the Lever ON to light the lamp.",
+          check: () => {
+            let hasLever = false, hasWire = false, litLamp = false;
+            for (const c of grid.values()) {
+              if (c.type === "lever" && c.on) hasLever = true;
+              if (c.type === "wire" && c.on) hasWire = true;
+              if (c.type === "lamp" && c.on) litLamp = true;
+            }
+            if (hasLever && hasWire && litLamp) return { ok: true, msg: "Nice! You powered a lamp through wire." };
+            return { ok: false, msg: "Need: 1 Lever (ON), connected Wire, and 1 lit Lamp." };
+          }
+        },
+        {
+          title: "2. Invert with NOT",
+          desc: "Place a NOT gate (rotate with R if needed), feed its back with a Lever, and put a Lamp on its front. Try flipping the lever!",
+          check: () => {
+            for (const [k, c] of grid.entries()) {
+              if (c.type === "not" && c.on && !c.inA) {
+                for (const d of DIRS) {
+                  const n = getCell(parseKey(k).x + d.dx, parseKey(k).y + d.dy);
+                  if (n && n.type === "lamp" && n.on) return { ok: true, msg: "Awesome! NOT turns OFF into ON." };
+                }
+                return { ok: true, msg: "Great! Your NOT gate is outputting ON when input is OFF." };
+              }
+            }
+            return { ok: false, msg: "Need: a NOT gate whose output is ON (back input OFF)." };
+          }
+        },
+        {
+          title: "3. Combine with AND",
+          desc: "Place an AND gate. Wire two Levers into its Left & Right side pins and turn both ON so the output glows.",
+          check: () => {
+            for (const c of grid.values()) {
+              if (c.type === "and" && c.inA && c.inB && c.on) {
+                return { ok: true, msg: "Both inputs ON → AND outputs ON!" };
+              }
+            }
+            return { ok: false, msg: "Need: an AND gate with BOTH side inputs (L & R) powered ON." };
+          }
+        },
+        {
+          title: "4. Store a Bit (SR Latch)",
+          desc: "Place an SR Latch. Feed a Button into its Left (S) pin and tap it to store 1 inside the memory block.",
+          check: () => {
+            for (const c of grid.values()) {
+              if (c.type === "sr_latch" && c.q) {
+                return { ok: true, msg: "Stored 1! It stays ON even after the button releases." };
+              }
+            }
+            return { ok: false, msg: "Need: an SR Latch holding stored bit 1 (power its S/left pin)." };
+          }
+        },
+        {
+          title: "5. Toggle with T-FF",
+          desc: "Place a T-FF (Toggle Flip-Flop) and pulse its back input with a Button so it stores and outputs 1.",
+          check: () => {
+            for (const c of grid.values()) {
+              if (c.type === "t_ff" && c.q) {
+                return { ok: true, msg: "Toggled! Each pulse flips the stored bit 0 ↔ 1." };
+              }
+            }
+            return { ok: false, msg: "Need: a T-FF storing 1 (pulse its back input)." };
+          }
+        },
+        {
+          title: "6. Label with a Sign",
+          desc: "Pick the Sign tool in the dock, click anywhere (even on top of a block or wire), and add a custom text label.",
+          check: () => {
+            if (signs.size > 0) {
+              return { ok: true, msg: "Tutorial complete! Signs label your builds without blocking power." };
+            }
+            return { ok: false, msg: "Need: at least 1 Sign placed on the grid." };
+          }
+        }
+      ];
+
+      function renderTutorialCard() {
+        const card = document.getElementById("tutorialCard");
+        if (!tutorialOpen) { card.classList.add("hidden"); return; }
+        card.classList.remove("hidden");
+
+        const step = TUTORIAL_STEPS[tutStepIdx];
+        document.getElementById("tutStepPill").textContent = `Step ${tutStepIdx + 1} of ${TUTORIAL_STEPS.length}`;
+        document.getElementById("tutProgressFill").style.width = `${((tutStepIdx + 1) / TUTORIAL_STEPS.length) * 100}%`;
+        document.getElementById("tutTitle").textContent = step.title;
+        document.getElementById("tutDesc").textContent = step.desc;
+        document.getElementById("tutPrevBtn").disabled = tutStepIdx === 0;
+        document.getElementById("tutNextBtn").textContent = tutStepIdx === TUTORIAL_STEPS.length - 1 ? "Finish ✓" : "Next →";
+        checkTutorialStep();
+      }
+
+      function checkTutorialStep() {
+        if (!tutorialOpen) return;
+        const step = TUTORIAL_STEPS[tutStepIdx];
+        const res = step.check();
+        const statusEl = document.getElementById("tutStatus");
+        const card = document.getElementById("tutorialCard");
+
+        if (res.ok) {
+          statusEl.textContent = "✓ " + res.msg;
+          statusEl.className = "tut-status passed";
+          card.classList.add("done");
+          if (!tutCompleted.has(tutStepIdx)) {
+            tutCompleted.add(tutStepIdx);
+            sfx.success();
+          }
+        } else {
+          statusEl.textContent = res.msg;
+          statusEl.className = "tut-status";
+          card.classList.remove("done");
+        }
+      }
+
+      // ---------- Preset Circuits (using Sign blocks!) ----------
+      function fitViewToContent() {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const k of grid.keys()) {
+          const { x, y } = parseKey(k);
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+        for (const k of signs.keys()) {
+          const { x, y } = parseKey(k);
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+        if (minX === Infinity) {
+          camX = 0; camY = 0; cellSize = 44; return;
+        }
+        camX = (minX + maxX + 1) / 2;
+        camY = (minY + maxY + 1) / 2;
+        const spanW = Math.max(8, maxX - minX + 4);
+        const spanH = Math.max(6, maxY - minY + 4);
+        const w = canvas.clientWidth || 800;
+        const h = canvas.clientHeight || 500;
+        cellSize = Math.floor(Math.min(w / spanW, h / spanH));
+        cellSize = Math.max(MIN_CELL, Math.min(cellSize, 56));
+      }
+
+      function loadPreset(name) {
+        pushUndo();
+        grid = new Map();
+        signs = new Map();
+        tickCount = 0;
+
+        const put = (x, y, type, dir = 0, extra = {}) => setCell(x, y, makeCell(type, dir, extra));
+        const wireLine = (x1, y1, x2, y2) => {
+          const sx = Math.sign(x2 - x1), sy = Math.sign(y2 - y1);
+          let x = x1, y = y1;
+          while (true) {
+            if (!getCell(x, y)) put(x, y, "wire");
+            if (x === x2 && y === y2) break;
+            x += sx; y += sy;
+          }
+        };
+        const sign = (x, y, text, color = "#94a3b8") => setSign(x, y, { text, color });
+
+        if (name === "full_adder") {
+          sign(14, 0, "FULL ADDER: A + B + CIN", "#e6ecf5");
+
+          // Inputs
+          put(2, 2, "lever", 0, { on: true });
+          put(2, 6, "lever", 0, { on: false });
+          put(2, 12, "lever", 0, { on: true });
+          sign(2, 1, "INPUT A", "#ffb830");
+          sign(2, 5, "INPUT B", "#ffb830");
+          sign(2, 11, "CARRY IN", "#38bdf8");
+
+          // Stage 1: Half Adder (A, B -> S1, C1)
+          wireLine(3, 2, 10, 2);
+          wireLine(7, 3, 7, 6);
+          wireLine(7, 6, 10, 6);
+
+          wireLine(3, 6, 5, 6);
+          wireLine(5, 4, 5, 5);
+          wireLine(5, 4, 10, 4);
+          wireLine(5, 7, 5, 8);
+          wireLine(5, 8, 10, 8);
+          put(7, 4, "bridge"); // A vertical, B horizontal
+
+          put(10, 3, "xor", 0);
+          put(10, 7, "and", 0);
+          sign(10, 1, "STAGE 1", "#94a3b8");
+
+          // S1 from XOR1(10,3) -> XOR2(18,4) top(18,3) & AND2(18,10) top(18,9)
+          wireLine(11, 3, 18, 3);
+          wireLine(15, 4, 15, 9);
+          wireLine(15, 9, 18, 9);
+
+          // CIN from (2,12) -> (13,12) -> up x=13 to y=5
+          wireLine(3, 12, 13, 12);
+          wireLine(13, 5, 13, 11);
+          wireLine(14, 5, 18, 5);   // CIN -> XOR2 bottom(18,5)
+          wireLine(14, 11, 18, 11); // CIN -> AND2 bottom(18,11)
+          put(15, 5, "bridge");     // S1 vertical, CIN horizontal
+
+          // C1 from AND1(10,7) -> row y=7 -> OR1(23,8) top(23,7)
+          wireLine(11, 7, 23, 7);
+          put(13, 7, "bridge");     // CIN vertical, C1 horizontal
+          put(15, 7, "bridge");     // S1 vertical, C1 horizontal
+
+          // Stage 2: Half Adder (S1, CIN -> SUM, C2)
+          put(18, 4, "xor", 0);
+          put(18, 10, "and", 0);
+          sign(18, 2, "STAGE 2", "#94a3b8");
+
+          // SUM output lamp
+          wireLine(19, 4, 25, 4);
+          put(26, 4, "lamp");
+          sign(26, 3, "SUM", "#38bdf8");
+
+          // C2 from AND2(18,10) -> OR1(23,8) bottom(23,9)
+          wireLine(19, 10, 21, 10);
+          wireLine(21, 9, 23, 9);
+
+          // Carry Out OR gate
+          put(23, 8, "or", 0);
+          wireLine(24, 8, 25, 8);
+          put(26, 8, "lamp");
+          sign(26, 7, "CARRY OUT", "#34d399");
+        } else if (name === "half_adder") {
+          sign(9, 1, "HALF ADDER: A + B", "#e6ecf5");
+          put(3, 3, "lever", 0, { on: true });
+          put(3, 8, "lever", 0, { on: false });
+          sign(3, 2, "INPUT A", "#ffb830");
+          sign(3, 9, "INPUT B", "#ffb830");
+
+          wireLine(4, 3, 11, 3);
+          wireLine(8, 4, 8, 7);
+          wireLine(8, 7, 11, 7);
+
+          wireLine(4, 8, 6, 8);
+          wireLine(6, 9, 11, 9);
+          wireLine(6, 5, 6, 7);
+          wireLine(6, 5, 11, 5);
+          put(8, 5, "bridge");
+
+          put(11, 4, "xor", 0);
+          put(11, 8, "and", 0);
+
+          wireLine(12, 4, 14, 4);
+          put(15, 4, "lamp");
+          sign(15, 3, "SUM (XOR)", "#38bdf8");
+
+          wireLine(12, 8, 14, 8);
+          put(15, 8, "lamp");
+          sign(15, 7, "CARRY (AND)", "#34d399");
+        } else if (name === "sr_latch") {
+          sign(9, 2, "SR LATCH (MEMORY)", "#e6ecf5");
+          put(5, 4, "button", 0);
+          sign(5, 3, "SET (1)", "#34d399");
+          put(5, 8, "button", 0);
+          sign(5, 9, "RESET (0)", "#ff6b5b");
+
+          wireLine(6, 4, 10, 4);
+          wireLine(6, 8, 10, 8);
+          wireLine(10, 4, 10, 5);
+          wireLine(10, 7, 10, 8);
+
+          put(10, 6, "sr_latch", 0);
+          sign(10, 10, "Holds bit after release", "#8b98b0");
+
+          wireLine(11, 6, 13, 6);
+          put(14, 6, "lamp");
+          sign(14, 5, "MEMORY Q", "#ffb830");
+        } else if (name === "t_flip_flop") {
+          sign(9, 2, "T FLIP-FLOP (TOGGLE)", "#e6ecf5");
+          put(4, 6, "button", 0);
+          sign(4, 5, "PULSE", "#38bdf8");
+
+          wireLine(5, 6, 8, 6);
+          put(9, 6, "t_ff", 0);
+          sign(9, 4, "Tap button to flip!", "#8b98b0");
+
+          wireLine(10, 6, 13, 6);
+          put(14, 6, "lamp");
+          sign(14, 5, "TOGGLE OUT", "#ffb830");
+        } else if (name === "clock_blinker") {
+          sign(9, 1, "CLOCK & ALTERNATING LAMPS", "#e6ecf5");
+          put(4, 6, "clock", 0, { period: 5 });
+          sign(4, 5, "CLOCK", "#38bdf8");
+
+          wireLine(5, 6, 8, 6);
+          wireLine(8, 3, 8, 9);
+
+          wireLine(9, 3, 13, 3);
+          put(14, 3, "lamp");
+          sign(14, 2, "PHASE A", "#ffb830");
+
+          put(10, 9, "not", 0);
+          wireLine(9, 9, 9, 9);
+          wireLine(11, 9, 13, 9);
+          put(14, 9, "lamp");
+          sign(14, 8, "PHASE B (NOT)", "#ff6b5b");
+
+          put(10, 6, "repeater", 0, { delay: 3 });
+          wireLine(9, 6, 9, 6);
+          wireLine(11, 6, 13, 6);
+          put(14, 6, "lamp");
+          sign(14, 5, "DELAYED (+3)", "#34d399");
+        } else if (name === "gate_gallery") {
+          sign(11, 1, "LOGIC GATE GALLERY", "#e6ecf5");
+          put(2, 3, "lever", 0, { on: true });
+          put(2, 5, "lever", 0, { on: false });
+          sign(1, 3, "A", "#ffb830");
+          sign(1, 5, "B", "#ffb830");
+
+          const gates = [
+            { type: "and", label: "AND", x: 6 },
+            { type: "or", label: "OR", x: 10 },
+            { type: "xor", label: "XOR", x: 14 },
+            { type: "nand", label: "NAND", x: 18 }
+          ];
+          wireLine(3, 3, 19, 3);
+          wireLine(3, 5, 19, 5);
+          gates.forEach(g => {
+            put(g.x, 3, "wire");
+            put(g.x, 5, "wire");
+            put(g.x, 7, g.type, 1);
+            put(g.x - 1, 4, "wire");
+            put(g.x - 1, 5, "bridge");
+            wireLine(g.x - 1, 6, g.x - 1, 7);
+            wireLine(g.x + 1, 6, g.x + 1, 7);
+            put(g.x, 8, "wire");
+            put(g.x, 9, "lamp");
+            sign(g.x, 10, g.label, "#c7d2e4");
+          });
+        }
+
+        // Warm-up ticks so multi-stage circuits (Full Adder!) settle instantly
+        for (let i = 0; i < 8; i++) stepSimulation();
+        inspectedCell = null;
+        fitViewToContent();
+        updateInspector();
+      }
+
+      // ---------- Schematics Serialization, Thumbnails & LocalStorage ----------
+      function serializeSchematic() {
+        const blocks = [];
+        for (const [k, c] of grid.entries()) {
+          const { x, y } = parseKey(k);
+          const item = [x, y, c.type, c.dir];
+          const extra = {};
+          if (c.type === "lever" && c.on) extra.on = 1;
+          if (c.type === "clock" && c.period !== 4) extra.p = c.period;
+          if (c.type === "repeater" && c.delay !== 2) extra.d = c.delay;
+          if (["sr_latch", "t_ff", "d_latch"].includes(c.type) && c.q) extra.q = 1;
+          if (Object.keys(extra).length) item.push(extra);
+          blocks.push(item);
+        }
+        const signList = [];
+        for (const [k, s] of signs.entries()) {
+          const { x, y } = parseKey(k);
+          signList.push([x, y, s.text, s.color]);
+        }
+        return { v: 1, b: blocks, s: signList };
+      }
+
+      function encodeShareCode(data) {
+        const json = JSON.stringify(data);
+        const b64 = btoa(unescape(encodeURIComponent(json)));
+        return "RLL1:" + b64;
+      }
+
+      function decodeShareCode(raw) {
+        const clean = (raw || "").trim();
+        if (!clean.startsWith("RLL1:")) throw new Error("Code must start with RLL1:");
+        const json = decodeURIComponent(escape(atob(clean.slice(5))));
+        const parsed = JSON.parse(json);
+        if (!parsed || !Array.isArray(parsed.b)) throw new Error("Invalid schematic data");
+        return parsed;
+      }
+
+      function loadSchematicData(data) {
+        pushUndo();
+        grid = new Map();
+        signs = new Map();
+        tickCount = 0;
+
+        for (const item of (data.b || [])) {
+          const [x, y, type, dir = 0, extra = {}] = item;
+          if (!TOOL_MAP[type]) continue;
+          const props = {};
+          if (extra.on) props.on = true;
+          if (extra.p) props.period = Number(extra.p);
+          if (extra.d) props.delay = Number(extra.d);
+          if (extra.q) { props.q = true; props.on = true; }
+          setCell(Number(x), Number(y), makeCell(type, Number(dir), props));
+        }
+        for (const s of (data.s || [])) {
+          const [x, y, text, color] = s;
+          setSign(Number(x), Number(y), { text: String(text || ""), color: color || SIGN_COLORS[0] });
+        }
+
+        for (let i = 0; i < 8; i++) stepSimulation();
+        inspectedCell = null;
+        fitViewToContent();
+        updateInspector();
+      }
+
+      function generateThumbnail() {
+        const tw = 220, th = 124;
+        const off = document.createElement("canvas");
+        off.width = tw; off.height = th;
+        const tctx = off.getContext("2d");
+
+        tctx.fillStyle = "#0e1118";
+        tctx.fillRect(0, 0, tw, th);
+
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const k of grid.keys()) {
+          const { x, y } = parseKey(k);
+          if (x < minX) minX = x; if (x > maxX) maxX = x;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+        }
+        if (minX === Infinity) return off.toDataURL("image/png");
+
+        const spanW = Math.max(6, maxX - minX + 2);
+        const spanH = Math.max(4, maxY - minY + 2);
+        const s = Math.min((tw - 16) / spanW, (th - 16) / spanH);
+        const ox = (tw - (maxX - minX + 1) * s) / 2 - minX * s;
+        const oy = (th - (maxY - minY + 1) * s) / 2 - minY * s;
+
+        for (const [k, c] of grid.entries()) {
+          const { x, y } = parseKey(k);
+          const px = ox + x * s;
+          const py = oy + y * s;
+          if (c.type === "wire") {
+            tctx.fillStyle = c.on ? "#ff5247" : "#5c2b2e";
+            tctx.fillRect(px + s * 0.25, py + s * 0.25, s * 0.5, s * 0.5);
+          } else if (c.type === "bridge") {
+            tctx.fillStyle = c.vOn || c.hOn ? "#38bdf8" : "#334155";
+            tctx.fillRect(px + s * 0.15, py + s * 0.15, s * 0.7, s * 0.7);
+          } else if (c.type === "lamp") {
+            tctx.fillStyle = c.on ? "#ffcf40" : "#453726";
+            tctx.fillRect(px + 1, py + 1, s - 2, s - 2);
+          } else if (["sr_latch", "t_ff", "d_latch"].includes(c.type)) {
+            tctx.fillStyle = c.on ? "#38bdf8" : "#1e3a5f";
+            tctx.fillRect(px + 1, py + 1, s - 2, s - 2);
+          } else if (c.type === "lever" || c.type === "button" || c.type === "clock") {
+            tctx.fillStyle = c.on ? "#ff6b5b" : "#64748b";
+            tctx.fillRect(px + 1, py + 1, s - 2, s - 2);
+          } else {
+            tctx.fillStyle = c.on ? "#ef4444" : "#475569";
+            tctx.fillRect(px + 1, py + 1, s - 2, s - 2);
+          }
+        }
+        return off.toDataURL("image/png");
+      }
+
+      function readSavedSchematics() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function writeSavedSchematics(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+          return true;
+        } catch {
+          showToast("Storage full — delete old saves");
+          return false;
+        }
+      }
+
+      function renderSchematicsList() {
+        const container = document.getElementById("schemList");
+        const list = readSavedSchematics();
+        container.innerHTML = "";
+        if (!list.length) {
+          container.innerHTML = `<div class="empty-state">No saved schematics yet. Name your build above and click Save!</div>`;
+          return;
+        }
+        list.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "schem-card";
+          const img = document.createElement("img");
+          img.className = "schem-thumb";
+          img.src = item.thumb || "";
+          img.alt = item.name;
+          card.appendChild(img);
+
+          const meta = document.createElement("div");
+          meta.className = "schem-meta";
+          const title = document.createElement("div");
+          title.className = "schem-name";
+          title.textContent = item.name;
+          const date = document.createElement("div");
+          date.className = "schem-date";
+          date.textContent = item.date || "";
+          meta.appendChild(title);
+          meta.appendChild(date);
+
+          const btns = document.createElement("div");
+          btns.className = "schem-btns";
+
+          const loadBtn = document.createElement("button");
+          loadBtn.className = "btn active";
+          loadBtn.textContent = "Load";
+          loadBtn.addEventListener("click", () => {
+            loadSchematicData(item.data);
+            document.getElementById("schemModal").classList.remove("open");
+            showToast(`Loaded "${item.name}"`);
+          });
+
+          const codeBtn = document.createElement("button");
+          codeBtn.className = "btn";
+          codeBtn.textContent = "Code";
+          codeBtn.addEventListener("click", () => {
+            const code = encodeShareCode(item.data);
+            document.getElementById("shareCodeBox").value = code;
+            copyText(code);
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn danger";
+          delBtn.textContent = "🗑";
+          delBtn.title = "Delete schematic";
+          delBtn.addEventListener("click", () => {
+            const next = readSavedSchematics().filter(x => x.id !== item.id);
+            writeSavedSchematics(next);
+            renderSchematicsList();
+          });
+
+          btns.appendChild(loadBtn);
+          btns.appendChild(codeBtn);
+          btns.appendChild(delBtn);
+          meta.appendChild(btns);
+          card.appendChild(meta);
+          container.appendChild(card);
+        });
+      }
+
+      function copyText(text) {
+        if (!text) { showToast("Nothing to copy"); return; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast("Code copied!")).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); showToast("Code copied!"); } catch { showToast("Select & copy manually"); }
+        document.body.removeChild(ta);
+      }
+
+      // ---------- Sign Editor Modal ----------
+      function openSignModal(x, y) {
+        editingSignPos = { x, y };
+        const existing = getSign(x, y);
+        const input = document.getElementById("signTextInput");
+        input.value = existing ? existing.text : "";
+        editingSignColor = existing ? existing.color : SIGN_COLORS[0];
+
+        const row = document.getElementById("signColorRow");
+        row.innerHTML = "";
+        SIGN_COLORS.forEach(col => {
+          const sw = document.createElement("button");
+          sw.type = "button";
+          sw.className = "swatch" + (col === editingSignColor ? " active" : "");
+          sw.style.background = col;
+          sw.addEventListener("click", () => {
+            editingSignColor = col;
+            row.querySelectorAll(".swatch").forEach(el => el.classList.remove("active"));
+            sw.classList.add("active");
+          });
+          row.appendChild(sw);
+        });
+
+        document.getElementById("deleteSignBtn").style.display = existing ? "inline-flex" : "none";
+        document.getElementById("signModal").classList.add("open");
+        setTimeout(() => input.focus(), 40);
+      }
+
+      function closeSignModal() {
+        document.getElementById("signModal").classList.remove("open");
+        editingSignPos = null;
+      }
+
+      // ---------- Dock UI ----------
+      function buildToolIconSVG(icon) {
+        if (icon === "sign") {
+          return `<svg viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="4" width="18" height="12" rx="2" fill="#334155" stroke="#ffb830" stroke-width="1.6"/><line x1="7" y1="8.5" x2="17" y2="8.5" stroke="#e6ecf5" stroke-width="1.8" stroke-linecap="round"/><line x1="7" y1="12" x2="13.5" y2="12" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round"/><line x1="12" y1="16" x2="12" y2="21" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/></svg>`;
+        }
+        if (icon === "switch") {
+          return `<svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="13" width="16" height="6" rx="2" fill="#475569"/><line x1="12" y1="14" x2="17" y2="5" stroke="#ff5c52" stroke-width="2.6" stroke-linecap="round"/><circle cx="17" cy="5" r="2.5" fill="#ffb830"/></svg>`;
+        }
+        if (icon === "btn") {
+          return `<svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="4" width="16" height="16" rx="3" fill="#334155" stroke="#64748b" stroke-width="1.5"/><rect x="7" y="8" width="10" height="8" rx="2" fill="#ef4444"/></svg>`;
+        }
+        if (icon === "clk") {
+          return `<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="8.5" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/><path d="M7 14h2.5v-4h3v4H15v-4h2" fill="none" stroke="#ff5c52" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        }
+        if (icon === "wire") {
+          return `<svg viewBox="0 0 24 24" width="20" height="20"><line x1="3" y1="12" x2="21" y2="12" stroke="#ff4438" stroke-width="3.5" stroke-linecap="round"/><line x1="12" y1="3" x2="12" y2="21" stroke="#ff4438" stroke-width="3.5" stroke-linecap="round"/><circle cx="12" cy="12" r="3.5" fill="#ff9e96"/></svg>`;
+        }
+        if (icon === "rep") {
+          return `<svg viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="5" width="18" height="14" rx="2" fill="#334155" stroke="#64748b" stroke-width="1.2"/><polygon points="9,8 17,12 9,16" fill="#ff4438"/></svg>`;
+        }
+        if (icon === "bridge") {
+          return `<svg viewBox="0 0 24 24" width="20" height="20"><line x1="12" y1="3" x2="12" y2="21" stroke="#38bdf8" stroke-width="3"/><line x1="3" y1="12" x2="21" y2="12" stroke="#ff4438" stroke-width="3"/><rect x="8.5" y="8.5" width="7" height="7" rx="1" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/></svg>`;
+        }
+        if (icon === "lamp") {
+          return `<svg viewBox="0 0 24 24" width="20" height="20"><rect x="4" y="4" width="16" height="16" rx="3" fill="#b45309" stroke="#fbbf24" stroke-width="1.6"/><circle cx="12" cy="12" r="4.8" fill="#fef08a"/></svg>`;
+        }
+        if (["NOT","AND","OR","XOR","NAND","NOR","SR","TFF","DL"].includes(icon)) {
+          const isMem = ["SR","TFF","DL"].includes(icon);
+          const color = isMem ? "#38bdf8" : "#ff6b5b";
+          return `<span style="font-size:10px;font-weight:800;letter-spacing:-0.02em;color:${color};font-family:ui-monospace,monospace;">${icon}</span>`;
+        }
+        return `<span>${icon}</span>`;
+      }
+
+      function renderDock() {
+        const dock = document.getElementById("dock");
+        dock.innerHTML = "";
+        let lastGroup = null;
+        TOOLS.forEach(tool => {
+          if (lastGroup && lastGroup !== tool.group) {
+            const sep = document.createElement("div");
+            sep.className = "dock-sep";
+            dock.appendChild(sep);
+          }
+          lastGroup = tool.group;
+
+          const btn = document.createElement("button");
+          btn.className = "tool-btn" + (selectedTool === tool.id ? " selected" : "");
+          btn.title = `${tool.label}: ${tool.desc}`;
+          btn.innerHTML = `<div class="tool-icon">${buildToolIconSVG(tool.icon)}</div><span class="tool-label">${tool.label}</span>`;
+          btn.addEventListener("click", () => {
+            selectedTool = tool.id;
+            inspectedCell = null;
+            canvas.style.cursor = tool.id === "interact" ? "grab" : "crosshair";
+            renderDock();
+            updateInspector();
+          });
+          dock.appendChild(btn);
+        });
+      }
+
+      // ---------- Inspector Panel ----------
+      function updateInspector() {
+        const panel = document.getElementById("inspector");
+        if (!inspectorVisible) { panel.classList.add("hidden"); return; }
+        panel.classList.remove("hidden");
+
+        const titleEl = document.getElementById("insTitle");
+        const badgeEl = document.getElementById("insBadge");
+        const descEl = document.getElementById("insDesc");
+        const bodyEl = document.getElementById("insBody");
+
+        let cell = inspectedCell ? getCell(inspectedCell.x, inspectedCell.y) : null;
+        const toolId = cell ? cell.type : selectedTool;
+        const info = TOOL_MAP[toolId] || TOOL_MAP.interact;
+        titleEl.textContent = info.label;
+        descEl.textContent = info.desc;
+
+        if (cell) {
+          const isLit = cell.type === "bridge" ? (cell.hOn || cell.vOn) : cell.on;
+          badgeEl.textContent = isLit ? "ON" : "OFF";
+          badgeEl.className = "inspector-badge" + (isLit ? " on" : "");
+        } else {
+          badgeEl.textContent = DIRECTIONAL_TYPES.has(toolId) ? DIRS[placeDir].arrow + " " + DIRS[placeDir].name : "Tool";
+          badgeEl.className = "inspector-badge";
+        }
+
+        let html = "";
+        if (info.truth) {
+          html += `<table class="truth-table"><thead><tr>${info.truth.headers.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>`;
+          info.truth.rows.forEach(row => {
+            let active = false;
+            if (cell) {
+              if (cell.type === "not" && Number(cell.inA) === row[0]) active = true;
+              else if (TWO_SIDE_GATES.has(cell.type) && Number(cell.inA) === row[0] && Number(cell.inB) === row[1]) active = true;
+              else if (cell.type === "d_latch") {
+                if (row[0] === 0 && !cell.inB) active = true;
+                else if (row[0] === 1 && cell.inB && Number(cell.inA) === row[1]) active = true;
+              }
+            }
+            html += `<tr class="${active ? "active-row" : ""}">${row.map(v => `<td>${v}</td>`).join("")}</tr>`;
+          });
+          html += `</tbody></table>`;
+        }
+
+        if (cell) {
+          const extras = [];
+          if (cell.type === "bridge") extras.push(`H: <b>${cell.hOn ? "ON" : "OFF"}</b> · V: <b>${cell.vOn ? "ON" : "OFF"}</b>`);
+          if (cell.type === "repeater") extras.push(`Delay: <b>${cell.delay} ticks</b> (tap to cycle)`);
+          if (["sr_latch", "t_ff", "d_latch"].includes(cell.type)) extras.push(`Stored Bit: <b>${cell.q ? "1" : "0"}</b>`);
+          if (cell.type === "clock") extras.push(`Period: <b>${cell.period}t</b>`);
+          if (extras.length) html += `<div class="pin-hint"><span>${extras.join(" · ")}</span></div>`;
+        }
+
+        if (info.pins) {
+          html += `<div class="pin-hint"><span>${info.pins}</span><span>${DIRECTIONAL_TYPES.has(toolId) ? "R to rotate" : ""}</span></div>`;
+        }
+        bodyEl.innerHTML = html;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
+      }
+
+      // ---------- Canvas Sizing & Rendering ----------
+      function resizeCanvas() {
+        const rect = stage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(100, Math.floor(rect.width));
+        const h = Math.max(100, Math.floor(rect.height));
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        canvas.style.width = w + "px";
+        canvas.style.height = h + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function worldToScreen(wx, wy) {
+        return {
+          px: (wx - camX) * cellSize + canvas.clientWidth / 2,
+          py: (wy - camY) * cellSize + canvas.clientHeight / 2
+        };
+      }
+
+      function screenToCell(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const wx = (clientX - rect.left - rect.width / 2) / cellSize + camX;
+        const wy = (clientY - rect.top - rect.height / 2) / cellSize + camY;
+        return { x: Math.floor(wx), y: Math.floor(wy) };
+      }
+
+      function drawRoundedRect(x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rr);
+        ctx.arcTo(x + w, y + h, x, y + h, rr);
+        ctx.arcTo(x, y + h, x, y, rr);
+        ctx.arcTo(x, y, x + w, y, rr);
+        ctx.closePath();
+      }
+
+      function drawPinDot(cx, cy, s, rel, dir, isInput, active) {
+        const v = getRelVec(dir, rel);
+        const px = cx + v.dx * (s * 0.44);
+        const py = cy + v.dy * (s * 0.44);
+        ctx.beginPath();
+        ctx.arc(px, py, Math.max(2, s * 0.085), 0, Math.PI * 2);
+        ctx.fillStyle = active ? (isInput ? "#ffb830" : "#ff5247") : (isInput ? "#64748b" : "#4a2022");
+        ctx.fill();
+        if (!isInput && active) {
+          ctx.shadowColor = "rgba(255,68,56,0.9)";
+          ctx.shadowBlur = 8;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+      }
+
+      function drawCell(x, y, c, isGhost = false) {
+        const { px, py } = worldToScreen(x, y);
+        const s = cellSize;
+        if (px + s < -20 || py + s < -20 || px > canvas.clientWidth + 20 || py > canvas.clientHeight + 20) return;
+
+        const cx = px + s / 2;
+        const cy = py + s / 2;
+
+        ctx.save();
+        if (isGhost) ctx.globalAlpha = 0.5;
+
+        if (c.type === "wire") {
+          const on = c.on;
+          const lw = Math.max(2.5, s * 0.16);
+          ctx.strokeStyle = on ? "#ff4c40" : "#4a2326";
+          ctx.lineWidth = lw;
+          ctx.lineCap = "round";
+          if (on) { ctx.shadowColor = "rgba(255, 68, 56, 0.7)"; ctx.shadowBlur = s * 0.25; }
+
+          let connected = false;
+          for (let d = 0; d < 4; d++) {
+            const v = DIRS[d];
+            if (getCell(x + v.dx, y + v.dy) !== null) {
+              ctx.beginPath();
+              ctx.moveTo(cx, cy);
+              ctx.lineTo(cx + v.dx * s * 0.52, cy + v.dy * s * 0.52);
+              ctx.stroke();
+              connected = true;
+            }
+          }
+          ctx.beginPath();
+          ctx.arc(cx, cy, connected ? lw * 0.62 : lw * 0.9, 0, Math.PI * 2);
+          ctx.fillStyle = on ? "#ff9b93" : "#612c30";
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        } else if (c.type === "bridge") {
+          const lw = Math.max(2.5, s * 0.15);
+          ctx.strokeStyle = c.vOn ? "#38bdf8" : "#1e3a52";
+          ctx.lineWidth = lw;
+          if (c.vOn) { ctx.shadowColor = "rgba(56,189,248,0.65)"; ctx.shadowBlur = 8; }
+          ctx.beginPath(); ctx.moveTo(cx, py + 1); ctx.lineTo(cx, py + s - 1); ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          drawRoundedRect(cx - s * 0.26, cy - s * 0.26, s * 0.52, s * 0.52, 4);
+          ctx.fillStyle = "#202736"; ctx.fill();
+          ctx.strokeStyle = "#4b5973"; ctx.lineWidth = 1.2; ctx.stroke();
+
+          ctx.strokeStyle = c.hOn ? "#ff4438" : "#4a2326";
+          ctx.lineWidth = lw;
+          if (c.hOn) { ctx.shadowColor = "rgba(255,68,56,0.7)"; ctx.shadowBlur = 8; }
+          ctx.beginPath(); ctx.moveTo(px + 1, cy); ctx.lineTo(px + s - 1, cy); ctx.stroke();
+          ctx.shadowBlur = 0;
+        } else if (c.type === "lever") {
+          const m = s * 0.12;
+          drawRoundedRect(px + m, py + m, s - m * 2, s - m * 2, 6);
+          ctx.fillStyle = "#2a3242"; ctx.fill();
+          ctx.strokeStyle = c.on ? "#ff5b50" : "#475569"; ctx.lineWidth = c.on ? 2 : 1.2; ctx.stroke();
+
+          ctx.strokeStyle = "#11151d"; ctx.lineWidth = Math.max(2.5, s * 0.12); ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(cx - s * 0.18, cy + s * 0.12); ctx.lineTo(cx + s * 0.18, cy + s * 0.12); ctx.stroke();
+
+          const tipX = c.on ? cx + s * 0.2 : cx - s * 0.2;
+          const tipY = cy - s * 0.18;
+          ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = Math.max(2, s * 0.09);
+          ctx.beginPath(); ctx.moveTo(cx, cy + s * 0.1); ctx.lineTo(tipX, tipY); ctx.stroke();
+
+          ctx.beginPath(); ctx.arc(tipX, tipY, Math.max(3, s * 0.12), 0, Math.PI * 2);
+          ctx.fillStyle = c.on ? "#ff4438" : "#64748b";
+          if (c.on) { ctx.shadowColor = "rgba(255,68,56,0.85)"; ctx.shadowBlur = 10; }
+          ctx.fill(); ctx.shadowBlur = 0;
+        } else if (c.type === "button") {
+          const m = s * 0.12;
+          drawRoundedRect(px + m, py + m, s - m * 2, s - m * 2, 6);
+          ctx.fillStyle = "#252c3b"; ctx.fill();
+          ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.2; ctx.stroke();
+
+          const bm = c.on ? s * 0.27 : s * 0.23;
+          drawRoundedRect(px + bm, py + bm, s - bm * 2, s - bm * 2, 5);
+          ctx.fillStyle = c.on ? "#ff5247" : "#b93832";
+          if (c.on) { ctx.shadowColor = "rgba(255,68,56,0.85)"; ctx.shadowBlur = 12; }
+          ctx.fill(); ctx.shadowBlur = 0;
+        } else if (c.type === "clock") {
+          const m = s * 0.12;
+          drawRoundedRect(px + m, py + m, s - m * 2, s - m * 2, 8);
+          ctx.fillStyle = "#1e293b"; ctx.fill();
+          ctx.strokeStyle = c.on ? "#ff5247" : "#38bdf8"; ctx.lineWidth = 1.8; ctx.stroke();
+
+          ctx.strokeStyle = c.on ? "#ff7b72" : "#60a5fa"; ctx.lineWidth = Math.max(1.5, s * 0.06);
+          const sw = s * 0.22;
+          ctx.beginPath();
+          ctx.moveTo(cx - sw, cy + s * 0.1);
+          ctx.lineTo(cx - sw * 0.4, cy + s * 0.1);
+          ctx.lineTo(cx - sw * 0.4, cy - s * 0.14);
+          ctx.lineTo(cx + sw * 0.4, cy - s * 0.14);
+          ctx.lineTo(cx + sw * 0.4, cy + s * 0.1);
+          ctx.lineTo(cx + sw, cy + s * 0.1);
+          ctx.stroke();
+        } else if (c.type === "lamp") {
+          const m = s * 0.1;
+          drawRoundedRect(px + m, py + m, s - m * 2, s - m * 2, 7);
+          if (c.on) {
+            ctx.shadowColor = "rgba(255, 196, 54, 0.9)";
+            ctx.shadowBlur = s * 0.48;
+            const grad = ctx.createRadialGradient(cx, cy, s * 0.05, cx, cy, s * 0.46);
+            grad.addColorStop(0, "#fff8d6");
+            grad.addColorStop(0.55, "#ffcf40");
+            grad.addColorStop(1, "#d97706");
+            ctx.fillStyle = grad;
+          } else {
+            ctx.fillStyle = "#2b241c";
+          }
+          ctx.fill(); ctx.shadowBlur = 0;
+
+          ctx.strokeStyle = c.on ? "#fde68a" : "#5c4a32"; ctx.lineWidth = 1.6; ctx.stroke();
+          ctx.strokeStyle = c.on ? "rgba(180,83,9,0.4)" : "rgba(92,74,50,0.45)"; ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(px + m + 3, py + m + 3); ctx.lineTo(px + s - m - 3, py + s - m - 3);
+          ctx.moveTo(px + s - m - 3, py + m + 3); ctx.lineTo(px + m + 3, py + s - m - 3);
+          ctx.stroke();
+        } else if (DIRECTIONAL_TYPES.has(c.type)) {
+          const m = s * 0.11;
+          const isMem = ["sr_latch", "t_ff", "d_latch"].includes(c.type);
+          const isRep = c.type === "repeater";
+
+          drawRoundedRect(px + m, py + m, s - m * 2, s - m * 2, 6);
+          ctx.fillStyle = isMem ? "#172536" : (isRep ? "#242c3b" : "#25212d"); ctx.fill();
+          ctx.strokeStyle = c.on ? (isMem ? "#38bdf8" : "#ff5247") : (isMem ? "#315475" : "#4b5568");
+          ctx.lineWidth = c.on ? 2 : 1.3; ctx.stroke();
+
+          const fv = DIRS[c.dir];
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(c.dir * Math.PI / 2);
+          if (isRep) {
+            ctx.fillStyle = c.on ? "#ff5247" : "#64748b";
+            if (c.on) { ctx.shadowColor = "rgba(255,68,56,0.75)"; ctx.shadowBlur = 8; }
+            ctx.beginPath(); ctx.moveTo(s * 0.24, 0); ctx.lineTo(-s * 0.14, -s * 0.18); ctx.lineTo(-s * 0.14, s * 0.18); ctx.closePath(); ctx.fill();
+            ctx.shadowBlur = 0;
+          } else {
+            ctx.fillStyle = c.on ? (isMem ? "#38bdf8" : "#ff5247") : "#64748b";
+            ctx.beginPath(); ctx.moveTo(s * 0.42, 0); ctx.lineTo(s * 0.28, -s * 0.12); ctx.lineTo(s * 0.28, s * 0.12); ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+
+          if (s >= 20) {
+            if (isRep) {
+              ctx.fillStyle = c.on ? "#fff" : "#94a3b8";
+              ctx.font = `bold ${Math.max(8, Math.floor(s * 0.22))}px ui-monospace, monospace`;
+              ctx.textAlign = "center"; ctx.textBaseline = "middle";
+              ctx.fillText(`${c.delay}t`, cx - fv.dx * s * 0.12, cy - fv.dy * s * 0.12);
+            } else {
+              const labelText =
+                c.type === "sr_latch" ? `SR:${c.q ? 1 : 0}` :
+                c.type === "t_ff" ? `T:${c.q ? 1 : 0}` :
+                c.type === "d_latch" ? `D:${c.q ? 1 : 0}` :
+                c.type.toUpperCase();
+              ctx.fillStyle = c.on ? "#fff" : "#b6c2d6";
+              ctx.font = `800 ${Math.max(7, Math.floor(s * (labelText.length >= 4 ? 0.19 : 0.24)))}px ui-monospace, monospace`;
+              ctx.textAlign = "center"; ctx.textBaseline = "middle";
+              ctx.fillText(labelText, cx, cy);
+            }
+          }
+
+          if (c.type === "repeater" || c.type === "not" || c.type === "t_ff") {
+            drawPinDot(cx, cy, s, "back", c.dir, true, c.inA);
+          } else if (TWO_SIDE_GATES.has(c.type)) {
+            drawPinDot(cx, cy, s, "left", c.dir, true, c.inA);
+            drawPinDot(cx, cy, s, "right", c.dir, true, c.inB);
+          } else if (c.type === "d_latch") {
+            drawPinDot(cx, cy, s, "back", c.dir, true, c.inA);
+            drawPinDot(cx, cy, s, "right", c.dir, true, c.inB);
+          }
+          drawPinDot(cx, cy, s, "front", c.dir, false, c.on);
+        }
+
+        ctx.restore();
+      }
+
+      function drawSignOverlay(x, y, sData) {
+        const { px, py } = worldToScreen(x + 0.5, y + 0.5);
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        if (px < -160 || py < -40 || px > w + 160 || py > h + 40) return;
+
+        const fontSize = Math.max(9, Math.min(18, Math.floor(cellSize * 0.25)));
+        ctx.font = `700 ${fontSize}px Inter, sans-serif`;
+        const textW = ctx.measureText(sData.text).width;
+        const padX = 6, padY = 3;
+        const bw = textW + padX * 2;
+        const bh = fontSize + padY * 2;
+
+        ctx.save();
+        drawRoundedRect(px - bw / 2, py - bh / 2, bw, bh, 5);
+        ctx.fillStyle = "rgba(18, 22, 31, 0.82)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.28)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = sData.color || "#e6ecf5";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(sData.text, px, py + 0.5);
+        ctx.restore();
+      }
+
+      function render() {
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        const minX = Math.floor(camX - w / (2 * cellSize)) - 1;
+        const maxX = Math.ceil(camX + w / (2 * cellSize)) + 1;
+        const minY = Math.floor(camY - h / (2 * cellSize)) - 1;
+        const maxY = Math.ceil(camY + h / (2 * cellSize)) + 1;
+
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.075)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = minX; x <= maxX; x++) {
+          const px = Math.floor((x - camX) * cellSize + w / 2) + 0.5;
+          ctx.moveTo(px, 0); ctx.lineTo(px, h);
+        }
+        for (let y = minY; y <= maxY; y++) {
+          const py = Math.floor((y - camY) * cellSize + h / 2) + 0.5;
+          ctx.moveTo(0, py); ctx.lineTo(w, py);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+        ctx.beginPath();
+        for (let x = Math.ceil(minX / 5) * 5; x <= maxX; x += 5) {
+          const px = Math.floor((x - camX) * cellSize + w / 2) + 0.5;
+          ctx.moveTo(px, 0); ctx.lineTo(px, h);
+        }
+        for (let y = Math.ceil(minY / 5) * 5; y <= maxY; y += 5) {
+          const py = Math.floor((y - camY) * cellSize + h / 2) + 0.5;
+          ctx.moveTo(0, py); ctx.lineTo(w, py);
+        }
+        ctx.stroke();
+
+        // Subtle origin dot
+        const orig = worldToScreen(0, 0);
+        if (orig.px >= -10 && orig.py >= -10 && orig.px <= w + 10 && orig.py <= h + 10) {
+          ctx.beginPath(); ctx.arc(orig.px, orig.py, 3, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255, 68, 56, 0.35)"; ctx.fill();
+        }
+
+        // Draw blocks
+        for (const [k, c] of grid.entries()) {
+          const { x, y } = parseKey(k);
+          drawCell(x, y, c, false);
+        }
+
+        // Draw visual-only Sign blocks on top
+        for (const [k, sData] of signs.entries()) {
+          const { x, y } = parseKey(k);
+          drawSignOverlay(x, y, sData);
+        }
+
+        // Inspected highlight
+        if (inspectedCell) {
+          const { px, py } = worldToScreen(inspectedCell.x, inspectedCell.y);
+          ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2;
+          drawRoundedRect(px + 2, py + 2, cellSize - 4, cellSize - 4, 6);
+          ctx.stroke();
+        }
+
+        // Hover preview
+        if (hoverCell && !isPanning) {
+          const existing = getCell(hoverCell.x, hoverCell.y);
+          const { px, py } = worldToScreen(hoverCell.x, hoverCell.y);
+          if (selectedTool === "erase") {
+            ctx.fillStyle = "rgba(239, 68, 68, 0.25)";
+            drawRoundedRect(px + 2, py + 2, cellSize - 4, cellSize - 4, 6);
+            ctx.fill();
+          } else if (selectedTool === "sign") {
+            ctx.strokeStyle = "#ffb830"; ctx.lineWidth = 1.6;
+            drawRoundedRect(px + 3, py + 3, cellSize - 6, cellSize - 6, 5);
+            ctx.stroke();
+          } else if (selectedTool !== "interact" && selectedTool !== "rotate" && !existing) {
+            drawCell(hoverCell.x, hoverCell.y, makeCell(selectedTool, placeDir), true);
+          } else {
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.22)"; ctx.lineWidth = 1.5;
+            drawRoundedRect(px + 2, py + 2, cellSize - 4, cellSize - 4, 6);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // ---------- Interactions ----------
+      function applyToolAt(cellPos, isDrag = false) {
+        if (!cellPos) return;
+        const { x, y } = cellPos;
+        const key = keyOf(x, y);
+        if (isDrag && key === lastPaintedKey) return;
+        lastPaintedKey = key;
+
+        const existing = getCell(x, y);
+        const existingSign = getSign(x, y);
+
+        if (selectedTool === "erase" || dragPaintAction === "erase") {
+          if (existing) {
+            if (!isDrag) pushUndo();
+            setCell(x, y, null);
+            if (inspectedCell && inspectedCell.x === x && inspectedCell.y === y) inspectedCell = null;
+            recomputeSignalsOnly();
+            sfx.erase();
+            updateInspector();
+            checkTutorialStep();
+          } else if (existingSign && !isDrag) {
+            pushUndo();
+            setSign(x, y, null);
+            sfx.erase();
+            checkTutorialStep();
+          }
+          return;
+        }
+
+        if (selectedTool === "sign" && !isDrag) {
+          openSignModal(x, y);
+          return;
+        }
+
+        if (selectedTool === "rotate") {
+          if (existing && DIRECTIONAL_TYPES.has(existing.type)) {
+            pushUndo();
+            existing.dir = (existing.dir + 1) % 4;
+            recomputeSignalsOnly();
+            sfx.rotate();
+            inspectedCell = { x, y };
+            updateInspector();
+          }
+          return;
+        }
+
+        if (selectedTool === "interact") {
+          if (!existing) {
+            if (existingSign) openSignModal(x, y);
+            else { inspectedCell = null; updateInspector(); }
+            return;
+          }
+          if (existing.type === "lever") {
+            existing.on = !existing.on;
+            existing.on ? sfx.leverOn() : sfx.leverOff();
+            recomputeSignalsOnly();
+          } else if (existing.type === "button") {
+            existing.on = true; existing.timer = 6;
+            sfx.button(); recomputeSignalsOnly();
+          } else if (existing.type === "repeater") {
+            existing.delay = (existing.delay % 4) + 1;
+            sfx.rotate(); showToast(`Repeater delay: ${existing.delay} tick${existing.delay > 1 ? "s" : ""}`);
+          } else if (existing.type === "clock") {
+            const periods = [2, 4, 6, 8, 12];
+            existing.period = periods[(periods.indexOf(existing.period) + 1) % periods.length];
+            sfx.rotate(); showToast(`Clock half-period: ${existing.period} ticks`);
+          }
+          inspectedCell = { x, y };
+          updateInspector();
+          checkTutorialStep();
+          return;
+        }
+
+        if (!isDrag && existing) {
+          if (existing.type === "lever") {
+            existing.on = !existing.on;
+            existing.on ? sfx.leverOn() : sfx.leverOff();
+            recomputeSignalsOnly();
+            inspectedCell = { x, y };
+            updateInspector();
+            checkTutorialStep();
+            return;
+          }
+          if (existing.type === "button") {
+            existing.on = true; existing.timer = 6;
+            sfx.button(); recomputeSignalsOnly();
+            inspectedCell = { x, y };
+            updateInspector();
+            checkTutorialStep();
+            return;
+          }
+          if (DIRECTIONAL_TYPES.has(existing.type) && existing.type === selectedTool) {
+            pushUndo();
+            existing.dir = (existing.dir + 1) % 4;
+            recomputeSignalsOnly();
+            sfx.rotate();
+            inspectedCell = { x, y };
+            updateInspector();
+            return;
+          }
+        }
+
+        if (!existing) {
+          if (!isDrag) pushUndo();
+          setCell(x, y, makeCell(selectedTool, placeDir));
+          recomputeSignalsOnly();
+          sfx.place();
+          inspectedCell = { x, y };
+          updateInspector();
+          checkTutorialStep();
+        }
+      }
+
+      canvas.addEventListener("pointerdown", e => {
+        ensureAudio();
+        canvas.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size === 2) {
+          isPanning = false; isPointerDown = false;
+          const pts = Array.from(activePointers.values());
+          lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          return;
+        }
+
+        const cellPos = screenToCell(e.clientX, e.clientY);
+        hoverCell = cellPos;
+        document.getElementById("coordCounter").textContent = `${cellPos.x}, ${cellPos.y}`;
+
+        if (e.button === 1) {
+          e.preventDefault();
+          isPanning = true;
+          panStartClientX = e.clientX; panStartClientY = e.clientY;
+          panStartCamX = camX; panStartCamY = camY;
+          canvas.style.cursor = "grabbing";
+          return;
+        }
+
+        if (e.button === 2) {
+          dragPaintAction = "erase";
+          isPointerDown = true; lastPaintedKey = "";
+          pushUndo();
+          applyToolAt(cellPos, false);
+          return;
+        }
+
+        if (selectedTool === "interact" && !getCell(cellPos.x, cellPos.y) && !getSign(cellPos.x, cellPos.y)) {
+          isPanning = true;
+          panStartClientX = e.clientX; panStartClientY = e.clientY;
+          panStartCamX = camX; panStartCamY = camY;
+          canvas.style.cursor = "grabbing";
+          inspectedCell = null; updateInspector();
+          return;
+        }
+
+        isPointerDown = true;
+        lastPaintedKey = "";
+        dragPaintAction = selectedTool === "erase" ? "erase" : "place";
+        if (dragPaintAction === "erase" || selectedTool === "wire" || selectedTool === "bridge") pushUndo();
+        applyToolAt(cellPos, false);
+      });
+
+      canvas.addEventListener("pointermove", e => {
+        if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          if (lastPinchDist && dist > 0) cellSize = Math.max(MIN_CELL, Math.min(MAX_CELL, cellSize * (dist / lastPinchDist)));
+          lastPinchDist = dist;
+          return;
+        }
+        if (isPanning) {
+          camX = panStartCamX - (e.clientX - panStartClientX) / cellSize;
+          camY = panStartCamY - (e.clientY - panStartClientY) / cellSize;
+          return;
+        }
+        const cellPos = screenToCell(e.clientX, e.clientY);
+        hoverCell = cellPos;
+        document.getElementById("coordCounter").textContent = `${cellPos.x}, ${cellPos.y}`;
+        if (isPointerDown && (dragPaintAction === "erase" || selectedTool === "wire" || selectedTool === "bridge" || selectedTool === "lamp")) {
+          applyToolAt(cellPos, true);
+        }
+      });
+
+      function endPointer(e) {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) lastPinchDist = null;
+        if (isPanning) {
+          isPanning = false;
+          canvas.style.cursor = selectedTool === "interact" ? "grab" : "crosshair";
+        }
+        isPointerDown = false; dragPaintAction = null; lastPaintedKey = "";
+      }
+      canvas.addEventListener("pointerup", endPointer);
+      canvas.addEventListener("pointercancel", endPointer);
+      canvas.addEventListener("pointerleave", () => { hoverCell = null; });
+
+      canvas.addEventListener("wheel", e => {
+        e.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+        const worldBX = (sx - rect.width / 2) / cellSize + camX;
+        const worldBY = (sy - rect.height / 2) / cellSize + camY;
+        cellSize = Math.max(MIN_CELL, Math.min(MAX_CELL, cellSize * (e.deltaY < 0 ? 1.12 : 0.89)));
+        camX = worldBX - (sx - rect.width / 2) / cellSize;
+        camY = worldBY - (sy - rect.height / 2) / cellSize;
+      }, { passive: false });
+
+      canvas.addEventListener("contextmenu", e => e.preventDefault());
+
+      // ---------- Toolbar & Modal Bindings ----------
+      function rotateDirection() {
+        placeDir = (placeDir + 1) % 4;
+        document.getElementById("dirLabel").textContent = DIRS[placeDir].name;
+        sfx.rotate();
+        updateInspector();
+      }
+      document.getElementById("rotateToolBtn").addEventListener("click", rotateDirection);
+      document.getElementById("centerBtn").addEventListener("click", () => { fitViewToContent(); sfx.rotate(); showToast("Centered view"); });
+      document.getElementById("playBtn").addEventListener("click", () => {
+        running = !running;
+        const btn = document.getElementById("playBtn");
+        btn.textContent = running ? "⏸ Pause" : "▶ Play";
+        btn.classList.toggle("active", running);
+      });
+      document.getElementById("stepBtn").addEventListener("click", () => {
+        running = false;
+        const btn = document.getElementById("playBtn");
+        btn.textContent = "▶ Play"; btn.classList.remove("active");
+        stepSimulation();
+      });
+      document.getElementById("speedSlider").addEventListener("input", e => {
+        tps = Number(e.target.value);
+        document.getElementById("tpsLabel").textContent = `${tps} TPS`;
+      });
+      document.getElementById("inspectorToggleBtn").addEventListener("click", e => {
+        inspectorVisible = !inspectorVisible;
+        e.currentTarget.classList.toggle("active", inspectorVisible);
+        updateInspector();
+      });
+      document.getElementById("insCloseBtn").addEventListener("click", () => {
+        inspectorVisible = false;
+        document.getElementById("inspectorToggleBtn").classList.remove("active");
+        updateInspector();
+      });
+      document.getElementById("undoBtn").addEventListener("click", undo);
+      document.getElementById("muteBtn").addEventListener("click", e => {
+        muted = !muted;
+        e.currentTarget.textContent = muted ? "🔇" : "🔊";
+      });
+      document.getElementById("presetSelect").addEventListener("change", e => {
+        loadPreset(e.target.value);
+        showToast(`Loaded: ${e.target.options[e.target.selectedIndex].text.replace("Preset: ", "")}`);
+      });
+
+      // Tutorial bindings
+      document.getElementById("tutorialBtn").addEventListener("click", e => {
+        tutorialOpen = !tutorialOpen;
+        e.currentTarget.classList.toggle("active", tutorialOpen);
+        renderTutorialCard();
+      });
+      document.getElementById("tutCloseBtn").addEventListener("click", () => {
+        tutorialOpen = false;
+        document.getElementById("tutorialBtn").classList.remove("active");
+        renderTutorialCard();
+      });
+      document.getElementById("tutPrevBtn").addEventListener("click", () => {
+        if (tutStepIdx > 0) { tutStepIdx--; renderTutorialCard(); }
+      });
+      document.getElementById("tutNextBtn").addEventListener("click", () => {
+        if (tutStepIdx < TUTORIAL_STEPS.length - 1) { tutStepIdx++; renderTutorialCard(); }
+        else {
+          tutorialOpen = false;
+          document.getElementById("tutorialBtn").classList.remove("active");
+          renderTutorialCard();
+          showToast("Tutorial finished! Have fun building.");
+        }
+      });
+      document.getElementById("tutResetBtn").addEventListener("click", () => {
+        pushUndo();
+        grid = new Map(); signs = new Map();
+        tickCount = 0; camX = 0; camY = 0; cellSize = 46;
+        inspectedCell = null; updateInspector(); checkTutorialStep();
+      });
+
+      // Sign modal bindings
+      document.getElementById("closeSignModalBtn").addEventListener("click", closeSignModal);
+      document.getElementById("cancelSignBtn").addEventListener("click", closeSignModal);
+      document.getElementById("saveSignBtn").addEventListener("click", () => {
+        if (editingSignPos) {
+          pushUndo();
+          setSign(editingSignPos.x, editingSignPos.y, {
+            text: document.getElementById("signTextInput").value,
+            color: editingSignColor
+          });
+          sfx.place();
+          checkTutorialStep();
+        }
+        closeSignModal();
+      });
+      document.getElementById("deleteSignBtn").addEventListener("click", () => {
+        if (editingSignPos) {
+          pushUndo();
+          setSign(editingSignPos.x, editingSignPos.y, null);
+          sfx.erase();
+          checkTutorialStep();
+        }
+        closeSignModal();
+      });
+      document.getElementById("signTextInput").addEventListener("keydown", e => {
+        if (e.key === "Enter") document.getElementById("saveSignBtn").click();
+        else if (e.key === "Escape") closeSignModal();
+      });
+
+      // Schematics modal bindings
+      const schemModal = document.getElementById("schemModal");
+      document.getElementById("schemBtn").addEventListener("click", () => {
+        renderSchematicsList();
+        schemModal.classList.add("open");
+      });
+      document.getElementById("closeSchemModalBtn").addEventListener("click", () => schemModal.classList.remove("open"));
+      document.getElementById("saveSchemBtn").addEventListener("click", () => {
+        const nameInput = document.getElementById("schemNameInput");
+        const name = nameInput.value.trim() || `Circuit #${readSavedSchematics().length + 1}`;
+        const list = readSavedSchematics();
+        list.unshift({
+          id: "s_" + Date.now(),
+          name,
+          date: new Date().toLocaleDateString(),
+          thumb: generateThumbnail(),
+          data: serializeSchematic()
+        });
+        if (writeSavedSchematics(list)) {
+          nameInput.value = "";
+          renderSchematicsList();
+          showToast(`Saved "${name}"`);
+        }
+      });
+      document.getElementById("exportCodeBtn").addEventListener("click", () => {
+        const code = encodeShareCode(serializeSchematic());
+        document.getElementById("shareCodeBox").value = code;
+        showToast("Exported shareable code!");
+      });
+      document.getElementById("copyCodeBtn").addEventListener("click", () => {
+        const box = document.getElementById("shareCodeBox");
+        if (!box.value.trim()) box.value = encodeShareCode(serializeSchematic());
+        copyText(box.value.trim());
+      });
+      document.getElementById("importCodeBtn").addEventListener("click", () => {
+        try {
+          const data = decodeShareCode(document.getElementById("shareCodeBox").value);
+          loadSchematicData(data);
+          schemModal.classList.remove("open");
+          showToast("Schematic imported!");
+        } catch (err) {
+          showToast(err.message || "Invalid share code");
+        }
+      });
+
+      // Clear modal bindings
+      const clearModal = document.getElementById("clearModal");
+      document.getElementById("clearBtn").addEventListener("click", () => clearModal.classList.add("open"));
+      document.getElementById("cancelClearBtn").addEventListener("click", () => clearModal.classList.remove("open"));
+      document.getElementById("confirmClearBtn").addEventListener("click", () => {
+        pushUndo();
+        grid = new Map(); signs = new Map();
+        tickCount = 0; inspectedCell = null;
+        document.getElementById("tickCounter").textContent = "0";
+        clearModal.classList.remove("open");
+        sfx.erase(); updateInspector(); checkTutorialStep();
+      });
+
+      // Close modals on backdrop click
+      [schemModal, clearModal, document.getElementById("signModal")].forEach(m => {
+        m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); });
+      });
+
+      // Keyboard shortcuts
+      window.addEventListener("keydown", e => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA") return;
+        const key = e.key.toLowerCase();
+        if (key === "r") rotateDirection();
+        else if (key === "home") fitViewToContent();
+        else if (key === " ") { e.preventDefault(); document.getElementById("playBtn").click(); }
+        else if (key === "s") document.getElementById("stepBtn").click();
+        else if ((e.ctrlKey || e.metaKey) && key === "z") { e.preventDefault(); undo(); }
+        else if (key === "delete" || key === "backspace") {
+          if (hoverCell) {
+            if (getCell(hoverCell.x, hoverCell.y)) {
+              pushUndo(); setCell(hoverCell.x, hoverCell.y, null);
+              recomputeSignalsOnly(); sfx.erase(); updateInspector(); checkTutorialStep();
+            } else if (getSign(hoverCell.x, hoverCell.y)) {
+              pushUndo(); setSign(hoverCell.x, hoverCell.y, null);
+              sfx.erase(); checkTutorialStep();
+            }
+          }
+        }
+      });
+
+      // ---------- Main Loop ----------
+      function loop(now) {
+        if (!lastFrameTime) lastFrameTime = now;
+        const dt = Math.min((now - lastFrameTime) / 1000, 0.1);
+        lastFrameTime = now;
+
+        if (running) {
+          simAccumulator += dt;
+          const stepDt = 1 / tps;
+          let steps = 0;
+          while (simAccumulator >= stepDt && steps < 4) {
+            stepSimulation();
+            simAccumulator -= stepDt;
+            steps++;
+          }
+        }
+
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      window.onload = () => {
+        renderDock();
+        document.getElementById("inspectorToggleBtn").classList.add("active");
+        resizeCanvas();
+        loadPreset("full_adder");
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
