@@ -14,17 +14,56 @@ permissions:
 jobs:
   build-games-json:
     runs-on: ubuntu-latest
+    # Commit-loop guard: skip runs triggered by the bot or commits tagged [skip ci]
+    if: github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Generate games.json
+      - name: Inject gate guards & generate games.json
         run: |
           python3 - << 'PY'
           import json
           import os
           import re
           from html.parser import HTMLParser
+
+          ELITE_MARKER = "<!-- bb-gate:elite -->"
+          ELITE_GUARD = (
+              f"{ELITE_MARKER}"
+              "<script>(function(){var a=sessionStorage.getItem('bb_access');"
+              "if(a!=='elite'&&a!=='all')location.replace('/');})();</script>"
+          )
+
+          POST_MARKER = "<!-- bb-gate:post -->"
+          POST_GUARD = (
+              f"{POST_MARKER}"
+              "<script>(function(){var a=sessionStorage.getItem('bb_access');"
+              "if(a!=='post'&&a!=='all')location.replace('/');})();</script>"
+          )
+
+          HEAD_OPEN_RE = re.compile(r"(<head\b[^>]*>)", re.IGNORECASE)
+
+          def inject_guard(rel_path, marker, guard):
+              try:
+                  with open(rel_path, "r", encoding="utf-8", errors="ignore") as f:
+                      content = f.read()
+              except Exception:
+                  return False
+
+              if marker in content:
+                  return False
+
+              match = HEAD_OPEN_RE.search(content)
+              if match:
+                  idx = match.end()
+                  updated = content[:idx] + "\n  " + guard + content[idx:]
+              else:
+                  updated = guard + "\n" + content
+
+              with open(rel_path, "w", encoding="utf-8") as f:
+                  f.write(updated)
+              return True
 
           class MetaParser(HTMLParser):
               def __init__(self):
@@ -58,7 +97,36 @@ jobs:
                   if self.in_title:
                       self.title += data
 
+          def parse_entry(rel, fname, default_emoji="🎮"):
+              parser = MetaParser()
+              try:
+                  with open(rel, "r", encoding="utf-8", errors="ignore") as f:
+                      parser.feed(f.read(65536))
+              except Exception:
+                  pass
+
+              title = re.sub(r"\s+", " ", parser.title).strip()
+              if not title:
+                  stem = os.path.splitext(fname)[0]
+                  title = re.sub(r"[-_]+", " ", stem).title()
+
+              desc = re.sub(r"\s+", " ", parser.description).strip() or rel
+              emoji = parser.emoji.strip() or default_emoji
+              category = parser.category.strip().lower() or "none"
+
+              return {
+                  "file": rel,
+                  "title": title,
+                  "description": desc,
+                  "emoji": emoji,
+                  "category": category,
+              }
+
           games = []
+          elite = []
+          post = []
+          injected_count = 0
+
           for root, dirs, files in os.walk("."):
               dirs[:] = [d for d in dirs if not d.startswith(".")]
               for fname in sorted(files):
@@ -66,48 +134,52 @@ jobs:
                   if not (lower.endswith(".html") or lower.endswith(".htm")):
                       continue
                   rel = os.path.relpath(os.path.join(root, fname), ".").replace("\\", "/")
-                  if rel.lower() == "index.html":
+                  rel_lower = rel.lower()
+
+                  if rel_lower == "index.html":
                       continue
 
-                  parser = MetaParser()
-                  try:
-                      with open(rel, "r", encoding="utf-8", errors="ignore") as f:
-                          parser.feed(f.read(65536))
-                  except Exception:
-                      pass
-
-                  title = re.sub(r"\s+", " ", parser.title).strip()
-                  if not title:
-                      stem = os.path.splitext(fname)[0]
-                      title = re.sub(r"[-_]+", " ", stem).title()
-
-                  desc = re.sub(r"\s+", " ", parser.description).strip() or rel
-                  emoji = parser.emoji.strip() or "🎮"
-                  category = parser.category.strip().lower() or "none"
-
-                  games.append({
-                      "file": rel,
-                      "title": title,
-                      "description": desc,
-                      "emoji": emoji,
-                      "category": category,
-                  })
+                  if rel_lower.startswith("elite/"):
+                      if inject_guard(rel, ELITE_MARKER, ELITE_GUARD):
+                          injected_count += 1
+                      elite.append(parse_entry(rel, fname, default_emoji="👑"))
+                  elif rel_lower.startswith("post/"):
+                      if inject_guard(rel, POST_MARKER, POST_GUARD):
+                          injected_count += 1
+                      post.append(parse_entry(rel, fname, default_emoji="📁"))
+                  else:
+                      games.append(parse_entry(rel, fname, default_emoji="🎮"))
 
           games.sort(key=lambda g: g["title"].lower())
+          elite.sort(key=lambda g: g["title"].lower())
+          post.sort(key=lambda g: g["title"].lower())
+
+          payload = {
+              "games": games,
+              "elite": elite,
+              "post": post,
+          }
+
           with open("games.json", "w", encoding="utf-8") as f:
-              json.dump(games, f, indent=2, ensure_ascii=False)
+              json.dump(payload, f, indent=2, ensure_ascii=False)
               f.write("\n")
-          print(f"Wrote {len(games)} game(s) to games.json")
+
+          print(
+              f"Wrote {len(games)} public, {len(elite)} elite, {len(post)} post entry/entries "
+              f"to games.json (injected guard into {injected_count} file(s))"
+          )
           PY
 
-      - name: Commit and push games.json if changed
+      - name: Commit and push changes if modified
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add games.json
+          [ -d elite ] && git add elite || true
+          [ -d post ] && git add post || true
           if git diff --staged --quiet; then
-            echo "No changes to games.json"
+            echo "No changes detected"
           else
-            git commit -m "Update games.json"
+            git commit -m "Update games.json and gate guards [skip ci]"
             git push
           fi
