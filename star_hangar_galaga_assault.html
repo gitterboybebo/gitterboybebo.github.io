@@ -168,41 +168,242 @@
       cursor: crosshair;
     }
 
-    /* Bottom-right Overdrive Button during active run */
-    #overdrive-btn {
+    /* Left-side In-Run HUD (Health Bar, Coins, Wave) */
+    #left-hud {
       position: absolute;
-      right: 14px;
-      bottom: 14px;
+      left: 12px;
+      top: 12px;
       z-index: 12;
       display: none;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 158px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(7, 12, 28, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+    }
+
+    .left-hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .left-hud-label {
+      color: var(--muted);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .hp-bar-wrap {
+      display: flex;
       align-items: center;
       gap: 8px;
-      padding: 10px 15px;
+    }
+
+    .hp-bar-track {
+      flex: 1 1 auto;
+      height: 11px;
+      min-width: 82px;
       border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      background: rgba(10, 16, 36, 0.86);
-      color: var(--muted);
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(251, 113, 133, 0.38);
+      overflow: hidden;
+    }
+
+    .hp-bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ef4444, #fb7185, #34d399);
+      transition: width 0.16s ease;
+    }
+
+    .hp-num {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #f8fafc;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .left-hud-divider {
+      height: 1px;
+      background: rgba(148, 163, 184, 0.16);
+    }
+
+    /* Right-side Large Ability Buttons for Touch & Q/E */
+    #ability-dock {
+      position: absolute;
+      right: 14px;
+      bottom: 18px;
+      z-index: 12;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .ability-btn {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 3px;
+      width: 144px;
+      min-height: 68px;
+      padding: 10px 13px;
+      border-radius: 16px;
+      border: 2px solid rgba(148, 163, 184, 0.34);
+      background: rgba(10, 16, 36, 0.88);
+      color: #cbd5e1;
       font-weight: 800;
-      font-size: 0.8rem;
-      letter-spacing: 0.04em;
       cursor: pointer;
       backdrop-filter: blur(6px);
-      transition: transform 0.12s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.1s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      text-align: left;
+    }
+
+    .ability-btn .ab-fill {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      top: 0;
+      width: 0%;
+      background: rgba(56, 189, 248, 0.2);
+      transition: width 0.12s linear;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ability-btn.secondary .ab-fill {
+      background: rgba(192, 132, 252, 0.24);
+    }
+
+    .ability-btn > *:not(.ab-fill) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .ab-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+    }
+
+    .ab-key {
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: #f8fafc;
+      font-size: 0.68rem;
+      font-weight: 900;
+    }
+
+    .ab-name {
+      font-size: 0.8rem;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .ab-pct {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
     }
 
     #overdrive-btn.ready {
       border-color: #f472b6;
       color: #fff;
-      background: linear-gradient(135deg, rgba(236, 72, 153, 0.88), rgba(56, 189, 248, 0.88));
-      box-shadow: 0 0 18px rgba(244, 114, 182, 0.55);
-      animation: pulseGlow 1.2s infinite ease-in-out;
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.9), rgba(56, 189, 248, 0.9));
+      box-shadow: 0 0 22px rgba(244, 114, 182, 0.6);
+      animation: pulseGlow 1.15s infinite ease-in-out;
     }
 
-    #overdrive-btn.ready:active { transform: scale(0.95); }
+    #secondary-btn.ready {
+      border-color: #fbbf24;
+      color: #fff;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.92), rgba(245, 158, 11, 0.9));
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.6);
+      animation: pulseGold 1.15s infinite ease-in-out;
+    }
+
+    .ability-btn.ready .ab-pct { color: #ffffff; font-weight: 900; }
+    .ability-btn.ready:active { transform: scale(0.95); }
 
     @keyframes pulseGlow {
       0%, 100% { box-shadow: 0 0 14px rgba(244, 114, 182, 0.45); }
-      50% { box-shadow: 0 0 26px rgba(56, 189, 248, 0.75); }
+      50% { box-shadow: 0 0 28px rgba(56, 189, 248, 0.82); }
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 14px rgba(168, 85, 247, 0.48); }
+      50% { box-shadow: 0 0 28px rgba(251, 191, 36, 0.85); }
+    }
+
+    .rarity-tag {
+      font-size: 0.64rem;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 5px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .rarity-tag.common {
+      background: rgba(148, 163, 184, 0.2);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .rarity-tag.rare {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+    }
+
+    .class-tag {
+      font-size: 0.64rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .item-row.rare-row {
+      border-color: rgba(251, 191, 36, 0.35);
+      background: linear-gradient(135deg, rgba(30, 27, 75, 0.8), rgba(15, 23, 42, 0.86));
+    }
+
+    .item-row.rare-row.selected {
+      border-color: #fbbf24;
+      background: linear-gradient(135deg, rgba(88, 28, 135, 0.45), rgba(14, 116, 144, 0.28));
+    }
+
+    @media (max-width: 600px) {
+      #left-hud { min-width: 132px; padding: 8px 9px; left: 8px; top: 8px; }
+      .ability-btn { width: 120px; min-height: 60px; padding: 8px 10px; }
+      #ability-dock { right: 8px; bottom: 10px; gap: 8px; }
     }
 
     /* Hangar / Run Summary Overlay */
@@ -521,10 +722,8 @@
         <span class="brand-text">STAR HANGAR</span>
       </div>
       <div class="hud-stats" id="hud-stats">
-        <div class="stat-pill"><span class="stat-label">Wave</span><span class="stat-val cyan" id="hud-wave">1</span></div>
         <div class="stat-pill"><span class="stat-label">Score</span><span class="stat-val" id="hud-score">0</span></div>
-        <div class="stat-pill"><span class="stat-label">Credits</span><span class="stat-val gold" id="hud-credits">0</span></div>
-        <div class="stat-pill"><span class="stat-label">Hull</span><span class="stat-val pink" id="hud-hp">3/3</span></div>
+        <div class="stat-pill"><span class="stat-label">Best</span><span class="stat-val green" id="hud-best-top">0</span></div>
       </div>
       <div class="top-actions">
         <button class="icon-btn" id="hangar-btn" title="Return to Hangar" style="display:none;">Hangar</button>
@@ -534,7 +733,40 @@
 
     <div id="stage-wrap">
       <canvas id="game-canvas"></canvas>
-      <button id="overdrive-btn" type="button">⚡ OVERDRIVE <span id="od-pct">0%</span></button>
+
+      <div id="left-hud">
+        <div class="left-hud-row">
+          <span class="left-hud-label">Health</span>
+          <span class="hp-num" id="hud-hp">3/3</span>
+        </div>
+        <div class="hp-bar-wrap">
+          <div class="hp-bar-track"><div class="hp-bar-fill" id="hud-hp-fill"></div></div>
+        </div>
+        <div class="left-hud-divider"></div>
+        <div class="left-hud-row">
+          <span class="left-hud-label">Coins</span>
+          <span class="stat-val gold" id="hud-credits">0</span>
+        </div>
+        <div class="left-hud-row">
+          <span class="left-hud-label">Wave</span>
+          <span class="stat-val cyan" id="hud-wave">1</span>
+        </div>
+      </div>
+
+      <div id="ability-dock">
+        <button id="secondary-btn" class="ability-btn secondary" type="button" style="display:none;">
+          <div class="ab-fill" id="sec-fill"></div>
+          <div class="ab-top"><span>✦ SECONDARY</span><span class="ab-key">E</span></div>
+          <div class="ab-name" id="sec-name">Special</div>
+          <div class="ab-pct" id="sec-pct">0%</div>
+        </button>
+        <button id="overdrive-btn" class="ability-btn" type="button">
+          <div class="ab-fill" id="od-fill"></div>
+          <div class="ab-top"><span>⚡ OVERDRIVE</span><span class="ab-key">Q</span></div>
+          <div class="ab-name" id="od-name">Nova Barrage</div>
+          <div class="ab-pct" id="od-pct">0%</div>
+        </button>
+      </div>
 
       <div id="hangar-overlay">
         <div class="hangar-card">
@@ -575,7 +807,7 @@
           </div>
 
           <div class="hangar-footer">
-            <div class="controls-hint">Move: <b>A/D</b>, <b>◀/▶</b>, or <b>Drag/Touch</b> · Auto-Fire On · Overdrive: <b>Space</b> / Button</div>
+            <div class="controls-hint">Move: <b>A/D</b>, <b>◀/▶</b>, or <b>Drag/Touch</b> · Overdrive: <b>Q</b> · Rare Secondary: <b>E</b> · Bullets cancel red shots!</div>
             <button class="launch-btn" id="launch-btn" type="button">LAUNCH RUN 🚀</button>
           </div>
         </div>
@@ -594,10 +826,41 @@
       const MAX_PARTICLES = 60;
       const MAX_POPUPS = 10;
 
+      const SHIP_CLASSES = {
+        striker: {
+          label: 'Striker',
+          odName: 'Nova Barrage',
+          odDesc: 'Rapid plasma storm + screen shockwave'
+        },
+        harrier: {
+          label: 'Harrier',
+          odName: 'Tempest Sweep',
+          odDesc: 'Wide bonus fan + pulls all coins'
+        },
+        interceptor: {
+          label: 'Interceptor',
+          odName: 'Hyper-Phase',
+          odDesc: 'Blazing speed + piercing super-bolts'
+        },
+        vanguard: {
+          label: 'Vanguard',
+          odName: 'Aegis Bastion',
+          odDesc: 'Energy shield + +1 Hull repair + clears shots'
+        },
+        flagship: {
+          label: 'Flagship',
+          odName: 'Solar Judgment',
+          odDesc: 'Heavy fleet pulse + bullet wipe + shield'
+        }
+      };
+
       const SHIPS = [
+        // --- COMMON SHIPS (6) ---
         {
           id: 'viper',
           name: 'Viper MK-I',
+          rarity: 'common',
+          shipClass: 'striker',
           cost: 0,
           color: '#38bdf8',
           accent: '#e0f2fe',
@@ -612,6 +875,8 @@
         {
           id: 'spreadwing',
           name: 'Spreadwing',
+          rarity: 'common',
+          shipClass: 'harrier',
           cost: 120,
           color: '#34d399',
           accent: '#d1fae5',
@@ -626,6 +891,8 @@
         {
           id: 'lance',
           name: 'Lance Interceptor',
+          rarity: 'common',
+          shipClass: 'interceptor',
           cost: 280,
           color: '#a78bfa',
           accent: '#ede9fe',
@@ -638,8 +905,26 @@
           pattern: 'pierce'
         },
         {
+          id: 'kestrel',
+          name: 'Kestrel Dart',
+          rarity: 'common',
+          shipClass: 'interceptor',
+          cost: 400,
+          color: '#60a5fa',
+          accent: '#dbeafe',
+          desc: 'Nimble dart firing tight twin angled needle bolts.',
+          dmgMult: 0.94,
+          fireMult: 1.18,
+          speedMult: 1.26,
+          hpBonus: 0,
+          odMult: 1.08,
+          pattern: 'dart'
+        },
+        {
           id: 'vanguard',
           name: 'Vanguard Fortress',
+          rarity: 'common',
+          shipClass: 'vanguard',
           cost: 520,
           color: '#fbbf24',
           accent: '#fef3c7',
@@ -652,12 +937,35 @@
           pattern: 'heavy'
         },
         {
+          id: 'ironclad',
+          name: 'Ironclad Guard',
+          rarity: 'common',
+          shipClass: 'vanguard',
+          cost: 680,
+          color: '#94a3b8',
+          accent: '#f1f5f9',
+          desc: 'Armored cruiser (+3 HP) with wide twin slug cannons.',
+          dmgMult: 1.3,
+          fireMult: 0.9,
+          speedMult: 0.86,
+          hpBonus: 3,
+          odMult: 1.0,
+          pattern: 'slug'
+        },
+        // --- RARE SHIPS (8) — EACH WITH A UNIQUE SECONDARY ABILITY (E) ---
+        {
           id: 'nova',
           name: 'Nova Striker',
-          cost: 850,
+          rarity: 'rare',
+          shipClass: 'striker',
+          cost: 950,
           color: '#f472b6',
           accent: '#fce7f3',
           desc: 'Rapid-fire plasma pulses with +45% Overdrive charge.',
+          secondaryId: 'plasma_nova',
+          secondaryName: 'Plasma Nova',
+          secondaryDesc: 'Expanding shockwave ring wipes bullets & blasts foes.',
+          secMult: 1.05,
           dmgMult: 0.86,
           fireMult: 1.38,
           speedMult: 1.12,
@@ -668,10 +976,23 @@
         {
           id: 'tempest',
           name: 'Tempest Wing',
+<<<<<<< Updated upstream
           cost: 1250,
           color: '#22d3ee',
           accent: '#cffafe',
           desc: 'Sweeps the screen with a wide 5-way blaster fan.',
+=======
+          rarity: 'rare',
+          shipClass: 'harrier',
+          cost: 1350,
+          color: '#22d3ee',
+          accent: '#cffafe',
+          desc: 'Sweeps the screen with a wide 5-way blaster fan.',
+          secondaryId: 'gale_vortex',
+          secondaryName: 'Gale Vortex',
+          secondaryDesc: 'Pulls all coins in & fires a 9-shot fan volley.',
+          secMult: 1.0,
+>>>>>>> Stashed changes
           dmgMult: 0.68,
           fireMult: 0.96,
           speedMult: 1.06,
@@ -682,10 +1003,23 @@
         {
           id: 'phantom',
           name: 'Phantom Blade',
+<<<<<<< Updated upstream
           cost: 1750,
           color: '#c084fc',
           accent: '#f3e8ff',
           desc: 'Ultra-agile craft firing twin piercing rail lances.',
+=======
+          rarity: 'rare',
+          shipClass: 'interceptor',
+          cost: 1850,
+          color: '#c084fc',
+          accent: '#f3e8ff',
+          desc: 'Ultra-agile craft firing twin piercing rail lances.',
+          secondaryId: 'blink_strike',
+          secondaryName: 'Blink Strike',
+          secondaryDesc: '2.2s phase invuln + 5 piercing rail beams.',
+          secMult: 1.05,
+>>>>>>> Stashed changes
           dmgMult: 1.08,
           fireMult: 1.06,
           speedMult: 1.3,
@@ -696,10 +1030,23 @@
         {
           id: 'titan',
           name: 'Titan Bastion',
+<<<<<<< Updated upstream
           cost: 2400,
           color: '#fb923c',
           accent: '#ffedd5',
           desc: 'Colossal hull (+4 HP) with triple heavy cannons.',
+=======
+          rarity: 'rare',
+          shipClass: 'vanguard',
+          cost: 2450,
+          color: '#fb923c',
+          accent: '#ffedd5',
+          desc: 'Colossal hull (+4 HP) with triple heavy cannons.',
+          secondaryId: 'hull_repair',
+          secondaryName: 'Hull Repair',
+          secondaryDesc: 'Restores +2 Hull HP + EMP clears red bullets.',
+          secMult: 0.85,
+>>>>>>> Stashed changes
           dmgMult: 1.32,
           fireMult: 0.86,
           speedMult: 0.9,
@@ -710,16 +1057,92 @@
         {
           id: 'hyperion',
           name: 'Hyperion Apex',
+<<<<<<< Updated upstream
           cost: 3400,
           color: '#2dd4bf',
           accent: '#ccfbf1',
           desc: 'Flagship (+2 HP, +60% Overdrive) firing a quad-wing barrage.',
+=======
+          rarity: 'rare',
+          shipClass: 'flagship',
+          cost: 3400,
+          color: '#2dd4bf',
+          accent: '#ccfbf1',
+          desc: 'Flagship (+2 HP, +60% OD) firing a quad-wing barrage.',
+          secondaryId: 'orbital_lance',
+          secondaryName: 'Orbital Lance',
+          secondaryDesc: 'Fires a giant vertical beam obliterating your lane.',
+          secMult: 1.0,
+>>>>>>> Stashed changes
           dmgMult: 1.02,
           fireMult: 1.25,
           speedMult: 1.18,
           hpBonus: 2,
           odMult: 1.6,
           pattern: 'apex'
+<<<<<<< Updated upstream
+=======
+        },
+        {
+          id: 'eclipse',
+          name: 'Eclipse Wraith',
+          rarity: 'rare',
+          shipClass: 'interceptor',
+          cost: 4200,
+          color: '#818cf8',
+          accent: '#e0e7ff',
+          desc: 'Void fighter (+1 HP) with twin wave-cancel plasma needles.',
+          secondaryId: 'time_dilation',
+          secondaryName: 'Time Dilation',
+          secondaryDesc: 'Slows enemies & bullets by 70% for 4 seconds.',
+          secMult: 0.95,
+          dmgMult: 1.18,
+          fireMult: 1.22,
+          speedMult: 1.34,
+          hpBonus: 1,
+          odMult: 1.3,
+          pattern: 'twin_pierce'
+        },
+        {
+          id: 'solaris',
+          name: 'Solaris Aegis',
+          rarity: 'rare',
+          shipClass: 'vanguard',
+          cost: 5100,
+          color: '#f59e0b',
+          accent: '#fef3c7',
+          desc: 'Radiant dread-ship (+3 HP) firing triple solar lances.',
+          secondaryId: 'starflare_dome',
+          secondaryName: 'Starflare Dome',
+          secondaryDesc: '3.5s dome turns blocked red bullets into gold coins.',
+          secMult: 0.92,
+          dmgMult: 1.22,
+          fireMult: 1.05,
+          speedMult: 1.02,
+          hpBonus: 3,
+          odMult: 1.25,
+          pattern: 'triple_heavy'
+        },
+        {
+          id: 'zenith',
+          name: 'Zenith Sovereign',
+          rarity: 'rare',
+          shipClass: 'flagship',
+          cost: 6400,
+          color: '#38bdf8',
+          accent: '#f0f9ff',
+          desc: 'Apex mothership (+3 HP, +70% OD) firing a 5-bolt apex burst.',
+          secondaryId: 'twin_drones',
+          secondaryName: 'Twin Drones',
+          secondaryDesc: 'Deploys 2 auto-firing wingman drones for 8.5s.',
+          secMult: 0.95,
+          dmgMult: 1.12,
+          fireMult: 1.28,
+          speedMult: 1.2,
+          hpBonus: 3,
+          odMult: 1.7,
+          pattern: 'apex'
+>>>>>>> Stashed changes
         }
       ];
 
@@ -922,13 +1345,23 @@
       const launchBtn = document.getElementById('launch-btn');
       const muteBtn = document.getElementById('mute-btn');
       const hangarBtn = document.getElementById('hangar-btn');
+      const leftHud = document.getElementById('left-hud');
+      const abilityDock = document.getElementById('ability-dock');
       const overdriveBtn = document.getElementById('overdrive-btn');
+      const odFillEl = document.getElementById('od-fill');
+      const odNameEl = document.getElementById('od-name');
       const odPctEl = document.getElementById('od-pct');
+      const secondaryBtn = document.getElementById('secondary-btn');
+      const secFillEl = document.getElementById('sec-fill');
+      const secNameEl = document.getElementById('sec-name');
+      const secPctEl = document.getElementById('sec-pct');
 
       const hudWave = document.getElementById('hud-wave');
       const hudScore = document.getElementById('hud-score');
+      const hudBestTop = document.getElementById('hud-best-top');
       const hudCredits = document.getElementById('hud-credits');
       const hudHp = document.getElementById('hud-hp');
+      const hudHpFill = document.getElementById('hud-hp-fill');
 
       const hangarCreditsEl = document.getElementById('hangar-credits');
       const hangarBestWaveEl = document.getElementById('hangar-best-wave');
@@ -955,18 +1388,24 @@
           const selected = saveData.selectedShip === ship.id;
           const canAfford = saveData.credits >= ship.cost;
 
+          const clsInfo = SHIP_CLASSES[ship.shipClass] || SHIP_CLASSES.striker;
+          const isRare = ship.rarity === 'rare';
           const row = document.createElement('div');
-          row.className = 'item-row' + (selected ? ' selected' : '');
+          row.className = 'item-row' + (isRare ? ' rare-row' : '') + (selected ? ' selected' : '');
 
           const info = document.createElement('div');
           info.className = 'item-info';
           info.innerHTML = `
-            <div class="item-name">
+            <div class="item-name" style="flex-wrap:wrap;">
               <span class="ship-swatch" style="background:${ship.color};box-shadow:0 0 8px ${ship.color}"></span>
               <span>${ship.name}</span>
+              <span class="rarity-tag ${ship.rarity}">${isRare ? '★ RARE' : 'COMMON'}</span>
+              <span class="class-tag">${clsInfo.label}</span>
               ${selected ? '<span class="lvl-tag">EQUIPPED</span>' : ''}
             </div>
             <div class="item-desc">${ship.desc}</div>
+            <div class="item-desc" style="color:#7dd3fc;">⚡ Q: ${clsInfo.odName} — ${clsInfo.odDesc}</div>
+            ${isRare ? `<div class="item-desc" style="color:#fde68a;">✦ E: ${ship.secondaryName} — ${ship.secondaryDesc}</div>` : ''}
           `;
 
           const btn = document.createElement('button');
@@ -1111,6 +1550,12 @@
       const drops = [];
       const particles = [];
       const popups = [];
+      const novaRings = [];
+      const wingDrones = [];
+
+      let timeSlowTimer = 0;
+      let orbitalBeamTimer = 0;
+      let starflareTimer = 0;
 
       const keys = { left: false, right: false };
       let pointerActive = false;
@@ -1129,6 +1574,7 @@
           fireCooldown: 0,
           overdrive: 0,
           overdriveActive: 0,
+          secondary: 0,
           ship
         };
       }
@@ -1136,18 +1582,34 @@
       function syncHud() {
         hudWave.textContent = wave;
         hudScore.textContent = score.toLocaleString();
+        hudBestTop.textContent = Math.max(saveData.bestScore, score).toLocaleString();
         hudCredits.textContent = (gameState === 'playing' ? saveData.credits + runCredits : saveData.credits).toLocaleString();
         if (player) {
-          hudHp.textContent = `${Math.max(0, player.hp)}/${player.maxHp}`;
+          const hp = Math.max(0, player.hp);
+          const hpPct = Math.max(0, Math.min(100, (hp / Math.max(1, player.maxHp)) * 100));
+          hudHp.textContent = `${hp}/${player.maxHp}`;
+          hudHpFill.style.width = `${hpPct}%`;
+
+          const clsInfo = SHIP_CLASSES[player.ship.shipClass] || SHIP_CLASSES.striker;
+          odNameEl.textContent = clsInfo.odName;
           const pct = Math.min(100, Math.floor(player.overdrive));
+          odFillEl.style.width = player.overdriveActive > 0 ? '100%' : `${pct}%`;
           odPctEl.textContent = player.overdriveActive > 0 ? 'ACTIVE!' : `${pct}%`;
-          if (pct >= 100 && player.overdriveActive <= 0) {
-            overdriveBtn.classList.add('ready');
+          overdriveBtn.classList.toggle('ready', pct >= 100 && player.overdriveActive <= 0);
+
+          if (player.ship.rarity === 'rare') {
+            secondaryBtn.style.display = 'flex';
+            secNameEl.textContent = player.ship.secondaryName;
+            const sPct = Math.min(100, Math.floor(player.secondary));
+            secFillEl.style.width = `${sPct}%`;
+            secPctEl.textContent = sPct >= 100 ? 'READY!' : `${sPct}%`;
+            secondaryBtn.classList.toggle('ready', sPct >= 100);
           } else {
-            overdriveBtn.classList.remove('ready');
+            secondaryBtn.style.display = 'none';
           }
         } else {
           hudHp.textContent = '-';
+          hudHpFill.style.width = '0%';
         }
       }
 
@@ -1190,6 +1652,7 @@
         waveTime = 0;
         diveTimer = Math.max(0.7, 1.9 - w * 0.06);
         const isBossWave = w % 4 === 0;
+<<<<<<< Updated upstream
         const bossKind = isBossWave ? ((Math.floor(w / 4) % 2 === 1) ? 'dreadnought' : 'carrier') : null;
 
         waveBannerText = isBossWave
@@ -1197,6 +1660,16 @@
           : `WAVE ${w}`;
         waveBannerSub = isBossWave
           ? (bossKind === 'carrier' ? 'Alien Mothership Incoming!' : 'Mini-Boss Incoming!')
+=======
+        const bossCycle = isBossWave ? (Math.floor(w / 4) - 1) % 3 : -1;
+        const bossKind = bossCycle === 0 ? 'dreadnought' : (bossCycle === 1 ? 'carrier' : (bossCycle === 2 ? 'prism' : null));
+
+        waveBannerText = isBossWave
+          ? (bossKind === 'carrier' ? `WAVE ${w} — HIVE CARRIER` : (bossKind === 'prism' ? `WAVE ${w} — PRISM SENTINEL` : `WAVE ${w} — DREADNOUGHT`))
+          : `WAVE ${w}`;
+        waveBannerSub = isBossWave
+          ? (bossKind === 'carrier' ? 'Alien Mothership Incoming!' : (bossKind === 'prism' ? 'Crystalline Boss Incoming!' : 'Mini-Boss Incoming!'))
+>>>>>>> Stashed changes
           : 'Formation Approaching';
         waveBannerTimer = 2.4;
 
@@ -1210,13 +1683,19 @@
 
         if (isBossWave) {
           const isCarrier = bossKind === 'carrier';
+<<<<<<< Updated upstream
           const bossHp = Math.round((isCarrier ? 36 : 28) * hpScale);
+=======
+          const isPrism = bossKind === 'prism';
+          const bossHp = Math.round((isPrism ? 40 : (isCarrier ? 36 : 28)) * hpScale);
+>>>>>>> Stashed changes
           enemies.push({
             type: 'boss',
             bossKind,
             x: width / 2,
             y: -60,
             homeX: width / 2,
+<<<<<<< Updated upstream
             homeY: 76,
             state: 'entering',
             hp: bossHp,
@@ -1228,6 +1707,20 @@
             phase: 0,
             scoreVal: (isCarrier ? 620 : 450) + w * 90,
             creditVal: (isCarrier ? 30 : 22) + w * 6
+=======
+            homeY: 78,
+            state: 'entering',
+            hp: bossHp,
+            maxHp: bossHp,
+            radius: isCarrier ? 38 : (isPrism ? 34 : 32),
+            color: isPrism ? '#06b6d4' : (isCarrier ? '#a855f7' : '#fb7185'),
+            shootTimer: 1.25,
+            spawnTimer: isCarrier ? 4.2 : 999,
+            spiralAngle: 0,
+            phase: 0,
+            scoreVal: (isPrism ? 760 : (isCarrier ? 620 : 450)) + w * 95,
+            creditVal: (isPrism ? 38 : (isCarrier ? 30 : 22)) + w * 6
+>>>>>>> Stashed changes
           });
         }
 
@@ -1278,10 +1771,16 @@
         drops.length = 0;
         particles.length = 0;
         popups.length = 0;
+        novaRings.length = 0;
+        wingDrones.length = 0;
+        timeSlowTimer = 0;
+        orbitalBeamTimer = 0;
+        starflareTimer = 0;
         player = createPlayer();
         hangarOverlay.classList.add('hidden');
         hangarBtn.style.display = 'inline-flex';
-        overdriveBtn.style.display = 'inline-flex';
+        leftHud.style.display = 'flex';
+        abilityDock.style.display = 'flex';
         spawnWave(1);
         syncHud();
       }
@@ -1289,7 +1788,8 @@
       function endRun(voluntary = false) {
         gameState = 'hangar';
         hangarBtn.style.display = 'none';
-        overdriveBtn.style.display = 'none';
+        leftHud.style.display = 'none';
+        abilityDock.style.display = 'none';
 
         const prevBestWave = saveData.bestWave;
         const prevBestScore = saveData.bestScore;
@@ -1325,10 +1825,28 @@
 
         Sound.shoot(ship.pattern);
 
+        const odPierce = (player.overdriveActive > 0 && ship.shipClass === 'interceptor') ? 2 : 0;
+        if (player.overdriveActive > 0 && ship.shipClass === 'harrier') {
+          playerBullets.push(
+            { x: x - 12, y, vx: -175, vy: -speed * 0.92, dmg: dmg * 0.72, r: 3.2, color: '#22d3ee', pierce: 0 },
+            { x: x + 12, y, vx: 175, vy: -speed * 0.92, dmg: dmg * 0.72, r: 3.2, color: '#22d3ee', pierce: 0 }
+          );
+        }
+
         if (ship.pattern === 'twin') {
           playerBullets.push(
-            { x: x - 8, y, vx: 0, vy: -speed, dmg, r: 3.5, color: ship.color, pierce: 0 },
-            { x: x + 8, y, vx: 0, vy: -speed, dmg, r: 3.5, color: ship.color, pierce: 0 }
+            { x: x - 8, y, vx: 0, vy: -speed, dmg, r: 3.5, color: ship.color, pierce: odPierce },
+            { x: x + 8, y, vx: 0, vy: -speed, dmg, r: 3.5, color: ship.color, pierce: odPierce }
+          );
+        } else if (ship.pattern === 'dart') {
+          playerBullets.push(
+            { x: x - 7, y, vx: -28, vy: -speed * 1.12, dmg, r: 3.2, color: ship.color, pierce: odPierce },
+            { x: x + 7, y, vx: 28, vy: -speed * 1.12, dmg, r: 3.2, color: ship.color, pierce: odPierce }
+          );
+        } else if (ship.pattern === 'slug') {
+          playerBullets.push(
+            { x: x - 12, y, vx: 0, vy: -speed * 0.88, dmg, r: 5.4, color: ship.color, pierce: odPierce },
+            { x: x + 12, y, vx: 0, vy: -speed * 0.88, dmg, r: 5.4, color: ship.color, pierce: odPierce }
           );
         } else if (ship.pattern === 'spread') {
           playerBullets.push(
@@ -1380,23 +1898,121 @@
 
       function triggerOverdrive() {
         if (gameState !== 'playing' || !player || player.overdrive < 100 || player.overdriveActive > 0) return;
+        const cls = player.ship.shipClass;
+        const clsInfo = SHIP_CLASSES[cls] || SHIP_CLASSES.striker;
         player.overdrive = 0;
-        player.overdriveActive = 4.2;
-        player.invuln = Math.max(player.invuln, 1.5);
         screenShake = 10;
         Sound.overdrive();
-        enemyBullets.length = 0;
         spawnParticles(player.x, player.y, '#f472b6', 20, 260);
-        spawnPopup(player.x, player.y - 26, 'OVERDRIVE!', '#f472b6');
+        spawnPopup(player.x, player.y - 28, clsInfo.odName.toUpperCase() + '!', '#f472b6');
 
-        // Shockwave damages all active enemies
-        for (let i = enemies.length - 1; i >= 0; i--) {
-          const e = enemies[i];
-          e.hp -= 4 + (saveData.upgrades.damage || 0);
-          spawnParticles(e.x, e.y, '#38bdf8', 4, 120);
-          if (e.hp <= 0) {
-            destroyEnemy(i);
+        if (cls === 'interceptor') {
+          player.overdriveActive = 4.8;
+          player.invuln = Math.max(player.invuln, 1.8);
+          enemyBullets.length = 0;
+        } else if (cls === 'vanguard') {
+          player.overdriveActive = 4.0;
+          player.invuln = Math.max(player.invuln, 3.6);
+          enemyBullets.length = 0;
+          if (player.hp < player.maxHp) {
+            player.hp += 1;
+            spawnPopup(player.x, player.y - 46, '+1 HULL', '#34d399');
           }
+          novaRings.push({ x: player.x, y: player.y, r: 16, maxR: 220, speed: 520, color: '#38bdf8', dmg: 2 + (saveData.upgrades.damage || 0), hit: new Set() });
+        } else if (cls === 'harrier') {
+          player.overdriveActive = 4.6;
+          player.invuln = Math.max(player.invuln, 1.6);
+          enemyBullets.length = 0;
+          drops.forEach((d) => { d.x = player.x; d.y = player.y - 10; });
+        } else if (cls === 'flagship') {
+          player.overdriveActive = 4.5;
+          player.invuln = Math.max(player.invuln, 2.5);
+          enemyBullets.length = 0;
+          for (let i = enemies.length - 1; i >= 0; i--) {
+            const e = enemies[i];
+            e.hp -= 6 + (saveData.upgrades.damage || 0) * 1.4;
+            spawnParticles(e.x, e.y, '#2dd4bf', 5, 130);
+            if (e.hp <= 0) destroyEnemy(i);
+          }
+        } else {
+          // striker
+          player.overdriveActive = 4.2;
+          player.invuln = Math.max(player.invuln, 1.5);
+          enemyBullets.length = 0;
+          for (let i = enemies.length - 1; i >= 0; i--) {
+            const e = enemies[i];
+            e.hp -= 4 + (saveData.upgrades.damage || 0);
+            spawnParticles(e.x, e.y, '#38bdf8', 4, 120);
+            if (e.hp <= 0) destroyEnemy(i);
+          }
+        }
+        syncHud();
+      }
+
+      function triggerSecondary() {
+        if (gameState !== 'playing' || !player || player.ship.rarity !== 'rare' || player.secondary < 100) return;
+        const sec = player.ship.secondaryId;
+        const dmgBase = 1 + (saveData.upgrades.damage || 0) * 0.25;
+        player.secondary = 0;
+        screenShake = 8;
+        Sound.upgrade();
+        spawnPopup(player.x, player.y - 34, player.ship.secondaryName.toUpperCase() + '!', '#fde68a');
+
+        if (sec === 'plasma_nova') {
+          novaRings.push({ x: player.x, y: player.y, r: 18, maxR: Math.max(width, height) * 0.72, speed: 560, color: '#f472b6', dmg: 6 * dmgBase, hit: new Set() });
+        } else if (sec === 'gale_vortex') {
+          drops.forEach((d) => { d.x = player.x; d.y = player.y - 8; });
+          const speed = 640;
+          for (let k = -4; k <= 4; k++) {
+            playerBullets.push({
+              x: player.x + k * 5,
+              y: player.y - 16,
+              vx: k * 75,
+              vy: -speed * 0.94,
+              dmg: 1.5 * dmgBase,
+              r: 4.2,
+              color: '#22d3ee',
+              pierce: 1
+            });
+          }
+          enemyBullets.length = 0;
+        } else if (sec === 'blink_strike') {
+          player.invuln = Math.max(player.invuln, 2.2);
+          for (let k = -2; k <= 2; k++) {
+            playerBullets.push({
+              x: player.x + k * 24,
+              y: player.y - 18,
+              vx: 0,
+              vy: -820,
+              dmg: 3.4 * dmgBase,
+              r: 5,
+              color: '#c084fc',
+              pierce: 5
+            });
+          }
+        } else if (sec === 'hull_repair') {
+          player.hp = Math.min(player.maxHp, player.hp + 2);
+          player.invuln = Math.max(player.invuln, 1.5);
+          enemyBullets.length = 0;
+          spawnParticles(player.x, player.y, '#34d399', 18, 220);
+          spawnPopup(player.x, player.y - 50, '+2 HULL!', '#34d399');
+        } else if (sec === 'orbital_lance') {
+          orbitalBeamTimer = 1.65;
+          spawnParticles(player.x, player.y - 24, '#2dd4bf', 18, 200);
+        } else if (sec === 'time_dilation') {
+          timeSlowTimer = 4.0;
+          player.invuln = Math.max(player.invuln, 1.0);
+          spawnParticles(player.x, player.y, '#818cf8', 18, 220);
+        } else if (sec === 'starflare_dome') {
+          starflareTimer = 3.5;
+          spawnParticles(player.x, player.y, '#fbbf24', 18, 220);
+        } else if (sec === 'twin_drones') {
+          wingDrones.length = 0;
+          wingDrones.push(
+            { offsetX: -46, offsetY: -8, life: 8.5, cd: 0.1 },
+            { offsetX: 46, offsetY: -8, life: 8.5, cd: 0.1 }
+          );
+          spawnParticles(player.x, player.y, '#38bdf8', 14, 180);
         }
         syncHud();
       }
@@ -1424,6 +2040,10 @@
         if (player && player.overdriveActive <= 0) {
           const gain = (e.type === 'boss' ? 35 : 5.5) * player.ship.odMult;
           player.overdrive = Math.min(100, player.overdrive + gain);
+        }
+        if (player && player.ship.rarity === 'rare' && player.secondary < 100) {
+          const secGain = (e.type === 'boss' ? 28 : 4.2) * (player.ship.secMult || 1);
+          player.secondary = Math.min(100, player.secondary + secGain);
         }
 
         Sound.explode(e.type === 'boss');
@@ -1485,14 +2105,98 @@
 
         if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
         if (player.overdriveActive > 0) player.overdriveActive = Math.max(0, player.overdriveActive - dt);
+        if (timeSlowTimer > 0) timeSlowTimer = Math.max(0, timeSlowTimer - dt);
+        if (orbitalBeamTimer > 0) orbitalBeamTimer = Math.max(0, orbitalBeamTimer - dt);
+        if (starflareTimer > 0) starflareTimer = Math.max(0, starflareTimer - dt);
+
+        // Separate passive charge for Rare Secondary ability (E)
+        if (player.ship.rarity === 'rare' && player.secondary < 100) {
+          player.secondary = Math.min(100, player.secondary + dt * 5.2 * (player.ship.secMult || 1));
+        }
+
+        const enemyDt = timeSlowTimer > 0 ? dt * 0.3 : dt;
 
         // Auto-fire
         const rateLvl = saveData.upgrades.firerate || 0;
-        const shotsPerSec = (4.2 + rateLvl * 0.52) * player.ship.fireMult * (player.overdriveActive > 0 ? 1.75 : 1);
+        const odRateBonus = player.overdriveActive > 0
+          ? (player.ship.shipClass === 'striker' ? 1.85 : (player.ship.shipClass === 'interceptor' ? 1.65 : 1.55))
+          : 1;
+        const shotsPerSec = (4.2 + rateLvl * 0.52) * player.ship.fireMult * odRateBonus;
         player.fireCooldown -= dt;
         if (player.fireCooldown <= 0) {
           firePlayerWeapons();
           player.fireCooldown = 1 / shotsPerSec;
+        }
+
+        // Orbital Lance Beam (Hyperion Apex)
+        if (orbitalBeamTimer > 0) {
+          const beamW = 36;
+          for (let i = enemyBullets.length - 1; i >= 0; i--) {
+            if (Math.abs(enemyBullets[i].x - player.x) < beamW) {
+              enemyBullets.splice(i, 1);
+            }
+          }
+          for (let i = enemies.length - 1; i >= 0; i--) {
+            const e = enemies[i];
+            if (e.y < player.y && Math.abs(e.x - player.x) < e.radius + beamW * 0.65) {
+              e.hp -= (18 + (saveData.upgrades.damage || 0) * 3) * dt;
+              if (e.hp <= 0) destroyEnemy(i);
+            }
+          }
+        }
+
+        // Twin Wingman Drones (Zenith Sovereign)
+        for (let i = wingDrones.length - 1; i >= 0; i--) {
+          const dr = wingDrones[i];
+          dr.life -= dt;
+          if (dr.life <= 0) {
+            wingDrones.splice(i, 1);
+            continue;
+          }
+          dr.cd -= dt;
+          const dx = player.x + dr.offsetX;
+          const dy = player.y + dr.offsetY;
+          if (dr.cd <= 0) {
+            dr.cd = 0.24;
+            playerBullets.push({
+              x: dx,
+              y: dy - 10,
+              vx: 0,
+              vy: -680,
+              dmg: 1.2 + (saveData.upgrades.damage || 0) * 0.25,
+              r: 3.4,
+              color: '#7dd3fc',
+              pierce: 0
+            });
+          }
+          for (let j = enemyBullets.length - 1; j >= 0; j--) {
+            if (Math.hypot(enemyBullets[j].x - dx, enemyBullets[j].y - dy) < 16) {
+              spawnParticles(enemyBullets[j].x, enemyBullets[j].y, '#7dd3fc', 3, 90);
+              enemyBullets.splice(j, 1);
+            }
+          }
+        }
+
+        // Expanding Nova Rings (Nova Striker & Vanguard Overdrive)
+        for (let i = novaRings.length - 1; i >= 0; i--) {
+          const ring = novaRings[i];
+          ring.r += ring.speed * dt;
+          for (let j = enemyBullets.length - 1; j >= 0; j--) {
+            const b = enemyBullets[j];
+            if (Math.hypot(b.x - ring.x, b.y - ring.y) <= ring.r + 10) {
+              enemyBullets.splice(j, 1);
+            }
+          }
+          for (let j = enemies.length - 1; j >= 0; j--) {
+            const e = enemies[j];
+            if (!ring.hit.has(e) && Math.hypot(e.x - ring.x, e.y - ring.y) <= ring.r + e.radius) {
+              ring.hit.add(e);
+              e.hp -= ring.dmg;
+              spawnParticles(e.x, e.y, ring.color, 5, 130);
+              if (e.hp <= 0) destroyEnemy(j);
+            }
+          }
+          if (ring.r >= ring.maxR) novaRings.splice(i, 1);
         }
 
         // Player Bullets
@@ -1505,8 +2209,35 @@
           }
         }
 
+        // Player Bullets cancel out Enemy Red Bullets!
+        for (let i = playerBullets.length - 1; i >= 0; i--) {
+          const pb = playerBullets[i];
+          let consumed = false;
+          for (let j = enemyBullets.length - 1; j >= 0; j--) {
+            const eb = enemyBullets[j];
+            if (Math.hypot(pb.x - eb.x, pb.y - eb.y) <= pb.r + eb.r + 4) {
+              spawnParticles((pb.x + eb.x) * 0.5, (pb.y + eb.y) * 0.5, '#fca5a5', 3, 95);
+              enemyBullets.splice(j, 1);
+              score += 5;
+              if (player.overdriveActive <= 0) {
+                player.overdrive = Math.min(100, player.overdrive + 0.65 * player.ship.odMult);
+              }
+              if (player.ship.rarity === 'rare' && player.secondary < 100) {
+                player.secondary = Math.min(100, player.secondary + 0.5 * (player.ship.secMult || 1));
+              }
+              if (pb.pierce > 0) {
+                pb.pierce -= 1;
+              } else {
+                consumed = true;
+                break;
+              }
+            }
+          }
+          if (consumed) playerBullets.splice(i, 1);
+        }
+
         // Trigger Dive-Bombers periodically
-        diveTimer -= dt;
+        diveTimer -= enemyDt;
         if (diveTimer <= 0) {
           const formationPool = enemies.filter((e) => e.state === 'formation' && e.type !== 'boss');
           if (formationPool.length > 0) {
@@ -1530,13 +2261,14 @@
 
           if (e.type === 'boss') {
             if (e.state === 'entering') {
-              e.y += 120 * dt;
+              e.y += 120 * enemyDt;
               if (e.y >= e.homeY) {
                 e.y = e.homeY;
                 e.state = 'formation';
               }
             } else {
               const isCarrier = e.bossKind === 'carrier';
+<<<<<<< Updated upstream
               e.phase += dt * (isCarrier ? 1.15 : 1.4);
               e.x = width / 2 + Math.sin(e.phase) * Math.max(40, width * 0.34);
               e.y = e.homeY + (isCarrier ? Math.sin(e.phase * 2) * 18 : Math.sin(e.phase * 2) * 10);
@@ -1544,6 +2276,31 @@
               if (e.shootTimer <= 0) {
                 const spd = (isCarrier ? 195 : 210) + wave * 6;
                 if (isCarrier) {
+=======
+              const isPrism = e.bossKind === 'prism';
+              e.phase += enemyDt * (isPrism ? 1.6 : (isCarrier ? 1.15 : 1.4));
+              e.x = width / 2 + Math.sin(e.phase) * Math.max(40, width * (isPrism ? 0.38 : 0.34));
+              e.y = e.homeY + (isCarrier ? Math.sin(e.phase * 2) * 18 : (isPrism ? Math.cos(e.phase * 3) * 16 : Math.sin(e.phase * 2) * 10));
+              e.shootTimer -= enemyDt;
+              if (e.shootTimer <= 0) {
+                const spd = (isPrism ? 185 : (isCarrier ? 195 : 210)) + wave * 6;
+                if (isPrism) {
+                  e.spiralAngle = (e.spiralAngle || 0) + 0.38;
+                  const count = 8;
+                  for (let k = 0; k < count; k++) {
+                    const ang = e.spiralAngle + (k * Math.PI * 2) / count;
+                    enemyBullets.push({
+                      x: e.x,
+                      y: e.y + 6,
+                      vx: Math.cos(ang) * spd * 0.85,
+                      vy: Math.sin(ang) * spd * 0.85,
+                      r: 4.8,
+                      color: '#ef4444'
+                    });
+                  }
+                  e.shootTimer = Math.max(0.95, 1.65 - wave * 0.03);
+                } else if (isCarrier) {
+>>>>>>> Stashed changes
                   const fan = [-0.52, -0.26, 0, 0.26, 0.52];
                   fan.forEach((ang) => {
                     const baseAng = Math.PI / 2 + ang;
@@ -1574,7 +2331,11 @@
                 }
               }
               if (isCarrier) {
+<<<<<<< Updated upstream
                 e.spawnTimer -= dt;
+=======
+                e.spawnTimer -= enemyDt;
+>>>>>>> Stashed changes
                 if (e.spawnTimer <= 0 && enemies.length < 18) {
                   const hpScale = 1 + (wave - 1) * 0.24;
                   const droneHp = Math.max(1, Math.round(1.4 * hpScale));
@@ -1611,19 +2372,19 @@
             const dy = ty - e.y;
             const dist = Math.hypot(dx, dy);
             const spd = 310;
-            if (dist < spd * dt) {
+            if (dist < spd * enemyDt) {
               e.x = tx;
               e.y = ty;
               e.state = 'formation';
             } else {
-              e.x += (dx / dist) * spd * dt;
-              e.y += (dy / dist) * spd * dt;
+              e.x += (dx / dist) * spd * enemyDt;
+              e.y += (dy / dist) * spd * enemyDt;
             }
           } else if (e.state === 'formation') {
             e.x = e.homeX + swayX;
             e.y = e.homeY + swayY;
           } else if (e.state === 'diving') {
-            e.diveT += dt * (0.58 + Math.min(0.4, wave * 0.02));
+            e.diveT += enemyDt * (0.58 + Math.min(0.4, wave * 0.02));
             const t = e.diveT;
             // Swooping Galaga-style S-curve toward player
             const targetX = player.x;
@@ -1700,9 +2461,16 @@
         // Enemy Bullets
         for (let i = enemyBullets.length - 1; i >= 0; i--) {
           const b = enemyBullets[i];
-          b.x += b.vx * dt;
-          b.y += b.vy * dt;
+          b.x += b.vx * enemyDt;
+          b.y += b.vy * enemyDt;
           if (b.y > height + 20 || b.y < -20 || b.x < -20 || b.x > width + 20) {
+            enemyBullets.splice(i, 1);
+            continue;
+          }
+          // Starflare Dome converts red bullets into gold coins!
+          if (starflareTimer > 0 && Math.hypot(b.x - player.x, b.y - player.y) < 58 + b.r) {
+            drops.push({ x: b.x, y: b.y, vy: 75, val: 3 });
+            spawnParticles(b.x, b.y, '#fbbf24', 4, 110);
             enemyBullets.splice(i, 1);
             continue;
           }
@@ -1876,6 +2644,7 @@
         ctx.translate(e.x, e.y);
 
         if (e.type === 'boss') {
+<<<<<<< Updated upstream
           if (e.bossKind === 'carrier') {
             ctx.fillStyle = '#6d28d9';
             ctx.strokeStyle = '#e879f9';
@@ -1899,6 +2668,63 @@
             ctx.fillRect(-30, -2, 12, 14);
             ctx.fillRect(18, -2, 12, 14);
 
+=======
+          if (e.bossKind === 'prism') {
+            // Rotating outer prism ring
+            ctx.save();
+            ctx.rotate(e.phase * 1.3);
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(-26, -26, 52, 52);
+            ctx.restore();
+
+            ctx.fillStyle = '#0891b2';
+            ctx.strokeStyle = '#67e8f9';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(0, -32);
+            ctx.lineTo(30, 0);
+            ctx.lineTo(0, 32);
+            ctx.lineTo(-30, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.arc(0, 0, 9, 0, Math.PI * 2);
+            ctx.fill();
+
+            const barW = 74;
+            const pct = Math.max(0, e.hp / e.maxHp);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.fillRect(-barW / 2, -44, barW, 6);
+            ctx.fillStyle = '#22d3ee';
+            ctx.fillRect(-barW / 2, -44, barW * pct, 6);
+          } else if (e.bossKind === 'carrier') {
+            ctx.fillStyle = '#6d28d9';
+            ctx.strokeStyle = '#e879f9';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(-40, 2);
+            ctx.lineTo(-28, -20);
+            ctx.lineTo(28, -20);
+            ctx.lineTo(40, 2);
+            ctx.lineTo(26, 22);
+            ctx.lineTo(12, 16);
+            ctx.lineTo(0, 26);
+            ctx.lineTo(-12, 16);
+            ctx.lineTo(-26, 22);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Side drone hangar bays
+            ctx.fillStyle = '#1e1b4b';
+            ctx.fillRect(-30, -2, 12, 14);
+            ctx.fillRect(18, -2, 12, 14);
+
+>>>>>>> Stashed changes
             // Glowing mothership core
             ctx.fillStyle = '#f0abfc';
             ctx.beginPath();
@@ -2050,6 +2876,71 @@
             drawEnemy(enemies[i]);
           }
 
+          // Orbital Lance Beam (Hyperion Apex)
+          if (orbitalBeamTimer > 0) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(45, 212, 191, 0.34)';
+            ctx.fillRect(player.x - 28, 0, 56, player.y - 16);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+            ctx.fillRect(player.x - 9, 0, 18, player.y - 16);
+            ctx.restore();
+          }
+
+          // Expanding Nova Rings
+          for (let i = 0; i < novaRings.length; i++) {
+            const ring = novaRings[i];
+            ctx.save();
+            ctx.strokeStyle = ring.color;
+            ctx.lineWidth = 4;
+            ctx.globalAlpha = Math.max(0, 1 - ring.r / ring.maxR);
+            ctx.beginPath();
+            ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Starflare Dome barrier
+          if (starflareTimer > 0) {
+            ctx.save();
+            ctx.strokeStyle = '#fbbf24';
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(player.x, player.y, 58, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Time Dilation subtle screen tint
+          if (timeSlowTimer > 0) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(99, 102, 241, 0.14)';
+            ctx.fillRect(0, 0, width, height);
+            ctx.restore();
+          }
+
+          // Wingman Drones (Zenith Sovereign)
+          for (let i = 0; i < wingDrones.length; i++) {
+            const dr = wingDrones[i];
+            const dx = player.x + dr.offsetX;
+            const dy = player.y + dr.offsetY;
+            ctx.save();
+            ctx.translate(dx, dy);
+            ctx.fillStyle = '#38bdf8';
+            ctx.strokeStyle = '#f0f9ff';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(0, -11);
+            ctx.lineTo(9, 7);
+            ctx.lineTo(0, 3);
+            ctx.lineTo(-9, 7);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
           // Player
           drawShip(player.x, player.y, player.ship, player.invuln, player.overdriveActive);
 
@@ -2099,10 +2990,15 @@
           keys.left = true;
         } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
           keys.right = true;
-        } else if (e.code === 'Space') {
+        } else if (e.code === 'KeyQ') {
           if (gameState === 'playing') {
             e.preventDefault();
             triggerOverdrive();
+          }
+        } else if (e.code === 'KeyE') {
+          if (gameState === 'playing') {
+            e.preventDefault();
+            triggerSecondary();
           }
         } else if (e.code === 'Enter' && gameState === 'hangar') {
           startRun();
@@ -2147,6 +3043,11 @@
       overdriveBtn.addEventListener('click', () => {
         Sound.unlock();
         triggerOverdrive();
+      });
+
+      secondaryBtn.addEventListener('click', () => {
+        Sound.unlock();
+        triggerSecondary();
       });
 
       launchBtn.addEventListener('click', startRun);
