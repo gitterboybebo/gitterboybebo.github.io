@@ -976,12 +976,6 @@
         {
           id: 'tempest',
           name: 'Tempest Wing',
-<<<<<<< Updated upstream
-          cost: 1250,
-          color: '#22d3ee',
-          accent: '#cffafe',
-          desc: 'Sweeps the screen with a wide 5-way blaster fan.',
-=======
           rarity: 'rare',
           shipClass: 'harrier',
           cost: 1350,
@@ -992,7 +986,6 @@
           secondaryName: 'Gale Vortex',
           secondaryDesc: 'Pulls all coins in & fires a 9-shot fan volley.',
           secMult: 1.0,
->>>>>>> Stashed changes
           dmgMult: 0.68,
           fireMult: 0.96,
           speedMult: 1.06,
@@ -1003,12 +996,6 @@
         {
           id: 'phantom',
           name: 'Phantom Blade',
-<<<<<<< Updated upstream
-          cost: 1750,
-          color: '#c084fc',
-          accent: '#f3e8ff',
-          desc: 'Ultra-agile craft firing twin piercing rail lances.',
-=======
           rarity: 'rare',
           shipClass: 'interceptor',
           cost: 1850,
@@ -1019,7 +1006,6 @@
           secondaryName: 'Blink Strike',
           secondaryDesc: '2.2s phase invuln + 5 piercing rail beams.',
           secMult: 1.05,
->>>>>>> Stashed changes
           dmgMult: 1.08,
           fireMult: 1.06,
           speedMult: 1.3,
@@ -1030,12 +1016,6 @@
         {
           id: 'titan',
           name: 'Titan Bastion',
-<<<<<<< Updated upstream
-          cost: 2400,
-          color: '#fb923c',
-          accent: '#ffedd5',
-          desc: 'Colossal hull (+4 HP) with triple heavy cannons.',
-=======
           rarity: 'rare',
           shipClass: 'vanguard',
           cost: 2450,
@@ -1046,7 +1026,6 @@
           secondaryName: 'Hull Repair',
           secondaryDesc: 'Restores +2 Hull HP + EMP clears red bullets.',
           secMult: 0.85,
->>>>>>> Stashed changes
           dmgMult: 1.32,
           fireMult: 0.86,
           speedMult: 0.9,
@@ -1057,12 +1036,6 @@
         {
           id: 'hyperion',
           name: 'Hyperion Apex',
-<<<<<<< Updated upstream
-          cost: 3400,
-          color: '#2dd4bf',
-          accent: '#ccfbf1',
-          desc: 'Flagship (+2 HP, +60% Overdrive) firing a quad-wing barrage.',
-=======
           rarity: 'rare',
           shipClass: 'flagship',
           cost: 3400,
@@ -1073,15 +1046,12 @@
           secondaryName: 'Orbital Lance',
           secondaryDesc: 'Fires a giant vertical beam obliterating your lane.',
           secMult: 1.0,
->>>>>>> Stashed changes
           dmgMult: 1.02,
           fireMult: 1.25,
           speedMult: 1.18,
           hpBonus: 2,
           odMult: 1.6,
           pattern: 'apex'
-<<<<<<< Updated upstream
-=======
         },
         {
           id: 'eclipse',
@@ -1142,7 +1112,6 @@
           hpBonus: 3,
           odMult: 1.7,
           pattern: 'apex'
->>>>>>> Stashed changes
         }
       ];
 
@@ -1652,15 +1621,6 @@
         waveTime = 0;
         diveTimer = Math.max(0.7, 1.9 - w * 0.06);
         const isBossWave = w % 4 === 0;
-<<<<<<< Updated upstream
-        const bossKind = isBossWave ? ((Math.floor(w / 4) % 2 === 1) ? 'dreadnought' : 'carrier') : null;
-
-        waveBannerText = isBossWave
-          ? (bossKind === 'carrier' ? `WAVE ${w} — HIVE CARRIER` : `WAVE ${w} — DREADNOUGHT`)
-          : `WAVE ${w}`;
-        waveBannerSub = isBossWave
-          ? (bossKind === 'carrier' ? 'Alien Mothership Incoming!' : 'Mini-Boss Incoming!')
-=======
         const bossCycle = isBossWave ? (Math.floor(w / 4) - 1) % 3 : -1;
         const bossKind = bossCycle === 0 ? 'dreadnought' : (bossCycle === 1 ? 'carrier' : (bossCycle === 2 ? 'prism' : null));
 
@@ -1669,7 +1629,6 @@
           : `WAVE ${w}`;
         waveBannerSub = isBossWave
           ? (bossKind === 'carrier' ? 'Alien Mothership Incoming!' : (bossKind === 'prism' ? 'Crystalline Boss Incoming!' : 'Mini-Boss Incoming!'))
->>>>>>> Stashed changes
           : 'Formation Approaching';
         waveBannerTimer = 2.4;
 
@@ -1683,31 +1642,14 @@
 
         if (isBossWave) {
           const isCarrier = bossKind === 'carrier';
-<<<<<<< Updated upstream
-          const bossHp = Math.round((isCarrier ? 36 : 28) * hpScale);
-=======
           const isPrism = bossKind === 'prism';
           const bossHp = Math.round((isPrism ? 40 : (isCarrier ? 36 : 28)) * hpScale);
->>>>>>> Stashed changes
           enemies.push({
             type: 'boss',
             bossKind,
             x: width / 2,
             y: -60,
             homeX: width / 2,
-<<<<<<< Updated upstream
-            homeY: 76,
-            state: 'entering',
-            hp: bossHp,
-            maxHp: bossHp,
-            radius: isCarrier ? 38 : 32,
-            color: isCarrier ? '#a855f7' : '#fb7185',
-            shootTimer: 1.35,
-            spawnTimer: isCarrier ? 4.2 : 999,
-            phase: 0,
-            scoreVal: (isCarrier ? 620 : 450) + w * 90,
-            creditVal: (isCarrier ? 30 : 22) + w * 6
-=======
             homeY: 78,
             state: 'entering',
             hp: bossHp,
@@ -1720,7 +1662,6 @@
             phase: 0,
             scoreVal: (isPrism ? 760 : (isCarrier ? 620 : 450)) + w * 95,
             creditVal: (isPrism ? 38 : (isCarrier ? 30 : 22)) + w * 6
->>>>>>> Stashed changes
           });
         }
 
@@ -2268,15 +2209,6 @@
               }
             } else {
               const isCarrier = e.bossKind === 'carrier';
-<<<<<<< Updated upstream
-              e.phase += dt * (isCarrier ? 1.15 : 1.4);
-              e.x = width / 2 + Math.sin(e.phase) * Math.max(40, width * 0.34);
-              e.y = e.homeY + (isCarrier ? Math.sin(e.phase * 2) * 18 : Math.sin(e.phase * 2) * 10);
-              e.shootTimer -= dt;
-              if (e.shootTimer <= 0) {
-                const spd = (isCarrier ? 195 : 210) + wave * 6;
-                if (isCarrier) {
-=======
               const isPrism = e.bossKind === 'prism';
               e.phase += enemyDt * (isPrism ? 1.6 : (isCarrier ? 1.15 : 1.4));
               e.x = width / 2 + Math.sin(e.phase) * Math.max(40, width * (isPrism ? 0.38 : 0.34));
@@ -2300,7 +2232,6 @@
                   }
                   e.shootTimer = Math.max(0.95, 1.65 - wave * 0.03);
                 } else if (isCarrier) {
->>>>>>> Stashed changes
                   const fan = [-0.52, -0.26, 0, 0.26, 0.52];
                   fan.forEach((ang) => {
                     const baseAng = Math.PI / 2 + ang;
@@ -2331,11 +2262,7 @@
                 }
               }
               if (isCarrier) {
-<<<<<<< Updated upstream
-                e.spawnTimer -= dt;
-=======
                 e.spawnTimer -= enemyDt;
->>>>>>> Stashed changes
                 if (e.spawnTimer <= 0 && enemies.length < 18) {
                   const hpScale = 1 + (wave - 1) * 0.24;
                   const droneHp = Math.max(1, Math.round(1.4 * hpScale));
@@ -2644,31 +2571,6 @@
         ctx.translate(e.x, e.y);
 
         if (e.type === 'boss') {
-<<<<<<< Updated upstream
-          if (e.bossKind === 'carrier') {
-            ctx.fillStyle = '#6d28d9';
-            ctx.strokeStyle = '#e879f9';
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.moveTo(-40, 2);
-            ctx.lineTo(-28, -20);
-            ctx.lineTo(28, -20);
-            ctx.lineTo(40, 2);
-            ctx.lineTo(26, 22);
-            ctx.lineTo(12, 16);
-            ctx.lineTo(0, 26);
-            ctx.lineTo(-12, 16);
-            ctx.lineTo(-26, 22);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            // Side drone hangar bays
-            ctx.fillStyle = '#1e1b4b';
-            ctx.fillRect(-30, -2, 12, 14);
-            ctx.fillRect(18, -2, 12, 14);
-
-=======
           if (e.bossKind === 'prism') {
             // Rotating outer prism ring
             ctx.save();
@@ -2724,7 +2626,6 @@
             ctx.fillRect(-30, -2, 12, 14);
             ctx.fillRect(18, -2, 12, 14);
 
->>>>>>> Stashed changes
             // Glowing mothership core
             ctx.fillStyle = '#f0abfc';
             ctx.beginPath();
