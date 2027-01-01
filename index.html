@@ -367,8 +367,56 @@
 
     .xmb-items-track {
       position: relative;
+      z-index: 2;
       width: 100%;
       height: 100%;
+    }
+
+    /* Subtle transparent background highlight for active parent menu behind sub-menus */
+    .xmb-parent-watermark {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding-left: calc(var(--anchor-x, 22%) - 36px);
+      gap: 6px;
+      pointer-events: none;
+      user-select: none;
+      opacity: 0;
+      transform: translate3d(-12px, 0, 0) scale(0.96);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .xmb-parent-watermark.visible {
+      opacity: 0.16;
+      transform: translate3d(0, 0, 0) scale(1.06);
+    }
+
+    .xmb-parent-watermark-emoji {
+      font-size: 140px;
+      line-height: 1;
+      filter: drop-shadow(0 0 36px var(--accent-glow));
+    }
+
+    .xmb-parent-watermark-title {
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.05;
+      color: #f3e8ff;
+      text-shadow: 0 0 24px var(--accent-glow);
+      white-space: nowrap;
+    }
+
+    .xmb-parent-watermark-kicker {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #e9d5ff;
     }
 
     .xmb-item {
@@ -1051,6 +1099,130 @@
       border-color: rgba(239, 68, 68, 0.45) !important;
     }
 
+    /* Frosted-Glass Logs Drawer */
+    .logs-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      display: none;
+      justify-content: flex-end;
+      background: rgba(14, 6, 28, 0.38);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .logs-overlay.open {
+      display: flex;
+    }
+
+    .logs-drawer {
+      width: min(440px, 100%);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(160deg, rgba(62, 24, 98, 0.44) 0%, rgba(30, 12, 52, 0.62) 100%);
+      border-left: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow:
+        -18px 0 54px rgba(0, 0, 0, 0.55),
+        0 0 32px rgba(168, 85, 247, 0.22),
+        inset 1px 0 0 var(--glass-highlight);
+      animation: slideInDrawer 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slideInDrawer {
+      from { transform: translateX(32px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .logs-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(192, 132, 252, 0.2);
+      flex-shrink: 0;
+    }
+
+    .logs-head-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #f5f3ff;
+      text-shadow: 0 0 14px rgba(168, 85, 247, 0.45);
+    }
+
+    .logs-meta {
+      padding: 8px 20px;
+      font-size: 11.5px;
+      color: rgba(233, 213, 255, 0.68);
+      border-bottom: 1px solid rgba(192, 132, 252, 0.12);
+      flex-shrink: 0;
+    }
+
+    .logs-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px 28px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: rgba(248, 250, 252, 0.9);
+      user-select: text;
+    }
+
+    .logs-body h1,
+    .logs-body h2,
+    .logs-body h3 {
+      color: #f3e8ff;
+      margin: 16px 0 8px;
+      line-height: 1.3;
+      text-shadow: 0 0 14px rgba(168, 85, 247, 0.35);
+    }
+
+    .logs-body h1:first-child,
+    .logs-body h2:first-child,
+    .logs-body h3:first-child {
+      margin-top: 0;
+    }
+
+    .logs-body h1 { font-size: 20px; }
+    .logs-body h2 { font-size: 16.5px; }
+    .logs-body h3 { font-size: 14.5px; color: #e9d5ff; }
+
+    .logs-body p {
+      margin: 0 0 10px;
+    }
+
+    .logs-body ul {
+      margin: 6px 0 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .logs-body li {
+      line-height: 1.5;
+    }
+
+    .logs-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(168, 85, 247, 0.22);
+      border: 1px solid rgba(192, 132, 252, 0.28);
+      color: #f3e8ff;
+    }
+
+    .logs-body strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1149,6 +1321,10 @@
         <span>🎲</span>
         <span>Random</span>
       </button>
+      <button id="logsBtn" class="util-btn" type="button" title="Logs (/log.md)">
+        <span>📜</span>
+        <span>Logs</span>
+      </button>
       <button id="searchBtn" class="util-btn" type="button" title="Search ( / )">
         <span>🔍</span>
         <span>Search</span>
@@ -1180,6 +1356,9 @@
     <!-- Vertical List + Right-Side Info Panel -->
     <div class="xmb-lower">
       <div class="xmb-items-viewport" id="itemsViewport">
+        <div id="parentWatermark" class="xmb-parent-watermark" aria-hidden="true">
+          <span id="parentWatermarkEmoji" class="xmb-parent-watermark-emoji"></span>
+        </div>
         <div id="itemsTrack" class="xmb-items-track"></div>
       </div>
 
@@ -1318,6 +1497,24 @@
     <iframe id="playerFrame" class="player-frame" title="Game Viewport"></iframe>
   </div>
 
+  <!-- Frosted-Glass Logs Drawer (/log.md) -->
+  <div id="logsOverlay" class="logs-overlay" role="dialog" aria-modal="true" aria-label="Logs">
+    <aside class="logs-drawer">
+      <div class="logs-head">
+        <div class="logs-head-title">
+          <span>📜</span>
+          <span>Logs</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="refreshLogsBtn" class="util-btn" type="button" style="min-height:32px;padding:4px 10px;">↻</button>
+          <button id="closeLogsBtn" class="util-btn" type="button" style="min-height:32px;padding:4px 10px;">Esc</button>
+        </div>
+      </div>
+      <div id="logsMeta" class="logs-meta">Ready</div>
+      <div id="logsBody" class="logs-body"></div>
+    </aside>
+  </div>
+
   <!-- Full-Screen Global Lock Overlay (#lockScreen) -->
   <div id="lockScreen" role="dialog" aria-modal="true" aria-label="Locked">
     <div class="lock-card">
@@ -1346,6 +1543,7 @@
     const LOCAL_LOCK_KEY = "bb_local_lock"; // '1' | '0' | null
     const SESSION_OK_KEY = "bb_ok"; // '1' when current session passed gate
     const ACCESS_KEY = "bb_access"; // 'elite' | 'post' | 'all' | null
+    const LOG_CACHE_KEY = "bb_log";
     const GAME_CACHE_NAME = "beboss-blockless-games-v1";
     const GAME_LS_PREFIX = "beboss_game_html_v1:";
     const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
@@ -1377,6 +1575,7 @@
       searchOpen: false,
       searchSelectedIndex: 0,
       devOpen: false,
+      logsOpen: false,
       waveSpeed: 1
     };
 
@@ -1384,7 +1583,15 @@
     const brandTrigger = document.getElementById("brandTrigger");
     const padPill = document.getElementById("padPill");
     const randomBtn = document.getElementById("randomBtn");
+    const logsBtn = document.getElementById("logsBtn");
     const searchBtn = document.getElementById("searchBtn");
+    const parentWatermark = document.getElementById("parentWatermark");
+    const parentWatermarkEmoji = document.getElementById("parentWatermarkEmoji");
+    const logsOverlay = document.getElementById("logsOverlay");
+    const closeLogsBtn = document.getElementById("closeLogsBtn");
+    const refreshLogsBtn = document.getElementById("refreshLogsBtn");
+    const logsMeta = document.getElementById("logsMeta");
+    const logsBody = document.getElementById("logsBody");
     const clockTime = document.getElementById("clockTime");
     const clockDate = document.getElementById("clockDate");
     const whatsNewBanner = document.getElementById("whatsNewBanner");
@@ -2186,6 +2393,7 @@
       if (gateOpen) {
         if (state.devOpen) closeDevMenu();
         if (state.searchOpen) closeSearch();
+        if (state.logsOpen) closeLogs();
         teardownActiveGame();
         lockScreen.classList.add("open");
         if (!wasOpen) {
@@ -2550,7 +2758,18 @@
         el.classList.toggle("focused", isFocused);
       });
 
+      renderParentWatermark(cat);
       renderInfoPanel(cat, items[state.itemIndex]);
+    }
+
+    function renderParentWatermark(cat) {
+      const sub = getActiveSubCategoryObj(cat);
+      if (sub) {
+        parentWatermarkEmoji.textContent = sub.emoji || cat.emoji || "🗂️";
+        parentWatermark.classList.add("visible");
+      } else {
+        parentWatermark.classList.remove("visible");
+      }
     }
 
     function renderInfoPanel(cat, item) {
@@ -2624,6 +2843,124 @@
       renderItems();
       applyCategoryTheme();
       renderStatus();
+    }
+
+    // =========================================================================
+    // 6B. FROSTED-GLASS LOGS DRAWER (/log.md + bb_log offline fallback)
+    // =========================================================================
+    function formatInlineMd(escapedLine) {
+      let out = escapedLine.replace(/`([^`]+)`/g, "<code>$1</code>");
+      out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      return out;
+    }
+
+    function renderSafeMarkdown(md) {
+      const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+      const html = [];
+      let inList = false;
+
+      function closeList() {
+        if (inList) {
+          html.push("</ul>");
+          inList = false;
+        }
+      }
+
+      for (let i = 0; i < lines.length; i++) {
+        const raw = lines[i];
+        const trimmed = raw.trim();
+
+        if (!trimmed) {
+          closeList();
+          continue;
+        }
+
+        if (/^###\s+/.test(trimmed)) {
+          closeList();
+          html.push(`<h3>${formatInlineMd(escapeHtml(trimmed.replace(/^###\s+/, "")))}</h3>`);
+        } else if (/^##\s+/.test(trimmed)) {
+          closeList();
+          html.push(`<h2>${formatInlineMd(escapeHtml(trimmed.replace(/^##\s+/, "")))}</h2>`);
+        } else if (/^#\s+/.test(trimmed)) {
+          closeList();
+          html.push(`<h1>${formatInlineMd(escapeHtml(trimmed.replace(/^#\s+/, "")))}</h1>`);
+        } else if (/^[-*]\s+/.test(trimmed)) {
+          if (!inList) {
+            html.push("<ul>");
+            inList = true;
+          }
+          html.push(`<li>${formatInlineMd(escapeHtml(trimmed.replace(/^[-*]\s+/, "")))}</li>`);
+        } else {
+          closeList();
+          html.push(`<p>${formatInlineMd(escapeHtml(raw))}</p>`);
+        }
+      }
+
+      closeList();
+      return html.join("");
+    }
+
+    async function fetchAndRenderLogs(silent = false) {
+      let cached = null;
+      try { cached = localStorage.getItem(LOG_CACHE_KEY); } catch (_) {}
+
+      if (!silent) {
+        if (cached) {
+          logsBody.innerHTML = renderSafeMarkdown(cached);
+          logsMeta.textContent = "Checking /log.md...";
+        } else {
+          logsBody.innerHTML = "<p style='color:rgba(233,213,255,0.65);'>Loading /log.md...</p>";
+          logsMeta.textContent = "Fetching latest log...";
+        }
+      }
+
+      if (!canUseNetworkCache()) {
+        if (!silent) {
+          if (cached) {
+            logsBody.innerHTML = renderSafeMarkdown(cached);
+            logsMeta.textContent = "Offline • showing cached log";
+          } else {
+            logsBody.innerHTML = "<p style='color:rgba(233,213,255,0.7);'>No saved log yet. Add a <code>log.md</code> file to your site root to view updates here.</p>";
+            logsMeta.textContent = "Offline / Preview mode";
+          }
+        }
+        return;
+      }
+
+      try {
+        const res = await fetch(`/log.md?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const md = await res.text();
+        try { localStorage.setItem(LOG_CACHE_KEY, md); } catch (_) {}
+        if (!silent || state.logsOpen) {
+          logsBody.innerHTML = renderSafeMarkdown(md);
+          logsMeta.textContent = "Synced from /log.md";
+        }
+      } catch (_) {
+        if (!silent || state.logsOpen) {
+          if (cached) {
+            logsBody.innerHTML = renderSafeMarkdown(cached);
+            logsMeta.textContent = "Offline • showing cached log";
+          } else {
+            logsBody.innerHTML = "<p style='color:rgba(233,213,255,0.7);'>No log available yet. Could not load <code>/log.md</code>.</p>";
+            logsMeta.textContent = "Unavailable";
+          }
+        }
+      }
+    }
+
+    function openLogs() {
+      if (isLockGateActive()) return;
+      if (state.searchOpen) closeSearch();
+      if (state.devOpen) closeDevMenu();
+      state.logsOpen = true;
+      logsOverlay.classList.add("open");
+      fetchAndRenderLogs(false);
+    }
+
+    function closeLogs() {
+      state.logsOpen = false;
+      logsOverlay.classList.remove("open");
     }
 
     // =========================================================================
@@ -2862,13 +3199,14 @@
 
       if (e.key === "Escape") {
         if (state.devOpen) closeDevMenu();
+        else if (state.logsOpen) closeLogs();
         else if (state.searchOpen) closeSearch();
         else if (state.activeGame) closePlayer();
         else goBackToCategories();
         return;
       }
 
-      if (state.devOpen) return;
+      if (state.devOpen || state.logsOpen) return;
 
       if (state.searchOpen) {
         const matches = getSearchMatches();
@@ -2943,7 +3281,7 @@
 
     xmbStage.addEventListener("touchend", (e) => {
       if (!touchMoved || e.changedTouches.length !== 1) return;
-      if (state.searchOpen || state.activeGame || state.devOpen) return;
+      if (state.searchOpen || state.activeGame || state.devOpen || state.logsOpen) return;
 
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStartY;
@@ -2976,6 +3314,12 @@
       toggleFavorite(items[state.itemIndex]);
     });
     randomBtn.addEventListener("click", pickRandomGame);
+    logsBtn.addEventListener("click", openLogs);
+    closeLogsBtn.addEventListener("click", closeLogs);
+    refreshLogsBtn.addEventListener("click", () => fetchAndRenderLogs(false));
+    logsOverlay.addEventListener("click", (e) => {
+      if (e.target === logsOverlay) closeLogs();
+    });
     searchBtn.addEventListener("click", openSearch);
     closeSearchBtn.addEventListener("click", closeSearch);
     searchInput.addEventListener("input", () => {
@@ -3077,13 +3421,14 @@
         // B / Circle (1): back / close overlays
         if (!isLockGateActive() && justPressed(1)) {
           if (state.devOpen) closeDevMenu();
+          else if (state.logsOpen) closeLogs();
           else if (state.searchOpen) closeSearch();
           else if (state.activeGame) closePlayer();
           else goBackToCategories();
         }
 
-        // Only drive XMB/Search when not actively inside a game or lock gate
-        if (!state.activeGame && !state.devOpen && !isLockGateActive()) {
+        // Only drive XMB/Search when not actively inside a game, logs drawer, or lock gate
+        if (!state.activeGame && !state.devOpen && !state.logsOpen && !isLockGateActive()) {
           const stickX = pad.axes[0] || 0;
           const stickY = pad.axes[1] || 0;
           const dLeft = btnPressed(14) || stickX < -0.55;
@@ -3270,6 +3615,7 @@
     syncLockGate();
     startLockPolling();
     loadGames(false);
+    fetchAndRenderLogs(true);
   </script>
 </body>
 </html>

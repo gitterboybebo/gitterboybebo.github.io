@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Flappy Sky — Retro Arcade</title>
-  <meta name="description" content="A polished, single-file HTML5 Canvas Flappy Bird arcade game featuring multi-layer parallax backgrounds, Day/Night themes, procedural Web Audio sound effects, and Bronze to Platinum medal rewards." />
+  <meta name="description" content="A polished 2.5D HTML5 Canvas Flappy Bird arcade game with pre-rendered parallax scenery, Day/Night themes, procedural Web Audio sound effects, and Bronze to Platinum medal rewards." />
   <meta name="emoji" content="🐤" />
   <meta name="category" content="Arcade" />
   <style>
@@ -121,7 +121,7 @@
 </head>
 <body>
   <div id="game-container">
-    <canvas id="game-canvas" aria-label="Flappy Sky Arcade Game"></canvas>
+    <canvas id="game-canvas" aria-label="Flappy Sky 2.5D Arcade Game"></canvas>
 
     <button id="theme-btn" class="hud-btn" type="button" aria-label="Toggle Day or Night theme" title="Toggle Day / Night">
       <span id="theme-icon" aria-hidden="true"></span>
@@ -150,11 +150,11 @@
       const muteIcon = document.getElementById('mute-icon');
 
       const LOGICAL_HEIGHT = 640;
-      const GROUND_HEIGHT = 96;
+      const GROUND_HEIGHT = 104;
       const PLAY_HEIGHT = LOGICAL_HEIGHT - GROUND_HEIGHT;
+      const DECK_HEIGHT = 28; // 2.5D receding top grass plane
 
       let viewWidth = 400;
-      let viewHeight = LOGICAL_HEIGHT;
       let dpr = 1;
 
       function resizeCanvas() {
@@ -166,7 +166,6 @@
         canvas.width = Math.round(cssW * dpr);
         canvas.height = Math.round(cssH * dpr);
 
-        viewHeight = LOGICAL_HEIGHT;
         viewWidth = Math.max(280, LOGICAL_HEIGHT * (cssW / cssH));
 
         initScenery();
@@ -384,8 +383,7 @@
       const PIPE_GAP = 148;
       const PIPE_SPAWN_DIST = 225;
 
-      // Juice state
-      let flashAlpha = 0;
+      // Impact shake (no screen flash)
       let shakeTime = 0;
       let shakeMagnitude = 0;
 
@@ -403,64 +401,246 @@
       let particles = [];
       let scorePopups = [];
       let groundOffset = 0;
+      let bushScroll = 0;
+      let cityScroll = 0;
 
-      // Parallax scenery arrays
+      // Scenery data & pre-rendered seamless offscreen tile canvases
       let stars = [];
       let clouds = [];
-      let buildings = [];
-      let bushes = [];
 
-      function initScenery() {
-        // Stars for night sky
-        stars = [];
-        for (let i = 0; i < 48; i++) {
-          stars.push({
-            x: Math.random() * viewWidth,
-            y: Math.random() * (PLAY_HEIGHT * 0.65),
-            r: 0.8 + Math.random() * 1.6,
-            twinkle: Math.random() * Math.PI * 2,
-            speed: 1.5 + Math.random() * 2.5
-          });
-        }
+      const BUSH_TILE_W = 480;
+      const BUSH_TILE_H = 110;
+      let bushTileDay = null;
+      let bushTileNight = null;
 
-        // Clouds (slowest parallax)
-        clouds = [];
-        const cloudCount = Math.ceil(viewWidth / 130) + 2;
-        for (let i = 0; i < cloudCount; i++) {
-          clouds.push({
-            x: i * 135 + Math.random() * 40,
-            y: 65 + Math.random() * 150,
-            scale: 0.75 + Math.random() * 0.55
-          });
-        }
+      const CITY_TILE_W = 640;
+      const CITY_TILE_H = 220;
+      let cityTileDay = null;
+      let cityTileNight = null;
 
-        // Distant city skyline
-        buildings = [];
+      // Deterministic PRNG so pre-rendered seamless tiles look rich & balanced
+      function createRng(seed) {
+        let s = seed >>> 0;
+        return () => {
+          s = (s * 1664525 + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      function buildBushTile(nightMode) {
+        const off = document.createElement('canvas');
+        off.width = BUSH_TILE_W;
+        off.height = BUSH_TILE_H;
+        const c = off.getContext('2d');
+        const rng = createRng(4207);
+
+        // Draw every bush wrapped across tile seams (x - W, x, x + W)
+        const drawWrappedDome = (x, y, r, fill, rimColor, rimHighlight) => {
+          for (const ox of [-BUSH_TILE_W, 0, BUSH_TILE_W]) {
+            const dx = x + ox;
+            if (dx + r < -4 || dx - r > BUSH_TILE_W + 4) continue;
+
+            // Volumetric 2.5D radial shading on bush canopy
+            const g = c.createRadialGradient(dx - r * 0.28, y - r * 0.55, r * 0.12, dx, y - r * 0.15, r * 1.15);
+            g.addColorStop(0, rimHighlight);
+            g.addColorStop(0.55, fill);
+            g.addColorStop(1, rimColor);
+
+            c.fillStyle = g;
+            c.beginPath();
+            c.arc(dx, y, r, Math.PI, 0, false);
+            c.closePath();
+            c.fill();
+
+            // Subtle upper-left crescent highlight for crisp 2.5D rim light
+            c.save();
+            c.strokeStyle = nightMode ? 'rgba(74, 222, 128, 0.16)' : 'rgba(255, 255, 255, 0.34)';
+            c.lineWidth = 2.5;
+            c.beginPath();
+            c.arc(dx, y, r - 2.5, Math.PI * 1.12, Math.PI * 1.56);
+            c.stroke();
+            c.restore();
+          }
+        };
+
+        // Back foliage row (deeper, darker, slightly taller)
+        const backBushes = [];
         let bx = 0;
-        while (bx < viewWidth + 160) {
-          const w = 36 + Math.floor(Math.random() * 34);
-          const h = 75 + Math.floor(Math.random() * 115);
-          const rows = Math.floor((h - 16) / 14);
+        while (bx < BUSH_TILE_W) {
+          const r = 34 + rng() * 24;
+          backBushes.push({ x: bx, r });
+          bx += r * 1.15;
+        }
+        for (const b of backBushes) {
+          drawWrappedDome(
+            b.x,
+            BUSH_TILE_H,
+            b.r,
+            nightMode ? '#064e3b' : '#16a34a',
+            nightMode ? '#022c22' : '#14532d',
+            nightMode ? '#0d6e52' : '#4ade80'
+          );
+        }
+
+        // Front foliage row (brighter, overlapping depth)
+        const frontBushes = [];
+        let fx = 18;
+        while (fx < BUSH_TILE_W) {
+          const r = 24 + rng() * 18;
+          frontBushes.push({ x: fx, r });
+          fx += r * 1.25;
+        }
+        for (const b of frontBushes) {
+          drawWrappedDome(
+            b.x,
+            BUSH_TILE_H + 3,
+            b.r,
+            nightMode ? '#047857' : '#22c55e',
+            nightMode ? '#064e3b' : '#15803d',
+            nightMode ? '#10b981' : '#86efac'
+          );
+        }
+
+        // Ambient occlusion band along the bottom where bushes meet the ground
+        const aoGrad = c.createLinearGradient(0, BUSH_TILE_H - 18, 0, BUSH_TILE_H);
+        aoGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        aoGrad.addColorStop(1, nightMode ? 'rgba(2, 6, 23, 0.55)' : 'rgba(20, 83, 45, 0.32)');
+        c.fillStyle = aoGrad;
+        c.fillRect(0, BUSH_TILE_H - 18, BUSH_TILE_W, 18);
+
+        return off;
+      }
+
+      function buildCityTile(nightMode) {
+        const off = document.createElement('canvas');
+        off.width = CITY_TILE_W;
+        off.height = CITY_TILE_H;
+        const c = off.getContext('2d');
+        const rng = createRng(9137);
+
+        const buildings = [];
+        let x = 0;
+        while (x < CITY_TILE_W) {
+          const w = 42 + Math.floor(rng() * 32);
+          const h = 76 + Math.floor(rng() * 116);
+          const depth = 10 + Math.floor(rng() * 8); // 2.5D extruded side face width
+          const rows = Math.floor((h - 18) / 14);
           const cols = Math.floor((w - 10) / 10);
           const lit = [];
           for (let r = 0; r < rows; r++) {
-            for (let c = 0; c < cols; c++) {
-              if (Math.random() < 0.48) {
-                lit.push({ r, c, warm: Math.random() < 0.75 });
+            for (let col = 0; col < cols; col++) {
+              if (rng() < 0.45) {
+                lit.push({ r, col, warm: rng() < 0.72 });
               }
             }
           }
-          buildings.push({ x: bx, w, h, lit, cols });
-          bx += w + 3;
+          buildings.push({ x, w, h, depth, lit, hasSpire: rng() < 0.22 });
+          x += w + depth + 6;
         }
 
-        // Foreground horizon bushes
-        bushes = [];
-        let bushX = 0;
-        while (bushX < viewWidth + 140) {
-          const r = 24 + Math.random() * 20;
-          bushes.push({ x: bushX, r });
-          bushX += r * 1.35;
+        for (const b of buildings) {
+          for (const ox of [-CITY_TILE_W, 0, CITY_TILE_W]) {
+            const dx = b.x + ox;
+            if (dx + b.w + b.depth < -4 || dx > CITY_TILE_W + 4) continue;
+
+            const topY = CITY_TILE_H - b.h;
+
+            // Optional roof antenna/spire
+            if (b.hasSpire) {
+              c.fillStyle = nightMode ? '#334155' : '#64aec4';
+              c.fillRect(dx + b.w * 0.5 - 1.5, topY - 18, 3, 18);
+              c.fillStyle = nightMode ? 'rgba(248, 113, 113, 0.8)' : '#e0f2fe';
+              c.beginPath();
+              c.arc(dx + b.w * 0.5, topY - 19, 2.5, 0, Math.PI * 2);
+              c.fill();
+            }
+
+            // 2.5D extruded right side wall (shaded for directional sunlight from left)
+            c.fillStyle = nightMode ? '#090f1d' : '#5ea7bd';
+            c.beginPath();
+            c.moveTo(dx + b.w, topY);
+            c.lineTo(dx + b.w + b.depth, topY + 6);
+            c.lineTo(dx + b.w + b.depth, CITY_TILE_H);
+            c.lineTo(dx + b.w, CITY_TILE_H);
+            c.closePath();
+            c.fill();
+
+            // Front facade
+            const fGrad = c.createLinearGradient(dx, topY, dx, CITY_TILE_H);
+            if (nightMode) {
+              fGrad.addColorStop(0, '#17233d');
+              fGrad.addColorStop(1, '#0f172a');
+            } else {
+              fGrad.addColorStop(0, '#8ad0e3');
+              fGrad.addColorStop(1, '#68b4cb');
+            }
+            c.fillStyle = fGrad;
+            c.fillRect(dx, topY, b.w, b.h);
+
+            // 2.5D angled roof cap bevel
+            c.fillStyle = nightMode ? '#273554' : '#a8e1f0';
+            c.beginPath();
+            c.moveTo(dx, topY);
+            c.lineTo(dx + b.w, topY);
+            c.lineTo(dx + b.w + b.depth, topY + 6);
+            c.lineTo(dx + b.depth * 0.25, topY + 6);
+            c.closePath();
+            c.fill();
+
+            // Windows on front facade
+            for (const win of b.lit) {
+              const wx = dx + 6 + win.col * 10;
+              const wy = topY + 12 + win.r * 14;
+              if (wx + 5 < dx + b.w - 3 && wy + 7 < CITY_TILE_H - 20) {
+                if (nightMode) {
+                  c.fillStyle = win.warm ? 'rgba(253, 224, 71, 0.7)' : 'rgba(125, 211, 252, 0.52)';
+                } else {
+                  c.fillStyle = 'rgba(255, 255, 255, 0.42)';
+                }
+                c.fillRect(wx, wy, 5, 7);
+              }
+            }
+          }
+        }
+
+        // Subtle atmospheric horizon haze along bottom
+        const haze = c.createLinearGradient(0, CITY_TILE_H - 50, 0, CITY_TILE_H);
+        haze.addColorStop(0, 'rgba(0,0,0,0)');
+        haze.addColorStop(1, nightMode ? 'rgba(30, 41, 59, 0.55)' : 'rgba(186, 230, 253, 0.52)');
+        c.fillStyle = haze;
+        c.fillRect(0, CITY_TILE_H - 50, CITY_TILE_W, 50);
+
+        return off;
+      }
+
+      function initScenery() {
+        // Pre-render seamless tiles once (never pop mid-screen!)
+        if (!bushTileDay) bushTileDay = buildBushTile(false);
+        if (!bushTileNight) bushTileNight = buildBushTile(true);
+        if (!cityTileDay) cityTileDay = buildCityTile(false);
+        if (!cityTileNight) cityTileNight = buildCityTile(true);
+
+        // Stars for night sky (steady calm glow, no harsh flashing)
+        stars = [];
+        const rng = createRng(1337);
+        for (let i = 0; i < 42; i++) {
+          stars.push({
+            x: rng() * viewWidth,
+            y: rng() * (PLAY_HEIGHT * 0.6),
+            r: 0.9 + rng() * 1.4,
+            alpha: 0.4 + rng() * 0.5
+          });
+        }
+
+        // Volumetric clouds (slowest parallax)
+        clouds = [];
+        const cloudCount = Math.ceil(viewWidth / 140) + 3;
+        for (let i = 0; i < cloudCount; i++) {
+          clouds.push({
+            x: i * 145 + (i % 2) * 35,
+            y: 65 + (i * 47) % 135,
+            scale: 0.78 + (i % 3) * 0.22
+          });
         }
       }
 
@@ -475,7 +655,6 @@
         pipes = [];
         particles = [];
         scorePopups = [];
-        flashAlpha = 0;
         shakeTime = 0;
 
         bird.x = viewWidth * 0.28;
@@ -554,9 +733,8 @@
         if (state === STATE.DYING || state === STATE.GAME_OVER) return;
 
         playCrashSound();
-        flashAlpha = 0.85;
-        shakeTime = 0.28;
-        shakeMagnitude = 9;
+        shakeTime = 0.24;
+        shakeMagnitude = 7;
         spawnCrashParticles();
 
         if (score > highScore) {
@@ -582,9 +760,6 @@
       function update(dt) {
         globalTime += dt;
 
-        if (flashAlpha > 0) {
-          flashAlpha = Math.max(0, flashAlpha - dt * 3.2);
-        }
         if (shakeTime > 0) {
           shakeTime = Math.max(0, shakeTime - dt);
         }
@@ -609,35 +784,21 @@
 
         const scrollActive = state === STATE.READY || state === STATE.PLAYING;
         if (scrollActive) {
-          groundOffset = (groundOffset + PIPE_SPEED * dt) % 24;
+          groundOffset = (groundOffset + PIPE_SPEED * dt) % 36;
+          cityScroll = (cityScroll + PIPE_SPEED * 0.26 * dt) % CITY_TILE_W;
+          bushScroll = (bushScroll + PIPE_SPEED * 0.52 * dt) % BUSH_TILE_W;
 
-          // Clouds parallax (0.14x)
+          // Clouds wrap strictly offscreen past viewWidth
           for (const c of clouds) {
             c.x -= PIPE_SPEED * 0.14 * dt;
-            if (c.x < -120) c.x = viewWidth + 100;
-          }
-
-          // City skyline parallax (0.28x)
-          const totalCityWidth = buildings.reduce((acc, b) => Math.max(acc, b.x + b.w), 0);
-          for (const b of buildings) {
-            b.x -= PIPE_SPEED * 0.28 * dt;
-            if (b.x + b.w < -10) {
-              b.x += totalCityWidth + 12;
-            }
-          }
-
-          // Bushes parallax (0.52x)
-          const totalBushWidth = bushes.reduce((acc, b) => Math.max(acc, b.x + b.r), 0);
-          for (const b of bushes) {
-            b.x -= PIPE_SPEED * 0.52 * dt;
-            if (b.x + b.r < -10) {
-              b.x += totalBushWidth + 24;
+            if (c.x < -140) {
+              const rightmost = clouds.reduce((m, item) => Math.max(m, item.x), viewWidth);
+              c.x = rightmost + 145;
             }
           }
         }
 
         if (state === STATE.READY) {
-          // Gentle hover bobbing
           bird.y = PLAY_HEIGHT * 0.44 + Math.sin(globalTime * 4.2) * 8;
           bird.rotation = 0;
           bird.wingPhase += dt * 10;
@@ -690,7 +851,7 @@
               });
             }
 
-            // Collision check (circle-rect with forgiving 2px hitbox padding)
+            // Collision check (circle-rect with forgiving 2.5px hitbox padding)
             const hitR = bird.radius - 2.5;
             if (bird.x + hitR > p.x && bird.x - hitR < p.x + PIPE_WIDTH) {
               if (bird.y - hitR < p.topHeight || bird.y + hitR > p.topHeight + PIPE_GAP) {
@@ -698,7 +859,7 @@
               }
             }
 
-            if (p.x + PIPE_WIDTH < -40) {
+            if (p.x + PIPE_WIDTH < -48) {
               pipes.splice(i, 1);
             }
           }
@@ -723,7 +884,7 @@
       }
 
       // =========================================================================
-      // Canvas Drawing Helpers
+      // 2.5D Canvas Drawing Helpers
       // =========================================================================
       function drawRoundedRect(x, y, w, h, r) {
         const radius = Math.min(r, w / 2, h / 2);
@@ -740,220 +901,337 @@
         ctx.closePath();
       }
 
+      function drawTiledLayer(tileCanvas, scrollOffset, y) {
+        const tw = tileCanvas.width;
+        let x = -scrollOffset;
+        while (x < viewWidth + 2) {
+          ctx.drawImage(tileCanvas, Math.floor(x), y);
+          x += tw;
+        }
+      }
+
+      function getVerticalParallax() {
+        // Subtle 2.5D camera shift based on bird altitude (-1 to +1)
+        const norm = (bird.y / PLAY_HEIGHT) * 2 - 1;
+        return Math.max(-1, Math.min(1, norm));
+      }
+
       function drawSky() {
         const grad = ctx.createLinearGradient(0, 0, 0, PLAY_HEIGHT);
         if (isNight) {
-          grad.addColorStop(0, '#090d1a');
-          grad.addColorStop(0.55, '#131d36');
-          grad.addColorStop(1, '#1e293b');
+          grad.addColorStop(0, '#070b14');
+          grad.addColorStop(0.5, '#111b33');
+          grad.addColorStop(0.85, '#1e2c4a');
+          grad.addColorStop(1, '#2a3c5f');
         } else {
-          grad.addColorStop(0, '#38bdf8');
-          grad.addColorStop(0.65, '#7dd3fc');
-          grad.addColorStop(1, '#bae6fd');
+          grad.addColorStop(0, '#0ea5e9');
+          grad.addColorStop(0.5, '#56c2f5');
+          grad.addColorStop(0.85, '#a8e1fb');
+          grad.addColorStop(1, '#dff4fe');
         }
         ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, viewWidth, PLAY_HEIGHT);
+        ctx.fillRect(0, 0, viewWidth, PLAY_HEIGHT + DECK_HEIGHT);
 
         if (isNight) {
-          // Twinkling stars
+          // Steady calm stars (no flashing)
           for (const s of stars) {
-            const alpha = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(globalTime * s.speed + s.twinkle));
-            ctx.fillStyle = `rgba(255, 255, 240, ${alpha.toFixed(2)})`;
+            ctx.fillStyle = `rgba(255, 255, 240, ${s.alpha.toFixed(2)})`;
             ctx.beginPath();
             ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
             ctx.fill();
           }
 
-          // Glowing crescent moon
+          // Volumetric crescent moon
           const mx = viewWidth * 0.78;
           const my = 96;
           ctx.save();
           ctx.fillStyle = 'rgba(254, 240, 138, 0.14)';
           ctx.beginPath();
-          ctx.arc(mx, my, 38, 0, Math.PI * 2);
+          ctx.arc(mx, my, 42, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.fillStyle = '#fef08a';
           ctx.beginPath();
-          ctx.arc(mx, my, 22, 0, Math.PI * 2);
+          ctx.arc(mx, my, 23, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.fillStyle = '#11192e';
+          ctx.fillStyle = '#111b33';
           ctx.beginPath();
-          ctx.arc(mx + 8, my - 5, 19, 0, Math.PI * 2);
+          ctx.arc(mx + 8, my - 5, 20, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         } else {
-          // Warm sun glow
+          // Layered warm sun halo
           const sx = viewWidth * 0.8;
           const sy = 96;
-          ctx.fillStyle = 'rgba(254, 249, 195, 0.28)';
+          ctx.fillStyle = 'rgba(254, 249, 195, 0.22)';
           ctx.beginPath();
-          ctx.arc(sx, sy, 46, 0, Math.PI * 2);
+          ctx.arc(sx, sy, 52, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(254, 249, 195, 0.42)';
+          ctx.beginPath();
+          ctx.arc(sx, sy, 34, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.fillStyle = '#fef08a';
           ctx.beginPath();
-          ctx.arc(sx, sy, 24, 0, Math.PI * 2);
+          ctx.arc(sx, sy, 23, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
       function drawClouds() {
-        ctx.fillStyle = isNight ? 'rgba(148, 163, 184, 0.18)' : 'rgba(255, 255, 255, 0.88)';
+        const py = getVerticalParallax() * -6;
         for (const c of clouds) {
           ctx.save();
-          ctx.translate(c.x, c.y);
+          ctx.translate(c.x, c.y + py);
           ctx.scale(c.scale, c.scale);
+
+          // 2.5D underside shadow puff
+          ctx.fillStyle = isNight ? 'rgba(15, 23, 42, 0.35)' : 'rgba(125, 194, 224, 0.45)';
+          ctx.beginPath();
+          ctx.arc(2, 6, 20, 0, Math.PI * 2);
+          ctx.arc(22, 1, 23, 0, Math.PI * 2);
+          ctx.arc(46, 4, 18, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Lit upper cloud body
+          ctx.fillStyle = isNight ? 'rgba(148, 163, 184, 0.24)' : 'rgba(255, 255, 255, 0.94)';
           ctx.beginPath();
           ctx.arc(0, 0, 20, 0, Math.PI * 2);
           ctx.arc(20, -6, 24, 0, Math.PI * 2);
           ctx.arc(44, -2, 19, 0, Math.PI * 2);
-          ctx.arc(22, 8, 20, 0, Math.PI * 2);
+          ctx.arc(22, 7, 19, 0, Math.PI * 2);
           ctx.fill();
+
           ctx.restore();
         }
       }
 
       function drawCitySkyline() {
-        const baseY = PLAY_HEIGHT;
-        for (const b of buildings) {
-          ctx.fillStyle = isNight ? '#0f172a' : '#7cc4d9';
-          ctx.fillRect(b.x, baseY - b.h, b.w, b.h);
-
-          // Subtle roof highlight
-          ctx.fillStyle = isNight ? '#1e293b' : '#93d5e6';
-          ctx.fillRect(b.x, baseY - b.h, b.w, 4);
-
-          // Windows
-          for (const win of b.lit) {
-            const wx = b.x + 6 + win.c * 10;
-            const wy = baseY - b.h + 10 + win.r * 14;
-            if (wx + 5 < b.x + b.w - 3 && wy + 7 < baseY - 26) {
-              if (isNight) {
-                ctx.fillStyle = win.warm ? 'rgba(253, 224, 71, 0.72)' : 'rgba(125, 211, 252, 0.55)';
-              } else {
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-              }
-              ctx.fillRect(wx, wy, 5, 7);
-            }
-          }
-        }
+        const tile = isNight ? cityTileNight : cityTileDay;
+        const py = getVerticalParallax() * -4;
+        const y = PLAY_HEIGHT - CITY_TILE_H + 8 + py;
+        drawTiledLayer(tile, cityScroll, y);
       }
 
       function drawBushes() {
-        const baseY = PLAY_HEIGHT;
-        ctx.fillStyle = isNight ? '#064e3b' : '#4ade80';
-        for (const b of bushes) {
+        const tile = isNight ? bushTileNight : bushTileDay;
+        const py = getVerticalParallax() * -2;
+        const y = PLAY_HEIGHT - BUSH_TILE_H + 6 + py;
+        drawTiledLayer(tile, bushScroll, y);
+      }
+
+      function drawPipeCastShadows() {
+        // 2.5D ground cast shadow beneath each pipe column
+        ctx.save();
+        ctx.fillStyle = isNight ? 'rgba(0, 0, 0, 0.35)' : 'rgba(20, 83, 45, 0.28)';
+        for (const p of pipes) {
           ctx.beginPath();
-          ctx.arc(b.x, baseY, b.r, Math.PI, 0);
+          ctx.ellipse(p.x + PIPE_WIDTH * 0.5 + 8, PLAY_HEIGHT + 9, PIPE_WIDTH * 0.62, 9, 0, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.fillStyle = isNight ? '#065f46' : '#22c55e';
-        for (const b of bushes) {
+        ctx.restore();
+      }
+
+      function drawBirdGroundShadow() {
+        // Dynamic 2.5D shadow shrinking & fading as bird flies higher
+        const dist = Math.max(0, PLAY_HEIGHT - bird.y);
+        const norm = Math.min(1, dist / (PLAY_HEIGHT * 0.9));
+        const rx = 18 * (1 - norm * 0.55);
+        const ry = 6.5 * (1 - norm * 0.55);
+        const alpha = (isNight ? 0.38 : 0.28) * (1 - norm * 0.72);
+
+        if (alpha > 0.01) {
+          ctx.save();
+          ctx.fillStyle = `rgba(15, 23, 42, ${alpha.toFixed(3)})`;
           ctx.beginPath();
-          ctx.arc(b.x + 8, baseY + 4, b.r * 0.72, Math.PI, 0);
+          ctx.ellipse(bird.x + 6, PLAY_HEIGHT + 11, rx, ry, 0, 0, Math.PI * 2);
           ctx.fill();
+          ctx.restore();
         }
       }
 
       function drawPipes() {
-        const capH = 26;
-        const capOverhang = 5;
+        const capH = 28;
+        const capOverhang = 6;
+        const sideDepth = 8; // 2.5D pipe shadow rim extrusion
 
         for (const p of pipes) {
           const topH = p.topHeight;
           const botY = topH + PIPE_GAP;
           const botH = PLAY_HEIGHT - botY;
 
-          const drawPipeSegment = (x, y, w, h, capY) => {
+          const drawPipeSegment = (x, y, w, h, capY, isTop) => {
             if (h <= 0) return;
 
-            // Main body gradient
+            // Cylindrical horizontal gradient (3D metallic/glossy pipe)
             const grad = ctx.createLinearGradient(x, 0, x + w, 0);
             if (isNight) {
-              grad.addColorStop(0, '#15803d');
-              grad.addColorStop(0.28, '#22c55e');
-              grad.addColorStop(0.75, '#166534');
-              grad.addColorStop(1, '#14532d');
+              grad.addColorStop(0, '#0f5132');
+              grad.addColorStop(0.22, '#22c55e');
+              grad.addColorStop(0.36, '#4ade80');
+              grad.addColorStop(0.55, '#16a34a');
+              grad.addColorStop(0.84, '#14532d');
+              grad.addColorStop(1, '#052e16');
             } else {
-              grad.addColorStop(0, '#4ade80');
-              grad.addColorStop(0.28, '#86efac');
-              grad.addColorStop(0.7, '#22c55e');
-              grad.addColorStop(1, '#15803d');
+              grad.addColorStop(0, '#16a34a');
+              grad.addColorStop(0.22, '#86efac');
+              grad.addColorStop(0.34, '#dcfce7');
+              grad.addColorStop(0.54, '#22c55e');
+              grad.addColorStop(0.82, '#15803d');
+              grad.addColorStop(1, '#0f3d21');
             }
+
+            // Soft drop shadow along the right edge for 2.5D separation
+            ctx.fillStyle = isNight ? 'rgba(0, 0, 0, 0.35)' : 'rgba(15, 23, 42, 0.16)';
+            ctx.fillRect(x + w, y, sideDepth, h);
 
             ctx.fillStyle = grad;
             ctx.fillRect(x, y, w, h);
 
-            ctx.lineWidth = 2.5;
-            ctx.strokeStyle = '#14532d';
+            // Ambient occlusion shadow directly under/over the cap lip
+            const lipAoY = isTop ? capY - 8 : capY + capH;
+            const lipAo = ctx.createLinearGradient(0, lipAoY, 0, lipAoY + 8);
+            if (isTop) {
+              lipAo.addColorStop(0, 'rgba(0,0,0,0)');
+              lipAo.addColorStop(1, 'rgba(0,0,0,0.32)');
+            } else {
+              lipAo.addColorStop(0, 'rgba(0,0,0,0.34)');
+              lipAo.addColorStop(1, 'rgba(0,0,0,0)');
+            }
+            ctx.fillStyle = lipAo;
+            ctx.fillRect(x, lipAoY, w, 8);
+
+            ctx.lineWidth = 2.4;
+            ctx.strokeStyle = '#052e16';
             ctx.strokeRect(x, y, w, h);
 
-            // Pipe lip / cap
+            // 2.5D Pipe Cap / Lip with cylindrical shading
             const cx = x - capOverhang;
             const cw = w + capOverhang * 2;
+
+            // Cap cast shadow on background
+            ctx.fillStyle = isNight ? 'rgba(0, 0, 0, 0.35)' : 'rgba(15, 23, 42, 0.18)';
+            drawRoundedRect(cx + sideDepth * 0.8, capY + (isTop ? -2 : 4), cw, capH, 5);
+            ctx.fill();
+
             const capGrad = ctx.createLinearGradient(cx, 0, cx + cw, 0);
             if (isNight) {
-              capGrad.addColorStop(0, '#16a34a');
-              capGrad.addColorStop(0.3, '#4ade80');
-              capGrad.addColorStop(0.8, '#166534');
-              capGrad.addColorStop(1, '#14532d');
+              capGrad.addColorStop(0, '#14532d');
+              capGrad.addColorStop(0.24, '#4ade80');
+              capGrad.addColorStop(0.36, '#86efac');
+              capGrad.addColorStop(0.6, '#16a34a');
+              capGrad.addColorStop(0.86, '#14532d');
+              capGrad.addColorStop(1, '#052e16');
             } else {
-              capGrad.addColorStop(0, '#4ade80');
-              capGrad.addColorStop(0.3, '#bbf7d0');
-              capGrad.addColorStop(0.72, '#22c55e');
-              capGrad.addColorStop(1, '#15803d');
+              capGrad.addColorStop(0, '#22c55e');
+              capGrad.addColorStop(0.22, '#bbf7d0');
+              capGrad.addColorStop(0.34, '#ffffff');
+              capGrad.addColorStop(0.56, '#4ade80');
+              capGrad.addColorStop(0.84, '#15803d');
+              capGrad.addColorStop(1, '#0f3d21');
             }
 
             ctx.fillStyle = capGrad;
-            drawRoundedRect(cx, capY, cw, capH, 4);
+            drawRoundedRect(cx, capY, cw, capH, 5);
             ctx.fill();
             ctx.stroke();
+
+            // Specular highlight bar on cap
+            ctx.fillStyle = isNight ? 'rgba(255, 255, 255, 0.16)' : 'rgba(255, 255, 255, 0.38)';
+            ctx.fillRect(cx + 15, capY + 4, 6, capH - 8);
+
+            // 2.5D elliptical mouth rim showing hollow interior depth
+            const mouthY = isTop ? capY + capH - 1 : capY + 1;
+            ctx.save();
+            ctx.fillStyle = '#052e16';
+            ctx.beginPath();
+            ctx.ellipse(cx + cw / 2, mouthY, cw / 2 - 4, 4.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = isNight ? '#22c55e' : '#86efac';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.restore();
           };
 
           // Top pipe
-          drawPipeSegment(p.x, -4, PIPE_WIDTH, topH + 4, topH - capH);
+          drawPipeSegment(p.x, -4, PIPE_WIDTH, topH + 4, topH - capH, true);
           // Bottom pipe
-          drawPipeSegment(p.x, botY, PIPE_WIDTH, botH + 4, botY);
+          drawPipeSegment(p.x, botY, PIPE_WIDTH, botH + 4, botY, false);
         }
       }
 
       function drawGround() {
         const y = PLAY_HEIGHT;
 
-        // Earth base
-        ctx.fillStyle = isNight ? '#3b2f24' : '#ded895';
-        ctx.fillRect(0, y, viewWidth, GROUND_HEIGHT);
+        // 2.5D top receding grass plane (perspective deck)
+        const deckGrad = ctx.createLinearGradient(0, y, 0, y + DECK_HEIGHT);
+        if (isNight) {
+          deckGrad.addColorStop(0, '#14532d');
+          deckGrad.addColorStop(1, '#16a34a');
+        } else {
+          deckGrad.addColorStop(0, '#5ea824');
+          deckGrad.addColorStop(1, '#8be03c');
+        }
+        ctx.fillStyle = deckGrad;
+        ctx.fillRect(0, y, viewWidth, DECK_HEIGHT);
 
-        // Subtle earth texture stripes
-        ctx.fillStyle = isNight ? '#2c2219' : '#d0c874';
-        ctx.fillRect(0, y + 26, viewWidth, 10);
-
-        // Grass top strip
-        ctx.fillStyle = isNight ? '#15803d' : '#73bf2e';
-        ctx.fillRect(0, y, viewWidth, 18);
-
-        // Scrolling diagonal chevron pattern
+        // Foreshortened scrolling grass chevron stripes on the 2.5D deck
         ctx.save();
         ctx.beginPath();
-        ctx.rect(0, y, viewWidth, 18);
+        ctx.rect(0, y, viewWidth, DECK_HEIGHT);
         ctx.clip();
-        ctx.fillStyle = isNight ? '#22c55e' : '#9ce659';
-        for (let x = -24 - groundOffset; x < viewWidth + 24; x += 24) {
+        ctx.fillStyle = isNight ? 'rgba(74, 222, 128, 0.25)' : 'rgba(217, 249, 157, 0.55)';
+        for (let x = -36 - groundOffset; x < viewWidth + 48; x += 36) {
           ctx.beginPath();
-          ctx.moveTo(x, y);
-          ctx.lineTo(x + 12, y);
-          ctx.lineTo(x + 4, y + 18);
-          ctx.lineTo(x - 8, y + 18);
+          ctx.moveTo(x + 8, y);
+          ctx.lineTo(x + 22, y);
+          ctx.lineTo(x + 12, y + DECK_HEIGHT);
+          ctx.lineTo(x - 6, y + DECK_HEIGHT);
           ctx.closePath();
           ctx.fill();
         }
         ctx.restore();
 
-        // Crisp top border
-        ctx.fillStyle = isNight ? '#052e16' : '#553c1b';
-        ctx.fillRect(0, y, viewWidth, 3);
+        // Horizon rim line
+        ctx.fillStyle = isNight ? '#052e16' : '#3f6212';
+        ctx.fillRect(0, y, viewWidth, 2.5);
+
+        // Front lip overhang shadow (creates strong 2.5D ledge)
+        const frontY = y + DECK_HEIGHT;
+        ctx.fillStyle = isNight ? '#0b3b1e' : '#4d7c0f';
+        ctx.fillRect(0, frontY, viewWidth, 7);
+
+        // Front extruded earth cliff face
+        const earthY = frontY + 7;
+        const earthH = LOGICAL_HEIGHT - earthY;
+        const earthGrad = ctx.createLinearGradient(0, earthY, 0, LOGICAL_HEIGHT);
+        if (isNight) {
+          earthGrad.addColorStop(0, '#3b2f24');
+          earthGrad.addColorStop(0.35, '#292018');
+          earthGrad.addColorStop(1, '#1c1510');
+        } else {
+          earthGrad.addColorStop(0, '#ded895');
+          earthGrad.addColorStop(0.3, '#cfc574');
+          earthGrad.addColorStop(1, '#b5a856');
+        }
+        ctx.fillStyle = earthGrad;
+        ctx.fillRect(0, earthY, viewWidth, earthH);
+
+        // Ambient shadow right under the grass lip
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+        ctx.fillRect(0, earthY, viewWidth, 5);
+
+        // Scrolling subtle 2.5D soil blocks/pebbles on front face
+        ctx.fillStyle = isNight ? 'rgba(0, 0, 0, 0.24)' : 'rgba(133, 108, 43, 0.25)';
+        for (let x = -36 - groundOffset; x < viewWidth + 36; x += 36) {
+          drawRoundedRect(x + 4, earthY + 14, 14, 8, 3);
+          ctx.fill();
+          drawRoundedRect(x + 22, earthY + 32, 10, 6, 3);
+          ctx.fill();
+        }
       }
 
       function drawBird() {
@@ -961,41 +1239,68 @@
         ctx.translate(bird.x, bird.y);
         ctx.rotate(bird.rotation);
 
-        // Body
-        const bodyGrad = ctx.createRadialGradient(-3, -4, 2, 0, 0, 18);
-        bodyGrad.addColorStop(0, '#fef08a');
-        bodyGrad.addColorStop(0.55, '#facc15');
-        bodyGrad.addColorStop(1, '#ea580c');
+        // 2.5D Tail feathers (back depth)
+        ctx.fillStyle = '#ea580c';
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-14, -2);
+        ctx.lineTo(-24, -7);
+        ctx.lineTo(-21, 1);
+        ctx.lineTo(-24, 6);
+        ctx.lineTo(-14, 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Volumetric 3D sphere-shaded body
+        const bodyGrad = ctx.createRadialGradient(-4, -6, 2, 0, 0, 19);
+        bodyGrad.addColorStop(0, '#fef9c3');
+        bodyGrad.addColorStop(0.4, '#facc15');
+        bodyGrad.addColorStop(0.82, '#f59e0b');
+        bodyGrad.addColorStop(1, '#c2410c');
 
         ctx.fillStyle = bodyGrad;
         ctx.strokeStyle = '#451a03';
         ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.ellipse(0, 0, 17, 14, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, 17, 14.5, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        // Warm belly patch
-        ctx.fillStyle = 'rgba(254, 249, 195, 0.7)';
+        // Soft glossy upper highlight for 2.5D sheen
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.36)';
         ctx.beginPath();
-        ctx.ellipse(-1, 6, 10, 5.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(-4, -8, 8.5, 3.8, -0.25, 0, Math.PI * 2);
         ctx.fill();
 
-        // Animated Wing
+        // Warm belly patch
+        ctx.fillStyle = 'rgba(254, 249, 195, 0.65)';
+        ctx.beginPath();
+        ctx.ellipse(-1, 6.5, 10, 5.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Animated 2.5D Wing with thickness shadow
         const wingOffset = Math.sin(bird.wingPhase) * 6;
         ctx.save();
-        ctx.translate(-4, 1 + wingOffset * 0.35);
-        ctx.rotate(wingOffset * 0.06);
-        ctx.fillStyle = '#fef9c3';
+        ctx.translate(-4, 1.5 + wingOffset * 0.35);
+        ctx.rotate(wingOffset * 0.065);
+
+        const wingGrad = ctx.createLinearGradient(0, -6, 0, 7);
+        wingGrad.addColorStop(0, '#ffffff');
+        wingGrad.addColorStop(0.6, '#fef08a');
+        wingGrad.addColorStop(1, '#eab308');
+
+        ctx.fillStyle = wingGrad;
         ctx.strokeStyle = '#451a03';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.ellipse(0, 0, 9.5, 6, -0.15, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, 10, 6.2, -0.15, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
         ctx.restore();
 
-        // Eye
+        // Eye with depth ring
         ctx.fillStyle = '#ffffff';
         ctx.strokeStyle = '#451a03';
         ctx.lineWidth = 2;
@@ -1005,7 +1310,6 @@
         ctx.stroke();
 
         if (state === STATE.DYING || state === STATE.GAME_OVER) {
-          // Dizzy X eye on crash
           ctx.strokeStyle = '#1c1917';
           ctx.lineWidth = 2;
           ctx.beginPath();
@@ -1015,35 +1319,37 @@
           ctx.lineTo(5, -2);
           ctx.stroke();
         } else {
-          // Pupil + highlight
           ctx.fillStyle = '#1c1917';
           ctx.beginPath();
-          ctx.arc(9, -4, 2.4, 0, Math.PI * 2);
+          ctx.arc(9.2, -4, 2.5, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.arc(9.8, -5, 0.9, 0, Math.PI * 2);
+          ctx.arc(10, -5.1, 1, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Two-part Beak
-        ctx.fillStyle = '#f97316';
+        // Beveled 2.5D two-part Beak
+        const beakGrad = ctx.createLinearGradient(11, -1, 11, 5);
+        beakGrad.addColorStop(0, '#fb923c');
+        beakGrad.addColorStop(1, '#ea580c');
+        ctx.fillStyle = beakGrad;
         ctx.strokeStyle = '#451a03';
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(11, -1);
-        ctx.lineTo(22, 2);
+        ctx.moveTo(11, -1.5);
+        ctx.lineTo(22.5, 2);
         ctx.lineTo(11, 5);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = '#dc2626';
+        ctx.fillStyle = '#b91c1c';
         ctx.beginPath();
         ctx.moveTo(11, 5);
-        ctx.lineTo(20, 5.5);
-        ctx.lineTo(11, 8.5);
+        ctx.lineTo(20.5, 5.5);
+        ctx.lineTo(11, 8.8);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
@@ -1067,10 +1373,10 @@
           const alpha = Math.max(0, sp.life / sp.maxLife);
           ctx.save();
           ctx.globalAlpha = alpha;
-          ctx.font = '900 20px "Segoe UI", system-ui, sans-serif';
+          ctx.font = '900 21px "Segoe UI", system-ui, sans-serif';
           ctx.textAlign = 'center';
           ctx.lineWidth = 4;
-          ctx.strokeStyle = 'rgba(15, 23, 42, 0.75)';
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.8)';
           ctx.strokeText(sp.text, sp.x, sp.y);
           ctx.fillStyle = '#fde047';
           ctx.fillText(sp.text, sp.x, sp.y);
@@ -1078,12 +1384,15 @@
         }
       }
 
-      function drawOutlinedText(text, x, y, size, fill = '#ffffff', stroke = '#1e293b', strokeW = 5) {
+      function drawOutlinedText(text, x, y, size, fill = '#ffffff', stroke = '#0f172a', strokeW = 5) {
         ctx.save();
         ctx.font = `900 ${size}px "Segoe UI", system-ui, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.lineJoin = 'round';
+        // 2.5D hard text extrusion shadow
+        ctx.fillStyle = stroke;
+        ctx.fillText(text, x, y + 3);
         ctx.lineWidth = strokeW;
         ctx.strokeStyle = stroke;
         ctx.strokeText(text, x, y);
@@ -1093,10 +1402,10 @@
       }
 
       function getMedalInfo(pts) {
-        if (pts >= 100) return { name: 'Platinum', main: '#e2e8f0', rim: '#94a3b8', shine: '#ffffff', text: '#0f172a' };
-        if (pts >= 50) return { name: 'Gold', main: '#facc15', rim: '#ca8a04', shine: '#fef9c3', text: '#713f12' };
-        if (pts >= 25) return { name: 'Silver', main: '#cbd5e1', rim: '#64748b', shine: '#f8fafc', text: '#1e293b' };
-        if (pts >= 10) return { name: 'Bronze', main: '#d97706', rim: '#92400e', shine: '#fde68a', text: '#451a03' };
+        if (pts >= 100) return { name: 'Platinum', main: '#e2e8f0', rim: '#64748b', edge: '#475569', shine: '#ffffff', text: '#0f172a' };
+        if (pts >= 50) return { name: 'Gold', main: '#facc15', rim: '#b45309', edge: '#78350f', shine: '#fef9c3', text: '#713f12' };
+        if (pts >= 25) return { name: 'Silver', main: '#cbd5e1', rim: '#64748b', edge: '#334155', shine: '#f8fafc', text: '#1e293b' };
+        if (pts >= 10) return { name: 'Bronze', main: '#d97706', rim: '#92400e', edge: '#451a03', shine: '#fde68a', text: '#451a03' };
         return null;
       }
 
@@ -1118,8 +1427,14 @@
         // Ribbon
         ctx.fillStyle = '#ef4444';
         ctx.fillRect(cx - 10, cy - r - 10, 8, 14);
-        ctx.fillStyle = '#dc2626';
+        ctx.fillStyle = '#b91c1c';
         ctx.fillRect(cx + 2, cy - r - 10, 8, 14);
+
+        // 2.5D coin thickness edge
+        ctx.fillStyle = medal.edge;
+        ctx.beginPath();
+        ctx.arc(cx, cy + 4, r, 0, Math.PI * 2);
+        ctx.fill();
 
         // Outer rim
         ctx.fillStyle = medal.rim;
@@ -1127,7 +1442,7 @@
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.fill();
 
-        // Inner coin
+        // Inner raised coin face
         ctx.fillStyle = medal.main;
         ctx.beginPath();
         ctx.arc(cx, cy, r - 4, 0, Math.PI * 2);
@@ -1156,27 +1471,32 @@
 
         if (state === STATE.READY) {
           drawOutlinedText('FLAPPY SKY', cx, 132, 38, '#ffffff', '#0f172a', 7);
-          drawOutlinedText('TAP OR PRESS SPACE', cx, PLAY_HEIGHT * 0.65, 17, '#fef08a', '#0f172a', 5);
+          drawOutlinedText('TAP OR PRESS SPACE', cx, PLAY_HEIGHT * 0.64, 17, '#fef08a', '#0f172a', 5);
 
           if (highScore > 0) {
-            drawOutlinedText(`BEST: ${highScore}`, cx, PLAY_HEIGHT * 0.72, 15, '#e2e8f0', '#0f172a', 4);
+            drawOutlinedText(`BEST: ${highScore}`, cx, PLAY_HEIGHT * 0.71, 15, '#e2e8f0', '#0f172a', 4);
           }
         } else if (state === STATE.PLAYING || state === STATE.DYING) {
           drawOutlinedText(String(score), cx, 74, 48, '#ffffff', '#0f172a', 7);
         } else if (state === STATE.GAME_OVER) {
-          // Dim backdrop slightly
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.36)';
+          // Soft steady dim backdrop (no flash)
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
           ctx.fillRect(0, 0, viewWidth, LOGICAL_HEIGHT);
 
           drawOutlinedText('GAME OVER', cx, 136, 36, '#fb923c', '#0f172a', 7);
 
-          // Score Card
+          // 2.5D Extruded Score Card
           const cardW = Math.min(310, viewWidth - 40);
           const cardH = 174;
           const cardX = cx - cardW / 2;
           const cardY = 182;
 
           ctx.save();
+          // Hard extruded 3D card depth below
+          ctx.fillStyle = '#451a03';
+          drawRoundedRect(cardX, cardY + 7, cardW, cardH, 16);
+          ctx.fill();
+
           ctx.fillStyle = '#fef3c7';
           ctx.strokeStyle = '#78350f';
           ctx.lineWidth = 4;
@@ -1242,23 +1562,19 @@
 
           // Medal tiers hint pill
           ctx.save();
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.6)';
           const hintW = Math.min(290, viewWidth - 48);
-          drawRoundedRect(cx - hintW / 2, cardY + cardH + 16, hintW, 28, 14);
+          drawRoundedRect(cx - hintW / 2, cardY + cardH + 18, hintW, 28, 14);
           ctx.fill();
           ctx.fillStyle = '#e2e8f0';
           ctx.font = '700 11px "Segoe UI", system-ui, sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('Bronze 10+  •  Silver 25+  •  Gold 50+  •  Platinum 100+', cx, cardY + cardH + 30);
+          ctx.fillText('Bronze 10+  •  Silver 25+  •  Gold 50+  •  Platinum 100+', cx, cardY + cardH + 32);
           ctx.restore();
 
           if (gameOverTimer > 0.35) {
-            const pulse = 0.75 + 0.25 * Math.sin(globalTime * 5);
-            ctx.save();
-            ctx.globalAlpha = pulse;
             drawOutlinedText('TAP OR PRESS SPACE TO RETRY', cx, cardY + cardH + 78, 16, '#fef08a', '#0f172a', 5);
-            ctx.restore();
           }
         }
       }
@@ -1268,9 +1584,9 @@
         const scale = canvas.height / LOGICAL_HEIGHT;
         ctx.scale(scale, scale);
 
-        // Apply decaying screen shake on impact
+        // Apply decaying screen shake on impact (zero visual flash)
         if (shakeTime > 0) {
-          const factor = shakeTime / 0.28;
+          const factor = shakeTime / 0.24;
           const sx = (Math.random() * 2 - 1) * shakeMagnitude * factor;
           const sy = (Math.random() * 2 - 1) * shakeMagnitude * factor;
           ctx.translate(sx, sy);
@@ -1280,17 +1596,13 @@
         drawClouds();
         drawCitySkyline();
         drawBushes();
-        drawPipes();
         drawGround();
+        drawPipeCastShadows();
+        drawBirdGroundShadow();
+        drawPipes();
         drawBird();
         drawParticlesAndPopups();
         drawHUD();
-
-        // Screen flash on impact
-        if (flashAlpha > 0) {
-          ctx.fillStyle = `rgba(255, 255, 255, ${flashAlpha.toFixed(3)})`;
-          ctx.fillRect(-20, -20, viewWidth + 40, LOGICAL_HEIGHT + 40);
-        }
 
         ctx.restore();
       }
