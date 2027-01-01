@@ -8,15 +8,51 @@
   <link rel="manifest" href="manifest.json" />
   <link id="faviconLink" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E" />
   <style>
-    :root {
+    :root,
+    html[data-theme="dark"] {
+      --bg-base: #0b0714;
+      --bg-deep: #140d24;
       --accent: #a855f7;
-      --accent-glow: rgba(168, 85, 247, 0.52);
-      --text-main: #f8fafc;
-      --text-dim: rgba(241, 245, 249, 0.45);
-      --glass: rgba(38, 16, 62, 0.45);
-      --glass-strong: rgba(62, 24, 98, 0.38);
-      --glass-border: rgba(192, 132, 252, 0.25);
-      --glass-highlight: rgba(233, 213, 255, 0.22);
+      --accent-strong: #7c3aed;
+      --accent-glow: rgba(168, 85, 247, 0.42);
+      --accent-soft: rgba(168, 85, 247, 0.18);
+      --play-bg: #7c3aed;
+      --play-text: #ffffff;
+      --text-main: #f5f0ff;
+      --text-muted: rgba(233, 213, 255, 0.78);
+      --text-dim: rgba(216, 180, 254, 0.52);
+      --glass: rgba(28, 14, 48, 0.52);
+      --glass-strong: rgba(46, 20, 76, 0.48);
+      --glass-border: rgba(192, 132, 252, 0.24);
+      --glass-highlight: rgba(233, 213, 255, 0.2);
+      --bar-bg: linear-gradient(to bottom, rgba(20, 11, 36, 0.62), rgba(14, 8, 26, 0.22));
+      --footer-bg: linear-gradient(to top, rgba(20, 11, 36, 0.72), rgba(14, 8, 26, 0.18));
+      --vignette-bg: radial-gradient(circle at 50% 45%, transparent 38%, rgba(8, 4, 16, 0.72) 100%);
+      --modal-backdrop: rgba(11, 7, 20, 0.52);
+      --panel-shadow: 0 20px 54px rgba(0, 0, 0, 0.48), 0 0 26px rgba(168, 85, 247, 0.16), inset 0 1px 0 var(--glass-highlight);
+    }
+
+    html[data-theme="light"] {
+      --bg-base: #f6f3fc;
+      --bg-deep: #ede7f8;
+      --accent: #7e22ce;
+      --accent-strong: #5b21b6;
+      --accent-glow: rgba(126, 34, 206, 0.26);
+      --accent-soft: rgba(126, 34, 206, 0.12);
+      --play-bg: #5b21b6;
+      --play-text: #ffffff;
+      --text-main: #1a1030;
+      --text-muted: rgba(42, 22, 74, 0.8);
+      --text-dim: rgba(68, 40, 110, 0.62);
+      --glass: rgba(250, 246, 255, 0.68);
+      --glass-strong: rgba(240, 232, 253, 0.76);
+      --glass-border: rgba(126, 34, 206, 0.22);
+      --glass-highlight: rgba(255, 255, 255, 0.78);
+      --bar-bg: linear-gradient(to bottom, rgba(246, 243, 252, 0.82), rgba(237, 231, 248, 0.42));
+      --footer-bg: linear-gradient(to top, rgba(246, 243, 252, 0.88), rgba(237, 231, 248, 0.42));
+      --vignette-bg: radial-gradient(circle at 50% 45%, transparent 42%, rgba(126, 34, 206, 0.08) 100%);
+      --modal-backdrop: rgba(38, 16, 62, 0.22);
+      --panel-shadow: 0 18px 46px rgba(76, 29, 149, 0.14), 0 0 22px rgba(126, 34, 206, 0.08), inset 0 1px 0 var(--glass-highlight);
     }
 
     * {
@@ -29,7 +65,8 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #090414;
+      background: var(--bg-base);
+      transition: background 0.25s ease, color 0.25s ease;
       color: var(--text-main);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       user-select: none;
@@ -57,7 +94,7 @@
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 45%, transparent 35%, rgba(4, 2, 10, 0.74) 100%);
+      background: var(--vignette-bg);
     }
 
     /* Top Status Bar */
@@ -72,7 +109,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 14px 24px;
-      background: linear-gradient(to bottom, rgba(38, 16, 62, 0.52), rgba(22, 9, 38, 0.18));
+      background: var(--bar-bg);
       border-bottom: 1px solid rgba(192, 132, 252, 0.18);
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), inset 0 -1px 0 rgba(233, 213, 255, 0.08);
       backdrop-filter: blur(16px);
@@ -143,7 +180,7 @@
       padding: 7px 12px;
       border-radius: 999px;
       border: 1px solid var(--glass-border);
-      background: rgba(62, 24, 98, 0.35);
+      background: var(--glass-strong);
       color: var(--text-main);
       font-size: 12px;
       font-weight: 600;
@@ -381,24 +418,23 @@
       flex-direction: column;
       align-items: flex-start;
       justify-content: center;
-      padding-left: calc(var(--anchor-x, 22%) - 36px);
-      gap: 6px;
+      padding-left: 14px;
       pointer-events: none;
       user-select: none;
       opacity: 0;
-      transform: translate3d(-12px, 0, 0) scale(0.96);
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      transform: translate3d(-18px, 0, 0) scale(0.96);
+      transition: opacity 0.28s ease, transform 0.28s ease;
     }
 
     .xmb-parent-watermark.visible {
-      opacity: 0.16;
-      transform: translate3d(0, 0, 0) scale(1.06);
+      opacity: 0.10;
+      transform: translate3d(0, 0, 0) scale(1.12);
     }
 
     .xmb-parent-watermark-emoji {
-      font-size: 140px;
+      font-size: 196px;
       line-height: 1;
-      filter: drop-shadow(0 0 36px var(--accent-glow));
+      filter: drop-shadow(0 0 32px var(--accent-glow));
     }
 
     .xmb-parent-watermark-title {
@@ -466,13 +502,7 @@
     }
 
     .xmb-item-sub {
-      font-size: 11px;
-      color: rgba(255, 255, 255, 0.6);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      opacity: 0;
-      transition: opacity 0.3s ease;
+      display: none;
     }
 
     .xmb-item.focused .xmb-item-emoji {
@@ -502,7 +532,7 @@
     }
 
     .info-panel {
-      background: linear-gradient(155deg, rgba(62, 24, 98, 0.38) 0%, rgba(38, 16, 62, 0.46) 100%);
+      background: var(--glass);
       border: 1px solid var(--glass-border);
       border-radius: 20px;
       padding: 22px 24px;
@@ -516,21 +546,21 @@
 
     .info-cover {
       position: relative;
-      height: 88px;
-      border-radius: 12px;
-      margin-bottom: 14px;
+      height: 112px;
+      border-radius: 14px;
+      margin-bottom: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 50%, var(--accent-glow), rgba(255, 255, 255, 0.03) 72%);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: radial-gradient(circle at 50% 50%, var(--accent-soft) 0%, transparent 72%);
+      border: 1px solid var(--glass-border);
       overflow: hidden;
     }
 
     .info-cover-emoji {
-      font-size: 48px;
+      font-size: 68px;
       line-height: 1;
-      filter: drop-shadow(0 0 22px var(--accent-glow)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6));
+      filter: drop-shadow(0 0 18px var(--accent-soft)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
       transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -550,13 +580,13 @@
       align-items: center;
       gap: 6px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #f3e8ff;
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      padding: 4px 10px;
+      color: var(--text-main);
+      background: var(--accent-soft);
+      border: 1px solid var(--glass-border);
+      padding: 4px 11px;
       border-radius: 999px;
     }
 
@@ -567,10 +597,9 @@
       min-height: 36px;
       padding: 6px 13px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(62, 24, 98, 0.35);
-      border-color: var(--glass-border);
-      color: #f8fafc;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-strong);
+      color: var(--text-main);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -585,9 +614,9 @@
     }
 
     .fav-btn.is-fav {
-      background: rgba(250, 204, 21, 0.18);
-      border-color: rgba(250, 204, 21, 0.55);
-      color: #fde047;
+      background: var(--play-bg);
+      border-color: var(--play-bg);
+      color: #ffffff;
     }
 
     .info-title {
@@ -595,7 +624,7 @@
       font-size: 22px;
       font-weight: 700;
       line-height: 1.2;
-      color: #ffffff;
+      color: var(--text-main);
       word-break: break-word;
     }
 
@@ -603,14 +632,14 @@
       margin-top: 4px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.55);
+      color: var(--text-dim);
       word-break: break-all;
     }
 
     .info-stats {
       margin-top: 8px;
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.72);
+      color: var(--text-muted);
       display: none;
       align-items: center;
       gap: 8px;
@@ -624,7 +653,7 @@
       margin-top: 10px;
       font-size: 13.5px;
       line-height: 1.52;
-      color: rgba(248, 250, 252, 0.85);
+      color: var(--text-muted);
     }
 
     .info-tags {
@@ -653,15 +682,16 @@
       justify-content: center;
       gap: 8px;
       padding: 12px 16px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: var(--accent);
-      color: #ffffff;
-      font-size: 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(233, 213, 255, 0.36);
+      background: var(--play-bg);
+      color: var(--play-text);
+      font-size: 13.5px;
       font-weight: 700;
+      letter-spacing: 0.01em;
       cursor: pointer;
       box-shadow: 0 6px 22px var(--accent-glow);
-      transition: transform 0.15s ease, filter 0.15s ease;
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.2s ease;
     }
 
     .info-prompt:hover {
@@ -682,12 +712,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 11px 24px;
+      gap: 16px;
+      padding: 12px 26px;
       font-size: 12px;
-      color: rgba(243, 232, 255, 0.78);
-      background: linear-gradient(to top, rgba(38, 16, 62, 0.56), rgba(22, 9, 38, 0.16));
-      border-top: 1px solid rgba(192, 132, 252, 0.16);
+      color: var(--text-muted);
+      background: var(--footer-bg);
+      border-top: 1px solid var(--glass-border);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       pointer-events: none;
@@ -696,30 +726,32 @@
     .key-hints {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 18px;
+      font-weight: 500;
     }
 
     .kbd {
       display: inline-block;
-      padding: 1px 6px;
-      border-radius: 4px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--accent-soft);
+      border: 1px solid var(--glass-border);
       font-family: ui-monospace, monospace;
       font-size: 11px;
-      color: #fff;
-      margin-right: 4px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-right: 5px;
     }
 
     .footer-refresh-btn {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(255, 255, 255, 0.08);
-      color: #f8fafc;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-strong);
+      color: var(--text-main);
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
@@ -1116,19 +1148,98 @@
     }
 
     .logs-drawer {
-      width: min(440px, 100%);
+      width: min(460px, 100%);
       height: 100%;
       display: flex;
       flex-direction: column;
-      background: linear-gradient(160deg, rgba(62, 24, 98, 0.44) 0%, rgba(30, 12, 52, 0.62) 100%);
+      background: var(--glass);
       border-left: 1px solid var(--glass-border);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      box-shadow:
-        -18px 0 54px rgba(0, 0, 0, 0.55),
-        0 0 32px rgba(168, 85, 247, 0.22),
-        inset 1px 0 0 var(--glass-highlight);
+      box-shadow: var(--panel-shadow);
       animation: slideInDrawer 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .log-section {
+      margin-bottom: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-strong);
+      overflow: hidden;
+    }
+
+    .log-section > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    .log-section > summary::-webkit-details-marker { display: none; }
+
+    .log-section > summary::after {
+      content: "▸";
+      font-size: 12px;
+      color: var(--text-dim);
+      transition: transform 0.2s ease;
+    }
+
+    .log-section[open] > summary::after {
+      transform: rotate(90deg);
+    }
+
+    .log-section-content {
+      padding: 4px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-entry {
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: var(--accent-soft);
+      overflow: hidden;
+    }
+
+    .log-entry > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    .log-entry > summary::-webkit-details-marker { display: none; }
+
+    .log-entry > summary::after {
+      content: "▸";
+      font-size: 11px;
+      color: var(--text-dim);
+      transition: transform 0.2s ease;
+    }
+
+    .log-entry[open] > summary::after {
+      transform: rotate(90deg);
+    }
+
+    .log-entry-content {
+      padding: 2px 12px 10px;
+      font-size: 13px;
+      color: var(--text-muted);
     }
 
     @keyframes slideInDrawer {
@@ -1152,25 +1263,24 @@
       gap: 8px;
       font-size: 15px;
       font-weight: 700;
-      color: #f5f3ff;
-      text-shadow: 0 0 14px rgba(168, 85, 247, 0.45);
+      color: var(--text-main);
     }
 
     .logs-meta {
       padding: 8px 20px;
       font-size: 11.5px;
-      color: rgba(233, 213, 255, 0.68);
-      border-bottom: 1px solid rgba(192, 132, 252, 0.12);
+      color: var(--text-dim);
+      border-bottom: 1px solid var(--glass-border);
       flex-shrink: 0;
     }
 
     .logs-body {
       flex: 1;
       overflow-y: auto;
-      padding: 18px 20px 28px;
+      padding: 16px 18px 28px;
       font-size: 13.5px;
       line-height: 1.6;
-      color: rgba(248, 250, 252, 0.9);
+      color: var(--text-muted);
       user-select: text;
     }
 
@@ -1221,6 +1331,77 @@
     .logs-body strong {
       color: #ffffff;
       font-weight: 700;
+    }
+
+    html[data-theme="light"] .xmb-cat-label,
+    html[data-theme="light"] .xmb-item-title,
+    html[data-theme="light"] .brand-title,
+    html[data-theme="light"] .clock-box {
+      text-shadow: none;
+    }
+
+    html[data-theme="light"] .xmb-item.focused .xmb-item-title {
+      text-shadow: 0 0 14px rgba(126, 34, 206, 0.24);
+    }
+
+    html[data-theme="light"] .clock-date {
+      color: var(--text-dim);
+    }
+
+    html[data-theme="light"] .search-modal {
+      background: var(--glass);
+      box-shadow: var(--panel-shadow);
+    }
+
+    html[data-theme="light"] .search-head input {
+      color: var(--text-main);
+    }
+
+    html[data-theme="light"] .search-row {
+      color: var(--text-main);
+    }
+
+    html[data-theme="light"] .search-row-sub {
+      color: var(--text-dim);
+    }
+
+    html[data-theme="light"] .overlay {
+      background: var(--modal-backdrop);
+    }
+
+    html[data-theme="light"] .logs-body code {
+      background: rgba(126, 34, 206, 0.12);
+      border-color: rgba(126, 34, 206, 0.24);
+      color: #4c1d95;
+    }
+
+    html[data-theme="light"] .logs-body strong {
+      color: #1a1030;
+    }
+
+    html[data-theme="light"] .toast {
+      color: var(--text-main);
+      background: var(--glass-strong);
+    }
+
+    html[data-theme="light"] .lock-card {
+      background: var(--glass);
+      box-shadow: var(--panel-shadow);
+    }
+
+    html[data-theme="light"] .lock-title {
+      color: var(--text-main);
+      text-shadow: none;
+    }
+
+    html[data-theme="light"] .lock-input {
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text-main);
+    }
+
+    html[data-theme="light"] .lock-submit {
+      background: var(--play-bg);
+      color: var(--play-text);
     }
 
     /* Toast */
@@ -1311,7 +1492,6 @@
   <!-- Top Status Bar -->
   <header class="status-bar">
     <div class="brand" id="brandTrigger" title="Beboss Blockless">
-      <span class="brand-badge">Unblocked Games</span>
       <span class="brand-title">Beboss Blockless</span>
     </div>
 
@@ -1320,6 +1500,9 @@
       <button id="randomBtn" class="util-btn" type="button" title="Random Game (R / Y)">
         <span>🎲</span>
         <span>Random</span>
+      </button>
+      <button id="themeToggleBtn" class="util-btn" type="button" title="Toggle Dark / Light Mode">
+        <span id="themeToggleIcon">☀️</span>
       </button>
       <button id="logsBtn" class="util-btn" type="button" title="Logs (/log.md)">
         <span>📜</span>
@@ -1378,7 +1561,6 @@
           <div id="infoFile" class="info-file">games.json</div>
           <div id="infoStats" class="info-stats"></div>
           <p id="infoDesc" class="info-desc">Syncing your game library...</p>
-          <div id="infoTags" class="info-tags"></div>
           <button id="infoPlayBtn" class="info-prompt" type="button">
             <span>▶</span>
             <span id="infoPlayText">Press Enter / A or Click to Play</span>
@@ -1544,6 +1726,7 @@
     const SESSION_OK_KEY = "bb_ok"; // '1' when current session passed gate
     const ACCESS_KEY = "bb_access"; // 'elite' | 'post' | 'all' | null
     const LOG_CACHE_KEY = "bb_log";
+    const THEME_KEY = "bb_theme";
     const GAME_CACHE_NAME = "beboss-blockless-games-v1";
     const GAME_LS_PREFIX = "beboss_game_html_v1:";
     const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
@@ -1583,6 +1766,8 @@
     const brandTrigger = document.getElementById("brandTrigger");
     const padPill = document.getElementById("padPill");
     const randomBtn = document.getElementById("randomBtn");
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const themeToggleIcon = document.getElementById("themeToggleIcon");
     const logsBtn = document.getElementById("logsBtn");
     const searchBtn = document.getElementById("searchBtn");
     const parentWatermark = document.getElementById("parentWatermark");
@@ -1612,7 +1797,6 @@
     const infoFile = document.getElementById("infoFile");
     const infoStats = document.getElementById("infoStats");
     const infoDesc = document.getElementById("infoDesc");
-    const infoTags = document.getElementById("infoTags");
     const infoPlayBtn = document.getElementById("infoPlayBtn");
     const infoPlayText = document.getElementById("infoPlayText");
     const statusText = document.getElementById("statusText");
@@ -1706,14 +1890,47 @@
       return h >>> 0;
     }
 
+    function getCurrentThemeMode() {
+      return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+    }
+
+    function applyThemeMode(mode) {
+      const m = mode === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", m);
+      if (themeToggleIcon) themeToggleIcon.textContent = m === "light" ? "🌙" : "☀️";
+      try { localStorage.setItem(THEME_KEY, m); } catch (_) {}
+      applyCategoryTheme();
+    }
+
+    function initThemeMode() {
+      let saved = "dark";
+      try {
+        const raw = localStorage.getItem(THEME_KEY);
+        if (raw === "light" || raw === "dark") saved = raw;
+      } catch (_) {}
+      applyThemeMode(saved);
+    }
+
     function makeTheme(hue, hue2) {
+      const h1 = 262 + (Math.abs(hue) % 30);
+      const h2 = 266 + (Math.abs(hue2) % 28);
+      if (getCurrentThemeMode() === "light") {
+        return {
+          accent: `hsl(${h1}, 62%, 46%)`,
+          glow: `hsla(${h1}, 60%, 48%, 0.26)`,
+          waveA: `hsla(${h1}, 52%, 58%, 0.16)`,
+          waveB: `hsla(${h2}, 48%, 66%, 0.14)`,
+          bgTop: "#f6f3fc",
+          bgBottom: "#ede7f8"
+        };
+      }
       return {
-        accent: `hsl(${hue}, 82%, 62%)`,
-        glow: `hsla(${hue}, 85%, 58%, 0.52)`,
-        waveA: `hsla(${hue}, 82%, 58%, 0.36)`,
-        waveB: `hsla(${hue2}, 78%, 54%, 0.24)`,
-        bgTop: `hsl(${hue}, 58%, 11%)`,
-        bgBottom: `hsl(${hue2}, 52%, 4%)`
+        accent: `hsl(${h1}, 78%, 68%)`,
+        glow: `hsla(${h1}, 82%, 62%, 0.42)`,
+        waveA: `hsla(${h1}, 72%, 54%, 0.26)`,
+        waveB: `hsla(${h2}, 68%, 46%, 0.18)`,
+        bgTop: "#140d24",
+        bgBottom: "#0b0714"
       };
     }
 
@@ -1785,13 +2002,13 @@
       const recentCount = state.games.filter((g) => state.stats[g.file] && state.stats[g.file].lastPlayed).length;
 
       const subCategories = [
-        { id: "all", label: "All Games", emoji: "🎮", count: state.games.length, theme: makeTheme(272, 318) }
+        { id: "all", label: "All Games", emoji: "🎮", count: state.games.length, theme: makeTheme(272, 282) }
       ];
 
       dynamicTags.forEach((t) => {
         const h = hashString(t.key);
-        const hue = h % 360;
-        const hue2 = (hue + 40) % 360;
+        const hue = 262 + (h % 30);
+        const hue2 = 266 + ((h >> 4) % 28);
         subCategories.push({
           id: `tag:${t.key}`,
           tagKey: t.key,
@@ -1803,16 +2020,16 @@
       });
 
       const cats = [
-        { id: "favorites", label: "Favorites", emoji: "⭐", count: favCount, theme: makeTheme(46, 24) },
-        { id: "recents", label: "Recents", emoji: "⏱️", count: recentCount, theme: makeTheme(196, 224) },
-        { id: "categories", label: "Categories", emoji: "🗂️", count: subCategories.length, theme: makeTheme(272, 318), subCategories }
+        { id: "favorites", label: "Favorites", emoji: "⭐", count: favCount, theme: makeTheme(278, 286) },
+        { id: "recents", label: "Recents", emoji: "⏱️", count: recentCount, theme: makeTheme(266, 276) },
+        { id: "categories", label: "Categories", emoji: "🗂️", count: subCategories.length, theme: makeTheme(272, 284), subCategories }
       ];
 
       if (hasEliteAccess()) {
-        cats.push({ id: "elite", label: "Elite", emoji: "👑", count: state.eliteGames.length, theme: makeTheme(288, 326) });
+        cats.push({ id: "elite", label: "Elite", emoji: "👑", count: state.eliteGames.length, theme: makeTheme(284, 292) });
       }
       if (hasPostAccess()) {
-        cats.push({ id: "post", label: "Post", emoji: "📁", count: state.postGames.length, theme: makeTheme(258, 292) });
+        cats.push({ id: "post", label: "Post", emoji: "📁", count: state.postGames.length, theme: makeTheme(264, 278) });
       }
 
       const prevCatId = state.categories[state.catIndex] && state.categories[state.catIndex].id;
@@ -2800,12 +3017,6 @@
         infoStats.classList.remove("visible");
       }
 
-      if (isGame && item.tags.length > 0) {
-        infoTags.innerHTML = item.tags.map((t) => `<span class="ctrl-tag">${escapeHtml(t)}</span>`).join("");
-      } else {
-        infoTags.innerHTML = "";
-      }
-
       if (item.isBackItem) {
         infoPlayBtn.style.display = "flex";
         infoPlayText.textContent = "Press Enter / A or Click to Go Back";
@@ -2858,11 +3069,30 @@
       const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
       const html = [];
       let inList = false;
+      let inEntry = false;
+      let inSection = false;
+      let sectionCount = 0;
 
       function closeList() {
         if (inList) {
           html.push("</ul>");
           inList = false;
+        }
+      }
+
+      function closeEntry() {
+        closeList();
+        if (inEntry) {
+          html.push("</div></details>");
+          inEntry = false;
+        }
+      }
+
+      function closeSection() {
+        closeEntry();
+        if (inSection) {
+          html.push("</div></details>");
+          inSection = false;
         }
       }
 
@@ -2875,15 +3105,21 @@
           continue;
         }
 
-        if (/^###\s+/.test(trimmed)) {
+        if (/^#\s+/.test(trimmed)) {
+          closeSection();
+          const title = formatInlineMd(escapeHtml(trimmed.replace(/^#\s+/, "")));
+          const openAttr = sectionCount === 0 ? " open" : "";
+          sectionCount++;
+          html.push(`<details class="log-section"${openAttr}><summary>${title}</summary><div class="log-section-content">`);
+          inSection = true;
+        } else if (/^##\s+/.test(trimmed)) {
+          closeEntry();
+          const title = formatInlineMd(escapeHtml(trimmed.replace(/^##\s+/, "")));
+          html.push(`<details class="log-entry"><summary>${title}</summary><div class="log-entry-content">`);
+          inEntry = true;
+        } else if (/^###\s+/.test(trimmed)) {
           closeList();
           html.push(`<h3>${formatInlineMd(escapeHtml(trimmed.replace(/^###\s+/, "")))}</h3>`);
-        } else if (/^##\s+/.test(trimmed)) {
-          closeList();
-          html.push(`<h2>${formatInlineMd(escapeHtml(trimmed.replace(/^##\s+/, "")))}</h2>`);
-        } else if (/^#\s+/.test(trimmed)) {
-          closeList();
-          html.push(`<h1>${formatInlineMd(escapeHtml(trimmed.replace(/^#\s+/, "")))}</h1>`);
         } else if (/^[-*]\s+/.test(trimmed)) {
           if (!inList) {
             html.push("<ul>");
@@ -2896,7 +3132,7 @@
         }
       }
 
-      closeList();
+      closeSection();
       return html.join("");
     }
 
@@ -3314,6 +3550,11 @@
       toggleFavorite(items[state.itemIndex]);
     });
     randomBtn.addEventListener("click", pickRandomGame);
+    themeToggleBtn.addEventListener("click", () => {
+      applyThemeMode(getCurrentThemeMode() === "light" ? "dark" : "light");
+      rebuildCategories();
+      renderAll();
+    });
     logsBtn.addEventListener("click", openLogs);
     closeLogsBtn.addEventListener("click", closeLogs);
     refreshLogsBtn.addEventListener("click", () => fetchAndRenderLogs(false));
@@ -3557,7 +3798,7 @@
     }
 
     function animateWaves() {
-      const t = lockScreen.classList.contains("open") ? makeTheme(272, 305) : getActiveTheme();
+      const t = getCurrentThemeMode() === "light" ? makeTheme(272, 282) : makeTheme(270, 286);
       const w = window.innerWidth;
       const h = window.innerHeight;
 
@@ -3606,6 +3847,7 @@
     // =========================================================================
     // 12. INIT
     // =========================================================================
+    initThemeMode();
     loadFavorites();
     loadStats();
     rebuildCategories();

@@ -423,7 +423,7 @@
   <div class="modal-backdrop" id="guideModal">
     <div class="modal-card">
       <h2 class="modal-title">🏰 Turret Evolution Tiers</h2>
-      <p class="modal-desc">Drag any two identical-level turrets together mid-wave to merge them into the next tier. Drag to the Scrap Bin to refund 50% Gold.</p>
+      <p class="modal-desc">Drag any two identical-level turrets together mid-wave to merge them into the next tier. Tap a turret to lock or unlock it from Auto-Merge. Drag to the Scrap Bin to refund 50% Gold.</p>
       <div class="tier-list">
         <div class="tier-row"><strong>Lv.1–2 · Twin Gatling</strong><span>Fast kinetic bullets</span></div>
         <div class="tier-row"><strong>Lv.3–4 · Frost Cannon</strong><span>Chills &amp; slows enemies</span></div>
@@ -613,7 +613,9 @@
         autoMergeEnabled: false,
         speedMult: 1,
         muted: false,
-        grid: Array.from({ length: GRID_SLOTS }, () => null) // { level, value, angle, cooldown, beamTargetId }
+        grid: Array.from({ length: GRID_SLOTS }, (_, i) => i === 0
+          ? { level: 1, value: 20, angle: Math.PI, cooldown: 0.1, beamTarget: null, locked: false }
+          : null) // { level, value, angle, cooldown, beamTarget, locked }
       });
 
       let state = defaultState();
@@ -662,7 +664,7 @@
             autoMergeEnabled: state.autoMergeEnabled,
             speedMult: state.speedMult,
             muted: state.muted,
-            grid: state.grid.map(t => (t ? { level: t.level, value: t.value } : null))
+            grid: state.grid.map(t => (t ? { level: t.level, value: t.value, locked: !!t.locked } : null))
           };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         } catch (e) {}
@@ -688,7 +690,7 @@
           state.muted = !!p.muted;
           if (Array.isArray(p.grid) && p.grid.length === GRID_SLOTS) {
             state.grid = p.grid.map(t => (t && t.level >= 1 && t.level <= MAX_LEVEL)
-              ? { level: t.level, value: t.value || 25 * Math.pow(2, t.level - 1), angle: -Math.PI / 2, cooldown: 0, beamTarget: null }
+              ? { level: t.level, value: t.value || 25 * Math.pow(2, t.level - 1), angle: -Math.PI / 2, cooldown: 0, beamTarget: null, locked: !!t.locked }
               : null);
           }
           AudioFX.setMuted(state.muted);
@@ -915,7 +917,8 @@
           value: cost,
           angle: Math.PI,
           cooldown: 0.1,
-          beamTarget: null
+          beamTarget: null,
+          locked: false
         };
         const sr = layout.slotRects[emptyIdx];
         spawnBurst(sr.x + sr.w / 2, sr.y + sr.h / 2, '#fbbf24', 6, 70);
@@ -930,7 +933,7 @@
         const byLevel = new Map();
         for (let i = 0; i < GRID_SLOTS; i++) {
           const t = state.grid[i];
-          if (!t || t.level >= MAX_LEVEL) continue;
+          if (!t || t.level >= MAX_LEVEL || t.locked) continue;
           if (dragInfo && dragInfo.fromIdx === i) continue;
           if (!byLevel.has(t.level)) byLevel.set(t.level, []);
           byLevel.get(t.level).push(i);
@@ -949,7 +952,8 @@
               value: dst.value + src.value,
               angle: dst.angle,
               cooldown: 0.05,
-              beamTarget: null
+              beamTarget: null,
+              locked: false
             };
             state.grid[srcIdx] = null;
             const sr = layout.slotRects[dstIdx];
@@ -1498,12 +1502,29 @@
           ctx.roundRect(sr.x, sr.y, sr.w, sr.h, 10);
           ctx.fill();
 
-          ctx.lineWidth = canMerge ? 2.5 : isHover ? 2 : 1.5;
-          ctx.strokeStyle = canMerge ? '#fbbf24' : isHover ? '#38bdf8' : '#334155';
+          ctx.lineWidth = canMerge ? 2.5 : isHover ? 2 : (t && t.locked && !isDragOrigin) ? 2 : 1.5;
+          ctx.strokeStyle = canMerge ? '#fbbf24' : isHover ? '#38bdf8' : (t && t.locked && !isDragOrigin) ? '#f59e0b' : '#334155';
           ctx.stroke();
 
           if (t && !isDragOrigin) {
             drawTurret(sr.x + sr.w / 2, sr.y + sr.h / 2, t, sr.w * 0.34, false);
+            if (t.locked) {
+              const lx = sr.x + sr.w - 11;
+              const ly = sr.y + 11;
+              ctx.save();
+              ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+              ctx.beginPath();
+              ctx.arc(lx, ly, 9, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.strokeStyle = '#f59e0b';
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+              ctx.font = '10px system-ui, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('🔒', lx, ly + 0.5);
+              ctx.restore();
+            }
           }
         }
 
@@ -1770,8 +1791,11 @@
           dragInfo = {
             fromIdx: idx,
             turret: state.grid[idx],
+            startX: pt.x,
+            startY: pt.y,
             x: pt.x,
             y: pt.y,
+            moved: false,
             hoverSlot: idx,
             hoverTrash: false
           };
@@ -1783,13 +1807,25 @@
         const pt = getCanvasPoint(e);
         dragInfo.x = pt.x;
         dragInfo.y = pt.y;
+        if (!dragInfo.moved && Math.hypot(pt.x - dragInfo.startX, pt.y - dragInfo.startY) > 8) {
+          dragInfo.moved = true;
+        }
         dragInfo.hoverSlot = hitTestSlot(pt.x, pt.y);
         dragInfo.hoverTrash = hitTestTrash(pt.x, pt.y);
       });
 
-      function endDrag() {
+      function endDrag(isTapEligible) {
         if (!dragInfo) return;
-        const { fromIdx, turret, hoverSlot, hoverTrash } = dragInfo;
+        const { fromIdx, turret, hoverSlot, hoverTrash, moved } = dragInfo;
+
+        if (isTapEligible && !moved && hoverSlot === fromIdx && !hoverTrash) {
+          turret.locked = !turret.locked;
+          const sr = layout.slotRects[fromIdx];
+          spawnPopup(sr.x + sr.w / 2, sr.y + 10, turret.locked ? 'Locked' : 'Unlocked', turret.locked ? '#f59e0b' : '#94a3b8');
+          saveState();
+          dragInfo = null;
+          return;
+        }
 
         if (hoverTrash) {
           const refund = Math.round(turret.value * 0.5);
@@ -1816,7 +1852,8 @@
               value: turret.value + target.value,
               angle: target.angle,
               cooldown: 0.05,
-              beamTarget: null
+              beamTarget: null,
+              locked: !!(target.locked || turret.locked)
             };
             state.grid[fromIdx] = null;
             spawnBurst(sr.x + sr.w / 2, sr.y + sr.h / 2, TIER_INFO[newLv].accent, 12, 120);
@@ -1833,8 +1870,8 @@
         dragInfo = null;
       }
 
-      canvas.addEventListener('pointerup', endDrag);
-      canvas.addEventListener('pointercancel', endDrag);
+      canvas.addEventListener('pointerup', () => endDrag(true));
+      canvas.addEventListener('pointercancel', () => endDrag(false));
 
       // --- UI Sync & Controls ---
       function syncUI() {

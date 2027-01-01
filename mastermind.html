@@ -641,6 +641,315 @@
       cursor: pointer;
     }
 
+    .status-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .analysis-trigger-btn {
+      display: none;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .analysis-trigger-btn.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .analysis-trigger-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    .analysis-trigger-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Analysis Modal */
+    .analysis-card {
+      max-width: 430px;
+      max-height: 86vh;
+      padding: 16px;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    .analysis-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .analysis-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .analysis-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      width: fit-content;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .analysis-badge.win {
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #4ade80;
+    }
+
+    .analysis-badge.loss {
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      color: #fb7185;
+    }
+
+    .analysis-header h2 {
+      margin: 2px 0 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .analysis-scroll {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 2px;
+    }
+
+    .analysis-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .stat-box {
+      background: rgba(11, 17, 32, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .stat-lbl {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .analysis-section {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .analysis-section h3 {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+
+    .analysis-list {
+      margin: 0;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.82rem;
+      line-height: 1.42;
+      color: #e2e8f0;
+    }
+
+    .analysis-secret-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(11, 17, 32, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .mini-pegs {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mini-peg {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: inline-block;
+      box-shadow: none;
+    }
+
+    .trace-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .trace-item {
+      background: rgba(11, 17, 32, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .trace-item.conflict {
+      border-color: rgba(244, 63, 94, 0.4);
+      background: rgba(244, 63, 94, 0.07);
+    }
+
+    .trace-item.solved {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .trace-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .trace-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .trace-row-num {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--muted);
+      min-width: 18px;
+    }
+
+    .trace-clues {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .trace-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #334155;
+    }
+
+    .trace-dot.exact {
+      background: var(--exact);
+    }
+
+    .trace-dot.misplaced {
+      background: var(--misplaced);
+    }
+
+    .trace-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .trace-tag.ok {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+    }
+
+    .trace-tag.solved {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+    }
+
+    .trace-tag.warn {
+      background: rgba(244, 63, 94, 0.2);
+      color: #fda4af;
+    }
+
+    .trace-tag.dup {
+      background: rgba(250, 204, 21, 0.18);
+      color: #fde047;
+    }
+
+    .trace-note {
+      font-size: 0.76rem;
+      line-height: 1.38;
+      color: #cbd5e1;
+    }
+
+    .analysis-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: #273549;
+    }
+
     @media (max-width: 380px) {
       .peg-slot {
         width: 34px;
@@ -698,7 +1007,10 @@
     <section class="secret-panel" aria-label="Secret Code">
       <div class="secret-meta">
         <span class="secret-title">Secret Code</span>
-        <span id="statusText" class="secret-status">Attempt 1 of 8</span>
+        <div class="status-wrap">
+          <span id="statusText" class="secret-status">Attempt 1 of 8</span>
+          <button id="analysisBtn" class="analysis-trigger-btn" type="button">📊 Analysis</button>
+        </div>
       </div>
       <div id="secretPegs" class="secret-pegs">
         <div class="secret-slot">?</div>
@@ -739,6 +1051,23 @@
     </div>
   </div>
 
+  <div id="analysisModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="analysisTitle">
+    <div class="modal-card analysis-card">
+      <div class="analysis-header">
+        <div class="analysis-title-group">
+          <span id="analysisBadge" class="analysis-badge win">Analysis</span>
+          <h2 id="analysisTitle">Game Analysis</h2>
+        </div>
+        <button id="closeAnalysisIconBtn" class="icon-btn" type="button" aria-label="Close analysis">✕</button>
+      </div>
+      <div id="analysisContent" class="analysis-scroll"></div>
+      <div class="analysis-actions">
+        <button id="viewBoardBtn" class="btn-secondary" type="button">View Board</button>
+        <button id="playAgainBtn" class="modal-close" type="button">Play Again</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const COLORS = [
@@ -758,6 +1087,8 @@
       let rows = [];
       let activeRow = 0;
       let gameOver = false;
+      let lastOutcome = null;
+      let analysisTimer = null;
       let allowDuplicates = false;
       let winStreak = 0;
       let soundEnabled = true;
@@ -777,6 +1108,14 @@
       const helpBtn = document.getElementById("helpBtn");
       const helpModal = document.getElementById("helpModal");
       const closeHelpBtn = document.getElementById("closeHelpBtn");
+      const analysisBtn = document.getElementById("analysisBtn");
+      const analysisModal = document.getElementById("analysisModal");
+      const analysisBadge = document.getElementById("analysisBadge");
+      const analysisTitle = document.getElementById("analysisTitle");
+      const analysisContent = document.getElementById("analysisContent");
+      const closeAnalysisIconBtn = document.getElementById("closeAnalysisIconBtn");
+      const viewBoardBtn = document.getElementById("viewBoardBtn");
+      const playAgainBtn = document.getElementById("playAgainBtn");
 
       function loadStreak() {
         try {
@@ -900,6 +1239,13 @@
         }));
         activeRow = 0;
         gameOver = false;
+        lastOutcome = null;
+        if (analysisTimer) {
+          clearTimeout(analysisTimer);
+          analysisTimer = null;
+        }
+        analysisModal.classList.remove("open");
+        analysisBtn.classList.remove("visible");
         renderSecret(false);
         renderBoard();
         updateControls();
@@ -1049,6 +1395,376 @@
         updateControls();
       }
 
+      function getColorLabel(colorId) {
+        const found = COLORS.find((c) => c.id === colorId);
+        return found ? found.label : colorId;
+      }
+
+      function generateAllCodes(withDuplicates) {
+        const pool = COLORS.map((c) => c.id);
+        const results = [];
+        function build(current) {
+          if (current.length === CODE_LENGTH) {
+            results.push(current.slice());
+            return;
+          }
+          for (let i = 0; i < pool.length; i++) {
+            const c = pool[i];
+            if (!withDuplicates && current.includes(c)) continue;
+            current.push(c);
+            build(current);
+            current.pop();
+          }
+        }
+        build([]);
+        return results;
+      }
+
+      function codesEqual(a, b) {
+        for (let i = 0; i < CODE_LENGTH; i++) {
+          if (a[i] !== b[i]) return false;
+        }
+        return true;
+      }
+
+      function hasDuplicateColors(code) {
+        return new Set(code).size < code.length;
+      }
+
+      function renderMiniPegs(code) {
+        return `<span class="mini-pegs">${code.map((c) => `<span class="mini-peg ${getColorClass(c)}" title="${getColorLabel(c)}"></span>`).join("")}</span>`;
+      }
+
+      function renderTraceClues(clues) {
+        let out = "";
+        for (let i = 0; i < CODE_LENGTH; i++) {
+          let cls = "trace-dot";
+          if (i < clues.exact) cls += " exact";
+          else if (i < clues.exact + clues.misplaced) cls += " misplaced";
+          out += `<span class="${cls}"></span>`;
+        }
+        return `<span class="trace-clues">${out}</span>`;
+      }
+
+      function analyzeGame(won) {
+        const submitted = rows.filter((r) => r.clues !== null);
+        const allCodes = generateAllCodes(allowDuplicates);
+        let remaining = allCodes.slice();
+
+        const eliminatedColors = new Set();
+        const priorGuesses = [];
+        const steps = [];
+
+        let consistentCount = 0;
+        let conflictCount = 0;
+        let repeatCount = 0;
+        let duplicateRuleMistakes = 0;
+        let reusedEliminatedTotal = 0;
+        let maxWasteStep = null;
+
+        for (let r = 0; r < submitted.length; r++) {
+          const guess = submitted[r].guess;
+          const clues = submitted[r].clues;
+          const beforeCount = remaining.length;
+
+          const isExactWin = clues.exact === CODE_LENGTH;
+          const isRepeat = priorGuesses.some((pg) => codesEqual(pg, guess));
+          const hasDupMistake = !allowDuplicates && hasDuplicateColors(guess);
+          const reusedColors = Array.from(new Set(guess.filter((c) => eliminatedColors.has(c))));
+
+          let isConsistent = remaining.some((cand) => codesEqual(cand, guess));
+          let conflictReason = "";
+
+          if (!isConsistent && r > 0) {
+            for (let p = 0; p < r; p++) {
+              const prevGuess = submitted[p].guess;
+              const prevClues = submitted[p].clues;
+              const hypothetical = evaluateGuess(prevGuess, guess);
+              if (hypothetical.exact !== prevClues.exact || hypothetical.misplaced !== prevClues.misplaced) {
+                conflictReason = `Contradicts Row ${p + 1} (${prevClues.exact} green, ${prevClues.misplaced} yellow): this guess would give Row ${p + 1} ${hypothetical.exact}G/${hypothetical.misplaced}Y instead.`;
+                break;
+              }
+            }
+            if (!conflictReason && hasDupMistake) {
+              conflictReason = "Used duplicate colors, but Duplicate Colors mode is OFF.";
+            }
+          }
+
+          if (isConsistent) consistentCount++;
+          else conflictCount++;
+
+          if (isRepeat) repeatCount++;
+          if (hasDupMistake) duplicateRuleMistakes++;
+          if (reusedColors.length > 0) reusedEliminatedTotal += reusedColors.length;
+
+          remaining = remaining.filter((cand) => {
+            const ev = evaluateGuess(guess, cand);
+            return ev.exact === clues.exact && ev.misplaced === clues.misplaced;
+          });
+          const afterCount = remaining.length;
+          const cutPct = beforeCount > 0 ? Math.round(((beforeCount - afterCount) / beforeCount) * 100) : 0;
+
+          if (!isExactWin && !isRepeat && beforeCount > 1 && afterCount === beforeCount) {
+            maxWasteStep = maxWasteStep || { row: r + 1, reason: "gave no new elimination" };
+          }
+
+          let tagText = "Valid";
+          let tagCls = "ok";
+          let itemCls = "";
+          let note = "";
+
+          if (isExactWin) {
+            tagText = "Solved!";
+            tagCls = "solved";
+            itemCls = "solved";
+            if (beforeCount === 1) {
+              note = "Deduced the only remaining possible code.";
+            } else if (isConsistent) {
+              note = `Cracked it from ${beforeCount} possible code${beforeCount === 1 ? "" : "s"} left.`;
+            } else {
+              note = `Cracked it! (${conflictReason})`;
+            }
+          } else if (isRepeat) {
+            tagText = "Repeat";
+            tagCls = "dup";
+            itemCls = "conflict";
+            note = "Same 4-color combination guessed earlier—zero new info gained.";
+          } else if (hasDupMistake) {
+            tagText = "Invalid";
+            tagCls = "warn";
+            itemCls = "conflict";
+            note = `Duplicates are turned OFF, so this cannot be the secret code. (${afterCount} possible left)`;
+          } else if (!isConsistent) {
+            tagText = "Conflict";
+            tagCls = "warn";
+            itemCls = "conflict";
+            note = `${conflictReason || "Did not match earlier clues."} Narrowed pool: ${beforeCount} → ${afterCount} (${cutPct}% cut).`;
+          } else {
+            tagText = `-${cutPct}%`;
+            tagCls = "ok";
+            if (reusedColors.length > 0) {
+              const names = reusedColors.map(getColorLabel).join(", ");
+              note = `Narrowed ${beforeCount} → ${afterCount}. Reused confirmed-out ${names} to probe positions.`;
+            } else if (clues.exact + clues.misplaced === 0) {
+              note = `Eliminated all 4 colors in one shot! ${beforeCount} → ${afterCount} left.`;
+            } else {
+              note = `Consistent guess. Narrowed ${beforeCount} → ${afterCount} possible code${afterCount === 1 ? "" : "s"}.`;
+            }
+          }
+
+          if (clues.exact === 0 && clues.misplaced === 0) {
+            guess.forEach((c) => eliminatedColors.add(c));
+          }
+
+          priorGuesses.push(guess.slice());
+          steps.push({
+            rowNum: r + 1,
+            guess,
+            clues,
+            beforeCount,
+            afterCount,
+            cutPct,
+            isConsistent,
+            tagText,
+            tagCls,
+            itemCls,
+            note
+          });
+        }
+
+        const attemptsUsed = submitted.length;
+        const firstGuess = submitted[0] ? submitted[0].guess : [];
+        const firstUniqueCount = new Set(firstGuess).size;
+        const finalRemaining = remaining.length;
+
+        const keyFindings = [];
+        const improveTips = [];
+
+        if (won) {
+          const finalStep = steps[steps.length - 1];
+          if (attemptsUsed <= 4) {
+            keyFindings.push(`Fast solve in ${attemptsUsed} guess${attemptsUsed === 1 ? "" : "es"} (well below the 8-guess limit).`);
+          } else if (attemptsUsed <= 6) {
+            keyFindings.push(`Solved cleanly in ${attemptsUsed} guesses with room to spare.`);
+          } else {
+            keyFindings.push(`Pulled off a clutch solve in ${attemptsUsed} of 8 guesses.`);
+          }
+
+          if (conflictCount === 0) {
+            keyFindings.push(`Every single guess (${consistentCount}/${attemptsUsed}) was 100% logically consistent with prior clues.`);
+          } else {
+            keyFindings.push(`${conflictCount} guess${conflictCount === 1 ? "" : "es"} contradicted earlier clues—you could have eliminated the pool faster by strictly checking previous rows.`);
+          }
+
+          if (finalStep && finalStep.beforeCount === 1) {
+            keyFindings.push("By your final move, you had narrowed all possibilities down to the single exact answer.");
+          } else if (finalStep && finalStep.beforeCount > 1) {
+            keyFindings.push(`There were still ${finalStep.beforeCount} possible codes left before your winning guess—nice instinct (or a bit of luck!).`);
+          }
+
+          // How to improve on Win
+          if (conflictCount > 0) {
+            improveTips.push("Before hitting Check Guess, verify your row against every earlier clue so it would score the exact same green/yellow counts.");
+          }
+          if (repeatCount > 0) {
+            improveTips.push(`You repeated a guess ${repeatCount} time${repeatCount === 1 ? "" : "s"}. Skip duplicates to save valuable attempts.`);
+          }
+          if (!allowDuplicates && firstUniqueCount < 4) {
+            improveTips.push("Open with 4 distinct colors—since duplicates are off, repeating a color on Row 1 wastes information.");
+          } else if (allowDuplicates && firstUniqueCount === 1) {
+            improveTips.push("Try opening with a 2-2 pattern (like AABB) or 4 distinct colors—guessing 4 of the same color rarely eliminates enough codes.");
+          }
+          if (reusedEliminatedTotal > 0) {
+            improveTips.push("When a row scores 0 green and 0 yellow, cross out all 4 colors immediately so you don't spend slots re-testing them unless isolating positions.");
+          }
+          if (improveTips.length === 0) {
+            if (attemptsUsed <= 5) {
+              improveTips.push("Strong deductive efficiency! To push for 4-guess solves, try Knuth-style minimax guesses that split the remaining pool evenly rather than always guessing a direct candidate.");
+            } else {
+              improveTips.push("To crack codes in fewer turns, focus on testing the remaining untested colors together in Rows 2–3 before locking in positions.");
+            }
+          }
+        } else {
+          // Loss findings
+          if (conflictCount > 0) {
+            keyFindings.push(`${conflictCount} of your 8 guesses contradicted clues you already had on the board (see highlighted rows below).`);
+          }
+          if (repeatCount > 0) {
+            keyFindings.push(`You repeated an identical guess ${repeatCount} time${repeatCount === 1 ? "" : "s"}, costing ${repeatCount} full attempt${repeatCount === 1 ? "" : "s"}.`);
+          }
+          if (duplicateRuleMistakes > 0) {
+            keyFindings.push(`Duplicate Colors mode is OFF, yet ${duplicateRuleMistakes} guess${duplicateRuleMistakes === 1 ? "" : "es"} included repeated colors.`);
+          }
+          if (finalRemaining === 1) {
+            keyFindings.push("You actually had enough information by Row 8—the revealed secret code was the only logically valid answer left.");
+          } else {
+            keyFindings.push(`After 8 guesses, ${finalRemaining} possible codes still matched all clues, so the clues hadn't fully isolated the secret yet.`);
+          }
+          if (eliminatedColors.size > 0 && reusedEliminatedTotal > 0) {
+            keyFindings.push(`You had a 0-clue row that ruled out ${eliminatedColors.size} color${eliminatedColors.size === 1 ? "" : "s"}, but reused those colors ${reusedEliminatedTotal} time${reusedEliminatedTotal === 1 ? "" : "s"}.`);
+          }
+
+          // How to improve on Loss
+          if (conflictCount > 0) {
+            improveTips.push("Pick one earlier row with the most clues (green + yellow) and double-check that every new guess agrees with it before submitting.");
+          }
+          if (!allowDuplicates) {
+            improveTips.push("Start with 4 different colors on Row 1, then test the remaining 2 colors on Row 2 alongside 2 known pegs to identify the exact color set early.");
+          } else {
+            improveTips.push("With duplicates allowed, avoid locking into a color only once—test suspect colors in doubled slots (e.g., AABB) to rule out repeats fast.");
+          }
+          if (reusedEliminatedTotal > 0) {
+            improveTips.push("Whenever a row gets 0 green and 0 yellow lights, mentally ban all 4 colors for the rest of the game.");
+          }
+          if (repeatCount > 0) {
+            improveTips.push("Scan your previous rows before tapping Check Guess so you never burn a turn on a combo you already tested.");
+          }
+          if (improveTips.length < 2) {
+            improveTips.push("Solve in two phases: first confirm WHICH 4 colors are in the code, then swap two pegs at a time to lock in their exact positions.");
+          }
+        }
+
+        let badgeTitle = won ? "Victory Analysis" : "Post-Game Analysis";
+        let headline = "";
+        if (won) {
+          if (attemptsUsed <= 3) headline = "Master Codebreaker";
+          else if (conflictCount === 0 && attemptsUsed <= 5) headline = "Sharp Deduction";
+          else if (conflictCount === 0) headline = "Clean Logical Win";
+          else headline = "Lucky / Intuitive Crack";
+        } else {
+          if (finalRemaining === 1) headline = "So Close — One Step Away";
+          else if (conflictCount >= 2) headline = "Clue Conflicts Slowed You Down";
+          else headline = "Code Stayed One Step Ahead";
+        }
+
+        return {
+          won,
+          badgeTitle,
+          headline,
+          attemptsUsed,
+          consistentCount,
+          conflictCount,
+          finalRemaining,
+          keyFindings,
+          improveTips,
+          steps
+        };
+      }
+
+      function showAnalysisModal(won) {
+        const data = analyzeGame(won);
+        analysisBadge.className = `analysis-badge ${won ? "win" : "loss"}`;
+        analysisBadge.textContent = data.badgeTitle;
+        analysisTitle.textContent = data.headline;
+
+        const statsHtml = `
+          <div class="analysis-stats">
+            <div class="stat-box">
+              <div class="stat-val">${data.attemptsUsed}/${MAX_ATTEMPTS}</div>
+              <div class="stat-lbl">Guesses</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">${data.consistentCount}/${data.attemptsUsed}</div>
+              <div class="stat-lbl">Consistent</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val">${data.won ? (data.steps[data.steps.length - 1]?.beforeCount || 1) : data.finalRemaining}</div>
+              <div class="stat-lbl">${data.won ? "Pool Before Win" : "Codes Left"}</div>
+            </div>
+          </div>
+        `;
+
+        const secretRowHtml = `
+          <div class="analysis-secret-row">
+            <span>Secret Code</span>
+            ${renderMiniPegs(secretCode)}
+          </div>
+        `;
+
+        const findingsTitle = won ? "What Happened" : "What Went Wrong";
+        const findingsHtml = `
+          <div class="analysis-section">
+            <h3>${findingsTitle}</h3>
+            <ul class="analysis-list">
+              ${data.keyFindings.map((item) => `<li>${item}</li>`).join("")}
+            </ul>
+          </div>
+        `;
+
+        const improveHtml = `
+          <div class="analysis-section">
+            <h3>How to Improve</h3>
+            <ul class="analysis-list">
+              ${data.improveTips.map((item) => `<li>${item}</li>`).join("")}
+            </ul>
+          </div>
+        `;
+
+        const traceHtml = `
+          <div class="analysis-section">
+            <h3>Move-by-Move Logic Trace</h3>
+            <div class="trace-list">
+              ${data.steps.map((s) => `
+                <div class="trace-item ${s.itemCls}">
+                  <div class="trace-top">
+                    <div class="trace-left">
+                      <span class="trace-row-num">#${s.rowNum}</span>
+                      ${renderMiniPegs(s.guess)}
+                      ${renderTraceClues(s.clues)}
+                    </div>
+                    <span class="trace-tag ${s.tagCls}">${s.tagText}</span>
+                  </div>
+                  <div class="trace-note">${s.note}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+        analysisContent.innerHTML = statsHtml + secretRowHtml + findingsHtml + improveHtml + traceHtml;
+        analysisModal.classList.add("open");
+      }
+
       function handleCheckGuess() {
         if (gameOver) return;
         const currentGuess = rows[activeRow].guess;
@@ -1059,19 +1775,29 @@
 
         if (result.exact === CODE_LENGTH) {
           gameOver = true;
+          lastOutcome = true;
           const attemptsUsed = activeRow + 1;
           saveStreak(winStreak + 1);
           statusTextEl.className = "secret-status win";
           statusTextEl.textContent = `Cracked in ${attemptsUsed} ${attemptsUsed === 1 ? "guess" : "guesses"}!`;
           renderSecret(true);
+          analysisBtn.classList.add("visible");
           playWinSound();
+          analysisTimer = setTimeout(() => {
+            if (gameOver) showAnalysisModal(true);
+          }, 480);
         } else if (activeRow + 1 >= MAX_ATTEMPTS) {
           gameOver = true;
+          lastOutcome = false;
           saveStreak(0);
           statusTextEl.className = "secret-status loss";
           statusTextEl.textContent = "Out of guesses! Code revealed.";
           renderSecret(true);
+          analysisBtn.classList.add("visible");
           playLossSound();
+          analysisTimer = setTimeout(() => {
+            if (gameOver) showAnalysisModal(false);
+          }, 480);
         } else {
           activeRow++;
           playTone(540, 0.08, "triangle", 0, 0.07);
@@ -1114,8 +1840,37 @@
         }
       });
 
+      analysisBtn.addEventListener("click", () => {
+        if (gameOver && lastOutcome !== null) {
+          showAnalysisModal(lastOutcome);
+        }
+      });
+
+      closeAnalysisIconBtn.addEventListener("click", () => {
+        analysisModal.classList.remove("open");
+      });
+
+      viewBoardBtn.addEventListener("click", () => {
+        analysisModal.classList.remove("open");
+      });
+
+      playAgainBtn.addEventListener("click", () => {
+        playTone(480, 0.06, "sine", 0, 0.05);
+        initGame();
+      });
+
+      analysisModal.addEventListener("click", (e) => {
+        if (e.target === analysisModal) {
+          analysisModal.classList.remove("open");
+        }
+      });
+
       // Keyboard support for desktop play
       document.addEventListener("keydown", (e) => {
+        if (analysisModal.classList.contains("open")) {
+          if (e.key === "Escape") analysisModal.classList.remove("open");
+          return;
+        }
         if (helpModal.classList.contains("open")) {
           if (e.key === "Escape") helpModal.classList.remove("open");
           return;
