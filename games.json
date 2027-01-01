@@ -31,7 +31,7 @@
     {
       "file": "flappy_sky_retro_arcade.html",
       "title": "Flappy Sky — Retro Arcade",
-      "description": "A polished, single-file HTML5 Canvas Flappy Bird arcade game featuring multi-layer parallax backgrounds, Day/Night themes, procedural Web Audio sound effects, and Bronze to Platinum medal rewards.",
+      "description": "A polished 2.5D HTML5 Canvas Flappy Bird arcade game with pre-rendered parallax scenery, Day/Night themes, procedural Web Audio sound effects, and Bronze to Platinum medal rewards.",
       "emoji": "🐤",
       "category": "arcade"
     },
